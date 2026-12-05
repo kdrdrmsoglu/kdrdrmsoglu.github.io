@@ -103,6 +103,10 @@
         <button data-giris="user" class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-forest-500 hover:bg-forest-600 text-white font-semibold shadow-lg shadow-black/20 transition"><i data-lucide="user"></i>Kullanıcı Girişi Yap</button>
         <button data-giris="admin" class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-black/30 hover:bg-black/45 border border-white/10 text-white font-semibold transition"><i data-lucide="shield-check"></i>Yönetici Girişi Yap</button>
       </div>
+      <div id="directChoice" class="hidden mt-5">
+        <button data-giris="direct" class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-forest-500 hover:bg-forest-600 text-white font-semibold shadow-lg shadow-black/20 transition"><i data-lucide="log-in"></i>Uygulamayı Aç</button>
+        <p class="mt-2 text-[12px] text-white/55">Bu uygulamada giriş adımı yok, doğrudan açılır.</p>
+      </div>
       <p id="pickHint" class="mt-5 text-[13px] text-white/60">Giriş seçenekleri uygulama seçince görünür.</p>
       <p class="mt-6 text-[11px] text-white/35">Veriler Google Drive'da güvenle saklanır</p>
     </div>
@@ -154,8 +158,8 @@
 const APPS = [
   { id: 'stok',  ad: 'STOK TAKİP',     aciklama: 'ETB sevkiyat ve satış deposu stok takibi', ikon: 'package',       url: 'https://script.google.com/macros/s/AKfycbylsvHdpdI7011Ckmr0BLv9Q-IUe0ZgkKeZf36z3DXLmD-YVkb4tsZn9hF5FyRbff3iUw/exec' },
   { id: 'suc',   ad: 'SUÇ TUTANAĞI',   aciklama: 'Orman suç zaptı ve adli süreç',            ikon: 'file-warning',  url: 'https://script.google.com/macros/s/AKfycbxBkQtoYqFCobKLwga5uIjzMP9kCPWVyjEZP93-NtDOzQGZktjnhUcQivYAis-0unVZKA/exec' },
-  { id: 'kadro', ad: 'KADRO PUSULASI', aciklama: 'Norm kadro – mevcut personel karşılaştırma', ikon: 'circle-pile',     url: 'https://script.google.com/macros/s/AKfycbzRoxs7KKErvys_B3pZupfphys6WcxGGoAvaU6g5aiimmJi6NYxtX9EuHZCb3-QRNelcg/exec' },
-{ id: 'İSTİF', ad: 'EBAT BÖLME', aciklama: 'm³ lü emvalerin ebatlarının bölünmesi', ikon: 'CirclePile', url: 'https://script.google.com/macros/s/.../exec' },
+  { id: 'kadro', ad: 'KADRO PUSULASI', aciklama: 'Norm kadro – mevcut personel karşılaştırma', ikon: 'users',           url: 'https://script.google.com/macros/s/AKfycbzRoxs7KKErvys_B3pZupfphys6WcxGGoAvaU6g5aiimmJi6NYxtX9EuHZCb3-QRNelcg/exec' },
+  { id: 'istif', ad: 'EBAT BÖLME',     aciklama: 'm³ lü emvalin ebatlarını araçlara bölme (İstif Bölme)', ikon: 'truck', girisYok: true, url: 'https://script.google.com/macros/s/AKfycbzaFGeI6Rzo1btbaT8q2UIM4R_DBzXLDHwkaMpNB4u1JiTDwfRKaM7NWTISlI-o8lkWcw/exec' },
 ];
 
 (function () {
@@ -166,7 +170,8 @@ const APPS = [
   const icons = () => { try { lucide.createIcons(); } catch (e) { /* yoksay */ } };
   function show() {
     const a = APPS.find(x => x.id === sel.value);
-    $('#authChoice').classList.toggle('hidden', !a);
+    $('#authChoice').classList.toggle('hidden', !a || !!a.girisYok);
+    $('#directChoice').classList.toggle('hidden', !a || !a.girisYok);
     $('#pickHint').classList.toggle('hidden', !!a);
     const d = $('#appDesc'); d.classList.toggle('hidden', !a);
     if (a) d.innerHTML = '<i data-lucide="' + esc(a.ikon) + '"></i><span><b>' + esc(a.ad) + '</b> · ' + esc(a.aciklama) + '</span>';
@@ -177,6 +182,7 @@ const APPS = [
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-giris]'); if (!b) return;
     const a = APPS.find(x => x.id === sel.value); if (!a) return;
+    if (a.girisYok) { location.href = a.url; return; }
     location.href = a.url + (a.url.indexOf('?') < 0 ? '?' : '&') + 'giris=' + b.dataset.giris;
   });
   try { const last = localStorage.getItem('portal.app'); if (last && APPS.some(a => a.id === last)) sel.value = last; } catch (e) { /* yoksay */ }
