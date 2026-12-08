@@ -8,7 +8,7 @@ Adres: https://kdrdrmsoglu.github.io
 - **STOK TAKİP**: ETB sevkiyat ve satış deposu stok takibi
 - **SUÇ TUTANAĞI**: Orman suç zaptı ve adli süreç
 - **KADRO PUSULASI**: Norm kadro ile mevcut personeli karşılaştırma
-- **EBAT BÖLME** (İstif Bölme): İstif Excel'indeki ebatları araçlara bölme, araç bazında rapor
+- **İSTİF BÖLME** (İstif Bölme): İstif Excel'indeki ebatları araçlara bölme, araç bazında rapor
 
 Bir uygulama seçilince Kullanıcı, Misafir ve Yönetici girişi seçenekleri çıkar. Seçilen giriş, uygulamada doğrudan açılır (`?giris=user|guest|admin`).
 
