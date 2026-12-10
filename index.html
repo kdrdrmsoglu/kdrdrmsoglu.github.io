@@ -1,4 +1,99 @@
 <!DOCTYPE html>
+<!--
+################################################################################
+#                                                                              #
+#   KADİR DURMUŞOĞLU — UYGULAMALAR PORTALI                                     #
+#   YENİ UYGULAMA NASIL EKLENİR? (ADIM ADIM TÜRKÇE REHBER)                     #
+#                                                                              #
+################################################################################
+
+  BU PORTAL NE YAPAR?
+  -------------------
+  • Ana ekranda uygulama düğmeleri vardır. Bir düğmeye basınca uygulama
+    PORTALIN İÇİNDE açılır; portal kapanmaz.
+  • Üstteki çubukta iki düğme vardır:
+      ◀ GERİ     : Ana ekrana (uygulama listesine) döner. Açık uygulama
+                   KAPANMAZ, arkada kaldığı yerde bekler.
+      SEKMELER   : O an açık olan bütün uygulamaları listeler. Birine dokunursanız
+                   o uygulamaya geçersiniz; yanındaki "Kapat" ile kapatırsınız.
+  • Ana ekranda, açık olan bir uygulamanın düğmesinde "AÇIK" yazar. O düğmeye
+    tekrar basınca uygulama yeniden yüklenmez; kaldığınız yerden devam edersiniz.
+  • Böylece birden fazla uygulamayı aynı anda kullanabilirsiniz.
+
+  YENİ UYGULAMA EKLEMEK İÇİN 3 ADIM VAR
+  =====================================
+
+  ADIM 1 — UYGULAMANIN KENDİSİNE TEK SATIR EKLEYİN (Apps Script'te)
+  ------------------------------------------------------------------
+  Google, bir uygulamanın başka bir sayfanın İÇİNDE görünmesine kendiliğinden
+  izin vermez. Bu izni vermek için uygulamanın Apps Script kodunda "doGet"
+  fonksiyonunu bulun ve HtmlService satırlarının SONUNA şu satırı ekleyin:
+
+      .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
+
+  Örnek (eklenmiş hali):
+
+      function doGet() {
+        return HtmlService.createHtmlOutputFromFile('index')
+          .setTitle('YENİ UYGULAMA')
+          .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+          .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+      }
+
+  DİKKAT: Noktalı virgül ( ; ) yalnızca EN SON satırın sonunda olmalıdır.
+  Bu satır eklenmezse uygulama portalın içinde BOŞ (gri) ekran olarak görünür.
+
+  ADIM 2 — UYGULAMAYI YENİ SÜRÜMLE YAYINLAYIN (Apps Script'te)
+  ------------------------------------------------------------
+  • Kaydet (Ctrl + S).
+  • "Dağıt" ▸ "Dağıtımları yönet" ▸ etkin dağıtımı seçin ▸ kalem (Düzenle)
+    simgesi ▸ "Sürüm" kutusundan "Yeni sürüm" ▸ "Dağıt".
+  • ÖNEMLİ: "Yeni dağıtım" YAPMAYIN. Yeni dağıtım yapılırsa uygulamanın adresi
+    değişir ve portaldaki adres eski kodda kalır.
+  • İlk kez yayınlanan bir uygulamada ise "Yeni dağıtım" ▸ tür: "Web uygulaması"
+    seçilir ve verilen "/exec" ile biten adres kopyalanır.
+
+  ADIM 3 — UYGULAMAYI BU DOSYADAKİ "APPS" LİSTESİNE EKLEYİN (GitHub'da)
+  -------------------------------------------------------------------
+  Bu dosyanın aşağısında "const APPS = [" ile başlayan listeyi bulun
+  (Ctrl + F ile "const APPS" diye arayabilirsiniz). Listedeki son satırı
+  kopyalayıp hemen altına yapıştırın ve bilgileri değiştirin:
+
+      { id: 'depo', ad: 'DEPO TAKİP', aciklama: 'Depo giriş ve çıkış takibi', ikon: 'warehouse', url: 'https://script.google.com/macros/s/....../exec' },
+
+  Alanların anlamı:
+      id        : Kısa, boşluksuz, Türkçe karakter içermeyen ve listede başka
+                  hiçbir uygulamada olmayan bir ad. Örnek: 'depo', 'sevkiyat'
+      ad        : Düğmede görünecek büyük harfli uygulama adı. Örnek: 'DEPO TAKİP'
+      aciklama  : Düğmenin altında görünen kısa açıklama.
+      ikon      : Düğmedeki simgenin adı. https://lucide.dev/icons adresinden
+                  seçilir. Örnek: 'package', 'truck', 'users', 'file-text',
+                  'warehouse', 'trees', 'map'. Emin değilseniz 'layout-grid' yazın.
+      girisYok  : (İsteğe bağlı) true yazılırsa uygulama doğrudan açılır.
+                  Yazılmazsa adresin sonuna "?giris=login" eklenir ve uygulama
+                  giriş ekranıyla açılır.
+      url       : Adım 2'de kopyaladığınız, "/exec" ile biten uygulama adresi.
+
+  YAZIM KURALLARI (hata olmaması için):
+      • Her yazı tek tırnak ( ' ) içinde olmalı.
+      • Her satır virgül ( , ) ile bitmeli.
+      • Satırlar süslü parantez { } içinde olmalı.
+      • Yazının içinde tek tırnak gerekiyorsa önüne ters eğik çizgi koyun: \'
+
+  Son olarak GitHub'da "Commit changes" (Değişiklikleri kaydet) düğmesine basın.
+  1-2 dakika içinde portalda yeni düğme görünür. Başka hiçbir yeri değiştirmeniz
+  GEREKMEZ: Geri, Sekmeler ve "AÇIK" işareti yeni uygulama için de kendiliğinden
+  çalışır.
+
+  SORUN ÇÖZME
+  -----------
+  • Uygulama portalda gri/boş görünüyor  → Adım 1 veya Adım 2 eksik.
+  • Düğme hiç görünmüyor                → Adım 3'te bir virgül veya tırnak
+                                          eksik kalmış olabilir.
+  • Uygulamayı ayrı pencerede açmak için → Sekmeler listesindeki "Ayrı pencerede
+                                          aç" düğmesine basın.
+################################################################################
+-->
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
@@ -76,27 +171,55 @@
   body[data-role="guest"] .write-only { display:none !important; }
   body:not([data-role="admin"]) .admin-only { display:none !important; }
 </style>
+<style>
+  /* ---------- Portal içinde açılan uygulamalar: üst çubuk, sekmeler, çerçeveler ---------- */
+  #appBar{position:fixed;left:0;right:0;top:0;z-index:60;display:none;align-items:center;gap:8px;
+    padding:calc(6px + env(safe-area-inset-top,0px)) 10px 6px;background:#0f2a1f;border-bottom:1px solid rgba(255,255,255,.14);
+    box-shadow:0 4px 14px rgba(0,0,0,.35);color:#fff}
+  #appBar.show{display:flex}
+  .ab-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 13px;border-radius:12px;font-weight:700;font-size:14px;
+    background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#fff;cursor:pointer;white-space:nowrap}
+  .ab-btn:hover{background:rgba(255,255,255,.18)}
+  .ab-btn .lucide{width:18px;height:18px}
+  #abTitle{flex:1;min-width:0;text-align:center;font-weight:800;font-size:15px;letter-spacing:.3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ab-count{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#fff;color:#0f2a1f;font-size:12px;font-weight:800}
+  #appFrames{position:fixed;left:0;right:0;bottom:0;top:var(--abh,52px);z-index:50;display:none;background:#f3f6f4}
+  #appFrames.show{display:block}
+  #appFrames iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:#f3f6f4}
+  #appFrames iframe.on{display:block}
+  #tabsPanel{position:fixed;z-index:70;top:calc(var(--abh,52px) + 6px);right:8px;width:min(360px,calc(100vw - 16px));display:none;
+    background:#123a28;border:1px solid rgba(255,255,255,.2);border-radius:16px;box-shadow:0 18px 40px rgba(0,0,0,.45);padding:8px;color:#fff}
+  #tabsPanel.show{display:block}
+  #tabsShade{position:fixed;inset:0;z-index:65;display:none;background:rgba(0,0,0,.25)}
+  #tabsShade.show{display:block}
+  .tp-h{font-size:12px;font-weight:800;letter-spacing:.6px;color:#cfe8da;padding:6px 8px 8px}
+  .tp-row{display:flex;align-items:center;gap:6px;border-radius:12px;padding:4px}
+  .tp-row.cur{background:rgba(255,255,255,.1);outline:2px solid #e6f4ec}
+  .tp-go{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:46px;padding:0 10px;border-radius:10px;text-align:left;color:#fff;cursor:pointer;background:none;border:0}
+  .tp-go:hover{background:rgba(255,255,255,.08)}
+  .tp-go .nm{display:block;font-weight:800;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tp-go .st{display:block;font-size:12px;color:#cfe8da;font-weight:600}
+  .tp-x{display:inline-flex;align-items:center;gap:4px;min-height:38px;padding:0 10px;border-radius:10px;font-size:12px;font-weight:700;color:#fff;
+    background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);cursor:pointer}
+  .tp-x:hover{background:rgba(255,255,255,.16)}
+  .tp-empty{padding:10px;font-size:13px;color:#cfe8da}
+  .tp-home{width:100%;margin-top:6px;display:flex;align-items:center;gap:8px;justify-content:center;min-height:44px;border-radius:12px;font-weight:700;font-size:14px;
+    color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);cursor:pointer}
+  .open-tag{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:800;letter-spacing:.4px;
+    background:#e6f4ec;color:#0f2a1f;vertical-align:middle}
+  body.in-app #portal{visibility:hidden}
+</style>
 </head>
 <body class="font-sans">
-<!--
-================================================================================
-  NASIL UYGULAMA EKLENİR? (TÜRKÇE KULLANIM REHBERİ)
-  1. Aşağıdaki <script> bölümünde bulunan "APPS" listesine inin.
-  2. Yeni bir uygulama eklemek için mevcut satırlardan birini kopyalayıp altına
-     yapıştırın ve şu alanları kendi uygulamanıza göre düzenleyin:
-       - id       : Kısa, boşluksuz ve benzersiz bir isim (ör: 'depo', 'sevkiyat')
-       - ad       : Buton üzerinde görünecek uygulama adı (ör: 'SEVKİYAT TAKİP')
-       - aciklama : Uygulama altında/bilgisinde görünecek kısa açıklama
-       - ikon     : Lucide ikon adı (https://lucide.dev/icons adresinden seçebilirsiniz)
-       - girisYok : Giriş ekranına girmeden doğrudan açılacaksa true yapın;
-                    giriş ekranı/parametresi ile açılacaksa yazmayın veya false yapın.
-       - url      : Apps Script "Web Uygulaması" olarak yayınladığınız /exec linki
-  3. Dosyayı kaydedip GitHub'a yüklediğinizde yeni buton otomatik olarak
-     ekranda görünecek ve tıklandığında ilgili uygulamanın giriş ekranını açacaktır.
-  4. Uygulama sayısı 8-10 adede çıktığında butonlar otomatik olarak 2 sütunlu
-     düzenle ekrana yerleşir.
-================================================================================
--->
+<!-- ===== Üst çubuk (uygulama açıkken görünür): Geri · uygulama adı · Sekmeler ===== -->
+<div id="appBar" role="toolbar" aria-label="Uygulama gezinme çubuğu">
+  <button type="button" class="ab-btn" id="abBack" aria-label="Geri: ana ekrana dön (uygulama kapanmaz)"><i data-lucide="arrow-left"></i><span>Geri</span></button>
+  <div id="abTitle"></div>
+  <button type="button" class="ab-btn" id="abTabs" aria-haspopup="true" aria-expanded="false"><i data-lucide="layers"></i><span>Sekmeler</span><span class="ab-count" id="abCount">0</span></button>
+</div>
+<div id="appFrames" aria-live="polite"></div>
+<div id="tabsShade"></div>
+<div id="tabsPanel" role="dialog" aria-label="Açık uygulamalar"></div>
 <div id="portal" class="fixed inset-0 overflow-hidden" style="background:radial-gradient(1200px 600px at 50% -10%, #2D6A4F 0%, #1B4332 38%, #0F2A1F 75%, #0a1d15 100%)">
   <div class="absolute inset-0 overflow-y-auto"><div class="relative z-10 min-h-full flex items-center justify-center p-4 pb-40">
     <div class="modal-enter w-full max-w-2xl rounded-3xl border border-white/10 bg-white/[0.06] backdrop-blur-xl shadow-2xl shadow-black/40 p-6 sm:p-7 text-center text-white">
@@ -111,7 +234,7 @@
       <div class="mx-auto mt-4 h-px w-24 bg-gradient-to-r from-transparent via-forest-300/60 to-transparent"></div>
 
       <div class="mt-6 text-left">
-        <span class="block text-xs text-forest-100/75 mb-3">Uygulama seçin — tıklandığında ilgili uygulamanın giriş ekranı açılır</span>
+        <span class="block text-xs text-forest-100/75 mb-3">Uygulama seçin — uygulama bu sayfanın içinde açılır; üstteki Geri ve Sekmeler ile uygulamalar arasında geçebilirsiniz</span>
         <!-- 8-10 uygulamaya kadar rahat sığması için 2 sütunlu buton ızgarası -->
         <div id="appButtons" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
       </div>
@@ -164,7 +287,8 @@
 <script>
 /* ============================================================================
    UYGULAMA LİSTESİ — YENİ UYGULAMA EKLEME ALANI
-   Yeni uygulama eklemek için aşağıdaki APPS dizisine yeni bir blok ekleyin:
+   Ayrıntılı Türkçe rehber bu dosyanın EN ÜSTÜNDEDİR (3 adım).
+   Yeni uygulama eklemek için aşağıdaki APPS listesine yeni bir satır ekleyin:
 
    {
      id: 'kisa-ad',
@@ -207,7 +331,7 @@ const APPS = [
           <i data-lucide="${esc(a.ikon || 'layout-grid')}" class="w-5 h-5"></i>
         </span>
         <span class="min-w-0 flex-1">
-          <span class="block font-display font-bold text-sm sm:text-[15px] tracking-wide truncate">${esc(a.ad)}</span>
+          <span class="block font-display font-bold text-sm sm:text-[15px] tracking-wide truncate">${esc(a.ad)}<span class="open-tag" data-open-tag="${esc(a.id)}" hidden>● AÇIK</span></span>
           <span class="block text-xs text-forest-100/70 truncate mt-0.5">${esc(a.aciklama || '')}</span>
         </span>
         <i data-lucide="chevron-right" class="w-4 h-4 shrink-0 text-white/50 group-hover:text-white group-hover:translate-x-0.5 transition"></i>
@@ -222,7 +346,7 @@ const APPS = [
 
       btn.addEventListener('click', () => {
         try { localStorage.setItem('portal.app', a.id); } catch (e) { /* yoksay */ }
-        location.href = buildTargetUrl(a);
+        openApp(a);
       });
 
       grid.appendChild(btn);
@@ -230,7 +354,119 @@ const APPS = [
     icons();
   }
 
+
+  /* ================== SEKMELER: uygulamalar portalın içinde açık kalır ==================
+     Her uygulama kendi çerçevesinde (iframe) açılır. Başka uygulamaya geçince ya da Geri'ye
+     basınca çerçeve silinmez, yalnızca gizlenir; böylece uygulama kaldığı yerde bekler. */
+  const bar = $('#appBar'), frames = $('#appFrames'), panel = $('#tabsPanel'), shade = $('#tabsShade');
+  const open = [];          // açık uygulamalar (açılış sırasıyla): { app, frame }
+  let current = null;       // şu an ekranda olan uygulamanın id'si (null = ana ekran)
+
+  function setBarHeight() { document.documentElement.style.setProperty('--abh', (bar.offsetHeight || 52) + 'px'); }
+  window.addEventListener('resize', setBarHeight);
+
+  function refreshChrome() {
+    const inApp = current !== null;
+    bar.classList.toggle('show', inApp || open.length > 0);
+    frames.classList.toggle('show', inApp);
+    document.body.classList.toggle('in-app', inApp);
+    $('#abBack').style.visibility = inApp ? 'visible' : 'hidden';
+    const cur = open.find(o => o.app.id === current);
+    $('#abTitle').textContent = cur ? cur.app.ad : 'Ana ekran';
+    $('#abCount').textContent = open.length;
+    $('#abTabs').setAttribute('aria-label', 'Sekmeler: ' + open.length + ' açık uygulama');
+    open.forEach(o => o.frame.classList.toggle('on', o.app.id === current));
+    document.querySelectorAll('[data-open-tag]').forEach(t => { t.hidden = !open.some(o => o.app.id === t.getAttribute('data-open-tag')); });
+    document.title = cur ? cur.app.ad + ' — Kadir DURMUŞOĞLU' : 'Kadir DURMUŞOĞLU — Uygulamalar';
+    setBarHeight();
+    if (panel.classList.contains('show')) renderTabs();
+  }
+
+  function show(id, push) {
+    current = id;
+    closeTabs();
+    refreshChrome();
+    if (push) { try { history.pushState({ app: id }, ''); } catch (e) { /* yoksay */ } }
+  }
+
+  function openApp(a) {
+    let o = open.find(x => x.app.id === a.id);
+    if (!o) {
+      const f = document.createElement('iframe');
+      f.title = a.ad;
+      f.src = buildTargetUrl(a);
+      // İndirme, paylaşma, pano, kamera, konum gibi izinler uygulamaya aktarılır
+      f.setAttribute('allow', 'clipboard-read; clipboard-write; web-share; fullscreen; camera; microphone; geolocation');
+      f.setAttribute('allowfullscreen', '');
+      frames.appendChild(f);
+      o = { app: a, frame: f };
+      open.push(o);
+    }
+    show(a.id, current === null);
+  }
+
+  function goHome() { current = null; closeTabs(); refreshChrome(); }
+
+  function closeApp(id) {
+    const i = open.findIndex(o => o.app.id === id);
+    if (i < 0) return;
+    const o = open[i];
+    if (!confirm(o.app.ad + ' kapatılsın mı?\nKaydedilmemiş işler kaybolabilir.')) return;
+    o.frame.remove();
+    open.splice(i, 1);
+    if (current === id) current = null;
+    refreshChrome();
+    if (panel.classList.contains('show')) renderTabs();
+  }
+
+  function renderTabs() {
+    panel.innerHTML = '';
+    const h = document.createElement('div'); h.className = 'tp-h';
+    h.textContent = 'AÇIK UYGULAMALAR (' + open.length + ')';
+    panel.appendChild(h);
+    if (!open.length) {
+      const e = document.createElement('div'); e.className = 'tp-empty';
+      e.textContent = 'Şu an açık uygulama yok. Ana ekrandan bir uygulama seçin.';
+      panel.appendChild(e);
+    }
+    open.forEach(o => {
+      const row = document.createElement('div'); row.className = 'tp-row' + (o.app.id === current ? ' cur' : '');
+      const go = document.createElement('button'); go.type = 'button'; go.className = 'tp-go';
+      go.innerHTML = '<i data-lucide="' + esc(o.app.ikon || 'layout-grid') + '"></i><span style="min-width:0"><span class="nm"></span><span class="st"></span></span>';
+      go.querySelector('.nm').textContent = o.app.ad;
+      go.querySelector('.st').textContent = o.app.id === current ? '✓ Şu an ekranda' : 'Geçmek için dokunun';
+      go.onclick = () => show(o.app.id, current === null);
+      const win = document.createElement('button'); win.type = 'button'; win.className = 'tp-x';
+      win.title = 'Ayrı pencerede aç'; win.setAttribute('aria-label', o.app.ad + ' uygulamasını ayrı pencerede aç');
+      win.innerHTML = '<i data-lucide="external-link"></i>';
+      win.onclick = () => { try { window.open(buildTargetUrl(o.app), '_blank', 'noopener'); } catch (e) { /* yoksay */ } };
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'tp-x';
+      x.setAttribute('aria-label', o.app.ad + ' uygulamasını kapat');
+      x.innerHTML = '<i data-lucide="x"></i><span>Kapat</span>';
+      x.onclick = () => closeApp(o.app.id);
+      row.append(go, win, x);
+      panel.appendChild(row);
+    });
+    const home = document.createElement('button'); home.type = 'button'; home.className = 'tp-home';
+    home.innerHTML = '<i data-lucide="layout-grid"></i><span>Ana ekran (uygulama listesi)</span>';
+    home.onclick = goHome;
+    panel.appendChild(home);
+    icons();
+  }
+  function openTabs() { renderTabs(); panel.classList.add('show'); shade.classList.add('show'); $('#abTabs').setAttribute('aria-expanded', 'true'); }
+  function closeTabs() { panel.classList.remove('show'); shade.classList.remove('show'); $('#abTabs').setAttribute('aria-expanded', 'false'); }
+
+  $('#abBack').addEventListener('click', goHome);
+  $('#abTabs').addEventListener('click', () => panel.classList.contains('show') ? closeTabs() : openTabs());
+  shade.addEventListener('click', closeTabs);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeTabs(); });
+  // Telefonun geri tuşu: uygulama açıkken ana ekrana döner (uygulama kapanmaz)
+  window.addEventListener('popstate', () => { if (current !== null) goHome(); });
+
+  refreshChrome();
+
   renderButtons();
+  refreshChrome();
 })();
 </script>
 </body>
