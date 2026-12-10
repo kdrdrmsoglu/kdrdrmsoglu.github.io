@@ -73,6 +73,8 @@
                   Yazılmazsa adresin sonuna "?giris=login" eklenir ve uygulama
                   giriş ekranıyla açılır.
       url       : Adım 2'de kopyaladığınız, "/exec" ile biten uygulama adresi.
+                  Adres henüz yoksa 'ADRES_BEKLENIYOR' yazabilirsiniz: düğme
+                  "KURULUM BEKLİYOR" etiketiyle görünür ve açılmaz.
 
   YAZIM KURALLARI (hata olmaması için):
       • Her yazı tek tırnak ( ' ) içinde olmalı.
@@ -304,6 +306,7 @@ const APPS = [
   { id: 'suc',   ad: 'SUÇ TUTANAĞI',   aciklama: 'Orman suç zaptı ve adli süreç',            ikon: 'file-warning', url: 'https://script.google.com/macros/s/AKfycbxBkQtoYqFCobKLwga5uIjzMP9kCPWVyjEZP93-NtDOzQGZktjnhUcQivYAis-0unVZKA/exec' },
   { id: 'kadro', ad: 'KADRO PUSULASI', aciklama: 'Norm kadro – mevcut personel karşılaştırma', ikon: 'users',        url: 'https://script.google.com/macros/s/AKfycbzRoxs7KKErvys_B3pZupfphys6WcxGGoAvaU6g5aiimmJi6NYxtX9EuHZCb3-QRNelcg/exec' },
   { id: 'istif', ad: 'İSTİF BÖLÜCÜ',     aciklama: 'm³ lü emvalin ebatlarını araçlara bölme (İstif Bölme)', ikon: 'truck', girisYok: true, url: 'https://script.google.com/macros/s/AKfycbzaFGeI6Rzo1btbaT8q2UIM4R_DBzXLDHwkaMpNB4u1JiTDwfRKaM7NWTISlI-o8lkWcw/exec' },
+  { id: 'ebat',  ad: 'İSTİF EBAT ➡️ DÖNÜŞTÜRÜCÜ', aciklama: 'İstif Ebat Listesi PDF\'lerini şablonlu Excel\'e çevirme', ikon: 'file-spreadsheet', girisYok: true, url: 'ADRES_BEKLENIYOR' },
 ];
 
 (function () {
@@ -331,7 +334,7 @@ const APPS = [
           <i data-lucide="${esc(a.ikon || 'layout-grid')}" class="w-5 h-5"></i>
         </span>
         <span class="min-w-0 flex-1">
-          <span class="block font-display font-bold text-sm sm:text-[15px] tracking-wide truncate">${esc(a.ad)}<span class="open-tag" data-open-tag="${esc(a.id)}" hidden>● AÇIK</span></span>
+          <span class="block font-display font-bold text-sm sm:text-[15px] tracking-wide truncate">${esc(a.ad)}<span class="open-tag" data-open-tag="${esc(a.id)}" hidden>● AÇIK</span>${/^https:\/\//.test(a.url || '') ? '' : '<span class="open-tag" style="background:#FBE3C8;color:#8F3F00">⏳ KURULUM BEKLİYOR</span>'}</span>
           <span class="block text-xs text-forest-100/70 truncate mt-0.5">${esc(a.aciklama || '')}</span>
         </span>
         <i data-lucide="chevron-right" class="w-4 h-4 shrink-0 text-white/50 group-hover:text-white group-hover:translate-x-0.5 transition"></i>
@@ -390,6 +393,11 @@ const APPS = [
   }
 
   function openApp(a) {
+    // Adresi henüz girilmemiş uygulama (url "https://" ile başlamıyorsa) açılmaz, uyarı verilir
+    if (!/^https:\/\//.test(a.url || '')) {
+      alert(a.ad + ' henüz kurulmadı.\nUygulama adresi (/exec ile biten) APPS listesine eklenince açılacak.');
+      return;
+    }
     let o = open.find(x => x.app.id === a.id);
     if (!o) {
       const f = document.createElement('iframe');
