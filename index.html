@@ -11,7 +11,7 @@
   -------------------
   • Ana ekranda uygulama düğmeleri vardır. Bir düğmeye basınca uygulama
     PORTALIN İÇİNDE açılır; portal kapanmaz.
-  • Üstteki çubukta iki düğme vardır:
+  • Ekranın alt köşelerinde iki düğme vardır (Geri sol altta, Sekmeler sağ altta):
       ◀ GERİ     : Ana ekrana (uygulama listesine) döner. Açık uygulama
                    KAPANMAZ, arkada kaldığı yerde bekler.
       SEKMELER   : O an açık olan bütün uygulamaları listeler. Birine dokunursanız
@@ -181,22 +181,25 @@
   body:not([data-role="admin"]) .admin-only { display:none !important; }
 </style>
 <style>
-  /* ---------- Portal içinde açılan uygulamalar: üst çubuk, sekmeler, çerçeveler ---------- */
-  #appBar{position:fixed;left:0;right:0;top:0;z-index:60;display:none;align-items:center;gap:8px;
-    padding:calc(6px + env(safe-area-inset-top,0px)) 10px 6px;background:#0f2a1f;border-bottom:1px solid rgba(255,255,255,.14);
-    box-shadow:0 4px 14px rgba(0,0,0,.35);color:#fff}
+  /* ---------- Portal içinde açılan uygulamalar: alt düğmeler, sekmeler, çerçeveler ---------- */
+  /* Üst çubuk yok: Geri sol altta, Sekmeler sağ altta yüzen düğmeler (uygulama tam ekran) */
+  #appBar{position:fixed;inset:auto 0 0 0;z-index:60;display:none;pointer-events:none}
   #appBar.show{display:flex}
-  .ab-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 13px;border-radius:12px;font-weight:700;font-size:14px;
-    background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#fff;cursor:pointer;white-space:nowrap}
-  .ab-btn:hover{background:rgba(255,255,255,.18)}
+  .ab-btn{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));pointer-events:auto;display:inline-flex;align-items:center;gap:6px;
+    min-height:44px;padding:0 14px;border-radius:999px;font-weight:700;font-size:14px;white-space:nowrap;cursor:pointer;color:#fff;
+    background:rgba(15,42,31,.92);border:1px solid rgba(255,255,255,.35);box-shadow:0 6px 18px rgba(0,0,0,.35);
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  .ab-btn:hover{background:rgba(27,67,50,.96)}
+  #abBack{left:calc(12px + env(safe-area-inset-left,0px))}
+  #abTabs{right:calc(12px + env(safe-area-inset-right,0px))}
   .ab-btn .lucide{width:18px;height:18px}
-  #abTitle{flex:1;min-width:0;text-align:center;font-weight:800;font-size:15px;letter-spacing:.3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #abTitle{display:none;flex:1;min-width:0;text-align:center;font-weight:800;font-size:15px;letter-spacing:.3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .ab-count{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#fff;color:#0f2a1f;font-size:12px;font-weight:800}
-  #appFrames{position:fixed;left:0;right:0;bottom:0;top:var(--abh,52px);z-index:50;display:none;background:#f3f6f4}
+  #appFrames{position:fixed;left:0;right:0;bottom:0;top:0;z-index:50;display:none;background:#f3f6f4}
   #appFrames.show{display:block}
   #appFrames iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:#f3f6f4}
   #appFrames iframe.on{display:block}
-  #tabsPanel{position:fixed;z-index:70;top:calc(var(--abh,52px) + 6px);right:8px;width:min(360px,calc(100vw - 16px));display:none;
+  #tabsPanel{position:fixed;z-index:70;bottom:calc(66px + env(safe-area-inset-bottom,0px));right:8px;max-height:calc(100vh - 90px);overflow-y:auto;width:min(360px,calc(100vw - 16px));display:none;
     background:#123a28;border:1px solid rgba(255,255,255,.2);border-radius:16px;box-shadow:0 18px 40px rgba(0,0,0,.45);padding:8px;color:#fff}
   #tabsPanel.show{display:block}
   #tabsShade{position:fixed;inset:0;z-index:65;display:none;background:rgba(0,0,0,.25)}
@@ -220,7 +223,7 @@
 </style>
 </head>
 <body class="font-sans">
-<!-- ===== Üst çubuk (uygulama açıkken görünür): Geri · uygulama adı · Sekmeler ===== -->
+<!-- ===== Gezinme düğmeleri: Geri (sol alt) · Sekmeler (sağ alt) ===== -->
 <div id="appBar" role="toolbar" aria-label="Uygulama gezinme çubuğu">
   <button type="button" class="ab-btn" id="abBack" aria-label="Geri: ana ekrana dön (uygulama kapanmaz)"><i data-lucide="arrow-left"></i><span>Geri</span></button>
   <div id="abTitle"></div>
@@ -243,7 +246,7 @@
       <div class="mx-auto mt-4 h-px w-24 bg-gradient-to-r from-transparent via-forest-300/60 to-transparent"></div>
 
       <div class="mt-6 text-left">
-        <span class="block text-xs text-forest-100/75 mb-3">Uygulama seçin — uygulama bu sayfanın içinde açılır; üstteki Geri ve Sekmeler ile uygulamalar arasında geçebilirsiniz</span>
+        <span class="block text-xs text-forest-100/75 mb-3">Uygulama seçin — uygulama bu sayfanın içinde açılır; alttaki Geri ve Sekmeler düğmeleriyle uygulamalar arasında geçebilirsiniz</span>
         <!-- 8-10 uygulamaya kadar rahat sığması için 2 sütunlu buton ızgarası -->
         <div id="appButtons" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
       </div>
