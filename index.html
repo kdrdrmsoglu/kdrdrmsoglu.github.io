@@ -18,6 +18,12 @@
                    Listenin altındaki "Ana ekran (uygulama listesi)" düğmesi ana
                    ekrana döner; açık uygulama KAPANMAZ, arkada kaldığı yerde bekler.
                    (Telefonun geri tuşu da ana ekrana döndürür.)
+  • GÖMÜLÜ MOD: Bir uygulama portala "hello" mesajı gönderirse (İSTİF BÖLÜCÜ gönderir)
+    portalın ince şeridi gizlenir; Sekmeler düğmesi uygulamanın KENDİ yeşil üst
+    çubuğunda, Çıkış'ın yanında görünür. Bu mesajı göndermeyen uygulamalarda portal
+    kendi ince şeridini gösterir; yeni uygulama eklerken bir şey yapmanız gerekmez.
+    (Uygulamaya eklenecek kısa kod: İSTİF BÖLÜCÜ sayfasının en altındaki
+    "Portal bağlantısı" bölümü.)
   • Ana ekranda, açık olan bir uygulamanın düğmesinde "AÇIK" yazar. O düğmeye
     tekrar basınca uygulama yeniden yüklenmez; kaldığınız yerden devam edersiniz.
   • Böylece birden fazla uygulamayı aynı anda kullanabilirsiniz.
@@ -214,6 +220,11 @@
   #tabsPanel{position:fixed;z-index:70;top:calc(var(--abh) + 6px + env(safe-area-inset-top,0px));right:8px;max-height:calc(100vh - 90px);overflow-y:auto;width:min(360px,calc(100vw - 16px));display:none;
     background:#123a28;border:1px solid rgba(255,255,255,.2);border-radius:16px;box-shadow:0 18px 40px rgba(0,0,0,.45);padding:8px;color:#fff}
   #tabsPanel.show{display:block}
+  /* Gömülü mod: uygulama kendi üst çubuğuna Sekmeler düğmesini koyduysa portal şeridi gizlenir,
+     uygulama ekranın en üstünden başlar (ayrı bir şerit görünmez). */
+  body.emb #appBar{display:none!important}
+  body.emb #appFrames{top:0}
+  body.emb #tabsPanel{top:calc(56px + env(safe-area-inset-top,0px))}
   #tabsShade{position:fixed;inset:0;z-index:65;display:none;background:rgba(0,0,0,.25)}
   #tabsShade.show{display:block}
   .tp-h{font-size:12px;font-weight:800;letter-spacing:.6px;color:#cfe8da;padding:6px 8px 8px}
@@ -392,6 +403,9 @@ const APPS = [
 
   function refreshChrome() {
     const inApp = current !== null;
+    const curO = open.find(o => o.app.id === current);
+    document.body.classList.toggle('emb', !!(curO && curO.emb));
+    open.forEach(o => { if (o.emb) tell(o, { portal: 'tabs-info', count: open.length }); });
     bar.classList.toggle('show', inApp || open.length > 0);
     frames.classList.toggle('show', inApp);
     document.body.classList.toggle('in-app', inApp);
@@ -492,6 +506,32 @@ const APPS = [
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeTabs(); });
   // Telefonun geri tuşu: uygulama açıkken ana ekrana döner (uygulama kapanmaz)
   window.addEventListener('popstate', () => { if (current !== null) goHome(); });
+
+  /* ---- Uygulamanın kendi üst çubuğundaki Sekmeler düğmesi (gömülü mod) ----
+     Uygulama açılınca portala {portal:'hello'} mesajı gönderir. Portal cevap verir;
+     uygulama da kendi yeşil çubuğuna "Sekmeler" düğmesini koyar. Bu düğmeye basılınca
+     uygulama {portal:'open-tabs'} gönderir, portal sekme listesini açar.
+     Bu mesajı göndermeyen uygulamalarda portal kendi ince şeridini gösterir (değişiklik gerekmez). */
+  function frameOf(src) {
+    let w = src;
+    for (let i = 0; w && i < 8; i++) {
+      const o = open.find(x => x.frame.contentWindow === w);
+      if (o) return o;
+      try { w = w.parent; } catch (e) { return null; }
+      if (w === window) return null;
+    }
+    return null;
+  }
+  function tell(o, msg) { try { o.src && o.src.postMessage(msg, '*'); } catch (e) { /* yoksay */ } }
+  window.addEventListener('message', e => {
+    const d = e.data;
+    if (!d || typeof d !== 'object' || typeof d.portal !== 'string') return;
+    if (!/^https:\/\/([a-z0-9-]+\.)*(googleusercontent\.com|google\.com)$/.test(e.origin)) return;
+    const o = frameOf(e.source);
+    if (!o) return;
+    if (d.portal === 'hello') { o.emb = true; o.src = e.source; refreshChrome(); }
+    else if (d.portal === 'open-tabs') { if (o.app.id !== current) show(o.app.id, false); openTabs(); }
+  });
 
   refreshChrome();
 
