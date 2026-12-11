@@ -11,22 +11,11 @@
   -------------------
   • Ana ekranda uygulama düğmeleri vardır. Bir düğmeye basınca uygulama
     PORTALIN İÇİNDE açılır; portal kapanmaz.
-  • Uygulama açıkken en üstte ince bir şerit vardır: solda açık uygulamanın adı,
-    sağ üstte SEKMELER düğmesi. Uygulama bu şeridin altından başlar.
+  • Üstteki çubukta iki düğme vardır:
+      ◀ GERİ     : Ana ekrana (uygulama listesine) döner. Açık uygulama
+                   KAPANMAZ, arkada kaldığı yerde bekler.
       SEKMELER   : O an açık olan bütün uygulamaları listeler. Birine dokunursanız
                    o uygulamaya geçersiniz; yanındaki "Kapat" ile kapatırsınız.
-                   Listenin altındaki "Ana ekran (uygulama listesi)" düğmesi ana
-                   ekrana döner; açık uygulama KAPANMAZ, arkada kaldığı yerde bekler.
-                   (Telefonun geri tuşu da ana ekrana döndürür.)
-  • GÖMÜLÜ MOD: Şu an 5 uygulamanın hepsi portala "hello" mesajı gönderir. Bu yüzden
-    portalın ince şeridi gizlenir; Sekmeler düğmesi uygulamanın KENDİ üst çubuğunda,
-    Çıkış düğmesinin yanında görünür (Çıkış yoksa başlığın sağında, giriş ekranında
-    sağ üst köşede). Bu mesajı göndermeyen yeni bir uygulamada portal kendi ince
-    şeridini gösterir; yani yeni uygulama yine sorunsuz çalışır.
-    Yeni uygulamayı da gömülü yapmak isterseniz: STOK TAKİP, SUÇ TUTANAĞI, KADRO
-    PUSULASI veya EBAT DÖNÜŞTÜRÜCÜ sayfasının en altındaki
-    "PORTAL BAĞLANTISI ... PORTAL BAĞLANTISI SONU" bölümünü kopyalayıp yeni
-    uygulamanın sayfasında </body> satırının hemen üstüne yapıştırın.
   • Ana ekranda, açık olan bir uygulamanın düğmesinde "AÇIK" yazar. O düğmeye
     tekrar basınca uygulama yeniden yüklenmez; kaldığınız yerden devam edersiniz.
   • Böylece birden fazla uygulamayı aynı anda kullanabilirsiniz.
@@ -95,7 +84,7 @@
 
   Son olarak GitHub'da "Commit changes" (Değişiklikleri kaydet) düğmesine basın.
   1-2 dakika içinde portalda yeni düğme görünür. Başka hiçbir yeri değiştirmeniz
-  GEREKMEZ: Sekmeler ve "AÇIK" işareti yeni uygulama için de kendiliğinden
+  GEREKMEZ: Geri, Sekmeler ve "AÇIK" işareti yeni uygulama için de kendiliğinden
   çalışır.
 
   SORUN ÇÖZME
@@ -192,42 +181,24 @@
   body:not([data-role="admin"]) .admin-only { display:none !important; }
 </style>
 <style>
-  /* ---------- Portal içinde açılan uygulamalar: alt düğmeler, sekmeler, çerçeveler ---------- */
-  /* Uygulama açıkken en üstte ince bir şerit: solda açık uygulamanın adı, sağ üstte Sekmeler.
-     Uygulama bu şeridin altından başlar; böylece hiçbir düğme uygulamanın üstüne binmez.
-     Ana ekrana dönmek için: Sekmeler ▸ "Ana ekran (uygulama listesi)". */
-  #appBar{position:fixed;left:0;right:0;top:0;z-index:60;display:none;align-items:center;gap:10px;
-    height:calc(var(--abh) + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) calc(8px + env(safe-area-inset-right,0px)) 0 calc(12px + env(safe-area-inset-left,0px));
-    background:#0f2a1f;border-bottom:1px solid rgba(255,255,255,.18);color:#fff}
+  /* ---------- Portal içinde açılan uygulamalar: üst çubuk, sekmeler, çerçeveler ---------- */
+  #appBar{position:fixed;left:0;right:0;top:0;z-index:60;display:none;align-items:center;gap:8px;
+    padding:calc(6px + env(safe-area-inset-top,0px)) 10px 6px;background:#0f2a1f;border-bottom:1px solid rgba(255,255,255,.14);
+    box-shadow:0 4px 14px rgba(0,0,0,.35);color:#fff}
   #appBar.show{display:flex}
-  .ab-btn{position:static;display:inline-flex;align-items:center;gap:6px;
-    min-height:36px;padding:0 12px;border-radius:999px;font-weight:700;font-size:14px;white-space:nowrap;cursor:pointer;color:#fff;
-    background:rgba(15,42,31,.92);border:1px solid rgba(255,255,255,.35);box-shadow:0 6px 18px rgba(0,0,0,.35);
-    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-  .ab-btn:hover{background:rgba(27,67,50,.96)}
-  #abBack{display:none!important} /* Geri düğmesi kaldırıldı; ana ekran Sekmeler içinden */
-  #abTabs{margin-left:auto}
+  .ab-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 13px;border-radius:12px;font-weight:700;font-size:14px;
+    background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#fff;cursor:pointer;white-space:nowrap}
+  .ab-btn:hover{background:rgba(255,255,255,.18)}
   .ab-btn .lucide{width:18px;height:18px}
-  #abTitle{display:block;flex:1;text-align:left;min-width:0;font-weight:800;font-size:15px;letter-spacing:.3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #abTitle{flex:1;min-width:0;text-align:center;font-weight:800;font-size:15px;letter-spacing:.3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .ab-count{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#fff;color:#0f2a1f;font-size:12px;font-weight:800}
-  /* iPhone'da sayfanın kenarda "lastik gibi" esneyip beyaz boşluk göstermesini engeller */
-  html,body{overscroll-behavior:none}
-  body.in-app{overflow:hidden}
-  #appFrames{position:fixed;left:0;right:0;bottom:0;top:0;z-index:50;display:none;overscroll-behavior:none;background:#f3f6f4}
+  #appFrames{position:fixed;left:0;right:0;bottom:0;top:var(--abh,52px);z-index:50;display:none;background:#f3f6f4}
   #appFrames.show{display:block}
   #appFrames iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:#f3f6f4}
   #appFrames iframe.on{display:block}
-  :root{--abh:46px}
-  .ab-btn{box-shadow:none;background:rgba(255,255,255,.12)}
-  #appFrames{top:calc(var(--abh) + env(safe-area-inset-top,0px))}
-  #tabsPanel{position:fixed;z-index:70;top:calc(var(--abh) + 6px + env(safe-area-inset-top,0px));right:8px;max-height:calc(100vh - 90px);overflow-y:auto;width:min(360px,calc(100vw - 16px));display:none;
+  #tabsPanel{position:fixed;z-index:70;top:calc(var(--abh,52px) + 6px);right:8px;width:min(360px,calc(100vw - 16px));display:none;
     background:#123a28;border:1px solid rgba(255,255,255,.2);border-radius:16px;box-shadow:0 18px 40px rgba(0,0,0,.45);padding:8px;color:#fff}
   #tabsPanel.show{display:block}
-  /* Gömülü mod: uygulama kendi üst çubuğuna Sekmeler düğmesini koyduysa portal şeridi gizlenir,
-     uygulama ekranın en üstünden başlar (ayrı bir şerit görünmez). */
-  body.emb #appBar{display:none!important}
-  body.emb #appFrames{top:0}
-  body.emb #tabsPanel{top:calc(56px + env(safe-area-inset-top,0px))}
   #tabsShade{position:fixed;inset:0;z-index:65;display:none;background:rgba(0,0,0,.25)}
   #tabsShade.show{display:block}
   .tp-h{font-size:12px;font-weight:800;letter-spacing:.6px;color:#cfe8da;padding:6px 8px 8px}
@@ -249,7 +220,7 @@
 </style>
 </head>
 <body class="font-sans">
-<!-- ===== Üst şerit: uygulama adı · Sekmeler (sağ üst). Geri düğmesi gizli; ana ekran Sekmeler içinden ===== -->
+<!-- ===== Üst çubuk (uygulama açıkken görünür): Geri · uygulama adı · Sekmeler ===== -->
 <div id="appBar" role="toolbar" aria-label="Uygulama gezinme çubuğu">
   <button type="button" class="ab-btn" id="abBack" aria-label="Geri: ana ekrana dön (uygulama kapanmaz)"><i data-lucide="arrow-left"></i><span>Geri</span></button>
   <div id="abTitle"></div>
@@ -272,7 +243,7 @@
       <div class="mx-auto mt-4 h-px w-24 bg-gradient-to-r from-transparent via-forest-300/60 to-transparent"></div>
 
       <div class="mt-6 text-left">
-        <span class="block text-xs text-forest-100/75 mb-3">Uygulama seçin — uygulama bu sayfanın içinde açılır; sağ üstteki Sekmeler düğmesiyle uygulamalar arasında geçebilirsiniz</span>
+        <span class="block text-xs text-forest-100/75 mb-3">Uygulama seçin — uygulama bu sayfanın içinde açılır; üstteki Geri ve Sekmeler ile uygulamalar arasında geçebilirsiniz</span>
         <!-- 8-10 uygulamaya kadar rahat sığması için 2 sütunlu buton ızgarası -->
         <div id="appButtons" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
       </div>
@@ -406,9 +377,6 @@ const APPS = [
 
   function refreshChrome() {
     const inApp = current !== null;
-    const curO = open.find(o => o.app.id === current);
-    document.body.classList.toggle('emb', !!(curO && curO.emb));
-    open.forEach(o => { if (o.emb) tell(o, { portal: 'tabs-info', count: open.length }); });
     bar.classList.toggle('show', inApp || open.length > 0);
     frames.classList.toggle('show', inApp);
     document.body.classList.toggle('in-app', inApp);
@@ -509,32 +477,6 @@ const APPS = [
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeTabs(); });
   // Telefonun geri tuşu: uygulama açıkken ana ekrana döner (uygulama kapanmaz)
   window.addEventListener('popstate', () => { if (current !== null) goHome(); });
-
-  /* ---- Uygulamanın kendi üst çubuğundaki Sekmeler düğmesi (gömülü mod) ----
-     Uygulama açılınca portala {portal:'hello'} mesajı gönderir. Portal cevap verir;
-     uygulama da kendi yeşil çubuğuna "Sekmeler" düğmesini koyar. Bu düğmeye basılınca
-     uygulama {portal:'open-tabs'} gönderir, portal sekme listesini açar.
-     Bu mesajı göndermeyen uygulamalarda portal kendi ince şeridini gösterir (değişiklik gerekmez). */
-  function frameOf(src) {
-    let w = src;
-    for (let i = 0; w && i < 8; i++) {
-      const o = open.find(x => x.frame.contentWindow === w);
-      if (o) return o;
-      try { w = w.parent; } catch (e) { return null; }
-      if (w === window) return null;
-    }
-    return null;
-  }
-  function tell(o, msg) { try { o.src && o.src.postMessage(msg, '*'); } catch (e) { /* yoksay */ } }
-  window.addEventListener('message', e => {
-    const d = e.data;
-    if (!d || typeof d !== 'object' || typeof d.portal !== 'string') return;
-    if (!/^https:\/\/([a-z0-9-]+\.)*(googleusercontent\.com|google\.com)$/.test(e.origin)) return;
-    const o = frameOf(e.source);
-    if (!o) return;
-    if (d.portal === 'hello') { o.emb = true; o.src = e.source; refreshChrome(); }
-    else if (d.portal === 'open-tabs') { if (o.app.id !== current) show(o.app.id, false); openTabs(); }
-  });
 
   refreshChrome();
 
