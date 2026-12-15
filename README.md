@@ -9,6 +9,7 @@ Adres: https://kdrdrmsoglu.github.io
 - **SUÇ TUTANAĞI**: Orman suç zaptı ve adli süreç
 - **KADRO PUSULASI**: Norm kadro ile mevcut personeli karşılaştırma
 - **İSTİF BÖLME** (İstif Bölme): İstif Excel'indeki ebatları araçlara bölme, araç bazında rapor
+- **ODUN KUSURLARI VE STANDARDİZASYON**: Tomruk sınıfı, kusur ölçümü, kübaj ve ürün standartları (bu depodaki `odun-kusurlari` klasörü; Apps Script kullanmaz, internet yokken de çalışır)
 
 Bir uygulama seçilince Kullanıcı, Misafir ve Yönetici girişi seçenekleri çıkar. Seçilen giriş, uygulamada doğrudan açılır (`?giris=user|guest|admin`).
 
