@@ -69,7 +69,7 @@ const AYARLAR = {
   KAPI_DOSYASI: 'kapi-3.png',
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: '18 Aralık 2026 · 8',
+  SURUM: '18 Aralık 2026 · 9',
 
   // Harita ilk açıldığında hangi zemin gelsin? 'uydu', 'sokak' ya da 'sade'
   ILK_ZEMIN: 'uydu',
@@ -1117,7 +1117,7 @@ function istifleriGizle(ac) {
   const b = $('fab-gizle'), y = gizli ? 'İstifleri göster' : 'İstifleri gizle';
   b.classList.toggle('on', gizli); b.setAttribute('aria-pressed', gizli); b.setAttribute('aria-label', y); b.title = y; b.querySelector('.gz-yazi').textContent = y;
   if (gizli && !$('kart').classList.contains('hidden')) { $('kart').classList.add('hidden'); secili = null; }
-  if (typeof ac !== 'boolean') { haritaVerisiniUygula(); toast(gizli ? 'İstifler gizlendi. Aradığınız istif yine görünür.' : 'İstifler gösteriliyor.'); }
+  if (typeof ac !== 'boolean') { haritaVerisiniUygula(); }
 }
 
 /* ---- Üç çizgi menüsü: genel toplam ve bütün bölümler tek listede ---- */
