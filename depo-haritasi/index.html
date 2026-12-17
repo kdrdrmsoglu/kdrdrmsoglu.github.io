@@ -71,7 +71,8 @@ const AYARLAR = {
   },
 
   // Dış haritadan (Özkan Kanbur'un uygulaması) gelen istiflerin köşesindeki etiket.
-  DIS_HARITA_ETIKETI: 'Dış',
+  // Boş bırakılırsa işaretlerde etiket görünmez; istif kartında "Dış harita" yazısı yine çıkar.
+  DIS_HARITA_ETIKETI: '',
 
   // Birbirine değen işaretler sayı balonunda toplanır. Bu yakınlaştırmadan sonra hiç toplanmaz
   // (daha küçük sayı = daha erken tek tek görünür).
@@ -679,6 +680,13 @@ const fmt0 = n => (Number(n) || 0).toLocaleString('tr-TR');
 const metin = v => (v === null || v === undefined) ? '' : String(v);
 const esc = s => metin(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const normNo = v => metin(v).trim().toLocaleUpperCase('tr-TR');
+// Numaranın başındaki ve sonundaki noktaları yok sayar: ".970." ile "970" eşleşir
+const noSade = v => normNo(v).replace(/^[.\s]+|[.\s]+$/g, '');
+function istifBul(no) {
+  const a = veri.istifler.filter(x => noSade(x.numara) === noSade(no));
+  if (a.length > 1) toast('Bu numarada ' + a.length + ' istif var: ' + a.map(x => x.numara).join(' ve ') + '. Doğru istifi kontrol edin.', true);
+  return a.find(x => normNo(x.numara) === normNo(no)) || a[0];
+}
 const hata = e => (e && e.message) ? e.message : String(e || 'Bilinmeyen hata');
 
 function toast(t, err) { const x = $('toast'); x.textContent = t; x.className = err ? 'err' : ''; x.style.display = 'block'; clearTimeout(toast._h); toast._h = setTimeout(() => x.style.display = 'none', err ? 6500 : 3600); }
@@ -847,7 +855,7 @@ async function girisSonrasi(yeniGiris) {
   if (oturum.rol !== 'kullanici') kopruSil('Harita'); else if (yeniGiris || !kopruOku('Harita')) kopruUret();
   kuyruguGonder();
   const ac = yerelOku('acilacakIstif', null);
-  if (ac) { yerelYaz('acilacakIstif', null); const s = veri.istifler.find(x => normNo(x.numara) === normNo(ac)); if (s) istifeOdaklan(s.id, true); else toast(ac + ' numaralı istif haritada bulunamadı.', true); }
+  if (ac) { yerelYaz('acilacakIstif', null); const s = istifBul(ac); if (s) istifeOdaklan(s.id, true); else toast(ac + ' numaralı istif haritada bulunamadı.', true); }
   clearInterval(yenilemeZamani);
   yenilemeZamani = setInterval(() => { if (document.visibilityState === 'visible' && !nav.aktif) veriYenile(false); }, Math.max(15, AYARLAR.YENILEME_ARALIGI_SANIYE) * 1000);
 }
@@ -888,7 +896,7 @@ window.addEventListener('message', async ev => {
   const m = ev.data || {};
   if (m.tip === 'depo-goster') {
     if (!oturum && m.anahtar) { await gecisDene(m.anahtar); }
-    const s = veri.istifler.find(x => normNo(x.numara) === normNo(m.istif));
+    const s = istifBul(m.istif);
     if (s) istifeOdaklan(s.id, true); else if (m.istif) toast(m.istif + ' numaralı istif haritada bulunamadı.', true);
   }
 });
@@ -1048,7 +1056,7 @@ function haritaKur() {
     iconCreateFunction: c => {
       const n = c.getChildCount(); const m = c.getAllChildMarkers().reduce((a, x) => a + (x._istif ? depodakiHacim(x._istif) : 0), 0);
       const boy = n < 10 ? 44 : n < 50 ? 52 : 60;
-      return L.divIcon({ html: '<div class="kume" style="width:' + boy + 'px;height:' + boy + 'px">' + n + '<small>' + Math.round(m).toLocaleString('tr-TR') + ' m³</small></div>', className: '', iconSize: [boy, boy] });
+      return L.divIcon({ html: '<div class="kume" style="width:' + boy + 'px;height:' + boy + 'px">' + n + (m > 0 ? '<small>' + Math.max(1, Math.round(m)).toLocaleString('tr-TR') + ' m³</small>' : '') + '</div>', className: '', iconSize: [boy, boy] });
     }
   });
   harita.addLayer(kume);
@@ -1079,7 +1087,7 @@ function pinHtml(s, secildi, ek) {
   const g = AYARLAR.DURUM_GORUNUMU[s.durum] || AYARLAR.DURUM_GORUNUMU.aktif;
   return '<div class="pin ' + esc(g.sekil) + (secildi ? ' sec' : '') + (s.disYok ? ' yok' : '') + '" style="--r:' + esc(g.renk) + '">' + (ek || '') +
     '<div class="pin-g"><span class="pin-h">' + esc(g.harf) + '</span><b>' + esc(s.numara) + '</b></div><i class="pin-u"></i>' +
-    (disMi(s) ? '<span class="dis">' + esc(AYARLAR.DIS_HARITA_ETIKETI) + '</span>' : '') + '</div>';
+    (AYARLAR.DIS_HARITA_ETIKETI && disMi(s) ? '<span class="dis">' + esc(AYARLAR.DIS_HARITA_ETIKETI) + '</span>' : '') + '</div>';
 }
 function isaretIkonu(s) { return L.divIcon({ html: pinHtml(s, s.id === secili, s.id === secili ? '<span class="mk-hedef"></span>' : ''), className: 'pin-kap', iconSize: [0, 0], iconAnchor: [0, 0] }); }
 
@@ -1170,7 +1178,7 @@ function araYaz() {
     const b = document.createElement('button'); b.type = 'button';
     b.innerHTML = '<span style="width:28px;height:28px;flex:none">' + sekilSvg(s.durum) + '</span><span><span class="nm"></span><span class="ay"></span></span>';
     b.querySelector('.nm').textContent = 'İstif ' + s.numara + (konumluMu(s) ? '' : ' (haritaya yerleştirilmemiş)');
-    b.querySelector('.ay').textContent = [AYARLAR.DURUM_GORUNUMU[s.durum] && AYARLAR.DURUM_GORUNUMU[s.durum].ad, s.agacTuru, s.urunCinsi, fmt3(depodakiHacim(s)) + ' m³', s._parsel].filter(Boolean).join(' · ');
+    b.querySelector('.ay').textContent = [AYARLAR.DURUM_GORUNUMU[s.durum] && AYARLAR.DURUM_GORUNUMU[s.durum].ad, s.agacTuru, s.urunCinsi, s.hacim !== null && s.hacim !== '' && s.hacim !== undefined ? fmt3(depodakiHacim(s)) + ' m³' : 'hacim girilmemiş', s._parsel].filter(Boolean).join(' · ');
     b.onclick = () => { kutu.classList.add('hidden'); $('ara').blur(); istifeOdaklan(s.id, true); };
     kutu.appendChild(b);
   });
