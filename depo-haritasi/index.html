@@ -41,8 +41,8 @@ const AYARLAR = {
   // Bu klasördeki görsel dosyalarının adları.
   // Planı değiştirmek için yeni görseli aynı klasöre yükleyip adını buraya yazın.
   LOGO_DOSYASI: 'logo.webp',
-  // plan-5.png: beyaz zemini olmayan, yalnızca çizgilerden oluşan plan (uydu görüntüsünün üzerine biner).
-  PLAN_DOSYASI: 'plan-5.png',
+  // plan-6.png: beyaz zemini olmayan, yalnızca çizgilerden oluşan plan (uydu görüntüsünün üzerine biner).
+  PLAN_DOSYASI: 'plan-6.png',
 
   // Plan görselinin haritadaki köşeleri (enlem, boylam).
   // Plan biraz kaymışsa yönetici panelindeki "Plan hizalama" bölümünden de düzeltebilirsiniz;
@@ -61,7 +61,7 @@ const AYARLAR = {
   ],
 
   // Giriş kapısının resmi. Kapının yeri yönetici panelinden değiştirilirse resim de onunla taşınır.
-  KAPI_DOSYASI: 'kapi-2.png',
+  KAPI_DOSYASI: 'kapi-3.png',
 
   // Harita ilk açıldığında hangi zemin gelsin? 'uydu', 'sokak' ya da 'sade'
   ILK_ZEMIN: 'uydu',
@@ -2151,7 +2151,7 @@ function kapiCiz() {
   kapiKatmani.clearLayers();
   if (!veri.girisKapisi) return;
   const [e, b] = veri.girisKapisi;   // resimde kapı, dik ok ve "GİRİŞ KAPISI" yazısı birlikte durur; köşeler kapının yerine göre (derece)
-  L.imageOverlay(AYARLAR.KAPI_DOSYASI, [[e - 0.0004276, b - 0.0003773], [e + 0.0001336, b + 0.0004133]], { pane: 'plan', zIndex: 3, interactive: false }).addTo(kapiKatmani);
+  L.imageOverlay(AYARLAR.KAPI_DOSYASI, [[e - 0.0004944, b - 0.0003773], [e + 0.0001336, b + 0.0004492]], { pane: 'plan', zIndex: 3, interactive: false }).addTo(kapiKatmani);
 }
 
 /* ======================= YÖNETİCİ: HARİTA ÇİZİMİ ======================= */
