@@ -41,8 +41,8 @@ const AYARLAR = {
   // Bu klasördeki görsel dosyalarının adları.
   // Planı değiştirmek için yeni görseli aynı klasöre yükleyip adını buraya yazın.
   LOGO_DOSYASI: 'logo.webp',
-  // plan.png: beyaz zemini olmayan, yalnızca çizgilerden oluşan plan (uydu görüntüsünün üzerine biner).
-  PLAN_DOSYASI: 'plan.png',
+  // plan-2.png: beyaz zemini olmayan, yalnızca çizgilerden oluşan plan (uydu görüntüsünün üzerine biner).
+  PLAN_DOSYASI: 'plan-2.png',
 
   // Plan görselinin haritadaki köşeleri (enlem, boylam).
   // Plan biraz kaymışsa yönetici panelindeki "Plan hizalama" bölümünden de düzeltebilirsiniz;
@@ -525,7 +525,7 @@ tfoot td{position:sticky;bottom:0;background:#e9f3ec;font-weight:800}
       <input id="ara" type="search" inputmode="search" placeholder="İstif numarası ara… (örnek: 972)" autocomplete="off" oninput="araYaz()" onkeydown="if(event.key==='Enter')araIlk()">
       <button type="button" class="ara-yalniz hidden" id="ara-yalniz" onclick="araYalniz()" aria-label="Haritada sadece yazdığım istifi göster"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Sadece bu</button>
     </div>
-    <div class="yalniz-bant" id="yalniz-bant" role="status"><span id="yalniz-yazi"></span><button type="button" onclick="yalnizKapat()">Tümünü göster</button></div>
+    <div class="yalniz-bant" id="yalniz-bant" role="status"><span id="yalniz-yazi"></span><button type="button" onclick="seridiKapat()">Tümünü göster</button></div>
     <div class="ara-sonuc hidden" id="ara-sonuc"></div>
     <button class="fab ust yok-misafir" id="fab-filtre" onclick="filtreAc()" aria-label="Filtreler"><span class="rozet hidden" id="filtre-rozet"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button>
     <div class="cevrimdisi hidden" id="cevrimdisi">İnternet yok · son kaydedilen veriler gösteriliyor</div>
@@ -1058,8 +1058,11 @@ function yalnizKapat() {
   if (!yalniz) return;
   yalniz = null; $('ara').value = ''; $('ara-yalniz').classList.add('hidden'); bantCiz(); haritaVerisiniUygula();
 }
+// Filtre açıkken de şerit görünür; böylece harita boş kalınca nedeni hemen anlaşılır
+function seridiKapat() { if (yalniz) { yalnizKapat(); return; } filtre = { parsel: [], agac: [], urun: [], yil: [], durum: [], kaynak: [], arama: '' }; haritaVerisiniUygula(); }
 function bantCiz() {
-  $('yalniz-bant').classList.toggle('ac', !!yalniz);
+  const fs = filtreSayisi(); $('yalniz-bant').classList.toggle('ac', !!yalniz || fs > 0);
+  if (!yalniz && fs) { const n = gorunenler().length; $('yalniz-yazi').textContent = 'Filtre açık: ' + (n ? n + ' istif görünüyor' : 'uyan istif yok'); }
   if (yalniz) $('yalniz-yazi').textContent = 'Sadece ' + veri.istifler.filter(s => yalniz.indexOf(s.id) >= 0).map(s => s.numara).join(' ve ') + ' gösteriliyor';
 }
 
@@ -1213,7 +1216,7 @@ function haritaVerisiniUygula() {
   const yer = veri.istifler.filter(x => !konumluMu(x));
   $('btn-yerlesmemis').classList.toggle('hidden', !yer.length || !yetki('duzenle'));
   $('yerlesmemis-sayi').textContent = yer.length;
-  const fs = filtreSayisi(); $('filtre-rozet').classList.toggle('hidden', !fs); $('filtre-rozet').textContent = fs;
+  const fs = filtreSayisi(); $('filtre-rozet').classList.toggle('hidden', !fs); $('filtre-rozet').textContent = fs; bantCiz();
   $('fab-filtre').classList.toggle('on', !!fs);
   if (secili && !$('kart').classList.contains('hidden')) { const x = veri.istifler.find(i => i.id === secili); if (x) kartCiz(x); else kartKapat(); }
 }
