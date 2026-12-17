@@ -1090,11 +1090,9 @@ function yalnizKapat() {
   yalniz = null; $('ara').value = ''; $('ara-yalniz').classList.add('hidden'); $('screen-map').classList.remove('yaziyor'); bantCiz(); haritaVerisiniUygula();
 }
 // Filtre açıkken de şerit görünür; böylece harita boş kalınca nedeni hemen anlaşılır
-function seridiKapat() { if (yalniz) { yalnizKapat(); return; } if (gizli) { istifleriGizle(); return; } filtre = { parsel: [], agac: [], urun: [], yil: [], durum: [], kaynak: [], arama: '' }; haritaVerisiniUygula(); }
+function seridiKapat() { if (yalniz) { yalnizKapat(); return; } filtre = { parsel: [], agac: [], urun: [], yil: [], durum: [], kaynak: [], arama: '' }; haritaVerisiniUygula(); }
 function bantCiz() {
-  const fs = filtreSayisi(), gz = gizli && !yalniz; $('yalniz-bant').classList.toggle('ac', !!yalniz || fs > 0 || gz);
-  $('yalniz-bant').querySelector('button').textContent = gz ? 'İstifleri göster' : 'Tümünü göster';
-  if (gz) { $('yalniz-yazi').textContent = 'İstifler gizli, silinmedi'; return; }
+  const fs = filtreSayisi(); $('yalniz-bant').classList.toggle('ac', !!yalniz || fs > 0);
   if (!yalniz && fs) { const n = gorunenler().length; $('yalniz-yazi').textContent = 'Filtre açık: ' + (n ? n + ' istif görünüyor' : 'uyan istif yok'); }
   if (yalniz) $('yalniz-yazi').textContent = 'Sadece ' + veri.istifler.filter(s => yalniz.indexOf(s.id) >= 0).map(s => s.numara).join(' ve ') + ' gösteriliyor';
 }
