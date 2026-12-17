@@ -246,3 +246,17 @@ details.ac .fotolar,details.ac .tbl{margin-left:-14px;margin-right:-14px;padding
 details.ac h3{font-size:15px;color:var(--o900);margin:16px 0 4px}
 details.ac>div>h3:first-child{margin-top:0}
 .grup-b{color:var(--o900);font-size:14px}
+
+/* Ana sayfa ve kusurlar: simgeli yeşil başlıklar */
+.yesil{width:100%;display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 14px;margin-bottom:8px;border:1.5px solid var(--o900);border-radius:14px;background:var(--o900);color:#fff;text-align:left;font-weight:700;font-size:16px;line-height:1.3}
+.yesil .orta{flex:1;min-width:0}.yesil small{display:block;margin-top:2px;font-weight:400;font-size:13px;color:var(--o100)}
+.yesil .kutu-i,details.ac>summary>span.kutu-i{flex:none;width:40px;height:40px;border-radius:11px;background:rgba(255,255,255,.14);color:#fff}
+.yesil .kutu-i .i,details.ac>summary>.kutu-i .i{width:22px;height:22px}
+details.ac>summary>.orta{flex:1;min-width:0}
+.bag{width:100%;display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 4px;border:0;border-bottom:1px solid #DCE6E0;background:#fff;text-align:left;font-size:15.5px;font-weight:600;color:var(--o900)}
+.bag:last-child{border-bottom:0}.bag span{flex:1}.bag .i{color:#5F7268}
+.bolum+.bolum{margin-top:18px;padding-top:16px;border-top:2px solid #CFE0D6}
+details.ac .bolum>h3{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:16px}
+.bolum>h4{font-size:15px;color:var(--o900);margin:12px 0 4px}
+.yapiskan~details.ac{scroll-margin-top:146px}
+#o-terim{scroll-margin-top:70px}
