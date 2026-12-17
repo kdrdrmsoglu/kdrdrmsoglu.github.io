@@ -9,10 +9,10 @@
 
    DEĞİŞTİREBİLECEKLERİNİZ:
    ONBELLEK_SURUMU : Harita resmini (plan-6.png) ya da amblemi değiştirdiğinizde
-                     bu yazıyı değiştirin (örneğin 'depo-haritasi-11'). Böylece
+                     bu yazıyı değiştirin (örneğin 'depo-haritasi-12'). Böylece
                      telefonlardaki eski resim silinir, yenisi indirilir.
    ============================================================================ */
-const ONBELLEK_SURUMU = 'depo-haritasi-10';
+const ONBELLEK_SURUMU = 'depo-haritasi-11';
 
 const HAZIR_DOSYALAR = [
   './',
