@@ -311,11 +311,13 @@
      url: 'https://script.google.com/macros/s/.../exec'
    },
    ============================================================================ */
+// Ana ekranda düğmeler ikişerli dizilir; İSTİF BÖLÜCÜ ile DEPO HARİTASI yan yana durur.
 const APPS = [
   { id: 'stok',  ad: 'STOK TAKİP',     aciklama: 'ETB sevkiyat ve satış deposu stok takibi', ikon: 'package',      url: 'https://script.google.com/macros/s/AKfycbylsvHdpdI7011Ckmr0BLv9Q-IUe0ZgkKeZf36z3DXLmD-YVkb4tsZn9hF5FyRbff3iUw/exec' },
   { id: 'suc',   ad: 'SUÇ TUTANAĞI',   aciklama: 'Orman suç zaptı ve adli süreç',            ikon: 'file-warning', url: 'https://script.google.com/macros/s/AKfycbxBkQtoYqFCobKLwga5uIjzMP9kCPWVyjEZP93-NtDOzQGZktjnhUcQivYAis-0unVZKA/exec' },
-  { id: 'kadro', ad: 'KADRO PUSULASI', aciklama: 'Norm kadro – mevcut personel karşılaştırma', ikon: 'users',        url: 'https://script.google.com/macros/s/AKfycbzRoxs7KKErvys_B3pZupfphys6WcxGGoAvaU6g5aiimmJi6NYxtX9EuHZCb3-QRNelcg/exec' },
   { id: 'istif', ad: 'İSTİF BÖLÜCÜ',     aciklama: 'm³ lü emvalin ebatlarını araçlara bölme (İstif Bölme)', ikon: 'truck', girisYok: true, url: 'https://script.google.com/macros/s/AKfycbzaFGeI6Rzo1btbaT8q2UIM4R_DBzXLDHwkaMpNB4u1JiTDwfRKaM7NWTISlI-o8lkWcw/exec' },
+  { id: 'harita', ad: 'DEPO HARİTASI', aciklama: 'Uydu haritasında istifler, ebatlar, yol tarifi ve bölme', ikon: 'map', girisYok: true, url: 'https://kdrdrmsoglu.github.io/depo-haritasi/' },
+  { id: 'kadro', ad: 'KADRO PUSULASI', aciklama: 'Norm kadro – mevcut personel karşılaştırma', ikon: 'users',        url: 'https://script.google.com/macros/s/AKfycbzRoxs7KKErvys_B3pZupfphys6WcxGGoAvaU6g5aiimmJi6NYxtX9EuHZCb3-QRNelcg/exec' },
   { id: 'ebat',  ad: 'İSTİF EBAT ➡️ DÖNÜŞTÜRÜCÜ', aciklama: 'İstif Ebat Listesi PDF\'lerini şablonlu Excel\'e çevirme', ikon: 'file-spreadsheet', girisYok: true, url: 'https://script.google.com/macros/s/AKfycbzUwfI07XbezAyZqEhXRDx75MTqrFFW6gcaEJ8WrFwU5LjWSWB9SV7E5FZuAy3rFD3w/exec' },
   { id: 'kusur', ad: 'ODUN KUSURLARI VE STANDARDİZASYON', aciklama: 'Tomruk sınıfı, kusur ölçümü, kübaj ve ürün standartları', ikon: 'scan-search', url: 'https://kdrdrmsoglu.github.io/odun-kusurlari/' },
 ];
@@ -328,7 +330,21 @@ const APPS = [
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const icons = () => { try { lucide.createIcons(); } catch (e) { /* yoksay */ } };
 
+  /* ---- DEPO HARİTASI ⇄ İSTİF BÖLÜCÜ şifresiz geçiş köprüsü ----
+     DEPO HARİTASI'na giriş yapan kişi için harita "depoKopruHarita" anahtarını bırakır.
+     İstif Bölücü portalda açılırken bu anahtar adrese eklenir, kişi şifre girmeden girer.
+     İstif Bölücü'ye giriş yapan kişinin anahtarı da "depoKopruBolucu" olarak saklanır;
+     DEPO HARİTASI açılınca onu kullanır. Anahtarlar düz şifre değildir, en çok 12 saat geçerlidir. */
+  function kopruAnahtari(ad) {
+    try {
+      const k = JSON.parse(localStorage.getItem(ad) || 'null');
+      return k && /^DH[0-9a-f]{20,80}$/.test(k.anahtar || '') && Number(k.bitis) > Date.now() ? k : null;
+    } catch (e) { return null; }
+  }
+  function adreseEkle(url, ad, deger) { return url + (url.indexOf('?') < 0 ? '?' : '&') + ad + '=' + encodeURIComponent(deger); }
+
   function buildTargetUrl(app) {
+    if (app.id === 'istif') { const k = kopruAnahtari('depoKopruHarita'); if (k && k.rol === 'kullanici') return adreseEkle(app.url, 'gecis', k.anahtar); }
     if (app.girisYok) return app.url;
     return app.url + (app.url.indexOf('?') < 0 ? '?' : '&') + 'giris=login';
   }
@@ -398,6 +414,7 @@ const APPS = [
 
   function show(id, push) {
     current = id;
+    if (id === 'istif') istifeGirisGonder();
     closeTabs();
     refreshChrome();
     if (push) { try { history.pushState({ app: id }, ''); } catch (e) { /* yoksay */ } }
@@ -480,6 +497,76 @@ const APPS = [
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeTabs(); });
   // Telefonun geri tuşu: uygulama açıkken ana ekrana döner (uygulama kapanmaz)
   window.addEventListener('popstate', () => { if (current !== null) goHome(); });
+
+  /* ---- Uygulamalar arası mesajlar (yalnızca portalın kendi çerçevelerinden kabul edilir) ---- */
+  // İstif Bölücü giriş ekranında beklerken haritaya kullanıcı girişi yapıldıysa, sekmeye dönünce şifresiz girer
+  let istifKapisi = null;      // İstif Bölücü sayfası giriş bekliyorsa { pencere, kaynak }
+  let sonGonderilen = '';
+  function istifeGirisGonder() {
+    const k = kopruAnahtari('depoKopruHarita');
+    if (!istifKapisi || !k || k.rol !== 'kullanici' || k.anahtar === sonGonderilen) return;
+    sonGonderilen = k.anahtar;   // aynı anahtar bir kez gönderilir; kişi oradan çıkış yaptıysa yeniden içeri alınmaz
+    try { istifKapisi.pencere.postMessage({ tip: 'depo-giris', anahtar: k.anahtar }, istifKapisi.kaynak); } catch (e) { /* yoksay */ }
+  }
+  const ISTIF_KAYNAGI = /^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/;
+  const uygulama = id => APPS.find(a => a.id === id);
+  const cerceve = id => { const o = open.find(x => x.app.id === id); return o ? o.frame : null; };
+  function cercevedenMi(ev, id) {
+    const f = cerceve(id); if (!f || !ev.source) return false;
+    const w = f.contentWindow; if (ev.source === w) return true;
+    try { return ev.source.parent === w || ev.source.parent.parent === w; } catch (e) { return false; }
+  }
+  window.addEventListener('message', ev => {
+    const m = ev.data;
+    if (!m || typeof m !== 'object' || typeof m.tip !== 'string') return;
+
+    // DEPO HARİTASI › "Böl": İstif Bölücü o istifin dosyasıyla açılır
+    if (ev.origin === location.origin && cercevedenMi(ev, 'harita')) {
+      const ia = uygulama('istif');
+      if (m.tip === 'depo-bol' && ia && typeof m.url === 'string' && m.url.indexOf(ia.url + '?') === 0) {
+        const f = cerceve('istif');
+        if (f) {
+          if (!confirm('İstif Bölücü zaten açık. Yeni istif açılınca orada kaydedilmemiş iş kaybolabilir.\nDevam edilsin mi?')) return;
+          f.src = m.url;
+          show('istif', current === null);
+        } else {
+          openApp(ia);
+          const yeni = cerceve('istif'); if (yeni) yeni.src = m.url;
+        }
+      }
+      return;
+    }
+
+    // İSTİF BÖLÜCÜ'den gelen mesajlar
+    if (ISTIF_KAYNAGI.test(ev.origin) && cercevedenMi(ev, 'istif')) {
+      if (m.tip === 'depo-merhaba') {
+        try { ev.source.postMessage({ tip: 'depo-portal' }, ev.origin); } catch (e) { /* yoksay */ }
+        istifKapisi = { pencere: ev.source, kaynak: ev.origin };
+      } else if (m.tip === 'depo-kopru' && /^DH[0-9a-f]{20,80}$/.test(String(m.anahtar || '')) && Number(m.bitis) > Date.now()) {
+        try {
+          localStorage.setItem('depoKopruBolucu', JSON.stringify({ anahtar: m.anahtar, ad: String(m.ad || '').slice(0, 60), rol: m.rol === 'misafir' ? 'misafir' : 'kullanici', bitis: Number(m.bitis), kaynak: 'bolucu' }));
+        } catch (e) { /* yoksay */ }
+        const h = kopruAnahtari('depoKopruHarita'); if (h) sonGonderilen = h.anahtar;   // içeride; çıkınca kendiliğinden yeniden girmesin
+      } else if (m.tip === 'depo-kopru-sil') {
+        try { localStorage.removeItem('depoKopruBolucu'); } catch (e) { /* yoksay */ }
+      } else if (m.tip === 'depo-ac') {
+        // İstif Bölücü › "Haritada göster": DEPO HARİTASI açılır, istif seçilir
+        const ha = uygulama('harita'); if (!ha) return;
+        const istif = String(m.istif || '').slice(0, 30);
+        const anahtar = /^DH[0-9a-f]{20,80}$/.test(String(m.anahtar || '')) ? m.anahtar : '';
+        const f = cerceve('harita');
+        if (f) {
+          show('harita', current === null);
+          try { f.contentWindow.postMessage({ tip: 'depo-goster', anahtar: anahtar, istif: istif }, location.origin); } catch (e) { /* yoksay */ }
+        } else {
+          openApp(ha);
+          const yeni = cerceve('harita');
+          let u = ha.url; if (anahtar) u = adreseEkle(u, 'gecis', anahtar); if (istif) u = adreseEkle(u, 'istif', istif);
+          if (yeni) yeni.src = u;
+        }
+      }
+    }
+  });
 
   refreshChrome();
 

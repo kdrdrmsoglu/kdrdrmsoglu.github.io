@@ -1,0 +1,73 @@
+/* ============================================================================
+   DEPO HARİTASI — ÇEVRİMDIŞI ÖNBELLEK (Service Worker)
+   ----------------------------------------------------------------------------
+   Bu dosya, sahada internet zayıfken haritanın yine açılabilmesi içindir.
+   - Sayfanın kendisi (index.html): önce internetten alınır, alınamazsa
+     son kaydedilen kopya gösterilir.
+   - Harita resmi, amblem ve kütüphaneler: önce önbellekten gelir (hızlı açılış).
+   - Sunucuya giden istekler (Google Apps Script) hiçbir zaman önbelleğe alınmaz.
+
+   DEĞİŞTİREBİLECEKLERİNİZ:
+   ONBELLEK_SURUMU : Harita resmini (plan.png) ya da amblemi değiştirdiğinizde
+                     bu yazıyı değiştirin (örneğin 'depo-haritasi-2'). Böylece
+                     telefonlardaki eski resim silinir, yenisi indirilir.
+   ============================================================================ */
+const ONBELLEK_SURUMU = 'depo-haritasi-1';
+
+const HAZIR_DOSYALAR = [
+  './',
+  './index.html',
+  './plan.png',
+  './logo.webp'
+];
+
+// Önbelleğe alınabilecek dış adresler (kütüphaneler ve yazı tipi)
+const IZINLI_DIS_ADRESLER = [
+  'https://unpkg.com/',
+  'https://cdn.jsdelivr.net/',
+  'https://fonts.googleapis.com/',
+  'https://fonts.gstatic.com/'
+];
+
+self.addEventListener('install', ev => {
+  ev.waitUntil(caches.open(ONBELLEK_SURUMU).then(c => c.addAll(HAZIR_DOSYALAR)).catch(() => { }));
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', ev => {
+  ev.waitUntil(
+    caches.keys()
+      .then(adlar => Promise.all(adlar.filter(a => a.startsWith('depo-harita') && a !== ONBELLEK_SURUMU).map(a => caches.delete(a))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', ev => {
+  const istek = ev.request;
+  if (istek.method !== 'GET') return;                       // Sunucuya gönderilen bilgiler asla önbelleğe alınmaz
+  const url = new URL(istek.url);
+  if (url.hostname.endsWith('google.com') || url.hostname.endsWith('googleusercontent.com')) return;
+
+  const ayniSite = url.origin === self.location.origin;
+  const sayfaMi = istek.mode === 'navigate' || (ayniSite && /\/(index\.html)?$/.test(url.pathname));
+
+  if (sayfaMi) {                                             // Önce internet, olmazsa kayıtlı kopya
+    ev.respondWith(
+      fetch(istek).then(c => {
+        if (c && c.ok) { const k = c.clone(); caches.open(ONBELLEK_SURUMU).then(o => o.put('./index.html', k)); }
+        return c;
+      }).catch(() => caches.match('./index.html').then(c => c || caches.match('./')))
+    );
+    return;
+  }
+
+  const disIzinli = IZINLI_DIS_ADRESLER.some(a => istek.url.startsWith(a));
+  if (!ayniSite && !disIzinli) return;                       // Harita karoları ve diğer adresler olduğu gibi geçer
+
+  ev.respondWith(                                            // Önce önbellek, yoksa internet (ve kaydet)
+    caches.match(istek).then(kayitli => kayitli || fetch(istek).then(c => {
+      if (c && (c.ok || c.type === 'opaque')) { const k = c.clone(); caches.open(ONBELLEK_SURUMU).then(o => o.put(istek, k)); }
+      return c;
+    }))
+  );
+});
