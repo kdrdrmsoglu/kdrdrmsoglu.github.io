@@ -121,11 +121,12 @@ const AYARLAR = {
 </script>
 <title>DEPO HARİTASI</title>
 <link rel="icon" href="logo.webp">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" crossorigin="">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<!-- Harita ve Excel parçaları kendi sitemizdeki "kutuphane" klasöründen gelir; dışarıdaki siteler açılmasa da uygulama çalışır -->
+<link rel="stylesheet" href="kutuphane/leaflet.css">
+<link rel="stylesheet" href="kutuphane/MarkerCluster.css">
+<script src="kutuphane/leaflet.js"></script>
+<script src="kutuphane/leaflet.markercluster.js"></script>
+<script src="kutuphane/xlsx.full.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -805,6 +806,10 @@ function panelGoster(id) { ['p-home', 'p-user', 'p-link', 'p-code', 'p-admin'].f
 function authMsg(t, ok) { const m = $('auth-msg'); m.textContent = t || ''; m.className = 'msg' + (t ? (ok ? ' ok' : ' err') : ''); }
 function dugmeMesgul(b, acik, t) { if (!b) return; if (acik) { b.dataset.t = b.innerHTML; b.textContent = t || 'İşleniyor…'; b.disabled = true; } else { if (b.dataset.t) b.innerHTML = b.dataset.t; b.disabled = false; } }
 
+// Beklenmeyen bir hata olursa ekranda sessizce kalmasın; yazıyla görünsün (ekran görüntüsünden sorun bulunabilsin)
+window.addEventListener('error', e => { if (e.message && !/ResizeObserver|Script error/.test(e.message)) toast('Hata: ' + e.message, true); });
+window.addEventListener('unhandledrejection', e => toast('Hata: ' + hata(e.reason), true));
+
 async function basla() {
   $('amblem').src = AYARLAR.LOGO_DOSYASI;
   $('auth-ad').textContent = AYARLAR.UYGULAMA_ADI; $('ust-ad').textContent = AYARLAR.UYGULAMA_ADI; document.title = AYARLAR.UYGULAMA_ADI;
@@ -923,7 +928,7 @@ async function girisSonrasi(yeniGiris) {
   if (harita && yeniGiris) { harita.invalidateSize(); harita.fitBounds(planSinirlari(), { animate: false }); }
   haritaKur();
   const onbellek = yerelOku('veri', null);
-  if (onbellek) { veri = onbellek; haritaVerisiniUygula(); }
+  if (onbellek) { veri = onbellek; try { haritaVerisiniUygula(); } catch (h) { toast('Kayıtlı veriler gösterilemedi, yenisi alınıyor…', true); } }
   await veriYenile(!onbellek);
   if (oturum.rol !== 'kullanici') kopruSil('Harita'); else if (yeniGiris || !kopruOku('Harita')) kopruUret();
   kuyruguGonder();
@@ -1195,7 +1200,7 @@ function googleHazirla(anahtar) {
   window.gm_authFailure = () => { googleHazir = false; if (harita) zeminSec(zeminAdi); if (oturum && oturum.rol === 'yonetici') toast('Google harita anahtarı kabul edilmedi. Ücretsiz uydu görüntüsü kullanılıyor.', true); };
   const hazir = new Promise(ok => { window.googleHaritaHazir = ok; });
   yukle('https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(anahtar) + '&language=tr&region=TR&loading=async&callback=googleHaritaHazir').then(() => hazir)
-    .then(() => yukle('https://cdn.jsdelivr.net/npm/leaflet.gridlayer.googlemutant@0.16.0/dist/Leaflet.GoogleMutant.js'))
+    .then(() => yukle('kutuphane/Leaflet.GoogleMutant.js'))
     .then(() => { googleHazir = true; if (harita) zeminSec(zeminAdi); }).catch(() => { googleDenendi = ''; });
 }
 
@@ -1219,7 +1224,9 @@ function haritaKur() {
   parselKatmani = L.layerGroup();
   yolKatmani = L.layerGroup();
   kapiKatmani = L.layerGroup().addTo(harita);
-  kume = L.markerClusterGroup({
+  // Kümeleme parçası yüklenemezse istifler kümelenmeden, tek tek gösterilir
+  if (!L.markerClusterGroup) { kume = L.layerGroup(); kume.addLayers = d => d.forEach(m => kume.addLayer(m)); kume.zoomToShowLayer = (m, f) => { harita.setView(m.getLatLng(), Math.max(harita.getZoom(), 20)); if (f) setTimeout(f, 300); }; }
+  else kume = L.markerClusterGroup({
     disableClusteringAtZoom: AYARLAR.KUMELEME_KAPANMA_YAKINLASTIRMASI, spiderfyOnMaxZoom: true, showCoverageOnHover: false, chunkedLoading: true, maxClusterRadius: 38,
     iconCreateFunction: c => {
       const n = c.getChildCount(); const m = c.getAllChildMarkers().reduce((a, x) => a + (x._istif ? depodakiHacim(x._istif) : 0), 0);

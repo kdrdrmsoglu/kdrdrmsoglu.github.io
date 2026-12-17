@@ -9,14 +9,19 @@
 
    DEĞİŞTİREBİLECEKLERİNİZ:
    ONBELLEK_SURUMU : Harita resmini (plan-6.png) ya da amblemi değiştirdiğinizde
-                     bu yazıyı değiştirin (örneğin 'depo-haritasi-7'). Böylece
+                     bu yazıyı değiştirin (örneğin 'depo-haritasi-8'). Böylece
                      telefonlardaki eski resim silinir, yenisi indirilir.
    ============================================================================ */
-const ONBELLEK_SURUMU = 'depo-haritasi-6';
+const ONBELLEK_SURUMU = 'depo-haritasi-7';
 
 const HAZIR_DOSYALAR = [
   './',
   './index.html',
+  './kutuphane/leaflet.js',
+  './kutuphane/leaflet.css',
+  './kutuphane/leaflet.markercluster.js',
+  './kutuphane/MarkerCluster.css',
+  './kutuphane/xlsx.full.min.js',
   './plan-6.png',
   './ana-bina.png',
   './cardak-1.png',
