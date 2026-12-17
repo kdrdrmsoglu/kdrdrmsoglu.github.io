@@ -32,7 +32,7 @@
     grup: depo.al('grup', 'ibreli') === 'yaprakli' ? 'yaprakli' : 'ibreli',
     tomruk: duzgun(depo.al('tomruk2', null), yeniTomruk),
     kubaj: duzgun(depo.al('kubaj', null), yeniKubaj),
-    liste: [], tekil: {}, agac: 'ibreli', kubSekme: 'hesap', suz: { q: '', urun: '', tur: '' }, kesimCap: ''
+    liste: [], tekil: {}, agac: 'ibreli', kubSekme: 'hesap', suz: { q: '', urun: '', tur: '' }, kesimCap: '', acik: {}
   };
   if (!S.tomruk.kusurlar || typeof S.tomruk.kusurlar !== 'object') S.tomruk.kusurlar = {};
   Object.keys(S.tomruk.kusurlar).forEach(id => { const k = kusurBul(id); if (!k || k.diger) delete S.tomruk.kusurlar[id]; });
@@ -151,17 +151,20 @@
     },
 
     standart(id) {
-      if (id) {
-        const u = V.URUNLER.find(x => x.id === id); if (!u) return null;
-        const foto = u.foto.map(f => [f, u.ad]);
-        return { ad: (V.URUNLER.indexOf(u) + 1) + '. ' + u.ad, html: `<section class="kart">${fotolar(foto)}<dl>${[['Ölçü birimi', u.birim]].concat(u.bilgi).map(([a, b]) => `<div class="bl"><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>${u.not ? not('bilgi', esc(u.not)) : ''}
-          ${u.id === 'tomruk' ? `<div class="dgmler"><button type="button" class="dgm dolu" data-git="sinif">${ik('badge-check')}Tomruğun sınıfını bul</button><button type="button" class="dgm" data-git="kusurlar">${ik('scan-search')}Görünüş özelliklerini aç</button></div>` : ''}
-          ${u.id === 'tel' || u.id === 'maden' ? `<div class="dgmler"><button type="button" class="dgm" data-git="kusurlar/koniklik">${ik('cone')}Koniklik hesabını aç</button></div>` : ''}</section>
-          ${(u.ek || []).map(e => `<section class="kart"><h2>${esc(e.b)}</h2>${tablo(e.tablo)}</section>`).join('')}` };
-      }
-      const ust = [['', 'I. sınıf', 'Mavi', 1], ['', 'II. sınıf', 'Kırmızı', 2], ['', 'III. sınıf', 'Siyah', 3]];
-      const b = (ad, br) => `<p class="grup-b">${ad}</p>` + V.URUNLER.filter(u => u.birim === br).map(u => `<button type="button" class="satir" data-git="standart/${u.id}"><span class="orta"><b>${V.URUNLER.indexOf(u) + 1}. ${esc(u.ad)}</b><span>${esc(u.bilgi.filter(x => /Çap|Boy$|Kalınlık/.test(x[0])).map(x => x[1]).slice(0, 2).join(' · '))}</span></span>${ik('chevron-right')}</button>`).join('');
-      return { ad: 'Ürün Standartları', html: `<section class="kart"><h2>Tomruk sınıf boyaları</h2><div class="ds" style="margin-top:0">${ust.map(u => `<div>${rozet(u[3])}<p><b>${u[1]}</b></p><strong>${u[2]}</strong></div>`).join('')}</div></section>${b('Metreküp (m³) ile ölçülenler', 'm³')}${b('Ster ile ölçülenler', 'ster')}<section class="kart" id="kabuk" style="margin-top:16px"><h2>${ik('layers')}Kabuk payı notları</h2>${maddeler(V.KABUK.map(esc))}</section>` };
+      if (id) S.acik['s-' + id] = true;
+      const pencere = (kimlik, baslik, alt, ic) => `<details class="ac" id="s-${kimlik}" ${S.acik['s-' + kimlik] ? 'open' : ''}><summary><span>${esc(baslik)}${alt ? `<small>${esc(alt)}</small>` : ''}</span>${ik('chevron-down')}</summary><div>${ic}</div></details>`;
+      const dugme = (git, ikon, ad) => `<button type="button" class="dgm" data-git="${git}">${ik(ikon)}${ad}</button>`;
+      const urunIc = u => fotolar(u.foto.map(f => [f, u.ad]))
+        + `<dl>${[['Ölçü birimi', u.birim]].concat(u.bilgi).map(([a, b]) => `<div class="bl"><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>`
+        + (u.ek || []).map(x => `<h3>${esc(x.b)}</h3>${tablo(x.tablo)}`).join('')
+        + (u.not ? not('bilgi', esc(u.not)) : '')
+        + (u.id === 'tomruk' ? `<div class="dgmler">${dugme('sinif', 'badge-check', 'Tomruğun sınıfını bul')}${dugme('kusurlar', 'scan-search', 'Görünüş özelliklerini aç')}</div>` : '')
+        + (u.id === 'tel' || u.id === 'maden' ? `<div class="dgmler">${dugme('kusurlar/koniklik', 'cone', 'Koniklik hesabını aç')}</div>` : '');
+      const grup = (ad, br) => `<p class="grup-b">${ad}</p>` + V.URUNLER.filter(u => u.birim === br).map(u => pencere(u.id, (V.URUNLER.indexOf(u) + 1) + '. ' + u.ad, u.bilgi.filter(x => /Çap|Boy$|Kalınlık/.test(x[0])).map(x => x[1]).slice(0, 2).join(' · '), urunIc(u))).join('');
+      const boyalar = [['I. sınıf', 'Mavi'], ['II. sınıf', 'Kırmızı'], ['III. sınıf', 'Siyah']];
+      return { ad: 'Ürün Standartları', html: pencere('boya', 'Tomruk sınıf boyaları', '', `<div class="ds" style="margin-top:0">${boyalar.map(([a, b], n) => `<div>${rozet(n + 1)}<p><b>${a}</b></p><strong>${b}</strong></div>`).join('')}</div>`)
+        + pencere('kabuk', 'Kabuk payı notları', '', maddeler(V.KABUK.map(esc)))
+        + grup('Metreküp (m³) ile ölçülenler', 'm³') + grup('Ster ile ölçülenler', 'ster') };
     },
 
     agac() {
@@ -393,7 +396,7 @@
     V.KUSURLAR.forEach(k => ekle(k.ad, 'Kusur', 'kusurlar/' + k.id, k.ikon, [k.tanim, k.olcum].flat().join(' '), k.ara + ' ' + (k.adYap || '')));
     V.URUNLER.forEach(u => ekle(u.ad, 'Ürün standardı', 'standart/' + u.id, 'ruler', u.bilgi.flat().join(' ') + (u.not || '')));
     V.AGACLAR.forEach(a => ekle(a.ad, 'Ağaç türü · ' + GRUP[a.g], 'agac/' + a.id, a.g === 'ibreli' ? 'tree-pine' : 'tree-deciduous', a.dikili + a.tomruk));
-    ekle('Kabuk payı', 'Ürün standartları', 'standart', 'layers', V.KABUK.join(' '));
+    ekle('Kabuk payı', 'Ürün standartları', 'standart/kabuk', 'layers', V.KABUK.join(' '));
     V.OLCME.forEach(o => ekle(o.b, 'Ölçme ve işaretleme', 'olcme', 'stamp', o.m.join(' ')));
     V.TERIMLER.forEach(t => ekle(t[0], 'Terim: ' + t[1], 'olcme', 'book-open', t[1]));
     ekle('Kesim ve İş Güvenliği', 'Devirme ölçüleri, yön seçimi, önlemler', 'kesim', 'axe', JSON.stringify(V.KESIM), 'devirme oyuğu kama kopma şeridi güvenlik kesim tekniği');
@@ -451,7 +454,7 @@
     document.querySelectorAll('#alt button').forEach(b => { if (b.dataset.git === ad) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     if (s.sonra) s.sonra();
     window.scrollTo(0, yeni && !koru ? (konum[anahtar] && geriGidiyor ? konum[anahtar] : 0) : kayma);
-    if (ad === 'agac' && y[1] && yeni) { const d = $('#a-' + CSS.escape(y[1])); if (d) { d.open = true; d.scrollIntoView({ block: 'center' }); } }
+    if ((ad === 'agac' || ad === 'standart') && y[1] && yeni && !geriGidiyor) { const d = $('#' + ad[0] + '-' + CSS.escape(y[1])); if (d) { d.open = true; d.scrollIntoView({ block: 'start' }); } }
     sonYol = anahtar; geriGidiyor = false;
   }
   let geriGidiyor = false;
@@ -542,6 +545,8 @@
     if (b.dataset.git != null) { if (b.dataset.g) S.grup = b.dataset.g; if (b.dataset.git === 'sinif') { tomrukYenile(); if (yol()[0] === 'sinif') ciz(); } git(b.dataset.git); return; }
     const f = EYLEM[b.dataset.e]; if (f) f(b.dataset.v, b);
   });
+  // Açık bırakılan standart pencereleri, başka sayfadan geri dönünce açık kalır
+  document.addEventListener('toggle', ev => { if (ev.target.id && ev.target.id.startsWith('s-')) S.acik[ev.target.id] = ev.target.open; }, true);
   document.addEventListener('input', ev => {
     const e = ev.target;
     if (e.id === 'ara') { S.q = e.value; araCiz(); return; }

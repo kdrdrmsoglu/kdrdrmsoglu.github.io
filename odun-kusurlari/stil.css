@@ -236,3 +236,13 @@ details.ac>div{padding:12px 14px 14px;background:#fff}
 .sec button.resimli[aria-pressed=true]::after{content:"✓";display:flex;align-items:center;justify-content:center;width:26px;height:26px;flex:none;border-radius:50%;background:var(--o900);color:#fff}
 .mini{width:52px;height:52px;flex:none}.mini.g{width:84px;height:42px}
 .iki .alan{display:flex;flex-direction:column;justify-content:flex-end}
+
+/* Açılır pencereler: başlık satırı yeşil, açılan içerik beyaz */
+details.ac{border:1.5px solid var(--o900);scroll-margin-top:70px}
+details.ac>summary,details.ac[open]>summary{background:var(--o900);color:#fff;border:0}
+details.ac>summary small{display:block;margin-top:2px;font-weight:400;font-size:13px;line-height:1.35;color:var(--o100)}
+details.ac>summary:focus-visible{outline-offset:-4px}
+details.ac .fotolar,details.ac .tbl{margin-left:-14px;margin-right:-14px;padding-left:14px;padding-right:14px}
+details.ac h3{font-size:15px;color:var(--o900);margin:16px 0 4px}
+details.ac>div>h3:first-child{margin-top:0}
+.grup-b{color:var(--o900);font-size:14px}
