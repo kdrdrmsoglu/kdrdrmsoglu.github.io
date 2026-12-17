@@ -41,8 +41,8 @@ const AYARLAR = {
   // Bu klasördeki görsel dosyalarının adları.
   // Planı değiştirmek için yeni görseli aynı klasöre yükleyip adını buraya yazın.
   LOGO_DOSYASI: 'logo.webp',
-  // plan-3.png: beyaz zemini olmayan, yalnızca çizgilerden oluşan plan (uydu görüntüsünün üzerine biner).
-  PLAN_DOSYASI: 'plan-3.png',
+  // plan-4.png: beyaz zemini olmayan, yalnızca çizgilerden oluşan plan (uydu görüntüsünün üzerine biner).
+  PLAN_DOSYASI: 'plan-4.png',
 
   // Plan görselinin haritadaki köşeleri (enlem, boylam).
   // Plan biraz kaymışsa yönetici panelindeki "Plan hizalama" bölümünden de düzeltebilirsiniz;
@@ -55,10 +55,13 @@ const AYARLAR = {
   // Yapıların yukarıdan görünüşü. Kendi fotoğrafınızı koymak için aynı adla PNG yükleyin ya da dosya adını değiştirin.
   YAPILAR: [
     { dosya: 'ana-bina.png', guneyBati: [41.948252, 34.7614148], kuzeyDogu: [41.9488801, 34.7622413] },
-    { dosya: 'cardak.png', guneyBati: [41.949117, 34.7601358], kuzeyDogu: [41.9492106, 34.7602616] },
-    { dosya: 'cardak.png', guneyBati: [41.9495755, 34.761733], kuzeyDogu: [41.949669, 34.7618588] },
-    { dosya: 'konteyner.png', guneyBati: [41.9513899, 34.7595516], kuzeyDogu: [41.9515035, 34.7597043] }
+    { dosya: 'cardak-1.png', guneyBati: [41.9491037, 34.7601179], kuzeyDogu: [41.9492239, 34.7602796] },
+    { dosya: 'cardak-2.png', guneyBati: [41.9495575, 34.7617131], kuzeyDogu: [41.9496778, 34.7618748] },
+    { dosya: 'konteyner-2.png', guneyBati: [41.9513665, 34.7595202], kuzeyDogu: [41.9515269, 34.7597358] }
   ],
+
+  // Giriş kapısının resmi. Kapının yeri yönetici panelinden değiştirilirse resim de onunla taşınır.
+  KAPI_DOSYASI: 'kapi.png',
 
   // Harita ilk açıldığında hangi zemin gelsin? 'uydu', 'sokak' ya da 'sade'
   ILK_ZEMIN: 'uydu',
@@ -219,6 +222,8 @@ button.t-title[aria-expanded=true] .ok{transform:rotate(180deg)}
 .rol-misafir .leaflet-bottom.leaflet-left{bottom:calc(4px + var(--safe-b))}
 @media(pointer:coarse){.leaflet-control-zoom{display:none}}
 .gezinme .leaflet-bottom.leaflet-left{bottom:calc(150px + var(--safe-b))}
+.leaflet-control-attribution:not(.ac){display:none}
+.kaynak-dg{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.8);color:#123a28;border:1px solid #123a28;font:800 13px/1 Georgia,serif;position:relative;padding:0}.kaynak-dg::after{content:'';position:absolute;inset:-9px}
 .leaflet-control-attribution{font-size:9.5px!important;background:rgba(255,255,255,.75)!important}
 .pin-kap{width:0!important;height:0!important}
 .pin{position:absolute;left:0;top:0;transform:translate(-50%,-100%);padding-bottom:8px;cursor:pointer;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
@@ -270,11 +275,17 @@ button.t-title[aria-expanded=true] .ok{transform:rotate(180deg)}
 @media(max-width:480px){#screen-map.yaziyor #fab-gizle{display:none}#screen-map.yaziyor:not(.rol-misafir) .ara-kutu{right:68px}}
 /* Tam ekran: üst çubuk gizlenir, harita bütün ekranı kaplar */
 #screen-map.tam .topbar{display:none}
-#screen-map.tam .ara-kutu,#screen-map.tam .fab.ust{top:calc(10px + var(--safe-t))}
+#screen-map.tam .ara-kutu,#screen-map.tam .fab.ust{top:calc(54px + var(--safe-t))}
+.ust-ac{display:none;position:absolute;left:50%;top:calc(4px + var(--safe-t));transform:translateX(-50%);z-index:960;min-height:44px;padding:0 18px;border-radius:13px;background:#123a28;color:#fff;border:1px solid #fff;font-weight:800;font-size:.9rem;align-items:center;gap:8px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.ust-ac svg{width:16px;height:16px}#screen-map.tam .ust-ac{display:flex}
+#map.uzak .kapi{display:none}
 #screen-map.tam .ara-sonuc,#screen-map.tam .yalniz-bant{top:calc(62px + var(--safe-t))}
 /* Misafir ekranı: yalnızca harita, arama, konum ve yol tarifi */
 .rol-misafir .yok-misafir{display:none!important}
-.rol-misafir .ara-kutu,.rol-misafir .ara-sonuc,.rol-misafir .yalniz-bant{right:10px}
+.rol-misafir .ara-sonuc,.rol-misafir .yalniz-bant{right:10px}
+.rol-misafir .ara-kutu{right:68px}.rol-misafir #fab-gizle{right:10px}
+@media(min-width:760px){.rol-misafir .ara-kutu{right:178px}}
+@media(max-width:480px){.rol-misafir.yaziyor .ara-kutu{right:10px}}
 .rol-misafir .topbar{grid-template-columns:minmax(0,1fr) auto}
 .rol-misafir .t-title{text-align:left;padding-left:8px}.rol-misafir .t-title .v{justify-content:flex-start}
 
@@ -536,13 +547,14 @@ tfoot td{position:sticky;bottom:0;background:#e9f3ec;font-weight:800}
   <div style="position:relative;flex:1;min-height:0;display:flex;flex-direction:column">
     <div class="totals yok-misafir" id="totals" role="region" aria-label="Genel toplam"></div>
     <div id="map" aria-label="Depo haritası"></div>
+    <button type="button" class="ust-ac" id="ust-ac" onclick="tamEkran(false)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>Üst bölümü aç</button>
     <div class="ara-kutu" id="ara-kutu">
       <input id="ara" type="search" inputmode="search" placeholder="İstif numarası ara… (örnek: 972)" autocomplete="off" oninput="araYaz()" onkeydown="if(event.key==='Enter')araIlk()">
       <button type="button" class="ara-yalniz hidden" id="ara-yalniz" onclick="araYalniz()" aria-label="Haritada sadece yazdığım istifi göster"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Sadece bu</button>
     </div>
     <div class="yalniz-bant" id="yalniz-bant" role="status"><span id="yalniz-yazi"></span><button type="button" onclick="seridiKapat()">Tümünü göster</button></div>
     <div class="ara-sonuc hidden" id="ara-sonuc"></div>
-    <button class="fab ust yok-misafir" id="fab-gizle" onclick="istifleriGizle()" aria-pressed="false" aria-label="İstifleri gizle" title="İstifleri gizle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/><path class="cizik" d="M3.5 3.5l17 17"/></svg><span class="gz-yazi">İstifleri gizle</span></button>
+    <button class="fab ust" id="fab-gizle" onclick="istifleriGizle()" aria-pressed="false" aria-label="İstifleri gizle" title="İstifleri gizle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="cizik" d="M4 4l16 16"/></svg><span class="gz-yazi">İstifleri gizle</span></button>
     <button class="fab ust yok-misafir" id="fab-filtre" onclick="filtreAc()" aria-label="Filtreler"><span class="rozet hidden" id="filtre-rozet"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button>
     <div class="cevrimdisi hidden" id="cevrimdisi">İnternet yok · son kaydedilen veriler gösteriliyor</div>
     <div class="fab-col" id="fab-col">
@@ -1168,7 +1180,11 @@ function haritaKur() {
   if (harita) return;
   const s = planSinirlari();
   harita = L.map('map', { zoomControl: false, minZoom: 5, maxZoom: 22, zoomSnap: 0.25, wheelPxPerZoomLevel: 90, attributionControl: false, bounceAtZoomLimits: false });
-  L.control.attribution({ position: 'bottomleft', prefix: false }).addTo(harita);
+  // Uydu görüntüsünün kaynağı yazı olarak durmaz; küçük "i" düğmesine dokununca açılır (görüntüyü veren kurumun şartı)
+  const kaynak = L.control.attribution({ position: 'bottomleft', prefix: false }).addTo(harita);
+  const dg = L.control({ position: 'bottomleft' });
+  dg.onAdd = () => { const b = L.DomUtil.create('button', 'kaynak-dg'); b.type = 'button'; b.textContent = 'i'; b.title = 'Harita kaynağı'; b.setAttribute('aria-label', 'Harita kaynağı'); L.DomEvent.disableClickPropagation(b); b.onclick = () => kaynak.getContainer().classList.toggle('ac'); return b; };
+  dg.addTo(harita);
   harita.createPane('plan'); harita.getPane('plan').style.zIndex = 350; harita.getPane('plan').style.pointerEvents = 'none';
   harita.createPane('rota'); harita.getPane('rota').style.zIndex = 450;
   planKatmani = L.imageOverlay(AYARLAR.PLAN_DOSYASI, s, { pane: 'plan' }); yapiKatmani = L.layerGroup(AYARLAR.YAPILAR.map(y => L.imageOverlay(y.dosya, yapiSinirlari(y, s), { pane: 'plan', zIndex: 2 })));
@@ -1191,6 +1207,7 @@ function haritaKur() {
   harita.addLayer(kume);
   harita.on('click', haritaTiklandi);
   harita.on('click', () => toplamAcKapa(false));
+  const uzak = () => $('map').classList.toggle('uzak', harita.getZoom() < 17.6); harita.on('zoomend', uzak); uzak();   // uzaktan bakınca kapı yazısı binayı kapatmasın
   const boyut = () => { const z = harita.getZoom(); $('map').classList.toggle('uzak', z < 17.5); $('map').classList.toggle('orta', z < 18.6); $('map').classList.toggle('yakin', z >= 20); };
   harita.on('zoomend', boyut); boyut();
   harita.on('dragstart', () => { if (nav.aktif) { nav.takip = false; $('nav-ortala') && $('nav-ortala').classList.remove('hidden'); } });
@@ -2110,7 +2127,10 @@ function parselCiz() {
 function kapiCiz() {
   if (!kapiKatmani) return;
   kapiKatmani.clearLayers();
-  if (veri.girisKapisi) L.marker(veri.girisKapisi, { icon: L.divIcon({ html: '<div class="kapi">🚪 Giriş kapısı</div>', className: '', iconSize: null, iconAnchor: [44, 12] }), interactive: false }).addTo(kapiKatmani);
+  if (!veri.girisKapisi) return;
+  const [e, b] = veri.girisKapisi, y = 0.0001002, x = 0.0001348;   // resmin yarı boyu (derece), yaklaşık 22 metre genişlik
+  L.imageOverlay(AYARLAR.KAPI_DOSYASI, [[e - y, b - x], [e + y, b + x]], { pane: 'plan', zIndex: 3, interactive: false }).addTo(kapiKatmani);
+  L.marker([e - y * .42, b + x * .25], { icon: L.divIcon({ html: '<div class="kapi">GİRİŞ KAPISI</div>', className: '', iconSize: null, iconAnchor: [44, -2] }), interactive: false }).addTo(kapiKatmani);
 }
 
 /* ======================= YÖNETİCİ: HARİTA ÇİZİMİ ======================= */
