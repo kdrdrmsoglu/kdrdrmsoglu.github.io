@@ -8,21 +8,21 @@
    - Sunucuya giden istekler (Google Apps Script) hiçbir zaman önbelleğe alınmaz.
 
    DEĞİŞTİREBİLECEKLERİNİZ:
-   ONBELLEK_SURUMU : Harita resmini (plan-4.png) ya da amblemi değiştirdiğinizde
-                     bu yazıyı değiştirin (örneğin 'depo-haritasi-5'). Böylece
+   ONBELLEK_SURUMU : Harita resmini (plan-5.png) ya da amblemi değiştirdiğinizde
+                     bu yazıyı değiştirin (örneğin 'depo-haritasi-6'). Böylece
                      telefonlardaki eski resim silinir, yenisi indirilir.
    ============================================================================ */
-const ONBELLEK_SURUMU = 'depo-haritasi-4';
+const ONBELLEK_SURUMU = 'depo-haritasi-5';
 
 const HAZIR_DOSYALAR = [
   './',
   './index.html',
-  './plan-4.png',
+  './plan-5.png',
   './ana-bina.png',
   './cardak-1.png',
-  './cardak-2.png',
+  './cardak-3.png',
   './konteyner-2.png',
-  './kapi.png',
+  './kapi-2.png',
   './logo.webp'
 ];
 
