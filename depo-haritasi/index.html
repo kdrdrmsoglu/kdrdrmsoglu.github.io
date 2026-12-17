@@ -69,7 +69,7 @@ const AYARLAR = {
   KAPI_DOSYASI: 'kapi-3.png',
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: '18 Aralık 2026 · 9',
+  SURUM: '18 Aralık 2026 · 10',
 
   // Harita ilk açıldığında hangi zemin gelsin? 'uydu', 'sokak' ya da 'sade'
   ILK_ZEMIN: 'uydu',
@@ -288,10 +288,8 @@ button.t-title[aria-expanded=true] .ok{transform:rotate(180deg)}
 @media(max-width:480px){#screen-map.yaziyor #fab-gizle{display:none}#screen-map.yaziyor:not(.rol-misafir) .ara-kutu{right:68px}}
 /* Tam ekran: üst çubuk gizlenir, harita bütün ekranı kaplar */
 #screen-map.tam .topbar{display:none}
-#screen-map.tam .ara-kutu,#screen-map.tam .fab.ust{top:calc(54px + var(--safe-t))}
-.ust-ac{display:none;position:absolute;left:50%;top:calc(4px + var(--safe-t));transform:translateX(-50%);z-index:960;min-height:44px;padding:0 18px;border-radius:13px;background:#123a28;color:#fff;border:1px solid #fff;font-weight:800;font-size:.9rem;align-items:center;gap:8px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
-.ust-ac svg{width:16px;height:16px}#screen-map.tam .ust-ac{display:flex}
-#screen-map.tam .ara-sonuc,#screen-map.tam .yalniz-bant{top:calc(106px + var(--safe-t))}
+#screen-map.tam .ara-kutu,#screen-map.tam .fab.ust{top:calc(10px + var(--safe-t))}
+#screen-map.tam .ara-sonuc,#screen-map.tam .yalniz-bant{top:calc(62px + var(--safe-t))}
 /* Misafir ekranı: yalnızca harita, arama, konum ve yol tarifi */
 .topbar .t-right{min-width:44px}#screen-map:not(.rol-misafir) .yalniz-misafir{display:none!important}
 .rol-misafir .yok-misafir{display:none!important}
@@ -559,7 +557,6 @@ tfoot td{position:sticky;bottom:0;background:#e9f3ec;font-weight:800}
   <div style="position:relative;flex:1;min-height:0;display:flex;flex-direction:column">
     <div class="totals yok-misafir" id="totals" role="region" aria-label="Genel toplam"></div>
     <div id="map" aria-label="Depo haritası"></div>
-    <button type="button" class="ust-ac" id="ust-ac" onclick="tamEkran(false)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>Üst bölümü aç</button>
     <div class="ara-kutu" id="ara-kutu">
       <input id="ara" type="search" inputmode="search" placeholder="İstif numarası ara… (örnek: 972)" autocomplete="off" oninput="araYaz()" onkeydown="if(event.key==='Enter')araIlk()">
       <button type="button" class="ara-yalniz hidden" id="ara-yalniz" onclick="araYalniz()" aria-label="Haritada sadece yazdığım istifi göster"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Sadece bu</button>
