@@ -1,6 +1,6 @@
 /* İNTERNET YOKKEN ÇALIŞMA
    Uygulamada herhangi bir dosyayı değiştirdiğinizde SURUM sayısını bir artırın. */
-const SURUM = 1;
+const SURUM = 2;
 const DEPO = 'odun-kusurlari-' + SURUM;
 const DOSYALAR = ["./", "index.html", "stil.css", "veri.js", "hesap.js", "uygulama.js", "uygulama.webmanifest", "font/inter-latin-400-normal.woff2", "font/inter-latin-600-normal.woff2", "font/inter-latin-700-normal.woff2", "font/inter-latin-ext-400-normal.woff2", "font/inter-latin-ext-600-normal.woff2", "font/inter-latin-ext-700-normal.woff2", "font/plus-jakarta-sans-latin-800-normal.woff2", "font/plus-jakarta-sans-latin-ext-800-normal.woff2", "foto/basit-egrilik-hesap.webp", "foto/basit-egrilik.webp", "foto/bilesik-egrilik-hesap.webp", "foto/bilesik-egrilik.webp", "foto/budak-cizim.webp", "foto/budak-hesap.webp", "foto/budak.webp", "foto/catlak-cizim.webp", "foto/catlak-hesap.webp", "foto/catlak.webp", "foto/curuk-hesap.webp", "foto/curuk.webp", "foto/eksantrik.webp", "foto/ikiz-oz.webp", "foto/isaretleme.webp", "foto/koniklik-hesap.webp", "foto/koniklik.webp", "foto/kovuk-dus.webp", "foto/kovuk-hesap.webp", "foto/kovuk.webp", "foto/lif-cizim.webp", "foto/lif-hesap.webp", "foto/lif-kivrikligi.webp", "foto/lif-yonga.webp", "foto/maden-diregi.webp", "foto/odun-kesiti.webp", "foto/olukluluk.webp", "foto/ovallik.webp", "foto/renklenme.webp", "foto/sanayi-odunu.webp", "foto/tomruk.webp", "foto/ur.webp", "foto/yara-hesap.webp", "foto/yara.webp", "foto/yarma-olcum.webp", "ikon/ikon-180.png", "ikon/ikon-192.png", "ikon/ikon-512.png", "ikon/logo.webp"];
 

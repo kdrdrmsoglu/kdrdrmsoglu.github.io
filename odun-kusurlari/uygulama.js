@@ -15,6 +15,9 @@
   const boyYaz = b => H.yaz(b, 2);
   const kusurBul = id => V.KUSURLAR.find(k => k.id === id);
   const kusurAd = (k, g) => g === 'yaprakli' && k.adYap ? k.adYap : k.ad;
+  const kusurlarG = g => V.KUSURLAR.filter(k => k.g.includes(g));
+  const kusurNo = (k, g) => kusurlarG(g).indexOf(k) + 1;
+  const parcaAd = (p, g) => p.ad || kusurAd(kusurBul(p.id), g);
   const sinifAd = s => s === 4 ? 'Sınıf dışı' : ROMA[s] + '. Sınıf';
 
   /* ------------------------------ HAFIZA (yalnızca bu cihazda) ------------------------------ */
@@ -22,12 +25,12 @@
     al(k, y) { try { const s = localStorage.getItem('odk.' + k); return s ? JSON.parse(s) : y; } catch (e) { return y; } },
     koy(k, v) { try { localStorage.setItem('odk.' + k, JSON.stringify(v)); return true; } catch (e) { return false; } }
   };
-  const yeniTomruk = g => ({ grup: g, tur: '', cap1: '', cap2: '', kabuk: String(H.KURAL.kabukPayi[g]), boy: '', kusurlar: {} });
-  const yeniKubaj = g => ({ grup: g, tur: '', cap1: '', cap2: '', kabuk: String(H.KURAL.kabukPayi[g]), boy: '', adet: '1', urun: '', kovuk: false, k1: '', iki: false, k2: '' });
+  const yeniTomruk = g => ({ grup: g, tur: '', cap1: '', cap2: '', boy: '', kusurlar: {} });
+  const yeniKubaj = g => ({ grup: g, tur: '', cap1: '', cap2: '', boy: '', adet: '1', urun: '', kovuk: false, k1: '', iki: false, k2: '' });
   const duzgun = (o, ornek) => o && typeof o === 'object' && !Array.isArray(o) && GRUP[o.grup] ? Object.assign({}, ornek(o.grup), o) : ornek('ibreli');
   const S = {
     grup: depo.al('grup', 'ibreli') === 'yaprakli' ? 'yaprakli' : 'ibreli',
-    tomruk: duzgun(depo.al('tomruk', null), yeniTomruk),
+    tomruk: duzgun(depo.al('tomruk2', null), yeniTomruk),
     kubaj: duzgun(depo.al('kubaj', null), yeniKubaj),
     liste: [], tekil: {}, agac: 'ibreli', kubSekme: 'hesap', suz: { q: '', urun: '', tur: '' }, kesimCap: ''
   };
@@ -37,7 +40,7 @@
   S.liste = listeOku();
   let kayitUyarisi = false;
   function sakla(k) {
-    if (!depo.koy(k, S[k]) && !kayitUyarisi) { kayitUyarisi = true; bildir('Bu tarayıcı kayıt tutmaya izin vermiyor. Sayfa kapanınca liste silinir.'); }
+    if (!depo.koy(k === 'tomruk' ? 'tomruk2' : k, S[k]) && !kayitUyarisi) { kayitUyarisi = true; bildir('Bu tarayıcı kayıt tutmaya izin vermiyor. Sayfa kapanınca liste silinir.'); }
   }
 
   /* ------------------------------ ORTAK PARÇALAR ------------------------------ */
@@ -49,6 +52,18 @@
   const sayiAlan = (yol, k, ad, birim, deger, s) => {
     s = s || {};
     return `<div class="alan"><label for="${yol}-${k}">${esc(ad)}${s.ek ? ` <small>${esc(s.ek)}</small>` : ''}</label><div class="gir"><input id="${yol}-${k}" data-yol="${yol}" data-k="${k}" type="text" inputmode="${s.tam ? 'numeric' : 'decimal'}" autocomplete="off" maxlength="7" value="${esc(deger)}" enterkeyhint="next"><span class="brm">${esc(birim)}</span></div></div>`;
+  };
+  const tomrukYolu = (d, k) => `<path d="${d}" fill="none" stroke="#5C3A21" stroke-width="${k + 4}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#DDB982" stroke-width="${k}" stroke-linecap="round"/>`;
+  const kesit = ic => `<svg class="mini" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#EBD3AE" stroke="#5C3A21" stroke-width="4"/>${ic}<circle cx="32" cy="32" r="14" fill="none" stroke="#B98E5A"/><circle cx="32" cy="32" r="6" fill="none" stroke="#B98E5A"/></svg>`;
+  const harf = (x, y, h) => `<circle cx="${x}" cy="${y}" r="11" fill="#fff" stroke="#14211A" stroke-width="1.5"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="14" font-weight="700">${h}</text>`;
+  const RESIM = {
+    'renk-mavi': kesit('<path d="M32 6a26 26 0 0 1 24 16l-12 5a13 13 0 0 0-12-8z" fill="#4A6A8A"/><path d="M10 44a26 26 0 0 0 16 13l4-12a13 13 0 0 1-8-7z" fill="#4A6A8A"/>'),
+    'renk-diger': kesit('<path d="M32 14q18 4 17 19t-18 17-17-18 18-18z" fill="#A85F32"/>'),
+    'egri-basit': `<svg class="mini g" viewBox="0 0 110 50" aria-hidden="true">${tomrukYolu('M12 36Q55 2 98 36', 12)}</svg>`,
+    'egri-tek': `<svg class="mini g" viewBox="0 0 110 50" aria-hidden="true">${tomrukYolu('M12 25C26 0 42 4 55 25S84 50 98 25', 11)}</svg>`,
+    'egri-farkli': `<svg class="mini g" viewBox="0 0 110 50" aria-hidden="true"><path d="M4 46h102" stroke="#14211A" stroke-width="2"/>${tomrukYolu('M12 38C28 38 40 40 56 36S82 26 98 10', 11)}<path d="M96 22v20m-4-5 4 5 4-5" fill="none" stroke="#B84A00" stroke-width="2.5"/></svg>`,
+    'olc-basit': `<svg class="cizim" viewBox="0 0 340 130" role="img" aria-label="İki baş arasına ip gerilir, A en büyük açıklıktır">${tomrukYolu('M30 92Q170 8 310 92', 26)}<path d="M30 106H310" stroke="#0060A0" stroke-width="2.5" stroke-dasharray="6 4"/><path d="M170 64V105m-5-35 5-6 5 6m-10 29 5 6 5-6" fill="none" stroke="#B84A00" stroke-width="3"/>${harf(192, 86, 'A')}<text x="40" y="124" font-size="12" font-weight="700" fill="#0060A0">Gerilen ip</text></svg>`,
+    'olc-tek': `<svg class="cizim" viewBox="0 0 340 176" role="img" aria-label="Her eğri kendi boyuna oranlanır: A ve C açıklık, B ve D o eğrinin boyudur">${tomrukYolu('M26 88C66 20 128 20 170 88S274 156 314 88', 22)}<path d="M26 92H166M174 84H314" stroke="#0060A0" stroke-width="2.5" stroke-dasharray="6 4"/><path d="M97 49V90m-5-35 5-6 5 6m-10 29 5 6 5-6M243 86V127m-5-35 5-6 5 6m-10 29 5 6 5-6" fill="none" stroke="#B84A00" stroke-width="3"/>${harf(119, 72, 'A')}${harf(265, 106, 'C')}<path d="M26 118v10m0-5h140m0-5v10M174 42v10m0-5h140m0-5v10" fill="none" stroke="#14211A" stroke-width="2"/>${harf(96, 123, 'B')}${harf(244, 47, 'D')}</svg>`
   };
   const maddeler = l => `<ul class="m">${l.map(x => `<li>${x}</li>`).join('')}</ul>`;
   const fotolar = l => l.length ? `<div class="fotolar">${l.map(([f, y]) => `<button type="button" data-e="buyut" data-v="${f}" data-y="${esc(y)}"><img src="foto/${f}.webp" alt="${esc(y)}" loading="lazy"><span>${esc(y)} — büyütmek için dokunun</span></button>`).join('')}</div>` : '';
@@ -72,17 +87,18 @@
   }
   function kusurAlanlari(k, v, g, yol, sihirbaz) {
     return k.alan.filter(a => gorunur(a, v, g) && !(sihirbaz && a.ortak)).map(a => {
-      const ad = typeof a.ad === 'function' ? a.ad(v) : a.ad;
+      const ad = typeof a.ad === 'function' ? a.ad(Object.assign({ _g: g }, v)) : a.ad;
+      if (a.t === 'cizim') return `<div class="alan">${RESIM[a.cizim]}</div>`;
       if (a.t === 'sayi') return sayiAlan(yol, a.k, ad, a.birim, v[a.k] || '', { tam: a.tam });
       if (a.t === 'kutu') return `<button type="button" class="kutucuk" data-e="kutu" data-yol="${yol}" data-k="${a.k}" aria-pressed="${!!v[a.k]}"><i>✓</i><span>${esc(ad)}</span></button>`;
-      if (a.t === 'sec') return `<div class="alan"><span class="lbl">${esc(ad)}</span><div class="sec dikey" role="group" aria-label="${esc(ad)}">${a.sec.map(([d, y]) => `<button type="button" data-e="sec" data-yol="${yol}" data-k="${a.k}" data-v="${d}" aria-pressed="${(v[a.k] || '') === d && (d !== '' || !v[a.k])}">${esc(y)}</button>`).join('')}</div></div>`;
+      if (a.t === 'sec') return `<div class="alan"><span class="lbl">${esc(ad)}</span><div class="sec ${a.yatay ? 'uclu' : 'dikey'}" role="group" aria-label="${esc(ad)}">${a.sec.map(([d, y, acik, resim]) => `<button type="button" data-e="sec" data-yol="${yol}" data-k="${a.k}" data-v="${d}" aria-pressed="${(v[a.k] || '') === d}"${acik ? ' class="resimli"' : ''}>${resim ? RESIM[resim] : ''}${acik ? `<span><b>${esc(y)}</b><small>${esc(acik)}</small></span>` : esc(y)}</button>`).join('')}</div></div>`;
       return `<div class="alan"><label for="${yol}-${a.k}">${esc(ad)}${a.ipucu ? ` <small>${esc(a.ipucu)}</small>` : ''}</label><div class="gir"><input id="${yol}-${a.k}" data-yol="${yol}" data-k="_${a.k}" data-liste="${a.k}" type="text" inputmode="decimal" autocomplete="off" maxlength="7" value="${esc(v['_' + a.k] || '')}" enterkeyhint="done"><span class="brm">${esc(a.birim)}</span><button type="button" data-e="ekle" data-yol="${yol}" data-k="${a.k}">Ekle</button></div><div class="pullar" data-pul="${yol}|${a.k}">${pullar(yol, a.k, v[a.k])}</div></div>`;
     }).join('');
   }
   const pullar = (yol, k, l) => (l || []).map((x, i) => `<button type="button" class="pul" data-e="sil-pul" data-yol="${yol}" data-k="${k}" data-v="${i}" aria-label="${esc(x)} ölçüsünü sil">${esc(x)}<i aria-hidden="true">✕</i></button>`).join('');
 
   const satirlar = r => `<div class="ds">${r.satir.map(s => `<div>${s.sinif ? rozet(s.sinif, 'k') : ''}<p>${esc(s.ad)}${s.sinir ? `<small>${esc(s.sinir)}</small>` : ''}</p><strong>${esc(s.deger)}</strong></div>`).join('')}</div>`;
-  const notlar = r => r.notlar.map(n => not(/ayrılıyor/.test(n) ? 'dikkat' : 'bilgi', esc(n))).join('');
+  const notlar = r => r.notlar.map(n => not('bilgi', esc(n))).join('');
   const eksikYazi = r => r.durum === 'hata' ? not('hata', r.mesaj.map(esc).join('<br>')) : r.mesaj.length ? not('bilgi', '<b>Girilecek ölçü:</b> ' + esc(r.mesaj.join(', ')) + '.') : '';
   function kusurSonucu(k, r) {
     if (r.durum !== 'tamam') return eksikYazi(r);
@@ -102,15 +118,15 @@
           ${k('kubaj', 'cylinder', 'Kübaj', 'Hacim, liste ve tablo')}
           ${k('standart', 'ruler', 'Ürün Standartları', 'Tomruk, direk, sanayi ve diğerleri')}
           ${k('agac', 'trees', 'Ağaç Türleri', 'Dikili ve tomruk halinde tanıma')}
-          ${k('olcme', 'stamp', 'Ölçme ve İşaretleme', 'Çap, boy, kabuk payı, sınıf boyası')}
+          ${k('olcme', 'stamp', 'Ölçme ve İşaretleme', 'Çap, boy, hacim ve işaretleme')}
           ${k('kesim', 'axe', 'Kesim ve İş Güvenliği', 'Devirme ölçüleri ve kurallar')}
         </div>
-        <button type="button" class="satir" data-git="kaynak" style="margin-top:12px"><span class="kutu-i">${ik('book-open')}</span><span class="orta"><b>Kaynaklar ve aralarındaki farklar</b><span>Hesaplamada hangi kuralın esas alındığı</span></span>${ik('chevron-right')}</button>` };
+        ` };
     },
 
     sinif() {
       const t = S.tomruk;
-      const kl = V.KUSURLAR.filter(k => !k.diger && k.no[t.grup]);
+      const kl = kusurlarG(t.grup).filter(k => !k.diger);
       return { ad: 'Tomruğun Sınıfını Bul', serit: true, html: `
         <section class="kart"><h2><span class="sira">1</span>Ağaç</h2>${grupSec(t.grup, 'tomruk-grup')}<div class="alan"><label for="tomruk-tur">Ağaç türü <small>İsterseniz</small></label>${turSec(t.grup, t.tur, 'tomruk')}</div></section>
         <section class="kart"><h2><span class="sira">2</span>Ölçüler</h2>${olcuAlanlari('tomruk', t)}<div id="cap-bilgi"></div></section>
@@ -123,10 +139,9 @@
     kusurlar(id) {
       if (id) return kusurSayfasi(id);
       const g = S.grup;
-      const sat = (k, no) => `<button type="button" class="satir" data-git="kusurlar/${k.id}"><span class="kutu-i">${ik(k.ikon)}</span><span class="orta"><b>${no ? no + '. ' : ''}${esc(kusurAd(k, g))}</b><span>${esc(k.kisa)}</span></span>${ik('chevron-right')}</button>`;
+      const sat = k => `<button type="button" class="satir" data-git="kusurlar/${k.id}"><span class="kutu-i">${ik(k.ikon)}</span><span class="orta"><b>${kusurNo(k, g)}. ${esc(kusurAd(k, g))}</b><span>${esc(k.kisa)}</span></span>${ik('chevron-right')}</button>`;
       return { ad: 'Odun Kusurları', html: `<div class="yapiskan">${grupSec(g, 'grup')}</div>
-        ${V.KUSURLAR.filter(k => !k.diger && k.no[g]).sort((a, b) => a.no[g] - b.no[g]).map(k => sat(k, k.no[g])).join('')}
-        <p class="grup-b">Tomruk sınıf tablosunda olmayan ölçümler</p>${V.KUSURLAR.filter(k => k.diger).map(k => sat(k)).join('')}` };
+        ${kusurlarG(g).map(sat).join('')}` };
     },
 
     kubaj() {
@@ -139,14 +154,14 @@
       if (id) {
         const u = V.URUNLER.find(x => x.id === id); if (!u) return null;
         const foto = u.foto.map(f => [f, u.ad]);
-        return { ad: u.ad, html: `<section class="kart">${fotolar(foto)}<dl>${[['Ölçü birimi', u.birim]].concat(u.bilgi).map(([a, b]) => `<div class="bl"><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>${u.not ? not('bilgi', esc(u.not)) : ''}
+        return { ad: (V.URUNLER.indexOf(u) + 1) + '. ' + u.ad, html: `<section class="kart">${fotolar(foto)}<dl>${[['Ölçü birimi', u.birim]].concat(u.bilgi).map(([a, b]) => `<div class="bl"><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>${u.not ? not('bilgi', esc(u.not)) : ''}
           ${u.id === 'tomruk' ? `<div class="dgmler"><button type="button" class="dgm dolu" data-git="sinif">${ik('badge-check')}Tomruğun sınıfını bul</button><button type="button" class="dgm" data-git="kusurlar">${ik('scan-search')}Görünüş özelliklerini aç</button></div>` : ''}
           ${u.id === 'tel' || u.id === 'maden' ? `<div class="dgmler"><button type="button" class="dgm" data-git="kusurlar/koniklik">${ik('cone')}Koniklik hesabını aç</button></div>` : ''}</section>
           ${(u.ek || []).map(e => `<section class="kart"><h2>${esc(e.b)}</h2>${tablo(e.tablo)}</section>`).join('')}` };
       }
       const ust = [['', 'I. sınıf', 'Mavi', 1], ['', 'II. sınıf', 'Kırmızı', 2], ['', 'III. sınıf', 'Siyah', 3]];
-      const b = (ad, br) => `<p class="grup-b">${ad}</p>` + V.URUNLER.filter(u => u.birim === br).map(u => `<button type="button" class="satir" data-git="standart/${u.id}"><span class="orta"><b>${esc(u.ad)}</b><span>${esc(u.bilgi.filter(x => /Çap|Boy$|Kalınlık/.test(x[0])).map(x => x[1]).slice(0, 2).join(' · '))}</span></span>${ik('chevron-right')}</button>`).join('');
-      return { ad: 'Ürün Standartları', html: `<section class="kart"><h2>Tomruk sınıf boyaları</h2><div class="ds" style="margin-top:0">${ust.map(u => `<div>${rozet(u[3])}<p><b>${u[1]}</b></p><strong>${u[2]}</strong></div>`).join('')}</div></section>${b('Metreküp (m³) ile ölçülenler', 'm³')}${b('Ster ile ölçülenler', 'ster')}` };
+      const b = (ad, br) => `<p class="grup-b">${ad}</p>` + V.URUNLER.filter(u => u.birim === br).map(u => `<button type="button" class="satir" data-git="standart/${u.id}"><span class="orta"><b>${V.URUNLER.indexOf(u) + 1}. ${esc(u.ad)}</b><span>${esc(u.bilgi.filter(x => /Çap|Boy$|Kalınlık/.test(x[0])).map(x => x[1]).slice(0, 2).join(' · '))}</span></span>${ik('chevron-right')}</button>`).join('');
+      return { ad: 'Ürün Standartları', html: `<section class="kart"><h2>Tomruk sınıf boyaları</h2><div class="ds" style="margin-top:0">${ust.map(u => `<div>${rozet(u[3])}<p><b>${u[1]}</b></p><strong>${u[2]}</strong></div>`).join('')}</div></section>${b('Metreküp (m³) ile ölçülenler', 'm³')}${b('Ster ile ölçülenler', 'ster')}<section class="kart" id="kabuk" style="margin-top:16px"><h2>${ik('layers')}Kabuk payı notları</h2>${maddeler(V.KABUK.map(esc))}</section>` };
     },
 
     agac() {
@@ -163,14 +178,10 @@
       const K = V.KESIM, kt = (b, l) => `<section class="kart"><h2>${b}</h2>${maddeler(l.map(esc))}</section>`;
       return { ad: 'Kesim ve İş Güvenliği', html: `
         <section class="kart"><h2>${ik('shield-alert')}Şu durumlarda kesim yapılmaz</h2><ul class="m">${K.yapma.map(x => `<li><b>${esc(x)}</b></li>`).join('')}</ul></section>
-        <section class="kart"><h2>Devirme ölçüleri</h2>${sayiAlan('kesim', 'cap', 'Kesim yerindeki çap', 'santimetre', S.kesimCap)}<div id="kesim-olcu" style="margin-top:12px"></div></section>
-        <section class="kart"><h2>Devirme adımları</h2><ol class="m">${K.adim.map(([a, b]) => `<li><b>${esc(a)}:</b> ${esc(b)}</li>`).join('')}</ol>${not('dikkat', esc(K.not))}</section>
+        <section class="kart"><h2>Devirme ölçüleri</h2>${sayiAlan('kesim', 'cap', 'Kesim yerindeki çap', 'cm', S.kesimCap)}<div id="kesim-olcu" style="margin-top:12px"></div></section>
+        <section class="kart"><h2>Devirme adımları</h2><ol class="m">${K.adim.map(([a, b]) => `<li><b>${esc(a)}:</b> ${esc(b)}</li>`).join('')}</ol></section>
         ${kt('Kesim sırasında', K.sirada)}${kt('Devirme yönü seçimi', K.yon)}${kt('İşe başlamadan önce', K.once)}
         ${not('bilgi', 'Bu bölüm hatırlatma içindir; TS 1214 eğitiminin ve mesleki yeterlilik belgesinin yerini tutmaz.')}`, sonra: kesimCiz };
-    },
-
-    kaynak() {
-      return { ad: 'Kaynaklar ve Farklar', html: `<section class="kart"><h2>Kaynaklar</h2>${maddeler(V.KAYNAKLAR.map(esc))}</section><section class="kart"><h2>Kaynakların ayrıldığı yerler</h2><p class="soluk">Sınıf hesabında Görünüş Özellikleri kartları esas alınır.</p>${V.FARKLAR.map(f => `<div class="st"><h4>${esc(f[0])}</h4><ul class="m"><li>${esc(f[1])}</li><li>${esc(f[2])}</li><li><b>Burada kullanılan: ${esc(f[3])}</b></li></ul></div>`).join('')}</section>` };
     },
 
     ara() {
@@ -187,10 +198,10 @@
   function tekilAl(id) { return S.tekil[id] || (S.tekil[id] = id === 'koniklik' ? { urun: '' } : {}); }
   function kusurSayfasi(id) {
     const k = kusurBul(id); if (!k) return null;
-    if (!k.diger && !k.no[S.grup]) S.grup = 'yaprakli';
+    if (!k.g.includes(S.grup)) S.grup = 'yaprakli';
     const g = S.grup, t = k.tablo[g] || [], hesapli = k.alan.some(a => !a.grup || a.grup === g);
-    const ikisi = !k.diger && k.no.ibreli && k.no.yaprakli;
-    return { ad: kusurAd(k, g), html: `
+    const ikisi = !k.diger && k.g.length === 2;
+    return { ad: kusurNo(k, g) + '. ' + kusurAd(k, g), html: `
       ${ikisi ? `<div class="yapiskan">${grupSec(g, 'grup')}</div>` : k.diger ? '' : `<p class="soluk" style="margin:0 4px 10px">Sınırlar yalnızca <b>yapraklı</b> tomruk tablosunda yer alır.</p>`}
       ${t.length ? `<section class="kart"><h2>${ik('badge-check')}Sınıf sınırları · ${GRUP[g]}</h2>${t.map(b => `<div class="st"><h4>${esc(b.b)}</h4>${b.n ? `<p class="soluk">${esc(b.n)}</p>` : ''}${b.tek ? `<p>${esc(b.tek)}</p>` : b.s.map((x, i) => `<div class="sn r${i + 1}">${rozet(i + 1, 'k')}<div>${esc(x)}</div></div>`).join('')}</div>`).join('')}${k.not && k.not[g] ? not('dikkat', esc(k.not[g])) : ''}</section>` : ''}
       ${hesapli ? `<section class="kart"><h2>${ik('calculator')}Hesapla</h2><div id="tekil-form">${kusurAlanlari(k, tekilAl(id), g, 'tekil.' + id)}</div><div id="tekil-sonuc" aria-live="polite"></div></section>` : ''}
@@ -206,56 +217,48 @@
 
   /* ------------------------------ SINIF BULMA ------------------------------ */
   function olcuAlanlari(yol, t) {
-    return `<div class="iki">${sayiAlan(yol, 'cap1', 'Orta çap', 'santimetre', t.cap1)}${sayiAlan(yol, 'cap2', '2. çapraz ölçü', 'santimetre', t.cap2, { ek: '(varsa)' })}</div>
-      <div class="iki">${sayiAlan(yol, 'kabuk', 'Kabuk payı', 'santimetre', t.kabuk)}${sayiAlan(yol, 'boy', 'Boy', 'metre', t.boy)}</div>
-      <p class="soluk" style="margin-top:8px">${t.grup === 'ibreli' ? 'İbreli tomruk kabuksuz ölçülür, kabuk payı düşülmez.' : 'Yapraklı tomruk kabuklu ölçülür, 2 santimetre kabuk payı düşülür. Kabuksuz ölçtüyseniz 0 yazın.'} Baş kesme payını boy ölçüsüne katmayın.</p>`;
+    return `<div class="iki">${sayiAlan(yol, 'cap1', 'Dikey orta çap ölçümü', 'cm', t.cap1)}${sayiAlan(yol, 'cap2', 'Yatay orta çap ölçümü', 'cm', t.cap2)}</div>
+      ${sayiAlan(yol, 'boy', 'Boy', 'metre', t.boy)}
+      <p class="soluk" style="margin-top:8px">Çapları kabuk payı düşülmüş olarak yazın. Baş kesme payını boy ölçüsüne katmayın.</p>`;
   }
-  const kusurFormlari = () => V.KUSURLAR.filter(k => S.tomruk.kusurlar[k.id] && k.no && k.no[S.tomruk.grup]).map(k => {
+  const kusurFormlari = () => (S.tomruk.kusurlar.curuk && S.tomruk.kusurlar.kovuk ? not('bilgi', 'Çürük, kovuğun çevresindeyse yalnızca “Çürük” seçili kalsın ve kovuğu da içine alan toplam çapı yazın. Ayrı yerlerdeyse ikisini de yazın; alanları toplanır.') : '') + kusurlarG(S.tomruk.grup).filter(k => S.tomruk.kusurlar[k.id]).map(k => {
     const alanlar = kusurAlanlari(k, S.tomruk.kusurlar[k.id], S.tomruk.grup, 'tk.' + k.id, true);
     return `<div class="k-kart" id="kf-${k.id}"><div class="k-bas">${ik(k.ikon)}<b>${esc(kusurAd(k, S.tomruk.grup))}</b><button type="button" data-git="kusurlar/${k.id}" data-g="${S.tomruk.grup}">Bilgi</button><button type="button" data-e="kusur-sec" data-v="${k.id}" aria-label="${esc(k.ad)} kusurunu çıkar">${ik('x')}</button></div>${alanlar}<div data-ks="${k.id}"></div></div>`;
   }).join('');
   function tomrukGirdi() {
     const t = S.tomruk, ku = {};
-    Object.keys(t.kusurlar).forEach(id => { const k = kusurBul(id); if (k.no[t.grup]) ku[id] = degerler(k, t.kusurlar[id]); });
+    Object.keys(t.kusurlar).forEach(id => { const k = kusurBul(id); if (k.g.includes(t.grup)) ku[id] = degerler(k, t.kusurlar[id]); });
     return Object.assign({}, t, { kusurlar: ku });
   }
-  let sonTomruk = null;
   function tomrukHesapla() {
     const yer = $('#genel-sonuc'); if (!yer) return;
-    const t = S.tomruk, r = sonTomruk = H.tomrukSinifla(tomrukGirdi());
+    const t = S.tomruk, r = H.tomrukSinifla(tomrukGirdi());
     r.parcalar.forEach(p => {
       const e = document.querySelector(`[data-ks="${p.id}"]`); if (!e) return;
       const boyEksik = p.r.durum === 'eksik' && p.r.mesaj.length === 1 && p.r.mesaj[0] === 'tomruk boyu';
       e.innerHTML = p.r.durum === 'tamam' ? satirlar(p.r) + notlar(p.r) : boyEksik ? not('bilgi', 'Tomruk boyunu 2. adımda yazın.') : eksikYazi(p.r);
     });
-    const o = H.sayiOku(t.cap1), o2 = H.sayiOku(t.cap2), kb = H.sayiOku(t.kabuk);
-    $('#cap-bilgi').innerHTML = o > 0 && kb != null && !Number.isNaN(kb) && !Number.isNaN(o2) ? `<div class="ds"><div><p>Hesaba esas çap<small>Küsurat dikkate alınmaz</small></p><strong>${H.ortaCap(o, o2, kb)} santimetre</strong></div></div>` : '';
+    const o = H.sayiOku(t.cap1), o2 = H.sayiOku(t.cap2);
+    $('#cap-bilgi').innerHTML = (o > 0 || o2 > 0) && !Number.isNaN(o) && !Number.isNaN(o2) ? `<div class="ds"><div><p>Hesaba esas çap<small>İki ölçünün ortalaması, küsurat atılır</small></p><strong>${H.ortaCap(o, o2)} cm</strong></div></div>` : '';
     const serit = $('#serit b'), sr = $('#serit .rz');
     const seritYaz = (s, a, b) => { sr.outerHTML = rozet(s); serit.innerHTML = esc(a) + `<small>${esc(b)}</small>`; };
     if (r.durum !== 'tamam') {
       const adlar = r.sorunlu.map(id => kusurAd(kusurBul(id), t.grup));
-      const bos = !t.cap1 && !t.boy && !r.sorunlu.length;
+      const bos = !t.cap1 && !t.cap2 && !t.boy && !r.sorunlu.length;
       yer.innerHTML = bos ? `<p class="soluk">Çapı ve boyu yazınca sonuç burada görünür.</p>` : (r.durum === 'hata' ? not('hata', r.mesaj.map(esc).join('<br>')) : r.mesaj.length ? not('bilgi', '<b>Girilecek ölçü:</b> ' + esc(r.mesaj.join(', ')) + '.') : '') + (adlar.length ? not('bilgi', '<b>Ölçüsü tamamlanacak kusur:</b> ' + esc(adlar.join(', ')) + '.') : '');
       seritYaz(0, r.durum === 'hata' ? 'Ölçüyü kontrol edin' : bos ? 'Ölçüleri yazın' : 'Ölçüler eksik', bos ? 'Orta çap ve boy' : r.mesaj[0] || adlar.join(', '));
       return;
     }
-    const bel = r.belirleyen.map(id => kusurAd(kusurBul(id), t.grup));
+    const bel = r.belirleyen.map(id => parcaAd(r.parcalar.find(p => p.id === id), t.grup));
     const neden = r.olcuDisi.length ? 'Ölçüsü tomruk standardının altında' : r.sinif === 1 ? (r.parcalar.length ? 'Kusurlar I. sınıf sınırları içinde' : 'Kusur seçilmedi') : 'Belirleyen: ' + bel.join(', ');
     yer.innerHTML = `<div class="sonuc r${r.sinif}"><div class="s-bas">${rozet(r.sinif, 'b')}<span><b>${sinifAd(r.sinif)}</b><span>${r.sinif === 4 ? '' : BOYA[r.sinif] + ' · '}${esc(neden)}</span></span></div>
-      ${r.parcalar.length ? `<div class="ds">${r.parcalar.map(p => `<div>${rozet(p.r.sinif, 'k')}<p>${esc(kusurAd(kusurBul(p.id), t.grup))}</p><strong>${sinifAd(p.r.sinif)}</strong></div>`).join('')}</div>` : ''}</div>
+      ${r.parcalar.length ? `<div class="ds">${r.parcalar.map(p => `<div>${rozet(p.r.sinif, 'k')}<p>${esc(parcaAd(p, t.grup))}</p><strong>${sinifAd(p.r.sinif)}</strong></div>`).join('')}</div>` : ''}</div>
       <div class="olcu"><div><b>${r.yazCap} / ${boyYaz(r.boy)}</b><span>Tomruğa yazılacak çap / boy</span></div><div><b>${m3(r.dm3)} m³</b><span>Hacim</span></div></div>
-      ${r.kovuk ? not('bilgi', `Kovuk ve çürük düşüldü: ${m3(r.kovuk.brut)} − ${m3(r.kovuk.kovuk)} = ${m3(r.kovuk.gercek)} m³ gerçek hacim. Çap ${r.cap} santimetreden ${r.yazCap} santimetreye indi; kübaj tablosunda ${r.yazCap} / ${boyYaz(r.boy)} karşılığı ${m3(r.dm3)} m³.`) : ''}
+      ${r.kovuk ? not('bilgi', `Kovuk ve çürük düşüldü: ${m3(r.kovuk.brut)} − ${m3(r.kovuk.kovuk)} = ${m3(r.kovuk.gercek)} m³ gerçek hacim. Çap ${r.cap} cm\'den ${r.yazCap} cm\'ye indi; kübaj tablosunda ${r.yazCap} / ${boyYaz(r.boy)} karşılığı ${m3(r.dm3)} m³.`) : ''}
       ${r.olcuDisi.map(x => not('hata', esc(x))).join('')}${r.uyari.map(x => not('dikkat', esc(x))).join('')}
-      ${r.sinif === 4 ? not('bilgi', 'Kusurlu kısmı ayırıp yeniden boylamayı ya da diğer ürün standartlarını değerlendirin.') : ''}
-      <div class="dgmler">${r.sinif === 4 ? `<button type="button" class="dgm dolu" data-git="standart">${ik('ruler')}Diğer ürün standartlarını aç</button>` : `<button type="button" class="dgm dolu" data-e="listeye-tomruk">${ik('plus')}Kübaj listesine ekle</button>`}<button type="button" class="dgm" data-e="paylas-tomruk">${ik('share-2')}Sonucu paylaş</button><button type="button" class="dgm" data-e="yeni-tomruk">${ik('rotate-ccw')}Yeni tomruk</button></div>`;
+      ${r.sinif === 4 ? not('bilgi', 'Kusurlu kısmı ayırıp yeniden boylamayı ya da diğer ürün standartlarını değerlendirin.') : ''}`;
     seritYaz(r.sinif, sinifAd(r.sinif) + ' · ' + r.yazCap + ' / ' + boyYaz(r.boy) + ' · ' + m3(r.dm3) + ' m³', neden);
   }
-  function tomrukMetni() {
-    const t = S.tomruk, r = sonTomruk;
-    return ['TOMRUK SINIFI: ' + sinifAd(r.sinif).toLocaleUpperCase('tr'), (t.tur || GRUP[t.grup]) + ' · çap ' + r.yazCap + ' santimetre · boy ' + boyYaz(r.boy) + ' metre · ' + m3(r.dm3) + ' m³']
-      .concat(r.parcalar.map(p => '- ' + kusurAd(kusurBul(p.id), t.grup) + ': ' + sinifAd(p.r.sinif) + ' (' + p.r.satir.map(s => s.ad + ' ' + s.deger).join('; ') + ')'), r.olcuDisi).join('\n');
-  }
-
   /* ------------------------------ KÜBAJ ------------------------------ */
   const URUN = ['I. Sınıf', 'II. Sınıf', 'III. Sınıf', 'Maden Direği', 'Tel Direği', 'Sanayi Odunu', 'Kâğıtlık Odun'];
   function kubajForm() {
@@ -265,7 +268,7 @@
       <div class="iki">${sayiAlan('kubaj', 'adet', 'Adet', 'adet', t.adet, { tam: true })}<div class="alan"><label for="kubaj-urun">Sınıf ya da ürün</label><select class="sc" id="kubaj-urun" data-yol="kubaj" data-k="urun"><option value="">Seçilmedi</option>${URUN.map(u => `<option ${u === t.urun ? 'selected' : ''}>${u}</option>`).join('')}</select></div></div>
       <div class="alan"><label for="kubaj-tur">Ağaç türü <small>İsterseniz</small></label>${turSec(t.grup, t.tur, 'kubaj')}</div>
       <button type="button" class="kutucuk" data-e="kutu" data-yol="kubaj" data-k="kovuk" aria-pressed="${t.kovuk}"><i>✓</i><span>Kovuk ya da çürük düşülecek</span></button>
-      ${t.kovuk ? sayiAlan('kubaj', 'k1', 'Kovuk çapı', 'santimetre', t.k1) + `<button type="button" class="kutucuk" data-e="kutu" data-yol="kubaj" data-k="iki" aria-pressed="${t.iki}"><i>✓</i><span>Öbür başta da görünüyor</span></button>` + (t.iki ? sayiAlan('kubaj', 'k2', 'Öbür baştaki kovuk çapı', 'santimetre', t.k2) : '<p class="soluk" style="margin-top:8px">Yalnızca bir başta görünen kovuğun yarısı alınır.</p>') : ''}
+      ${t.kovuk ? sayiAlan('kubaj', 'k1', 'Kovuk çapı', 'cm', t.k1) + `<button type="button" class="kutucuk" data-e="kutu" data-yol="kubaj" data-k="iki" aria-pressed="${t.iki}"><i>✓</i><span>Öbür başta da görünüyor</span></button>` + (t.iki ? sayiAlan('kubaj', 'k2', 'Öbür baştaki kovuk çapı', 'cm', t.k2) : '<p class="soluk" style="margin-top:8px">Yalnızca bir başta görünen kovuğun yarısı alınır.</p>') : ''}
       <div id="kub-sonuc" aria-live="polite"></div></section>`;
   }
   let sonKubaj = null;
@@ -273,12 +276,11 @@
     const yer = $('#kub-sonuc'); if (!yer) return;
     const t = S.kubaj, o = H.Okuyucu(t);
     sonKubaj = null;
-    const c1 = o.sayi('cap1', 'orta çap', { enAz: 1, enCok: 250 }), c2 = o.sayi('cap2', '2. çapraz ölçü', { istege: true, enAz: 1, enCok: 250 }), kb = o.sayi('kabuk', 'kabuk payı', { sifir: true, enCok: 15 });
+    const [c1, c2] = H.capOku(o, { enAz: 1, enCok: 250 });
     const boy = o.sayi('boy', 'boy', H.BOY), ad = o.sayi('adet', 'adet', { tam: true, enCok: 100000 });
     const k1 = t.kovuk ? o.sayi('k1', 'kovuk çapı', { enCok: 250 }) : null, k2 = t.kovuk && t.iki ? o.sayi('k2', 'öbür baştaki kovuk çapı', { enCok: 250 }) : null;
-    if (!o.tamam()) { yer.innerHTML = !t.cap1 && !t.boy ? '' : eksikYazi({ durum: o.hata.length ? 'hata' : 'eksik', mesaj: o.hata.length ? o.hata : o.eksik }); return; }
-    const cap = H.ortaCap(c1, c2, kb); let kov = null;
-    if (cap <= 0) { yer.innerHTML = not('hata', 'Kabuk payı çaptan büyük.'); return; }
+    if (!o.tamam()) { yer.innerHTML = !t.cap1 && !t.cap2 && !t.boy ? '' : eksikYazi({ durum: o.hata.length ? 'hata' : 'eksik', mesaj: o.hata.length ? o.hata : o.eksik }); return; }
+    const cap = H.ortaCap(c1, c2); let kov = null;
     if (t.kovuk) { kov = H.kovukDus(cap, boy, k1, k2); if (kov.cap <= 0) { yer.innerHTML = not('hata', 'Kovuk, orta çaptan büyük olamaz.'); return; } }
     const yc = kov ? kov.cap : cap, dm = H.hacimDm3(yc, boy);
     sonKubaj = { grup: t.grup, tur: t.tur, urun: t.urun, cap: yc, boy, adet: ad };
@@ -290,7 +292,7 @@
   const turAd = x => x.tur || GRUP[x.grup] || '';
   const parcaDm = x => H.hacimDm3(x.cap, x.boy) * x.adet;
   function kubajListe() {
-    if (!S.liste.length) return `<section class="kart" style="text-align:center"><h2 style="justify-content:center">Liste boş</h2><p class="soluk">Kübaj hesabında ya da sınıf bulmada “listeye ekle” düğmesine basınca ölçüler burada birikir.</p><div class="dgmler"><button type="button" class="dgm dolu" data-e="kub-sekme" data-v="hesap">${ik('calculator')}Hesaplamaya başla</button></div></section>`;
+    if (!S.liste.length) return `<section class="kart" style="text-align:center"><h2 style="justify-content:center">Liste boş</h2><p class="soluk">Kübaj hesabında “Listeye ekle” düğmesine basınca ölçüler burada birikir.</p><div class="dgmler"><button type="button" class="dgm dolu" data-e="kub-sekme" data-v="hesap">${ik('calculator')}Hesaplamaya başla</button></div></section>`;
     const tekil = f => [...new Set(S.liste.map(f).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'tr'));
     const ops = (l, d, bos) => `<option value="">${bos}</option>` + l.map(x => `<option ${x === d ? 'selected' : ''}>${esc(x)}</option>`).join('');
     const urunler = tekil(x => x.urun), turler = tekil(turAd);
@@ -336,7 +338,7 @@
   function kubajTablo() {
     if (!tabloHtml) {
       let s = ''; for (let c = 8; c <= 100; c++) s += `<tr><th scope="row">${c}</th>${TBOY.map(b => `<td>${H.hacimDm3(c, b)}</td>`).join('')}</tr>`;
-      tabloHtml = `<section class="kart"><h2>Kübaj tablosu</h2><p class="soluk" style="margin-bottom:10px">Üstte boy (metre), solda kabuksuz orta çap (santimetre). Sonuç desimetreküptür; 1.000 desimetreküp 1 m³ eder.</p><div class="kubt" tabindex="0" role="region" aria-label="Kübaj tablosu"><table><thead><tr><th scope="col">Çap</th>${TBOY.map(b => `<th scope="col">${boyYaz(b)}</th>`).join('')}</tr></thead><tbody>${s}</tbody></table></div></section>`;
+      tabloHtml = `<section class="kart"><h2>Kübaj tablosu</h2><p class="soluk" style="margin-bottom:10px">Üstte boy (metre), solda kabuksuz orta çap (cm). Sonuç desimetreküptür; 1.000 desimetreküp 1 m³ eder.</p><div class="kubt" tabindex="0" role="region" aria-label="Kübaj tablosu"><table><thead><tr><th scope="col">Çap</th>${TBOY.map(b => `<th scope="col">${boyYaz(b)}</th>`).join('')}</tr></thead><tbody>${s}</tbody></table></div></section>`;
     }
     return tabloHtml;
   }
@@ -347,7 +349,7 @@
   }
   function excelIndir() {
     const l = suzulen(), o = ozet(l), v = n => String(n).replace('.', ',');
-    const sat = [['Sıra', 'Ağaç grubu', 'Ağaç türü', 'Sınıf ya da ürün', 'Çap (santimetre)', 'Boy (metre)', 'Adet', 'Hacim (m³)']].concat(l.map((x, i) => [i + 1, GRUP[x.grup], x.tur, x.urun, x.cap, boyYaz(x.boy), x.adet, v((parcaDm(x) / 1000).toFixed(3))]), [['', '', '', '', '', 'GENEL TOPLAM', o.adet, v((o.dm / 1000).toFixed(3))]]);
+    const sat = [['Sıra', 'Ağaç grubu', 'Ağaç türü', 'Sınıf ya da ürün', 'Çap (cm)', 'Boy (metre)', 'Adet', 'Hacim (m³)']].concat(l.map((x, i) => [i + 1, GRUP[x.grup], x.tur, x.urun, x.cap, boyYaz(x.boy), x.adet, v((parcaDm(x) / 1000).toFixed(3))]), [['', '', '', '', '', 'GENEL TOPLAM', o.adet, v((o.dm / 1000).toFixed(3))]]);
     const b = new Blob(['﻿' + sat.map(r => r.map(h => /[;"\n]/.test(h = String(h == null ? '' : h)) ? '"' + h.replace(/"/g, '""') + '"' : h).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a'), u = URL.createObjectURL(b);
     a.href = u; a.download = 'kubaj_listesi_' + tarih().replace(/\./g, '-') + '.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000);
@@ -366,8 +368,8 @@
   /* ------------------------------ KESİM ÖLÇÜLERİ ------------------------------ */
   function kesimCiz() {
     const yer = $('#kesim-olcu'); if (!yer) return;
-    const n = H.sayiOku(S.kesimCap), tam = n >= 5 && n <= 250, c = x => tam ? H.yaz(x, 1).replace(',0', '') + ' santimetre' : '';
-    if (n !== null && !tam) { yer.innerHTML = not('hata', 'Çapı santimetre olarak yazın (5 – 250).'); return; }
+    const n = H.sayiOku(S.kesimCap), tam = n >= 5 && n <= 250, c = x => tam ? H.yaz(x, 1).replace(',0', '') + ' cm' : '';
+    if (n !== null && !tam) { yer.innerHTML = not('hata', 'Çapı cm olarak yazın (5 – 250).'); return; }
     const et = (x, y, no, ad, d, hiza) => `<g text-anchor="${hiza || 'start'}"><text x="${x}" y="${y}" font-size="12.5" font-weight="700">${no} ${ad}</text>${d ? `<text x="${x}" y="${y + 16}" font-size="13" font-weight="700" fill="#B84A00">${d}</text>` : ''}</g>`;
     yer.innerHTML = `<svg class="cizim" viewBox="0 0 360 290" role="img" aria-label="Devirme oyuğu, devirme kesişi ve kopma şeridi çizimi">
       <path d="M100 10V214Q98 240 70 256H290Q262 240 260 214V160L220 160 260 120V10Z" fill="#E4C79A" stroke="#5C3A21" stroke-width="3"/>
@@ -378,7 +380,7 @@
       <path d="M264 120v40" stroke="#B84A00" stroke-width="2.5"/><path d="M220 170h40" stroke="#B84A00" stroke-width="2.5"/><path d="M92 144v16" stroke="#B84A00" stroke-width="2.5"/>
       <g font-weight="700" font-size="14"><circle cx="240" cy="186" r="11" fill="#fff" stroke="#14211A"/><text x="240" y="191" text-anchor="middle">1</text><circle cx="282" cy="140" r="11" fill="#fff" stroke="#14211A"/><text x="282" y="145" text-anchor="middle">2</text><circle cx="76" cy="152" r="11" fill="#fff" stroke="#14211A"/><text x="76" y="157" text-anchor="middle">3</text><circle cx="212" cy="44" r="11" fill="#fff" stroke="#14211A"/><text x="212" y="49" text-anchor="middle">4</text></g>
       <text x="180" y="280" text-anchor="middle" font-size="12">Oyuk açısı 45 derece</text></svg>
-      <div class="ds">${[['1', 'Oyuk tabanı', 'Çapın dörtte biri (beşte bir – üçte bir)', tam ? c(n / 4) : '', tam ? `${c(n / 5)} – ${c(n / 3)} arası` : ''], ['2', 'Oyuk yüksekliği', 'Oyuk tabanı kadar', tam ? c(n / 4) : ''], ['3', 'Devirme kesişinin yüksekliği', 'Oyuk tabanından çapın onda biri yukarıdan', tam ? c(n / 10) : '', 'Tebliğ eki şartname: 3 – 5 santimetre'], ['4', 'Kopma şeridi', 'Çapın onda biri kesilmeden bırakılır', tam ? c(n / 10) : '']].map(r => `<div><span class="sira">${r[0]}</span><p>${r[1]}<small>${r[2]}${r[4] ? '<br>' + r[4] : ''}</small></p><strong>${r[3]}</strong></div>`).join('')}</div>`;
+      <div class="ds">${[['1', 'Oyuk tabanı', 'Çapın dörtte biri', tam ? c(n / 4) : ''], ['2', 'Oyuk yüksekliği', 'Oyuk tabanı kadar', tam ? c(n / 4) : ''], ['3', 'Devirme kesişinin yüksekliği', 'Oyuk tabanından yukarıda, tabana paralel', '3 – 5 cm'], ['4', 'Kopma şeridi', 'Çapın onda biri kesilmeden bırakılır', tam ? c(n / 10) : '']].map(r => `<div><span class="sira">${r[0]}</span><p>${r[1]}<small>${r[2]}${r[4] ? '<br>' + r[4] : ''}</small></p><strong>${r[3]}</strong></div>`).join('')}</div>`;
   }
 
   /* ------------------------------ ARAMA ------------------------------ */
@@ -391,6 +393,7 @@
     V.KUSURLAR.forEach(k => ekle(k.ad, 'Kusur', 'kusurlar/' + k.id, k.ikon, [k.tanim, k.olcum].flat().join(' '), k.ara + ' ' + (k.adYap || '')));
     V.URUNLER.forEach(u => ekle(u.ad, 'Ürün standardı', 'standart/' + u.id, 'ruler', u.bilgi.flat().join(' ') + (u.not || '')));
     V.AGACLAR.forEach(a => ekle(a.ad, 'Ağaç türü · ' + GRUP[a.g], 'agac/' + a.id, a.g === 'ibreli' ? 'tree-pine' : 'tree-deciduous', a.dikili + a.tomruk));
+    ekle('Kabuk payı', 'Ürün standartları', 'standart', 'layers', V.KABUK.join(' '));
     V.OLCME.forEach(o => ekle(o.b, 'Ölçme ve işaretleme', 'olcme', 'stamp', o.m.join(' ')));
     V.TERIMLER.forEach(t => ekle(t[0], 'Terim: ' + t[1], 'olcme', 'book-open', t[1]));
     ekle('Kesim ve İş Güvenliği', 'Devirme ölçüleri, yön seçimi, önlemler', 'kesim', 'axe', JSON.stringify(V.KESIM), 'devirme oyuğu kama kopma şeridi güvenlik kesim tekniği');
@@ -434,7 +437,8 @@
 
   /* ------------------------------ GEZİNME ------------------------------ */
   const yol = () => location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
-  const git = y => { if (yol().join('/') !== y) location.hash = '#/' + y; else window.scrollTo(0, 0); };
+  let ileri = false;
+  const git = y => { if (yol().join('/') !== y) { ileri = true; location.hash = '#/' + y; } else window.scrollTo(0, 0); };
   let sonYol = null; const konum = {};
   function ciz(koru) {
     const y = yol(), ad = Object.prototype.hasOwnProperty.call(SAYFA, y[0]) ? y[0] : 'ana';
@@ -456,8 +460,9 @@
   window.addEventListener('hashchange', () => {
     $('#bildir').innerHTML = ''; if (fotoKapat) fotoKapat(); const q = $('#sor'); if (q) q.remove();
     const y = yol().join('/');
-    if (yigin.length > 1 && yigin[yigin.length - 2] === y) { yigin.pop(); geriGidiyor = true; } else yigin.push(y);
-    ciz();
+    if (!ileri && yigin.length > 1 && yigin[yigin.length - 2] === y) { yigin.pop(); geriGidiyor = true; } else yigin.push(y);
+    ileri = false;
+    ciz(); if (acilinca) { const f = acilinca; acilinca = null; f(); }
   });
   function geri() {
     if (yigin.length > 1) { history.back(); return; }
@@ -484,32 +489,43 @@
   function listeEkle(y, k) {
     const h = hedef(y), ham = h['_' + k], n = H.sayiOku(ham), gir = document.getElementById(y + '-' + k);
     if (n === null) { if (gir) gir.focus(); return; }
-    if (Number.isNaN(n) || n <= 0 || n > 200) { bildir('Santimetre olarak bir sayı yazın (örnek: 8 ya da 8,5).'); if (gir) gir.focus(); return; }
+    if (Number.isNaN(n) || n <= 0 || n > 200) { bildir('cm olarak bir sayı yazın (örnek: 8 ya da 8,5).'); if (gir) gir.focus(); return; }
     h[k] = (Array.isArray(h[k]) ? h[k] : []).concat(H.yaz(n)); h['_' + k] = '';
     if (gir) { gir.value = ''; gir.focus(); }
     const p = document.querySelector(`[data-pul="${y}|${k}"]`); if (p) p.innerHTML = pullar(y, k, h[k]);
     hesapla(y);
   }
+  /** Çürük ve kovuk aynı baştaysa baş çapı ikinci kez yazdırılmaz. */
+  function basTasi(id) {
+    const ku = S.tomruk.kusurlar, es = id === 'kovuk' ? ku.curuk : id === 'curuk' ? ku.kovuk : null;
+    if (es && ku[id]) ['basK', 'basI'].forEach(k => { if (!ku[id][k] && es[k]) ku[id][k] = es[k]; });
+  }
+  /** Menüden "Sınıf Bul"a her girişte yeni tomruk için boş sayfa açılır; "Bilgi"den geri dönünce ölçüler durur. */
+  let acilinca = null;
+  function tomrukYenile() {
+    const eski = S.tomruk;
+    if (!eski.cap1 && !eski.cap2 && !eski.boy && !Object.keys(eski.kusurlar).length) return;
+    S.tomruk = yeniTomruk(eski.grup); S.tomruk.tur = eski.tur; sakla('tomruk');
+    const haber = () => bildir('Yeni tomruk için ölçüler temizlendi.', 'Geri al', () => { S.tomruk = eski; sakla('tomruk'); if (yol()[0] === 'sinif') ciz(true); });
+    if (yol()[0] === 'sinif') haber(); else acilinca = haber;
+  }
   const EYLEM = {
     'grup': v => { S.grup = v; sakla('grup'); ciz(true); },
     'agac-grup': v => { S.agac = v; if (yol()[1]) { history.replaceState(null, '', '#/agac'); yigin[yigin.length - 1] = 'agac'; } ciz(true); },
-    'tomruk-grup': v => { const t = S.tomruk; if (t.grup === v) return; t.grup = v; t.tur = ''; t.kabuk = String(H.KURAL.kabukPayi[v]); sakla('tomruk'); ciz(true); },
-    'kubaj-grup': v => { const t = S.kubaj; if (t.grup === v) return; t.grup = v; t.tur = ''; t.kabuk = String(H.KURAL.kabukPayi[v]); formCiz('kubaj'); },
+    'tomruk-grup': v => { const t = S.tomruk; if (t.grup === v) return; t.grup = v; t.tur = ''; sakla('tomruk'); ciz(true); },
+    'kubaj-grup': v => { const t = S.kubaj; if (t.grup === v) return; t.grup = v; t.tur = ''; formCiz('kubaj'); },
     'kusur-sec': v => {
       const ku = S.tomruk.kusurlar, eski = ku[v];
-      if (eski) { delete ku[v]; if (Object.keys(eski).length) bildir(kusurBul(v).ad + ' çıkarıldı.', 'Geri al', () => { ku[v] = eski; sakla('tomruk'); if (yol()[0] === 'sinif') ciz(true); }); } else ku[v] = {};
+      if (eski) { delete ku[v]; if (Object.keys(eski).length) bildir(kusurBul(v).ad + ' çıkarıldı.', 'Geri al', () => { ku[v] = eski; sakla('tomruk'); if (yol()[0] === 'sinif') ciz(true); }); } else { ku[v] = {}; basTasi(v); }
       sakla('tomruk'); ciz(true);
       if (!eski) { const f = $('#kf-' + v); if (f) f.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
     },
     'kutu': (v, b) => { const h = hedef(b.dataset.yol); h[b.dataset.k] = !h[b.dataset.k]; formCiz(b.dataset.yol); odakla(b); },
-    'sec': (v, b) => { hedef(b.dataset.yol)[b.dataset.k] = v; formCiz(b.dataset.yol); odakla(b); },
+    'sec': (v, b) => { hedef(b.dataset.yol)[b.dataset.k] = v; if (b.dataset.yol.startsWith('tk.')) basTasi(b.dataset.yol.slice(3)); formCiz(b.dataset.yol); odakla(b); },
     'ekle': (v, b) => listeEkle(b.dataset.yol, b.dataset.k),
     'sil-pul': (v, b) => { const y = b.dataset.yol, k = b.dataset.k, h = hedef(y); h[k].splice(+v, 1); document.querySelector(`[data-pul="${y}|${k}"]`).innerHTML = pullar(y, k, h[k]); hesapla(y); },
     'kub-sekme': v => { $('#bildir').innerHTML = ''; S.kubSekme = v; ciz(); window.scrollTo(0, 0); },
-    'listeye-tomruk': () => { const r = sonTomruk; if (r && r.durum === 'tamam' && r.sinif < 4) listeyeEkle({ grup: S.tomruk.grup, tur: S.tomruk.tur, urun: sinifAd(r.sinif), cap: r.yazCap, boy: r.boy, adet: 1 }); },
     'listeye-kubaj': () => { if (sonKubaj) { listeyeEkle(sonKubaj); const s = document.querySelector('[data-e=kub-sekme][data-v=liste]'); if (s) s.textContent = 'Liste (' + S.liste.length + ')'; } },
-    'paylas-tomruk': () => { if (sonTomruk && sonTomruk.durum === 'tamam') paylas(tomrukMetni()); },
-    'yeni-tomruk': () => { const eski = S.tomruk; S.tomruk = yeniTomruk(eski.grup); S.tomruk.tur = eski.tur; sakla('tomruk'); ciz(); window.scrollTo(0, 0); bildir('Yeni tomruk için hazır.', 'Geri al', () => { S.tomruk = eski; sakla('tomruk'); if (yol()[0] === 'sinif') ciz(true); }); },
     'liste-sil': v => { const i = S.liste.findIndex(x => x.id === v); if (i < 0) return; const [x] = S.liste.splice(i, 1); sakla('liste'); ciz(true); bildir('Satır silindi.', 'Geri al', () => { S.liste.splice(i, 0, x); sakla('liste'); ciz(true); }); },
     'liste-temizle': () => sor('Liste temizlensin mi?', S.liste.length + ' kaydın tamamı silinecek ve geri getirilemeyecek. Gerekiyorsa önce Excel için indirin.', 'Evet, hepsini sil', () => { S.liste = []; S.suz = { q: '', urun: '', tur: '' }; sakla('liste'); ciz(); }),
     'paylas-liste': () => paylas(listeMetni()),
@@ -523,7 +539,7 @@
 
   document.addEventListener('click', ev => {
     const b = ev.target.closest('[data-git],[data-e]'); if (!b) return;
-    if (b.dataset.git != null) { if (b.dataset.g) S.grup = b.dataset.g; git(b.dataset.git); return; }
+    if (b.dataset.git != null) { if (b.dataset.g) S.grup = b.dataset.g; if (b.dataset.git === 'sinif') { tomrukYenile(); if (yol()[0] === 'sinif') ciz(); } git(b.dataset.git); return; }
     const f = EYLEM[b.dataset.e]; if (f) f(b.dataset.v, b);
   });
   document.addEventListener('input', ev => {
