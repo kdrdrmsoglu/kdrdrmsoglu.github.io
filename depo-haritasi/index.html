@@ -47,21 +47,29 @@ const AYARLAR = {
   // Plan görselinin haritadaki köşeleri (enlem, boylam).
   // Plan biraz kaymışsa yönetici panelindeki "Plan hizalama" bölümünden de düzeltebilirsiniz;
   // oradaki ayar bunun yerine geçer.
+  // Ücretsiz uydu görüntüsü bu bölgede gerçek GPS konumuna göre kaymış duruyor. Görüntü bu kadar batıya ve kuzeye
+  // çekilerek çizilir; böylece istifler, telefonun konumu ve yol tarifi haritayla aynı yere düşer.
+  // İstifler haritada hep aynı yöne kaymış görünürse bu sayıları değiştirin (1 birim yaklaşık 0,75 metre).
+  UYDU_KAYMASI: { batiya: 14, kuzeye: 13 },
+
   PLAN_KOSELERI: {
-    guneyBati: [41.9473233, 34.7561507],   // sol alt köşe
-    kuzeyDogu: [41.952735, 34.76455]      // sağ üst köşe
+    guneyBati: [41.9474102, 34.7560249],   // sol alt köşe
+    kuzeyDogu: [41.9528218, 34.7644242]      // sağ üst köşe
   },
 
   // Yapıların yukarıdan görünüşü. Kendi fotoğrafınızı koymak için aynı adla PNG yükleyin ya da dosya adını değiştirin.
   YAPILAR: [
-    { dosya: 'ana-bina.png', guneyBati: [41.948252, 34.7614148], kuzeyDogu: [41.9488801, 34.7622413] },
-    { dosya: 'cardak-1.png', guneyBati: [41.9491037, 34.7601179], kuzeyDogu: [41.9492239, 34.7602796] },
-    { dosya: 'cardak-3.png', guneyBati: [41.9494333, 34.7617876], kuzeyDogu: [41.9495535, 34.7619493] },
-    { dosya: 'konteyner-2.png', guneyBati: [41.9513665, 34.7595202], kuzeyDogu: [41.9515269, 34.7597358] }
+    { dosya: 'ana-bina.png', guneyBati: [41.9483389, 34.761289], kuzeyDogu: [41.948967, 34.7621155] },
+    { dosya: 'cardak-1.png', guneyBati: [41.9491906, 34.7599921], kuzeyDogu: [41.9493108, 34.7601538] },
+    { dosya: 'cardak-3.png', guneyBati: [41.9495202, 34.7616618], kuzeyDogu: [41.9496404, 34.7618235] },
+    { dosya: 'konteyner-2.png', guneyBati: [41.9514534, 34.7593944], kuzeyDogu: [41.9516138, 34.75961] }
   ],
 
   // Giriş kapısının resmi. Kapının yeri yönetici panelinden değiştirilirse resim de onunla taşınır.
   KAPI_DOSYASI: 'kapi-3.png',
+
+  // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
+  SURUM: '18 Aralık 2026 · 8',
 
   // Harita ilk açıldığında hangi zemin gelsin? 'uydu', 'sokak' ya da 'sade'
   ILK_ZEMIN: 'uydu',
@@ -285,6 +293,7 @@ button.t-title[aria-expanded=true] .ok{transform:rotate(180deg)}
 .ust-ac svg{width:16px;height:16px}#screen-map.tam .ust-ac{display:flex}
 #screen-map.tam .ara-sonuc,#screen-map.tam .yalniz-bant{top:calc(106px + var(--safe-t))}
 /* Misafir ekranı: yalnızca harita, arama, konum ve yol tarifi */
+.topbar .t-right{min-width:44px}#screen-map:not(.rol-misafir) .yalniz-misafir{display:none!important}
 .rol-misafir .yok-misafir{display:none!important}
 .rol-misafir .ara-sonuc,.rol-misafir .yalniz-bant{right:10px}
 .rol-misafir .ara-kutu{right:68px}.rol-misafir #fab-gizle{right:10px}
@@ -544,8 +553,7 @@ tfoot td{position:sticky;bottom:0;background:#e9f3ec;font-weight:800}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="lbl">Menü</span></button>
     <button type="button" class="t-title" id="ust-ozet" onclick="ustDokun()" aria-expanded="false" aria-controls="totals"><span class="k" id="kim-satir" style="display:block">MİSAFİR</span><span class="v"><span id="ust-ad">DEPO HARİTASI</span><svg class="ok yok-misafir" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></span></button>
     <div class="t-right">
-      <button class="t-btn hidden" id="btn-yonetim" onclick="yonetimAc()" aria-label="Yönetim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg><span class="lbl">Yönetim</span></button>
-      <button class="t-btn" onclick="cikis()" aria-label="Çıkış"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span class="lbl">Çıkış</span></button>
+      <button class="t-btn yalniz-misafir" onclick="cikis()" aria-label="Çıkış"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span class="lbl">Çıkış</span></button>
     </div>
   </header>
   <div style="position:relative;flex:1;min-height:0;display:flex;flex-direction:column">
@@ -563,8 +571,6 @@ tfoot td{position:sticky;bottom:0;background:#e9f3ec;font-weight:800}
     <div class="cevrimdisi hidden" id="cevrimdisi">İnternet yok · son kaydedilen veriler gösteriliyor</div>
     <div class="fab-col" id="fab-col">
       <button class="fab yok-misafir" id="fab-tam" onclick="tamEkran()" aria-label="Tam ekran" title="Tam ekran" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-      <button class="fab yok-misafir" id="fab-parsel" onclick="parselGorunumu()" aria-label="Parsel görünümü" title="Parsel görünümü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/></svg></button>
-      <button class="fab yok-misafir" onclick="katmanAc()" aria-label="Harita görünümü: uydu, sokak, plan" title="Harita görünümü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg></button>
       <button class="fab" onclick="konumumaGit()" aria-label="Konumuma git" title="Konumum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg></button>
       <button class="fab" onclick="tumHarita()" aria-label="Bütün depo" title="Bütün depo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg></button>
     </div>
@@ -658,8 +664,8 @@ tfoot td{position:sticky;bottom:0;background:#e9f3ec;font-weight:800}
       <h2>🧭 Plan hizalama</h2>
       <div class="note" style="margin:0 0 8px">Plan görseli gerçek konumla örtüşmüyorsa köşe koordinatlarını düzeltin. "Önizle" ile haritada görün, uygunsa kaydedin.</div>
       <div class="grid2">
-        <div class="f"><label for="ph-gb">Sol alt köşe (enlem, boylam)</label><input id="ph-gb" placeholder="41.9473233, 34.7561507"></div>
-        <div class="f"><label for="ph-kd">Sağ üst köşe (enlem, boylam)</label><input id="ph-kd" placeholder="41.952735, 34.76455"></div>
+        <div class="f"><label for="ph-gb">Sol alt köşe (enlem, boylam)</label><input id="ph-gb" placeholder="41.9474102, 34.7560249"></div>
+        <div class="f"><label for="ph-kd">Sağ üst köşe (enlem, boylam)</label><input id="ph-kd" placeholder="41.9528218, 34.7644242"></div>
       </div>
       <div class="btns"><button class="btn s" onclick="planOnizle()">Önizle</button><button class="btn p" onclick="planKaydet()">Kaydet</button><button class="btn s" onclick="planVarsayilan()">Varsayılana dön</button></div>
     </div>
@@ -917,7 +923,6 @@ async function girisYonetici() {
 async function girisSonrasi(yeniGiris) {
   const rolAd = { misafir: 'MİSAFİR', kullanici: 'KULLANICI', yonetici: 'YÖNETİCİ' }[oturum.rol] || '';
   $('kim-satir').textContent = rolAd + (oturum.rol !== 'misafir' ? ' · ' + oturum.ad : '');
-  $('btn-yonetim').classList.toggle('hidden', oturum.rol !== 'yonetici');
   // Misafir ekranı sadedir: genel toplam, liste, filtre ve görünüm ayarları görünmez
   const misafir = oturum.rol === 'misafir';
   $('screen-map').classList.toggle('rol-misafir', misafir);
@@ -956,9 +961,11 @@ function oturumBitti() {
 
 async function cikis() {
   if (yerelOku('kuyruk', []).length && !confirm('Henüz gönderilmemiş değişiklikler var. Çıkış yapılırsa bunlar bu telefonda bekler ve sonraki girişte gönderilir. Çıkılsın mı?')) return;
-  try { if (oturum) await api('cikis'); } catch (e) { /* yoksay */ }
-  oturum = null; yerelYaz('oturum', null); kopruSil(); navDurdur(); clearInterval(yenilemeZamani);
-  pencereKapat(); kartKapat();
+  // Önce bu telefondaki giriş silinir ve giriş ekranı açılır; internet yavaş olsa da beklenmez
+  const eski = oturum; oturum = null; yerelYaz('oturum', null); yerelYaz('veri', null); kopruSil(); clearInterval(yenilemeZamani);
+  if (eski) fetch(AYARLAR.SUNUCU_ADRESI, { method: 'POST', body: JSON.stringify({ islem: 'cikis', oturum: eski.oturum }), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, keepalive: true }).catch(() => { });
+  ['a-pass', 'u-pass', 'u-kod'].forEach(x => { if ($(x)) $(x).value = ''; });
+  [navDurdur, () => tamEkran(false), pencereKapat, kartKapat].forEach(f => { try { f(); } catch (e) { /* harita açılmamış olabilir */ } });
   ekran('screen-auth'); panelGoster('p-home');
 }
 
@@ -1015,7 +1022,7 @@ async function veriYenile(gosterge) {
   if (!oturum) return;
   if (gosterge) yukleniyor(true, 'İstifler yükleniyor…');
   try {
-    const r = await api('veriGetir');
+    const r = await api('veriGetir'); if (!oturum) return;   // yanıt beklenirken çıkış yapılmış
     veri = { istifler: r.istifler, yolAgi: r.yolAgi, parseller: r.parseller, girisKapisi: r.girisKapisi, planKoseleri: r.planKoseleri, listeler: r.listeler, disHarita: r.disHarita, googleAnahtar: r.googleAnahtar || '', zaman: r.sunucuZamani };
     if (r.googleAnahtar !== undefined) googleHazirla(r.googleAnahtar);
     if (r.yetkiler) { oturum.yetkiler = r.yetkiler; yerelYaz('oturum', oturum); }
@@ -1118,18 +1125,14 @@ function ustDokun() { if (innerWidth < 760) menuAc(); else toplamAcKapa(); }
 function menuAc() {
   if (!oturum || oturum.rol === 'misafir') return;
   toplamAcKapa(false); $('ara-sonuc').classList.add('hidden');
-  const sv = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>', fs = filtreSayisi();
-  const tam = $('screen-map').classList.contains('tam');
+  const sv = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
   const s = (ikon, ad, alt, is) => '<button type="button" class="menu-satir" onclick="pencereKapat();' + is + '">' + sv(ikon) + '<span>' + ad + '<small>' + alt + '</small></span></button>';
   pencereAc(baslik('Menü') + '<div class="totals ac menu-toplam" id="menu-toplam"></div><div class="menu-liste">' +
     s('<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>', 'İstif listesi', 'Bütün istifler, sıralama ve toplam', 'listeAc()') +
-    s('<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>' + (gizli ? '<path d="M4 4l16 16"/>' : ''), gizli ? 'İstifleri göster' : 'İstifleri gizle', gizli ? 'Şu an gizli, hepsi geri gelir' : 'Harita boş kalır, istifler silinmez', 'istifleriGizle()') +
-    s('<path d="M3 5h18l-7 8v6l-4 2v-8z"/>', 'Filtreler', fs ? fs + ' filtre açık' : 'Parsel, ağaç, ürün, yıl, durum', 'filtreAc()') +
     s('<path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/>', 'Parsel toplamları', parselAcik ? 'Açık, kapatmak için dokunun' : 'Her parselde kaç istif ve kaç m³ var', 'parselGorunumu()') +
     s('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5"/>', 'Harita görünümü', 'Uydu, sokak haritası, plan çizgileri', 'katmanAc()') +
-    s('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', tam ? 'Tam ekrandan çık' : 'Tam ekran', 'Haritayı bütün ekranda gösterir', 'tamEkran()') +
     (oturum.rol === 'yonetici' ? s('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>', 'Yönetim', 'Ayarlar, kullanıcılar, Telegram', 'yonetimAc()') : '') +
-    s('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>', 'Çıkış', esc(oturum.ad || ''), 'cikis()') + '</div>');
+    s('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>', 'Çıkış', esc(oturum.ad || ''), 'cikis()') + '</div><div class="note" style="text-align:center;margin-top:10px">Sürüm: ' + AYARLAR.SURUM + '</div>');
   toplamCiz(gorunenler());
 }
 
@@ -1161,6 +1164,13 @@ function planSinirlari() {
   return L.latLngBounds(L.latLng(k[0][0], k[0][1]), L.latLng(k[1][0], k[1][1]));
 }
 
+/* Uydu karolarını AYARLAR.UYDU_KAYMASI kadar kaydırarak çizen katman */
+const KaydirilmisKatman = typeof L === 'undefined' ? null : L.TileLayer.extend({
+  _kayma: function () { const p = 256 * Math.pow(2, this._tileZoom) / 40075016.686; return L.point(AYARLAR.UYDU_KAYMASI.batiya * p, AYARLAR.UYDU_KAYMASI.kuzeye * p); },
+  _getTiledPixelBounds: function (orta) { const s = L.TileLayer.prototype._getTiledPixelBounds.call(this, orta), k = this._kayma(); return L.bounds(s.min.add(k), s.max.add(k)); },
+  _getTilePos: function (k) { return L.TileLayer.prototype._getTilePos.call(this, k).subtract(this._kayma()); }
+});
+
 /* Zeminler: uydu ve sokak haritası ücretsiz açık kaynaklardan gelir. Yönetici panelinden Google harita
    anahtarı girilirse aynı düğmeler Google Haritalar'ın kendi görüntüsünü gösterir. */
 let zeminAdi = yerelOku('zemin', AYARLAR.ILK_ZEMIN), zeminKatmani = null, planAcik = yerelOku('planAcik', AYARLAR.PLAN_CIZGILERI_ACIK), googleHazir = false;
@@ -1168,7 +1178,7 @@ function zeminKatmaniYap(ad) {
   if (ad === 'sade') return null;
   if (googleHazir) return L.gridLayer.googleMutant({ type: ad === 'uydu' ? 'hybrid' : 'roadmap', maxZoom: 22 });
   if (ad === 'sokak') return L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 22, maxNativeZoom: 19, attribution: '© OpenStreetMap katkıda bulunanlar' });
-  return L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 22, maxNativeZoom: 18, attribution: 'Uydu görüntüsü: Esri, Maxar, Earthstar Geographics' });
+  return new KaydirilmisKatman('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 22, maxNativeZoom: 18, attribution: 'Uydu görüntüsü: Esri, Maxar, Earthstar Geographics' });
 }
 function zeminSec(ad) {
   if (['uydu', 'sokak', 'sade'].indexOf(ad) < 0) ad = 'uydu';
@@ -2134,7 +2144,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 /* ======================= PARSEL GÖRÜNÜMÜ VE GİRİŞ KAPISI ======================= */
 function parselGorunumu() {
   if (!(veri.parseller || []).length) { toast('Parseller henüz çizilmemiş. Yönetici panelinde "Parselleri çiz" ile çizebilirsiniz.', true); return; }
-  parselAcik = !parselAcik; $('fab-parsel').classList.toggle('on', parselAcik); $('fab-parsel').setAttribute('aria-pressed', parselAcik);
+  parselAcik = !parselAcik;
   if (parselAcik) parselKatmani.addTo(harita); else harita.removeLayer(parselKatmani);
   parselCiz();
   if (parselAcik) toast('Parsel adı ya da alanına dokunursanız yalnızca o parselin istifleri gösterilir.');
