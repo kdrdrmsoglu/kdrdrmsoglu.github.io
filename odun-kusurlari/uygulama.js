@@ -531,7 +531,7 @@
     'excel': excelIndir,
     'buyut': (v, b) => buyut(v, b.dataset.y),
     'sonuca-git': () => { const s = $('#sonuc-kart'); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
-    'cikis': () => { $('#giris').hidden = false; document.body.style.overflow = 'hidden'; $('#misafir').focus(); },
+    'cikis': () => { depo.koy('giris', 0); $('#giris').hidden = false; document.body.style.overflow = 'hidden'; $('#misafir').focus(); },
     'geri': geri
   };
   function odakla(b) { const s = `[data-e="${b.dataset.e}"][data-yol="${b.dataset.yol}"][data-k="${b.dataset.k}"]` + (b.dataset.v != null ? `[data-v="${b.dataset.v}"]` : ''); const y = document.querySelector(s); if (y) y.focus({ preventScroll: true }); }
@@ -563,8 +563,10 @@
   window.addEventListener('storage', ev => { if (ev.key === 'odk.liste') { S.liste = listeOku(); if (yol()[0] === 'kubaj' && S.kubSekme === 'liste') ciz(true); } });
 
   /* ------------------------------ BAŞLANGIÇ ------------------------------ */
-  $('#misafir').addEventListener('click', () => { $('#giris').hidden = true; document.body.style.overflow = ''; $('#sayfa').focus({ preventScroll: true }); });
-  document.body.style.overflow = 'hidden';
+  // Çıkış yapılmazsa giriş 10 saat hatırlanır; uygulama yeniden açılınca giriş ekranı sorulmaz
+  const GIRIS_SAAT = 10, girisKapat = () => { $('#giris').hidden = true; document.body.style.overflow = ''; };
+  $('#misafir').addEventListener('click', () => { depo.koy('giris', Date.now() + GIRIS_SAAT * 3600000); girisKapat(); $('#sayfa').focus({ preventScroll: true }); });
+  if (Number(depo.al('giris', 0)) > Date.now()) girisKapat(); else document.body.style.overflow = 'hidden';
   if (window.top !== window.self) document.body.classList.add('gomulu');
   yigin.push(yol().join('/'));
   ciz();
