@@ -78,15 +78,14 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: '19 Aralık 2026 · 14',
+  SURUM: '19 Aralık 2026 · 15',
 
   // Zemin artık yalnızca uydu görüntüsüdür (sokak haritası ve Google kaldırıldı). Bu satır eski sürümle uyum için duruyor.
   ILK_ZEMIN: 'uydu',
 
-  // Şefin çizimi (plan görseli) ilk açılışta görünsün mü? (true / false)
-  // Kapalıyken parseller düzeltilmiş çizgileriyle görünür. "Harita görünümü" › "Çizimi göster" açılınca
-  // parsel çizgileri gizlenir, çizim görünür. Çizim yalnızca açılınca indirilir. Seçim telefonda hatırlanır.
-  PLAN_CIZGILERI_ACIK: false,
+  // Haritada uydu görüntüsünün üstünde yalnızca şefin harita görseli (beyazı çıkarılmış) ve istif pinleri görünür.
+  // Parsel çizgileri, bina resimleri ve giriş kapısı resmi çizilmez. (Parsel toplamları açılırsa parsel adları ve toplamları gelir.)
+  PLAN_CIZGILERI_ACIK: true,
 
   // Harita en fazla ne kadar uzaklaşabilsin? Depo planının çevresine her yönde planın kaç katı kadar pay bırakılsın.
   // 1 = deponun tamamı ve çevresinde deponun bir katı kadar alan. Bu alanın dışına kaydırılamaz,
@@ -1175,7 +1174,7 @@ function menuAc() {
   pencereAc(baslik('Menü') + '<div class="totals ac menu-toplam" id="menu-toplam"></div><div class="menu-liste">' +
     s('<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>', 'İstif listesi', 'Bütün istifler, sıralama ve toplam', 'listeAc()') +
     s('<path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/>', 'Parsel toplamları', parselAcik ? 'Açık, kapatmak için dokunun' : 'Her parselde kaç istif ve kaç m³ var', 'parselGorunumu()') +
-    s('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5"/>', 'Harita görünümü', 'Çizimi göster, parsel toplamları', 'katmanAc()') +
+    s('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5"/>', 'Harita görünümü', 'Parsel toplamları', 'katmanAc()') +
     (oturum.rol === 'yonetici' ? s('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>', 'Yönetim', 'Ayarlar, kullanıcılar, Telegram', 'yonetimAc()') : '') +
     s('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>', 'Çıkış', esc(oturum.ad || ''), 'cikis()') + '</div><div class="note" style="text-align:center;margin-top:10px">Sürüm: ' + AYARLAR.SURUM + '</div>');
   toplamCiz(gorunenler());
@@ -1218,7 +1217,7 @@ const KaydirilmisKatman = typeof L === 'undefined' ? null : L.TileLayer.extend({
 
 /* Zeminler: uydu ve sokak haritası ücretsiz açık kaynaklardan gelir. Yönetici panelinden Google harita
    anahtarı girilirse aynı düğmeler Google Haritalar'ın kendi görüntüsünü gösterir. */
-let zeminAdi = 'uydu', zeminKatmani = null, planAcik = yerelOku('cizimAcik', AYARLAR.PLAN_CIZGILERI_ACIK), googleHazir = false, haritaSiniri = null;
+let zeminAdi = 'uydu', zeminKatmani = null, planAcik = true, googleHazir = false, haritaSiniri = null;
 /* Zemin yalnızca Esri uydu görüntüsüdür; karolar yalnızca uzaklaşma sınırı içinde indirilir. */
 function zeminKatmaniYap() {
   return new KaydirilmisKatman('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 22, maxNativeZoom: 18, bounds: haritaSiniri ? haritaSiniri.pad(0.25) : undefined, attribution: 'Uydu görüntüsü: Esri, Maxar, Earthstar Geographics' });
@@ -1243,7 +1242,6 @@ function yapiSinirlari(y, s) {
 function planSiniriKoy(s) { let i = 0; yapiKatmani.eachLayer(k => k.setBounds(yapiSinirlari(AYARLAR.YAPILAR[i++], s))); }
 function katmanAc() {
   pencereAc(baslik('🗺 Harita görünümü') +
-    '<label class="sw"><input type="checkbox"' + (planAcik ? ' checked' : '') + ' onchange="planGoster(this.checked)"><span>Çizimi göster<small>Açıkken şefin çizimi görünür, parsel çizgileri gizlenir. Kapalıyken aynı parseller uydu görüntüsü üzerinde turuncu çizgiyle görünür.</small></span></label>' +
     '<label class="sw"><input type="checkbox"' + (parselAcik ? ' checked' : '') + ' onchange="parselGorunumu()"><span>Parsel toplamlarını göster<small>Her parselde kaç istif ve kaç m³ olduğu</small></span></label>' +
     '<div class="note">Zemin: Esri uydu görüntüsü (ücretsiz).</div>');
 }
@@ -1277,7 +1275,7 @@ function haritaKur() {
   harita.createPane('rotaOk', harita.getPane('norotatePane') || undefined); harita.getPane('rotaOk').style.zIndex = 450; harita.getPane('rotaOk').style.pointerEvents = 'none';
   const sk = AYARLAR.SEF_HARITA_KOSELERI;   // görsel yalnızca çizim açılınca indirilir (imageOverlay haritaya eklenince yüklenir)
   planKatmani = L.imageOverlay(AYARLAR.SEF_HARITA_DOSYASI, L.latLngBounds(sk.guneyBati, sk.kuzeyDogu), { pane: 'plan', interactive: false }); yapiKatmani = L.layerGroup(AYARLAR.YAPILAR.map(y => L.imageOverlay(y.dosya, yapiSinirlari(y, s), { pane: 'plan', zIndex: 2 })));
-  if (planAcik) planKatmani.addTo(harita); else yapiKatmani.addTo(harita);
+  planKatmani.addTo(harita);   // şefin görseli her zaman görünür; bina resimleri gösterilmez
   // Uzaklaşma sınırı: bu alanın dışına kaydırılamaz, kenarda boşluk görünmez
   haritaSiniri = s.pad(AYARLAR.UZAKLASMA_PAYI);
   harita.setMaxBounds(haritaSiniri); harita.options.maxBoundsViscosity = 1;
@@ -1313,7 +1311,7 @@ function haritaKur() {
   L.control.scale({ position: 'bottomleft', imperial: false }).addTo(harita);
   parselKatmani = L.layerGroup().addTo(harita);
   yolKatmani = L.layerGroup();
-  kapiKatmani = L.layerGroup().addTo(harita);
+  kapiKatmani = L.layerGroup();   // giriş kapısı resmi haritada gösterilmez (konumu yol tarifi için kullanılır)
   // Kümeleme parçası yüklenemezse istifler kümelenmeden, tek tek gösterilir
   if (!L.markerClusterGroup) { kume = L.layerGroup(); kume.addLayers = d => d.forEach(m => kume.addLayer(m)); kume.zoomToShowLayer = (m, f) => { harita.setView(m.getLatLng(), Math.max(harita.getZoom(), 20)); if (f) setTimeout(f, 300); }; }
   else kume = L.markerClusterGroup({
