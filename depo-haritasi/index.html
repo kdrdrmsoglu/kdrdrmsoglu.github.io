@@ -78,7 +78,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: '19 Aralık 2026 · 28',
+  SURUM: '19 Aralık 2026 · 29',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -1497,7 +1497,10 @@ function haritaVerisiniUygula() {
   planSiniriKoy(s);
   if (parselAcik && !harita.hasLayer(parselKatmani)) parselKatmani.addTo(harita);
   veri.istifler.forEach(x => { x._parsel = parselBul(x); x._grup = grupParseli(x); });
-  const gor = gorunenler(), hrt = haritadakiler(gor);
+  const gor = gorunenler();
+  // Aktif görünümde (hiçbir durum seçili değil ya da yalnızca Aktif): bir parsele yaklaşınca o parseldeki yarım ve devir istifler de açılır
+  const aktifGorunum = !yalniz && (!filtre.durum.length || (filtre.durum.length === 1 && filtre.durum[0] === 'aktif'));
+  const hrt = haritadakiler(aktifGorunum ? veri.istifler.filter(x => filtreUyar(x, 'durum') && (x.durum === 'aktif' || x.durum === 'yarim' || x.durum === 'devir')) : gor);
   const gorIds = new Set(hrt.filter(konumluMu).map(x => x.id));
   // Kaldırılanlar
   for (const [id, m] of isaretler) { if (!gorIds.has(id)) { isaretKaldir(m); isaretler.delete(id); } }
@@ -1690,19 +1693,21 @@ function parselKumesi() {
     const tekTek = [];
     // Haritada normalde yalnızca aktif istifler (parsel baloncuklarıyla). Yarım, devir ve sevk edilenler yalnızca üstten
     // kendi düğmelerine basılınca görünür ve o zaman bütün haritada tek tek açılır. "Sadece bu" ile aranan istif her zaman görünür.
+    const parselde = [];   // aktif görünümde yarım ve devir: yalnızca kendi parseli açılınca görünür
     tum.forEach(m => { const d = m._istif.durum; if (yalniz) { tekTek.push(m); return; }
-      if (d !== 'aktif') { if (filtre.durum.indexOf(d) >= 0) tekTek.push(m); return; }
+      if (d !== 'aktif') { if (filtre.durum.indexOf(d) >= 0) tekTek.push(m); else if (d === 'yarim' || d === 'devir') parselde.push(m); return; }
       if (filtre.durum.length && filtre.durum.indexOf('aktif') < 0) return; let ad = m._istif._grup || 'Parsel dışı'; if (bolge && /^[A-Z]/.test(ad)) ad = ad[0] + ' PARSELİ'; if (!grup.has(ad)) grup.set(ad, []); grup.get(ad).push(m); });
     let odak = null;
     if (z >= AYARLAR.TUM_ISTIFLER_YAKINLIGI) odak = '*';
     else if (z >= AYARLAR.PARSEL_ACMA_YAKINLIGI) {
       // Ekranın ortasındaki parsel açılır (ortası hiçbir parselin içinde değilse en yakın parsel)
       const c = harita.getCenter(), cp = harita.latLngToContainerPoint(c); let ed = Infinity;
-      grup.forEach((l, ad) => { const pm = parselMerkezi(ad); if (!pm) return; const p = (veri.parseller || []).find(x => x.ad === ad);
+      new Set([...grup.keys(), ...parselde.map(m => m._istif._grup || 'Parsel dışı')]).forEach(ad => { const pm = parselMerkezi(ad); if (!pm) return; const p = (veri.parseller || []).find(x => x.ad === ad);
         const d = p && noktaIcinde([c.lat, c.lng], p.noktalar) ? -1 : harita.latLngToContainerPoint(pm.merkez).distanceTo(cp); if (d < ed) { ed = d; odak = ad; } });
     }
     const alan = gorunurAlan(0.35), istenen = new Set();
-    tekTek.forEach(m => { if (alan.contains(m.getLatLng())) istenen.add(m); });   // yarım, devir, sevk: her yakınlıkta görünür
+    tekTek.forEach(m => { if (alan.contains(m.getLatLng())) istenen.add(m); });   // seçilen durum: her yakınlıkta görünür
+    parselde.forEach(m => { const ad = m._istif._grup || 'Parsel dışı'; if ((odak === '*' || ad === odak) && alan.contains(m.getLatLng())) istenen.add(m); });
     grup.forEach((l, ad) => { if (odak === '*' || ad === odak || (!bolge && !parselMerkezi(ad))) l.forEach(m => { if (alan.contains(m.getLatLng())) istenen.add(m); }); });
     gorunen.eachLayer(m => { if (!istenen.has(m)) gorunen.removeLayer(m); });
     istenen.forEach(m => { if (!gorunen.hasLayer(m)) gorunen.addLayer(m); });
