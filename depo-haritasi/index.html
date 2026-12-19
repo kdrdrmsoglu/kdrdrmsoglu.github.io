@@ -78,7 +78,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: '19 Aralık 2026 · 18',
+  SURUM: '19 Aralık 2026 · 19',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -90,10 +90,9 @@ const AYARLAR = {
   // İçeride yakınlaştırma serbesttir.
   UZAKLASMA_PAYI: 0.2,
 
-  // Haritanın sabit dönüş açısı (derece, artı değer saat yönünde çevirir). Harita bu açıda sabit durur,
-  // elle döndürülemez. -54.63: A ve B parsel şeritleri ekranda tam dik durur (şeritlerin doğrultusundan hesaplandı).
-  // 0 yazarsanız kuzey yukarıda olur.
-  HARITA_DONDURME: { ACIK: true, ILK_ACI: -54.63 },
+  // Harita kuzeye kilitlidir (şefin haritası gibi kuzey yukarıda), döndürülemez.
+  // Döndürme kapalı olduğu için harita telefonda daha akıcı çalışır ve kenardaki istifler de eksiksiz görünür.
+  HARITA_DONDURME: { ACIK: false, ILK_ACI: 0 },
 
   // Harita en fazla, deponun tamamı ekrana sığacak kadar uzaklaşır. Ekranın altında düğmelerin kapladığı yükseklik
   // (piksel); depo bu alanın üstüne sığdırılır. Üstteki başlık ve arama çubuğu kendiliğinden ölçülür.
@@ -171,7 +170,6 @@ const AYARLAR = {
 <link rel="stylesheet" href="kutuphane/leaflet.css">
 <link rel="stylesheet" href="kutuphane/MarkerCluster.css">
 <script src="kutuphane/leaflet.js"></script>
-<script src="kutuphane/leaflet-rotate.js"></script>
 <script src="kutuphane/leaflet.markercluster.js"></script>
 <script src="kutuphane/xlsx.full.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1340,7 +1338,7 @@ function haritaKur() {
   if (!depoyaBak(true)) harita.fitBounds(s, { animate: false });
   harita.once('resize', () => { if (!harita._depoyaBakildi) { harita._depoyaBakildi = depoyaBak(true); } });
   if (!matchMedia('(pointer: coarse)').matches) L.control.zoom({ position: 'bottomleft', zoomInTitle: 'Yakınlaştır', zoomOutTitle: 'Uzaklaştır' }).addTo(harita);
-  L.control.scale({ position: 'bottomleft', imperial: false }).addTo(harita);
+  // Ölçek çubuğu (metre) gösterilmez
   parselKatmani = L.layerGroup().addTo(harita);
   yolKatmani = L.layerGroup();
   kapiKatmani = L.layerGroup();   // giriş kapısı resmi haritada gösterilmez (konumu yol tarifi için kullanılır)
