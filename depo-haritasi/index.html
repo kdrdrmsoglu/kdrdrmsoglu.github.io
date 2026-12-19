@@ -78,7 +78,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: '19 Aralık 2026 · 24',
+  SURUM: '19 Aralık 2026 · 25',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -128,6 +128,12 @@ const AYARLAR = {
   // Birbirine değen işaretler sayı balonunda toplanır. Bu yakınlaştırmadan sonra hiç toplanmaz
   // (daha küçük sayı = daha erken tek tek görünür).
   KUMELEME_KAPANMA_YAKINLASTIRMASI: 20,
+  // Parsel baloncukları: bu yakınlıktan sonra ekranın ortasındaki parselin istifleri açılır (öncesinde her parsel tek baloncuk)
+  PARSEL_ACMA_YAKINLIGI: 18,
+  // Bundan uzakta parseller bölge baloncuğunda toplanır: A PARSELİ, B PARSELİ, C PARSELİ, D PARSELİ
+  BOLGE_BALONU_YAKINLIGI: 17,
+  // Bu yakınlıktan sonra ekrandaki bütün istifler tek tek görünür
+  TUM_ISTIFLER_YAKINLIGI: 20,
 
   /* ---------- 3. YOL TARİFİ ---------- */
 
@@ -171,9 +177,7 @@ const AYARLAR = {
 <link rel="icon" href="logo.webp">
 <!-- Harita ve Excel parçaları kendi sitemizdeki "kutuphane" klasöründen gelir; dışarıdaki siteler açılmasa da uygulama çalışır -->
 <link rel="stylesheet" href="kutuphane/leaflet.css">
-<link rel="stylesheet" href="kutuphane/MarkerCluster.css">
 <script src="kutuphane/leaflet.js"></script>
-<script src="kutuphane/leaflet.markercluster.js"></script>
 <script src="kutuphane/xlsx.full.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -297,6 +301,11 @@ button.t-title[aria-expanded=true] .ok{transform:rotate(180deg)}
 .dp-t{pointer-events:none;white-space:nowrap;font-weight:700;letter-spacing:.4px;font-size:var(--dp-fs,12px);color:#2b3442;text-shadow:0 0 3px #fff,0 0 2px #fff;line-height:1}.dp-t.dp-buyuk{font-size:calc(var(--dp-fs,12px)*2.2);font-weight:800;color:#8a8270;text-shadow:none;letter-spacing:2px}.dp-t.dp-yapi{font-size:calc(var(--dp-fs,12px)*.72);font-weight:600;letter-spacing:.6px}.dp-t.dp-giris{font-size:max(12px,calc(var(--dp-fs,12px)*.85));font-weight:800;color:#1a1a1a;background:#fff;border:2px solid #1a1a1a;border-radius:999px;padding:4px 10px;text-shadow:none;box-shadow:0 2px 6px rgba(0,0,0,.25);letter-spacing:.3px}.dp-yapi-ad{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;background:#1f5c43;color:#fff;font:800 12px Inter,system-ui,sans-serif;padding:3px 9px;border-radius:999px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);pointer-events:none}.dp-uzak .dp-yapi-ad{display:none}
 .dp-bina{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;background:#0b4f7a;color:#fff;font:800 13px Inter,system-ui,sans-serif;padding:5px 11px 5px 8px;border-radius:999px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);pointer-events:none}.dp-bina svg{width:16px;height:16px}.dp-uzak .dp-bina{font-size:11px;padding:3px 8px 3px 6px}.dp-uzak .dp-t{display:none}.dp-orta .dp-t.dp-yapi{display:none}.dp-uzak .dp-t.dp-giris{display:none}
 #map.plan-zemin{background:#f1f2ef}
+.p-balon{position:absolute;transform:translate(-50%,-50%);min-width:36px;height:36px;padding:0 6px;border-radius:18px;background:#2b3442;color:#fff;border:3px solid #fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;cursor:pointer;box-shadow:0 2px 4px rgba(0,0,0,.3)}
+.p-balon::before{content:'';position:absolute;inset:-5px;border-radius:24px;background:conic-gradient(#0072B2 0 var(--oran,0deg),#009E73 var(--oran,0deg) 360deg);z-index:-1}
+.p-balon b{font-size:12px;font-weight:800}.p-balon span{font-size:11px;font-weight:700;opacity:.9;white-space:nowrap}
+.p-balon.bolge{height:54px;border-radius:27px;padding:0 12px}.p-balon.bolge::before{border-radius:34px;inset:-6px}.p-balon.bolge b{font-size:13px;letter-spacing:.4px}
+#fab-arti{background:var(--forest);color:#fff;border-color:var(--forest)}
 .dp-parsel-giris{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:800 13px Inter,system-ui,sans-serif;letter-spacing:.6px;color:#1a1a1a;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff;pointer-events:none}
 .kume{position:relative}.kume::before{content:'';position:absolute;inset:-7px;border-radius:50%;background:conic-gradient(#0072B2 0 var(--oran,0deg),#009E73 var(--oran,0deg) 360deg);z-index:-1}
 .pin-bk{width:12px;height:10px;flex:none;margin-left:-1px}
@@ -615,6 +624,7 @@ tfoot td{position:sticky;bottom:0;background:#e9f3ec;font-weight:800}
     <button class="fab ust yok-misafir" id="fab-filtre" onclick="filtreAc()" aria-label="Filtreler"><span class="rozet hidden" id="filtre-rozet"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button>
     <div class="cevrimdisi hidden" id="cevrimdisi">İnternet yok · son kaydedilen veriler gösteriliyor</div>
     <div class="fab-col" id="fab-col">
+      <button class="fab hidden" id="fab-arti" onclick="hizliEkle()" aria-label="Bulunduğum yere istif ekle" title="İstif ekle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
       <button class="fab yok-misafir" id="fab-tam" onclick="tamEkran()" aria-label="Tam ekran" title="Tam ekran" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       <button class="fab" onclick="konumumaGit()" aria-label="Konumuma git" title="Konumum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg></button>
       <button class="fab" onclick="tumHarita()" aria-label="Bütün depo" title="Bütün depo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg></button>
@@ -1033,7 +1043,8 @@ function kilitDurumu() {
   $('btn-kilit').classList.toggle('hidden', !(kul && y.kilitli));
   $('btn-kilitle').classList.toggle('hidden', !acik);
   if (acik) $('kilit-sure').textContent = Math.max(1, Math.round((y.duzenlemeBitis - Date.now()) / 60000)) + ' dakika';
-  $('btn-ekle').classList.toggle('hidden', !yetki('ekle'));
+  $('btn-ekle').classList.add('hidden');   // istif ekleme sağdaki + düğmesinden
+  $('fab-arti').classList.toggle('hidden', !(oturum && oturum.rol !== 'misafir' && (yetki('ekle') || (oturum.yetkiler && oturum.yetkiler.duzenlemeVar))));
 }
 setInterval(() => { if (oturum) kilitDurumu(); }, 15000);
 function kilitAc(sonra) {
@@ -1300,7 +1311,7 @@ function sefPlaniCiz(veri) {
       const c = g.coordinates;
       if (P.layer === 'cit') { topla('pl', ll(c), { color: RENK.cit, weight: 1.3, opacity: 0.95 }); topla('pl', ll(c), { color: RENK.cit, weight: 6, opacity: 0.75, dashArray: '1.3 15', lineCap: 'butt' }); }
       else if (P.layer === 'yol') topla('pl', ll(c), { color: RENK.yol, weight: 1.3, opacity: 0.6, dashArray: '7 9' });
-      else if (P.layer === 'giris') { const a = aci(c[0], c[1]); topla('pl', ll(c), { color: RENK.giris, weight: 2, opacity: 0.9 });
+      else if (P.layer === 'giris') { const a = (() => { const p = harita.project([c[0][1], c[0][0]], 18), q = harita.project([c[1][1], c[1][0]], 18); return Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI; })();   // dıştan depoya doğru topla('pl', ll(c), { color: RENK.giris, weight: 2, opacity: 0.9 });
         planKatmani.addLayer(L.marker([c[1][1], c[1][0]], { pane: 'planYazi', interactive: false, keyboard: false, icon: L.divIcon({ className: '', iconSize: [0, 0],
           html: '<svg width="26" height="26" viewBox="0 0 18 18" style="transform:translate(-13px,-13px) rotate(calc(' + a.toFixed(1) + 'deg + var(--yon, 0deg)));overflow:visible"><path d="M18 9 L3 2 L6 9 L3 16 Z" fill="#1a1a1a" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>' }) }));
         // Haritanın dışındaki giriş ucunda parselin adı: "A PARSELİ"
@@ -1382,19 +1393,9 @@ function haritaKur() {
   parselKatmani = L.layerGroup().addTo(harita);
   yolKatmani = L.layerGroup();
   kapiKatmani = L.layerGroup();   // giriş kapısı resmi haritada gösterilmez (konumu yol tarifi için kullanılır)
-  // Kümeleme parçası yüklenemezse istifler kümelenmeden, tek tek gösterilir
-  if (!L.markerClusterGroup) { kume = L.layerGroup(); kume.addLayers = d => d.forEach(m => kume.addLayer(m)); kume.zoomToShowLayer = (m, f) => { harita.setView(m.getLatLng(), Math.max(harita.getZoom(), 20)); if (f) setTimeout(f, 300); }; }
-  else kume = L.markerClusterGroup({
-    disableClusteringAtZoom: AYARLAR.KUMELEME_KAPANMA_YAKINLASTIRMASI, spiderfyOnMaxZoom: true, animate: false, showCoverageOnHover: false, chunkedLoading: true, maxClusterRadius: 38,
-    iconCreateFunction: c => {
-      const n = c.getChildCount(), ic = c.getAllChildMarkers(); const m = ic.reduce((a, x) => a + (x._istif ? depodakiHacim(x._istif) : 0), 0);
-      const bkSay = ic.filter(x => x._istif && barkodluMu(x._istif)).length, oran = Math.round(bkSay / Math.max(1, n) * 360);
-      const boy = n < 10 ? 44 : n < 50 ? 52 : 60;
-      // Kümenin dış halkası: mavi kısım barkodlu, yeşil kısım barkodsuz istiflerin payı
-      return L.divIcon({ html: '<div class="kume" title="' + bkSay + ' barkodlu, ' + (n - bkSay) + ' barkodsuz" style="width:' + boy + 'px;height:' + boy + 'px;--oran:' + oran + 'deg">' + n + '</div>', className: '', iconSize: [boy, boy] });
-    }
-  });
-  harita.addLayer(kume);
+  // İstifler parsel parsel gösterilir: uzaktayken her parselde bir baloncuk (parsel adı ve istif sayısı),
+  // bir parsele yaklaşınca yalnızca o parselin istifleri, çok yaklaşınca ekrandaki bütün istifler.
+  kume = parselKumesi();
   // Gösterge: işaret renklerinin anlamı (renk tek başına kullanılmaz: barkodlu işarette barkod simgesi de var)
   const gs = L.DomUtil.create('div', 'gosterge', $('map'));
   gs.innerHTML = '<span><i style="background:' + AYARLAR.BARKOD_RENGI.barkodlu + '">' + BARKOD_SIMGE + '</i>Barkodlu</span><span><i style="background:' + AYARLAR.BARKOD_RENGI.barkodsuz + '"></i>Barkodsuz</span>';
@@ -1442,7 +1443,7 @@ function haritaVerisiniUygula() {
   const s = planSinirlari();
   planSiniriKoy(s);
   if (parselAcik && !harita.hasLayer(parselKatmani)) parselKatmani.addTo(harita);
-  veri.istifler.forEach(x => { x._parsel = parselBul(x); });
+  veri.istifler.forEach(x => { x._parsel = parselBul(x); x._grup = grupParseli(x); });
   const gor = gorunenler(), hrt = haritadakiler(gor);
   const gorIds = new Set(hrt.filter(konumluMu).map(x => x.id));
   // Kaldırılanlar
@@ -1451,7 +1452,7 @@ function haritaVerisiniUygula() {
   const ekle = [];
   hrt.filter(konumluMu).forEach(x => {
     let m = isaretler.get(x.id);
-    const imza = [x.durum, x.enlem, x.boylam, x.numara, x.kaynak, x.disYok, x.id === secili].join('|');
+    const imza = [x.durum, x.enlem, x.boylam, x.numara, x.kaynak, x.disYok, x.id === secili, x._grup].join('|');
     if (m && m._imza === imza) { m._istif = x; return; }
     if (m) isaretKaldir(m);
     m = L.marker([Number(x.enlem), Number(x.boylam)], { icon: isaretIkonu(x), keyboard: true, title: 'İstif ' + x.numara + ' · ' + (AYARLAR.DURUM_GORUNUMU[x.durum] || {}).ad, riseOnHover: true });
@@ -1459,7 +1460,7 @@ function haritaVerisiniUygula() {
     m.on('click', () => istifSec(x.id));
     isaretler.set(x.id, m); m._tek = x.id === secili; if (m._tek) m.setZIndexOffset(1200).addTo(harita); else ekle.push(m);
   });
-  if (ekle.length) kume.addLayers(ekle);
+  if (ekle.length) kume.addLayers(ekle); else kume.yenile();
   toplamCiz(gor);
   parselCiz();
   kapiCiz();
@@ -1580,7 +1581,7 @@ function kartCiz(s) {
     '</div>' +
     (konumluMu(s) ? '<div class="btns">' + (yetki('yolTarifi') && ozellik('yolTarifi') ? '<button class="btn mavi" onclick="yolTarifiBaslat(\'' + s.id + '\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg>Depo içi yol tarifi</button>' : '') +
       '<a class="btn s" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + Number(s.enlem) + ',' + Number(s.boylam) + '">🚗 Google Haritalar\'da aç</a></div>' : '') +
-    (yetki('duzenle') ? '<div class="btns"><button class="btn s" onclick="istifFormu(\'' + s.id + '\')">✏️ Düzenle</button><button class="btn s" onclick="konumDegistir(\'' + s.id + '\')">📍 Konumu değiştir</button>' +
+    (yetki('duzenle') ? '<div class="btns"><button class="btn s" onclick="istifFormu(\'' + s.id + '\')">✏️ Düzenle</button><button class="btn s" onclick="konumDegistir(\'' + s.id + '\')">📍 Yerini haritada seç</button><button class="btn s" onclick="konumaTasi(\'' + s.id + '\')">🎯 Bulunduğum yere taşı</button>' +
       (yetki('sil') ? '<button class="btn d" onclick="istifSil(\'' + s.id + '\')">🗑 Sil</button>' : '') + '</div>' : '') +
     (oturum.rol === 'kullanici' && oturum.yetkiler && oturum.yetkiler.kilitli ? '<div class="btns"><button class="btn s" onclick="kilitAc()">🔒 Düzenlemek ya da silmek için şifre yazın</button></div>' : '') +
     (sira >= 0 && sirali.length > 1 ? '<div class="gezin"><button class="btn s" onclick="komsuIstif(-1)">← Önceki istif</button><button class="btn s" onclick="komsuIstif(1)">Sonraki istif →</button></div>' : '') +
@@ -1595,8 +1596,160 @@ function komsuIstif(d) {
 
 /* ======================= PENCERE YARDIMCISI ======================= */
 function pencereAc(html, genis) { const p = $('pencere-ic'); p.className = 'sheet' + (genis ? ' genis' : ''); p.innerHTML = html; $('pencere').classList.remove('hidden'); }
-function pencereKapat() { $('pencere').classList.add('hidden'); $('pencere-ic').innerHTML = ''; }
+function pencereKapat() { if (hizli.izle !== null) hizliKapat(); $('pencere').classList.add('hidden'); $('pencere-ic').innerHTML = ''; }
 function baslik(t) { return '<h3>' + t + '<button class="x" onclick="pencereKapat()" aria-label="Kapat">✕</button></h3>'; }
+
+/* ======================= PARSEL BALONCUKLARI ======================= */
+function parselMerkezi(ad) {
+  if (parselMerkezi._b && parselMerkezi._b[ad]) return parselMerkezi._b[ad];
+  const b = parselMerkezi._b || (parselMerkezi._b = {});
+  let pol = null;
+  if (sefPlaniVerisi) { const f = sefPlaniVerisi.features.find(x => (x.properties.layer === 'istif' || x.properties.layer === 'parsel') && x.properties.name === ad); if (f) pol = f.geometry.coordinates[0].map(c => [c[1], c[0]]); }
+  if (!pol) { const p = (veri.parseller || []).find(x => x.ad === ad); if (p) pol = p.noktalar; }
+  if (!pol) return null;
+  const y0 = pol[0][0], x0 = pol[0][1]; let x = 0, y = 0, a = 0;
+  for (let i = 0, j = pol.length - 1; i < pol.length; j = i++) { const ay = pol[j][0] - y0, ax = pol[j][1] - x0, by = pol[i][0] - y0, bx = pol[i][1] - x0, f = ax * by - bx * ay; a += f; x += (ax + bx) * f; y += (ay + by) * f; }
+  a *= 3; const m = a ? L.latLng(y0 + y / a, x0 + x / a) : L.latLng(y0, x0);
+  b[ad] = { merkez: m, sinir: L.latLngBounds(pol) }; return b[ad];
+}
+// Parsel dışında kalan istif, baloncukta en yakın parselin içinde sayılır (kaydı değişmez)
+function bolgeMerkezi(harf, l) {
+  const adlar = (veri.parseller || []).map(p => p.ad).filter(a => a[0] === harf && parselMerkezi(a));
+  const n = adlar.map(a => parselMerkezi(a).merkez); if (!n.length) return null;
+  return { merkez: L.latLng(n.reduce((a, q) => a + q.lat, 0) / n.length, n.reduce((a, q) => a + q.lng, 0) / n.length) };
+}
+function grupParseli(s) {
+  if (s._parsel) return s._parsel;
+  if (!konumluMu(s)) return 'Parsel dışı';
+  const k = Math.cos(Number(s.enlem) * Math.PI / 180); let en = null, ed = Infinity;
+  (veri.parseller || []).forEach(p => p.noktalar.forEach(n => { const d = Math.hypot((n[0] - s.enlem) * 110540, (n[1] - s.boylam) * 111320 * k); if (d < ed) { ed = d; en = p.ad; } }));
+  return en && ed < 60 ? en : 'Parsel dışı';
+}
+function parselKumesi() {
+  const tum = new Set(), gorunen = L.layerGroup().addTo(harita), balonlar = L.layerGroup().addTo(harita), balonBellek = new Map();
+  let bekliyor = false;
+  const planla = () => { if (bekliyor) return; bekliyor = true; requestAnimationFrame(() => { bekliyor = false; yenile(); }); };
+  function yenile() {
+    if (!harita._loaded) return;
+    const z = harita.getZoom(), grup = new Map();
+    // Çok uzakta parseller bölge bölge toplanır (A PARSELİ, B PARSELİ…), yaklaşınca parsel parsel
+    const bolge = z < AYARLAR.BOLGE_BALONU_YAKINLIGI;
+    tum.forEach(m => { let ad = m._istif._grup || 'Parsel dışı'; if (bolge && /^[A-Z]/.test(ad)) ad = ad[0] + ' PARSELİ'; if (!grup.has(ad)) grup.set(ad, []); grup.get(ad).push(m); });
+    let odak = null;
+    if (z >= AYARLAR.TUM_ISTIFLER_YAKINLIGI) odak = '*';
+    else if (z >= AYARLAR.PARSEL_ACMA_YAKINLIGI) {
+      // Ekranın ortasındaki parsel açılır (ortası hiçbir parselin içinde değilse en yakın parsel)
+      const c = harita.getCenter(), cp = harita.latLngToContainerPoint(c); let ed = Infinity;
+      grup.forEach((l, ad) => { const pm = parselMerkezi(ad); if (!pm) return; const p = (veri.parseller || []).find(x => x.ad === ad);
+        const d = p && noktaIcinde([c.lat, c.lng], p.noktalar) ? -1 : harita.latLngToContainerPoint(pm.merkez).distanceTo(cp); if (d < ed) { ed = d; odak = ad; } });
+    }
+    const alan = harita.getBounds().pad(0.35), istenen = new Set();
+    grup.forEach((l, ad) => { if (odak === '*' || ad === odak || (!bolge && !parselMerkezi(ad))) l.forEach(m => { if (alan.contains(m.getLatLng())) istenen.add(m); }); });
+    gorunen.eachLayer(m => { if (!istenen.has(m)) gorunen.removeLayer(m); });
+    istenen.forEach(m => { if (!gorunen.hasLayer(m)) gorunen.addLayer(m); });
+    // Baloncuklar
+    const kalan = new Set();
+    if (odak !== '*') grup.forEach((l, ad) => {
+      if (ad === odak) return; const pm = / PARSELİ$/.test(ad) ? bolgeMerkezi(ad[0], l) : parselMerkezi(ad); if (!pm) return;
+      const bk = l.filter(m => barkodluMu(m._istif)).length, n = l.length, oran = Math.round(bk / n * 360);
+      const imza = n + '|' + bk; let b = balonBellek.get(ad);
+      if (!b || b._imza !== imza) {
+        if (b) balonlar.removeLayer(b);
+        b = L.marker(pm.merkez, { keyboard: false, title: ad + ': ' + n + ' istif (' + bk + ' barkodlu, ' + (n - bk) + ' barkodsuz)', icon: L.divIcon({ className: 'pin-kap', iconSize: [0, 0],
+          html: / PARSELİ$/.test(ad) ? '<div class="p-balon bolge" style="--oran:' + oran + 'deg"><b>' + esc(ad) + '</b><span>' + n + ' istif</span></div>' : '<div class="p-balon" style="--oran:' + oran + 'deg"><b>' + esc(ad) + '</b><span>' + n + '</span></div>' }) });
+        b._imza = imza; b.on('click', () => / PARSELİ$/.test(ad) ? harita.flyTo(pm.merkez, AYARLAR.BOLGE_BALONU_YAKINLIGI + 0.5, { duration: .6 }) : harita.flyTo(pm.merkez, Math.max(harita.getZoom(), AYARLAR.PARSEL_ACMA_YAKINLIGI + 0.75), { duration: .6 }));
+        balonBellek.set(ad, b);
+      }
+      kalan.add(ad); if (!balonlar.hasLayer(b)) balonlar.addLayer(b);
+    });
+    balonBellek.forEach((b, ad) => { if (!kalan.has(ad)) balonlar.removeLayer(b); });
+  }
+  harita.on('moveend zoomend', planla);
+  return {
+    addLayer(m) { tum.add(m); planla(); return this; }, addLayers(a) { a.forEach(m => tum.add(m)); planla(); return this; },
+    removeLayer(m) { tum.delete(m); gorunen.removeLayer(m); planla(); return this; },
+    eachLayer(f) { tum.forEach(f); }, hasLayer(m) { return tum.has(m); }, yenile: planla
+  };
+}
+
+/* ======================= HIZLI İSTİF EKLEME (telefonun konumuyla) ======================= */
+const hizli = { izle: null, konum: null, dogruluk: null };
+function hizliEkle() {
+  if (!oturum || oturum.rol === 'misafir') return;
+  if (!yetki('ekle') && oturum.yetkiler && oturum.yetkiler.kilitli) { kilitAc(hizliEkle); return; }
+  kartKapat(); hizli.konum = null;
+  pencereAc(baslik('➕ Yeni istif') +
+    '<div id="hz-konum" class="bilgi-not" role="status">📍 Telefonun konumu alınıyor…</div>' +
+    '<div class="f"><label for="hz-no">İstif numarası</label><input id="hz-no" inputmode="numeric" autocomplete="off" maxlength="30" style="font-size:22px;font-weight:800;min-height:58px" onkeydown="if(event.key===\'Enter\')this.blur()"></div>' +
+    '<div class="note" style="margin:0 0 8px">Barkod durumuna dokununca istif hemen kaydedilir ve haritada görünür.</div>' +
+    '<div class="btns"><button class="btn" style="background:' + AYARLAR.BARKOD_RENGI.barkodlu + ';color:#fff;min-height:64px;font-size:1.05rem" onclick="hizliKaydet(true)">' + BARKOD_SIMGE.replace('class="pin-bk"', 'class="pin-bk" style="width:22px;height:18px"') + ' Barkodlu</button>' +
+    '<button class="btn" style="background:' + AYARLAR.BARKOD_RENGI.barkodsuz + ';color:#fff;min-height:64px;font-size:1.05rem" onclick="hizliKaydet(false)">◇ Barkodsuz</button></div>' +
+    '<div class="btns"><button class="btn s" onclick="hizliKapat();eklemeModu()">🗺 Yerini haritada seçeceğim</button></div>');
+  setTimeout(() => $('hz-no') && $('hz-no').focus(), 120);
+  if (!navigator.geolocation) { $('hz-konum').textContent = 'Bu cihaz konum vermiyor. "Yerini haritada seçeceğim" ile devam edin.'; return; }
+  hizliKapat(true);
+  hizli.izle = navigator.geolocation.watchPosition(p => {
+    if (hizli.dogruluk !== null && p.coords.accuracy > hizli.dogruluk && hizli.konum) return;   // daha iyi konum varsa onu tut
+    hizli.konum = [Number(p.coords.latitude.toFixed(7)), Number(p.coords.longitude.toFixed(7))]; hizli.dogruluk = p.coords.accuracy;
+    const pr = parselBul({ enlem: hizli.konum[0], boylam: hizli.konum[1] });
+    if ($('hz-konum')) $('hz-konum').textContent = '📍 Konum alındı (yaklaşık ' + Math.round(p.coords.accuracy) + ' metre doğrulukla)' + (pr ? ' · ' + pr + ' parseli' : '');
+    benIsaretiGoster(hizli.konum, null);
+  }, e => { if ($('hz-konum')) $('hz-konum').textContent = e.code === 1 ? 'Konum izni verilmedi. Telefon ayarlarından bu siteye konum izni verin ya da "Yerini haritada seçeceğim"e basın.' : 'Konum alınamadı. "Yerini haritada seçeceğim" ile devam edebilirsiniz.'; },
+    { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
+}
+function hizliKapat(sadeceIzleme) {
+  if (hizli.izle !== null) { try { navigator.geolocation.clearWatch(hizli.izle); } catch (e) { /* yoksay */ } hizli.izle = null; }
+  hizli.dogruluk = null;
+  if (!sadeceIzleme && !nav.aktif && nav.ben) { harita.removeLayer(nav.ben); nav.ben = null; }
+}
+function hizliKaydet(barkodlu) {
+  const no = noSade($('hz-no') ? $('hz-no').value : '');
+  if (!no) { toast('İstif numarasını yazın.', true); $('hz-no') && $('hz-no').focus(); return; }
+  if (!hizli.konum) { toast('Konum henüz alınmadı. Birkaç saniye bekleyin ya da "Yerini haritada seçeceğim"e basın.', true); return; }
+  const numara = barkodlu ? '.' + no + '.' : no;
+  const ayni = veri.istifler.find(x => noSade(x.numara) === no && barkodluMu(x) === barkodlu);
+  if (ayni && !confirm('İstif ' + no + ' (' + (barkodlu ? 'barkodlu' : 'barkodsuz') + ') haritada zaten var. Yine de yeni istif eklensin mi?')) return;
+  const konum = hizli.konum; pencereKapat(); hizliKapat();
+  hizliGonder({ numara, enlem: konum[0], boylam: konum[1], yil: BUGUN_YIL, durum: 'aktif', parsel: parselBul({ enlem: konum[0], boylam: konum[1] }) }, !!ayni);
+}
+// Haritaya hemen konur, sunucuya arkadan gönderilir (beklemeden)
+async function hizliGonder(g, zorla) {
+  const gecici = Object.assign({}, g, { id: 'YEREL' + Date.now(), kaynak: 'harita', olusturan: oturum.ad });
+  veri.istifler.push(gecici); secili = gecici.id; haritaVerisiniUygula();
+  toast('İstif ' + noSade(g.numara) + ' eklendi.');
+  try {
+    const r = await api('istifKaydet', { istif: g, zorla: !!zorla });
+    const i = veri.istifler.findIndex(x => x.id === gecici.id); if (i >= 0) veri.istifler[i] = r.istif; else veri.istifler.push(r.istif);
+    if (secili === gecici.id) secili = r.istif.id;
+    yerelYaz('veri', veri); haritaVerisiniUygula();
+  } catch (e) {
+    const y = e.yanit || {};
+    if (e.baglanti) { kuyrugaEkle('istifKaydet', { istif: g }); yerelYaz('veri', veri); toast('İnternet yok. İstif telefonda bekliyor, bağlantı gelince gönderilecek.', true); return; }
+    veri.istifler = veri.istifler.filter(x => x.id !== gecici.id); if (secili === gecici.id) secili = null; haritaVerisiniUygula();
+    if (y.ayniNumara) { if (confirm(hata(e))) hizliGonder(g, true); }
+    else if (e.kilitli) kilitAc(() => hizliGonder(g, zorla));
+    else if (!e.oturum) toast('İstif kaydedilemedi: ' + hata(e), true);
+  }
+}
+// İstifi telefonun bulunduğu yere taşı (hızlı)
+async function konumaTasi(id) {
+  const s = veri.istifler.find(x => x.id === id); if (!s) return;
+  yukleniyor(true, 'Konumunuz alınıyor…');
+  let p; try { p = await konumAl(12000); } catch (e) { yukleniyor(false); toast(hata(e), true); return; }
+  yukleniyor(false);
+  hizliTasi(s, [Number(p.coords.latitude.toFixed(7)), Number(p.coords.longitude.toFixed(7))]);
+}
+async function hizliTasi(s, k) {
+  const eski = [s.enlem, s.boylam], g = Object.assign({}, s, { enlem: k[0], boylam: k[1] });
+  delete g._parsel; delete g._grup;
+  s.enlem = k[0]; s.boylam = k[1]; haritaVerisiniUygula(); toast('İstif ' + noSade(s.numara) + ' taşındı.');
+  try { const r = await api('istifKaydet', { istif: g, zorla: true }); const i = veri.istifler.findIndex(x => x.id === s.id); if (i >= 0) veri.istifler[i] = r.istif; yerelYaz('veri', veri); haritaVerisiniUygula(); }
+  catch (e) {
+    if (e.baglanti) { kuyrugaEkle('istifKaydet', { istif: g }); yerelYaz('veri', veri); toast('İnternet yok. Yeni yer telefonda bekliyor, bağlantı gelince gönderilecek.', true); return; }
+    s.enlem = eski[0]; s.boylam = eski[1]; haritaVerisiniUygula();
+    if (e.kilitli) kilitAc(() => hizliTasi(s, k)); else if (!e.oturum) toast('Yer değiştirilemedi: ' + hata(e), true);
+  }
+}
 
 /* ======================= İSTİF EKLE / DÜZENLE ======================= */
 function eklemeModu() {
@@ -1617,8 +1770,8 @@ function haritaTiklandi(e) {
   if (!ekleme) return;
   const e2 = ekleme; ekleme = null; harita.getContainer().style.cursor = '';
   const k = [Number(e.latlng.lat.toFixed(7)), Number(e.latlng.lng.toFixed(7))];
-  if (e2.tur === 'yeni') istifFormu(null, k);
-  else { const s = veri.istifler.find(x => x.id === e2.id); if (s) istifKaydet(Object.assign({}, s, { enlem: k[0], boylam: k[1] }), 'İstif ' + s.numara + ' taşındı.'); }
+  if (e2.tur === 'yeni') { hizliEkle(); hizliKapat(true); hizli.konum = k; if ($('hz-konum')) $('hz-konum').textContent = '📍 Haritada seçtiğiniz yer' + (parselBul({ enlem: k[0], boylam: k[1] }) ? ' · ' + parselBul({ enlem: k[0], boylam: k[1] }) + ' parseli' : ''); }
+  else { const s = veri.istifler.find(x => x.id === e2.id); if (s) hizliTasi(s, k); }
 }
 function yerlesmemisAc() {
   const yer = veri.istifler.filter(x => !konumluMu(x)).sort((a, b) => metin(a.numara).localeCompare(metin(b.numara), 'tr', { numeric: true }));
