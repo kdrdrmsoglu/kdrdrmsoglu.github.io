@@ -78,7 +78,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: '19 Aralık 2026 · 23',
+  SURUM: '19 Aralık 2026 · 24',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -89,6 +89,9 @@ const AYARLAR = {
   // 0.2 = deponun tamamı ve çevresinde biraz pay. Bu alanın dışına kaydırılamaz.
   // İçeride yakınlaştırma serbesttir.
   UZAKLASMA_PAYI: 0.2,
+
+  // Bu yakınlıktan sonra plan resim yerine çizgi olarak çizilir (çizgiler keskin kalsın diye). Daha büyük sayı = daha akıcı.
+  CIZGI_YAKINLIGI: 19.5,
 
   // Harita kuzeye kilitlidir (şefin haritası gibi kuzey yukarıda), döndürülemez.
   // Döndürme kapalı olduğu için harita telefonda daha akıcı çalışır ve kenardaki istifler de eksiksiz görünür.
@@ -1240,6 +1243,25 @@ function sefPlaniYukle() {
   if (sefPlaniDurum) return; sefPlaniDurum = 1;
   fetch(AYARLAR.SEF_PLANI_DOSYASI).then(c => c.json()).then(v => { sefPlaniCiz(v); sefPlaniDurum = 2; }).catch(() => { sefPlaniDurum = 0; });
 }
+function sefPlaniResmi(gruplar, bitti) {
+  try {
+    const Z = 18.5, kat = 1.6, crs = harita.options.crs, P = [];
+    gruplar.forEach(g => g.geo.forEach(r => r.forEach(n => P.push(n))));
+    const sb = L.latLngBounds(P).pad(0.01), nw = crs.latLngToPoint(sb.getNorthWest(), Z), se = crs.latLngToPoint(sb.getSouthEast(), Z);
+    const w = Math.ceil(se.x - nw.x), h = Math.ceil(se.y - nw.y); if (w * h > 12e6) return;
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const c = cv.getContext('2d');
+    const xy = n => { const q = crs.latLngToPoint(L.latLng(n[0], n[1]), Z); return [q.x - nw.x, q.y - nw.y]; };
+    c.lineJoin = 'round';
+    gruplar.forEach(g => {
+      const st = g.st; c.beginPath();
+      g.geo.forEach(r => { r.forEach((n, i) => { const [x, y] = xy(n); if (i) c.lineTo(x, y); else c.moveTo(x, y); }); if (g.tip === 'pg') c.closePath(); });
+      if (g.tip === 'pg' && st.fill !== false) { c.globalAlpha = st.fillOpacity === undefined ? .2 : st.fillOpacity; c.fillStyle = st.fillColor || st.color; c.fill(); }
+      if (st.stroke !== false) { c.globalAlpha = st.opacity === undefined ? 1 : st.opacity; c.strokeStyle = st.color || '#3388ff'; c.lineWidth = (st.weight || 3) * kat; c.lineCap = st.lineCap || 'round';
+        c.setLineDash(st.dashArray ? String(st.dashArray).split(/[ ,]+/).map(v => Number(v) * kat) : []); c.stroke(); }
+    });
+    cv.toBlob(b => { if (!b) return; bitti(L.imageOverlay(URL.createObjectURL(b), sb, { pane: 'planResim', interactive: false })); }, 'image/png');
+  } catch (e) { /* resim yapılamazsa çizgi olarak gösterilmeye devam eder */ }
+}
 function sefPlaniCiz(veri) {
   sefPlaniVerisi = veri; engeller = null;   // yol tarifi bu çizimdeki parsellerin etrafından dolaşır
   // Bölge renkleri renk körlüğüne uygun (Okabe-Ito paletinin açık tonları: A mavi, B turuncu, C mor, D sarı); her parselin adı da üstünde yazar.
@@ -1287,7 +1309,15 @@ function sefPlaniCiz(veri) {
     }
   });
   // Yazıların boyu sabittir: yakınlaştırıp uzaklaştırınca büyüyüp küçülmez, yerinden oynamaz. Yalnızca çok uzakta küçük yazılar gizlenir.
-  Object.values(gruplar).sort((a, b) => a.sira - b.sira).forEach(g => planKatmani.addLayer(g.tip === 'pg' ? L.polygon(g.geo.map(x => [x]), o(Object.assign({}, g.st))) : L.polyline(g.geo, o(Object.assign({}, g.st)))));
+  const sirali = Object.values(gruplar).sort((a, b) => a.sira - b.sira);
+  const vektor = L.layerGroup(sirali.map(g => g.tip === 'pg' ? L.polygon(g.geo.map(x => [x]), o(Object.assign({}, g.st))) : L.polyline(g.geo, o(Object.assign({}, g.st)))));
+  planKatmani.addLayer(vektor);
+  // Akıcılık: plan bir kez resme dönüştürülür. Kaydırıp yakınlaştırırken telefon bu resmi kaydırır (hiç boş alan kalmaz, yeniden çizim beklemez).
+  // Çok yakınlaşınca (çizgiler net olsun diye) çizim yeniden çizgi olarak gösterilir.
+  sefPlaniResmi(sirali, resim => {
+    const sec = () => { const yakin = harita.getZoom() >= AYARLAR.CIZGI_YAKINLIGI; if (yakin && !planKatmani.hasLayer(vektor)) planKatmani.addLayer(vektor); else if (!yakin && planKatmani.hasLayer(vektor)) planKatmani.removeLayer(vektor); };
+    resim.addTo(harita); harita.on('zoomend', sec); sec();
+  });
   const yakinlik = () => { const z = harita.getZoom(), k = $('map'); k.style.setProperty('--dp-fs', '13.5px'); k.classList.toggle('dp-uzak', z < 16.4); };
   harita.on('zoomend', yakinlik); yakinlik();
 }
@@ -1304,6 +1334,7 @@ function haritaKur() {
   harita = L.map('map', { rotate: AYARLAR.HARITA_DONDURME.ACIK, bearing: AYARLAR.HARITA_DONDURME.ACIK ? AYARLAR.HARITA_DONDURME.ILK_ACI : 0, touchRotate: false, shiftKeyRotate: false, compassBearing: false, rotateControl: false, zoomControl: false, minZoom: 5, maxZoom: 22, zoomSnap: 0.25, wheelPxPerZoomLevel: 90, attributionControl: false, bounceAtZoomLimits: false });
   // Döndürülebilen haritada çizim, yapılar ve rota da haritayla birlikte dönmeli: döndürme katmanının içine konur
   const donen = harita.getPane('rotatePane') || undefined;
+  harita.createPane('planResim', donen); harita.getPane('planResim').style.zIndex = 340; harita.getPane('planResim').style.pointerEvents = 'none';
   harita.createPane('plan', donen); harita.getPane('plan').style.zIndex = 350; harita.getPane('plan').style.pointerEvents = 'none';
   harita.createPane('rota', donen); harita.getPane('rota').style.zIndex = 450;
   // Rota okları dönmeyen katmanda durur (işaretçiler gibi); yönleri --yon ile düzeltilir
