@@ -78,7 +78,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: '19 Aralık 2026 · 21',
+  SURUM: '19 Aralık 2026 · 22',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -1276,7 +1276,7 @@ function sefPlaniCiz(veri) {
       else if (P.layer === 'giris') { const a = aci(c[0], c[1]); planKatmani.addLayer(L.polyline(ll(c), o({ color: RENK.giris, weight: 2, opacity: 0.9 })));
         planKatmani.addLayer(L.marker([c[1][1], c[1][0]], { pane: 'planYazi', interactive: false, keyboard: false, icon: L.divIcon({ className: '', iconSize: [0, 0],
           html: '<svg width="26" height="26" viewBox="0 0 18 18" style="transform:translate(-13px,-13px) rotate(calc(' + a.toFixed(1) + 'deg + var(--yon, 0deg)));overflow:visible"><path d="M18 9 L3 2 L6 9 L3 16 Z" fill="#1a1a1a" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>' }) }));
-        yazi(L.latLng((c[0][1] + c[1][1]) / 2, (c[0][0] + c[1][0]) / 2), String(P.name).replace('PARSEL', 'Parsel') + ' girişi', 'dp-giris', 0); }
+        /* Parsel giriş yazıları (yuvarlak çerçeveli) gösterilmez; yalnızca giriş oku durur */ }
     }
   });
   // Yazıların boyu sabittir: yakınlaştırıp uzaklaştırınca büyüyüp küçülmez, yerinden oynamaz. Yalnızca çok uzakta küçük yazılar gizlenir.
