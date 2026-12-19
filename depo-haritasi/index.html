@@ -78,7 +78,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: '19 Aralık 2026 · 20',
+  SURUM: '19 Aralık 2026 · 21',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -1279,7 +1279,8 @@ function sefPlaniCiz(veri) {
         yazi(L.latLng((c[0][1] + c[1][1]) / 2, (c[0][0] + c[1][0]) / 2), String(P.name).replace('PARSEL', 'Parsel') + ' girişi', 'dp-giris', 0); }
     }
   });
-  const yakinlik = () => { const z = harita.getZoom(), k = $('map'); k.style.setProperty('--dp-fs', Math.max(8, Math.min(26, 12 * Math.pow(2, z - 17.6))).toFixed(1) + 'px'); k.classList.toggle('dp-uzak', z < 16.4); k.classList.toggle('dp-orta', z >= 16.4 && z < 17.4); };
+  // Yazıların boyu sabittir: yakınlaştırıp uzaklaştırınca büyüyüp küçülmez, yerinden oynamaz. Yalnızca çok uzakta küçük yazılar gizlenir.
+  const yakinlik = () => { const z = harita.getZoom(), k = $('map'); k.style.setProperty('--dp-fs', '11px'); k.classList.toggle('dp-uzak', z < 16.4); };
   harita.on('zoomend', yakinlik); yakinlik();
 }
 
@@ -1345,7 +1346,7 @@ function haritaKur() {
   // Kümeleme parçası yüklenemezse istifler kümelenmeden, tek tek gösterilir
   if (!L.markerClusterGroup) { kume = L.layerGroup(); kume.addLayers = d => d.forEach(m => kume.addLayer(m)); kume.zoomToShowLayer = (m, f) => { harita.setView(m.getLatLng(), Math.max(harita.getZoom(), 20)); if (f) setTimeout(f, 300); }; }
   else kume = L.markerClusterGroup({
-    disableClusteringAtZoom: AYARLAR.KUMELEME_KAPANMA_YAKINLASTIRMASI, spiderfyOnMaxZoom: true, showCoverageOnHover: false, chunkedLoading: true, maxClusterRadius: 38,
+    disableClusteringAtZoom: AYARLAR.KUMELEME_KAPANMA_YAKINLASTIRMASI, spiderfyOnMaxZoom: true, animate: false, showCoverageOnHover: false, chunkedLoading: true, maxClusterRadius: 38,
     iconCreateFunction: c => {
       const n = c.getChildCount(), ic = c.getAllChildMarkers(); const m = ic.reduce((a, x) => a + (x._istif ? depodakiHacim(x._istif) : 0), 0);
       const bkSay = ic.filter(x => x._istif && barkodluMu(x._istif)).length, oran = Math.round(bkSay / Math.max(1, n) * 360);
@@ -1360,7 +1361,8 @@ function haritaKur() {
   gs.innerHTML = '<span><i style="background:' + AYARLAR.BARKOD_RENGI.barkodlu + '">' + BARKOD_SIMGE + '</i>Barkodlu</span><span><i style="background:' + AYARLAR.BARKOD_RENGI.barkodsuz + '"></i>Barkodsuz</span>';
   harita.on('click', haritaTiklandi);
   harita.on('click', () => toplamAcKapa(false));
-  const boyut = () => { const z = harita.getZoom(); $('map').classList.toggle('uzak', z < 17.5); $('map').classList.toggle('orta', z < 18.6); $('map').classList.toggle('yakin', z >= 20); };
+  // İstif işaretleri her yakınlıkta aynı boydadır (yakınlaşınca büyüyüp küçülmez, yerinden oynamaz)
+  const boyut = () => { };
   harita.on('zoomend', boyut); boyut();
   harita.on('dragstart', () => { if (nav.aktif) { nav.takip = false; $('nav-ortala') && $('nav-ortala').classList.remove('hidden'); } });
 }
