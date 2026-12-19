@@ -78,7 +78,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: '19 Aralık 2026 · 22',
+  SURUM: '19 Aralık 2026 · 23',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -294,6 +294,7 @@ button.t-title[aria-expanded=true] .ok{transform:rotate(180deg)}
 .dp-t{pointer-events:none;white-space:nowrap;font-weight:700;letter-spacing:.4px;font-size:var(--dp-fs,12px);color:#2b3442;text-shadow:0 0 3px #fff,0 0 2px #fff;line-height:1}.dp-t.dp-buyuk{font-size:calc(var(--dp-fs,12px)*2.2);font-weight:800;color:#8a8270;text-shadow:none;letter-spacing:2px}.dp-t.dp-yapi{font-size:calc(var(--dp-fs,12px)*.72);font-weight:600;letter-spacing:.6px}.dp-t.dp-giris{font-size:max(12px,calc(var(--dp-fs,12px)*.85));font-weight:800;color:#1a1a1a;background:#fff;border:2px solid #1a1a1a;border-radius:999px;padding:4px 10px;text-shadow:none;box-shadow:0 2px 6px rgba(0,0,0,.25);letter-spacing:.3px}.dp-yapi-ad{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;background:#1f5c43;color:#fff;font:800 12px Inter,system-ui,sans-serif;padding:3px 9px;border-radius:999px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);pointer-events:none}.dp-uzak .dp-yapi-ad{display:none}
 .dp-bina{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;background:#0b4f7a;color:#fff;font:800 13px Inter,system-ui,sans-serif;padding:5px 11px 5px 8px;border-radius:999px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);pointer-events:none}.dp-bina svg{width:16px;height:16px}.dp-uzak .dp-bina{font-size:11px;padding:3px 8px 3px 6px}.dp-uzak .dp-t{display:none}.dp-orta .dp-t.dp-yapi{display:none}.dp-uzak .dp-t.dp-giris{display:none}
 #map.plan-zemin{background:#f1f2ef}
+.dp-parsel-giris{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:800 13px Inter,system-ui,sans-serif;letter-spacing:.6px;color:#1a1a1a;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff;pointer-events:none}
 .kume{position:relative}.kume::before{content:'';position:absolute;inset:-7px;border-radius:50%;background:conic-gradient(#0072B2 0 var(--oran,0deg),#009E73 var(--oran,0deg) 360deg);z-index:-1}
 .pin-bk{width:12px;height:10px;flex:none;margin-left:-1px}
 .gezinme .gosterge{display:none}
@@ -1246,41 +1247,48 @@ function sefPlaniCiz(veri) {
     sektor: { A: '#A6D4F0', B: '#F5CD7A', C: '#E3B7D0', D: '#F7EE9A' }, sektorCizgi: { A: '#2a6f9e', B: '#9a6400', C: '#8a3d6b', D: '#8a7f00' }, sinir: 'rgba(20,30,45,.30)', eksen: 'rgba(20,30,45,.35)', yesil: '#8cc9aa', yesilCizgi: '#2f7d5b', pbina: '#3a86b8', giris: '#b7791f' };
   const cizici = L.canvas({ pane: 'plan', padding: 0.3 }), o = s => Object.assign(s, { pane: 'plan', renderer: cizici, interactive: false });
   const ll = c => c.map(p => [p[1], p[0]]);
-  const merkez = r => { let x = 0, y = 0, a = 0; for (let i = 0; i < r.length - 1; i++) { const f = r[i][0] * r[i + 1][1] - r[i + 1][0] * r[i][1]; a += f; x += (r[i][0] + r[i + 1][0]) * f; y += (r[i][1] + r[i + 1][1]) * f; } a *= 3; return a ? L.latLng(y / a, x / a) : L.latLng(r[0][1], r[0][0]); };
+  // Alan merkezi: küçük yapılarda sayı hatası olmasın diye ilk köşeye göre hesaplanır (yazılar çizimin tam ortasına gelir)
+  const merkez = r => { const x0 = r[0][0], y0 = r[0][1]; let x = 0, y = 0, a = 0; for (let i = 0; i < r.length - 1; i++) { const ax = r[i][0] - x0, ay = r[i][1] - y0, bx = r[i + 1][0] - x0, by = r[i + 1][1] - y0, f = ax * by - bx * ay; a += f; x += (ax + bx) * f; y += (ay + by) * f; } a *= 3; return a ? L.latLng(y0 + y / a, x0 + x / a) : L.latLng(y0, x0); };
   const aci = (a, b) => { const p = harita.project([a[1], a[0]], 18), q = harita.project([b[1], b[0]], 18); let d = Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI; if (d > 90) d -= 180; if (d < -90) d += 180; return d; };
   // Yazılar ekranda okunur kalır: dönmeyen katmanda durur, açıları harita dönünce --yon kadar çevrilir
   const yazi = (konum, metin, sinif, donus) => planKatmani.addLayer(L.marker(konum, { pane: 'planYazi', interactive: false, keyboard: false,
     icon: L.divIcon({ className: '', iconSize: [0, 0], html: '<div class="dp-t ' + (sinif || '') + '" style="transform:translate(-50%,-50%)">' + esc(metin) + '</div>' }) }));
+  // Hız için aynı görünümdeki çizimler tek katmanda birleştirilir (yüzlerce ayrı çizgi yerine birkaç katman)
+  const gruplar = {}; let anSira = 0;
+  const topla = (tip, geo, st, ek) => { const k = tip + JSON.stringify(st); const g = gruplar[k] || (gruplar[k] = { tip, st, sira: anSira + (ek || 0), geo: [] }); g.geo.push(geo); };
   const sira = { zemin: 0, alan: 1, parsel: 2, yol: 3, istif: 4, parselbina: 5, bina: 6, yapi: 6, cit: 7, giris: 8 };
   veri.features.slice().sort((a, b) => (sira[a.properties.layer] || 0) - (sira[b.properties.layer] || 0)).forEach(f => {
-    const P = f.properties, g = f.geometry;
+    const P = f.properties, g = f.geometry; anSira = sira[P.layer] || 0;
     if (g.type === 'Polygon') {
       const r = g.coordinates[0];
-      if (P.layer === 'zemin') planKatmani.addLayer(L.polygon(ll(r), o({ color: RENK.zeminCizgi, weight: 1.5, fillColor: RENK.zemin, fillOpacity: 1 })));
-      else if (P.layer === 'alan') planKatmani.addLayer(L.polygon(ll(r), o({ color: RENK.alanCizgi, weight: 1, fillColor: RENK.alan, fillOpacity: 1 })));
-      else if (P.layer === 'parsel') { planKatmani.addLayer(L.polygon(ll(r), o({ color: RENK.parselCizgi, weight: 1.3, dashArray: '8 6', fillColor: RENK.parsel, fillOpacity: 1 }))); yazi(merkez(r), P.name, 'dp-buyuk', 0); }
-      else if (P.layer === 'istif') { planKatmani.addLayer(L.polygon(ll(r), o({ color: RENK.sektorCizgi[String(P.name)[0]] || '#555', weight: 1.6, fillColor: RENK.sektor[String(P.name)[0]] || '#ccc', fillOpacity: 1 })));
-        if (P.axis) planKatmani.addLayer(L.polyline(ll(P.axis), o({ color: RENK.eksen, weight: 1, dashArray: '5 6' })));
+      if (P.layer === 'zemin') topla('pg', ll(r), { color: RENK.zeminCizgi, weight: 1.5, fillColor: RENK.zemin, fillOpacity: 1 });
+      else if (P.layer === 'alan') topla('pg', ll(r), { color: RENK.alanCizgi, weight: 1, fillColor: RENK.alan, fillOpacity: 1 });
+      else if (P.layer === 'parsel') { topla('pg', ll(r), { color: RENK.parselCizgi, weight: 1.3, dashArray: '8 6', fillColor: RENK.parsel, fillOpacity: 1 }); yazi(merkez(r), P.name, 'dp-buyuk', 0); }
+      else if (P.layer === 'istif') { topla('pg', ll(r), { color: RENK.sektorCizgi[String(P.name)[0]] || '#555', weight: 1.6, fillColor: RENK.sektor[String(P.name)[0]] || '#ccc', fillOpacity: 1 });
+        if (P.axis) topla('pl', ll(P.axis), { color: RENK.eksen, weight: 1, dashArray: '5 6' }, .5);
         yazi(merkez(r), P.name, '', P.axis ? aci(P.axis[0], P.axis[1]) : 0); }
-      else if (P.layer === 'parselbina') { planKatmani.addLayer(L.polygon(ll(r), o({ color: '#5b6b7a', weight: 1.5, fillColor: '#eef1f4', fillOpacity: 1 }))); }
-      else if (P.layer === 'bina') { planKatmani.addLayer(L.polygon(ll(r), o({ color: '#0b4f7a', weight: 2.2, fillColor: '#9cc3de', fillOpacity: 1 })));
+      else if (P.layer === 'parselbina') { topla('pg', ll(r), { color: '#5b6b7a', weight: 1.5, fillColor: '#eef1f4', fillOpacity: 1 }); }
+      else if (P.layer === 'bina') { topla('pg', ll(r), { color: '#0b4f7a', weight: 2.2, fillColor: '#9cc3de', fillOpacity: 1 });
         planKatmani.addLayer(L.marker(merkez(r), { pane: 'planYazi', interactive: false, keyboard: false, icon: L.divIcon({ className: '', iconSize: [0, 0],
           html: '<div class="dp-bina" style="position:absolute;transform:translate(-50%,-50%)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><path d="M6 10v10h12V10" fill="none" stroke="#fff" stroke-width="2.4"/></svg>Ana Bina</div>' }) })); }
-      else { planKatmani.addLayer(L.polygon(ll(r), o({ color: '#1f5c43', weight: 1.6, fillColor: RENK.yesil, fillOpacity: 1 })));
+      else { topla('pg', ll(r), { color: '#1f5c43', weight: 1.6, fillColor: RENK.yesil, fillOpacity: 1 });
         if (P.name) { const ad = String(P.name).toLocaleLowerCase('tr-TR').replace(/(^|\s)\S/g, h => h.toLocaleUpperCase('tr-TR'));
           planKatmani.addLayer(L.marker(merkez(r), { pane: 'planYazi', interactive: false, keyboard: false, icon: L.divIcon({ className: '', iconSize: [0, 0], html: '<div class="dp-yapi-ad">' + esc(ad) + '</div>' }) })); } }
     } else if (g.type === 'LineString') {
       const c = g.coordinates;
-      if (P.layer === 'cit') { planKatmani.addLayer(L.polyline(ll(c), o({ color: RENK.cit, weight: 1.3, opacity: 0.95 }))); planKatmani.addLayer(L.polyline(ll(c), o({ color: RENK.cit, weight: 6, opacity: 0.75, dashArray: '1.3 15', lineCap: 'butt' }))); }
-      else if (P.layer === 'yol') planKatmani.addLayer(L.polyline(ll(c), o({ color: RENK.yol, weight: 1.3, opacity: 0.6, dashArray: '7 9' })));
-      else if (P.layer === 'giris') { const a = aci(c[0], c[1]); planKatmani.addLayer(L.polyline(ll(c), o({ color: RENK.giris, weight: 2, opacity: 0.9 })));
+      if (P.layer === 'cit') { topla('pl', ll(c), { color: RENK.cit, weight: 1.3, opacity: 0.95 }); topla('pl', ll(c), { color: RENK.cit, weight: 6, opacity: 0.75, dashArray: '1.3 15', lineCap: 'butt' }); }
+      else if (P.layer === 'yol') topla('pl', ll(c), { color: RENK.yol, weight: 1.3, opacity: 0.6, dashArray: '7 9' });
+      else if (P.layer === 'giris') { const a = aci(c[0], c[1]); topla('pl', ll(c), { color: RENK.giris, weight: 2, opacity: 0.9 });
         planKatmani.addLayer(L.marker([c[1][1], c[1][0]], { pane: 'planYazi', interactive: false, keyboard: false, icon: L.divIcon({ className: '', iconSize: [0, 0],
           html: '<svg width="26" height="26" viewBox="0 0 18 18" style="transform:translate(-13px,-13px) rotate(calc(' + a.toFixed(1) + 'deg + var(--yon, 0deg)));overflow:visible"><path d="M18 9 L3 2 L6 9 L3 16 Z" fill="#1a1a1a" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>' }) }));
-        /* Parsel giriş yazıları (yuvarlak çerçeveli) gösterilmez; yalnızca giriş oku durur */ }
+        // Haritanın dışındaki giriş ucunda parselin adı: "A PARSELİ"
+        const harf = String(P.name).replace(/PARSEL/i, '').trim(), u = [c[0][0] + (c[0][0] - c[1][0]) * .12, c[0][1] + (c[0][1] - c[1][1]) * .12];
+        planKatmani.addLayer(L.marker([u[1], u[0]], { pane: 'planYazi', interactive: false, keyboard: false, icon: L.divIcon({ className: '', iconSize: [0, 0], html: '<div class="dp-parsel-giris">' + esc(harf) + ' PARSELİ</div>' }) })); }
     }
   });
   // Yazıların boyu sabittir: yakınlaştırıp uzaklaştırınca büyüyüp küçülmez, yerinden oynamaz. Yalnızca çok uzakta küçük yazılar gizlenir.
-  const yakinlik = () => { const z = harita.getZoom(), k = $('map'); k.style.setProperty('--dp-fs', '11px'); k.classList.toggle('dp-uzak', z < 16.4); };
+  Object.values(gruplar).sort((a, b) => a.sira - b.sira).forEach(g => planKatmani.addLayer(g.tip === 'pg' ? L.polygon(g.geo.map(x => [x]), o(Object.assign({}, g.st))) : L.polyline(g.geo, o(Object.assign({}, g.st)))));
+  const yakinlik = () => { const z = harita.getZoom(), k = $('map'); k.style.setProperty('--dp-fs', '13.5px'); k.classList.toggle('dp-uzak', z < 16.4); };
   harita.on('zoomend', yakinlik); yakinlik();
 }
 
