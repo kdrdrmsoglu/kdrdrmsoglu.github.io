@@ -78,7 +78,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: '19 Aralık 2026 · 19',
+  SURUM: '19 Aralık 2026 · 20',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -271,9 +271,9 @@ button.t-title[aria-expanded=true] .ok{transform:rotate(180deg)}
 .leaflet-control-attribution:not(.ac){display:none}
 .leaflet-control-attribution{font-size:9.5px!important;background:rgba(255,255,255,.75)!important}
 .pin-kap{width:0!important;height:0!important}
-.pin{position:absolute;left:0;top:0;transform:translate(-50%,-100%);padding-bottom:8px;cursor:pointer;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
-.pin-g{position:relative;display:flex;align-items:center;gap:4px;height:28px;padding:0 9px 0 3px;border-radius:15px;background:var(--r);border:2px solid #fff;color:#fff;white-space:nowrap}
-.pin-g b{font-size:13.5px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 0 2px rgba(0,0,0,.65)}
+.pin{position:absolute;left:0;top:0;transform:translate(-50%,-100%);padding-bottom:8px;cursor:pointer}
+.pin-g{position:relative;display:flex;align-items:center;gap:4px;height:28px;padding:0 9px 0 3px;border-radius:15px;background:var(--r);border:2px solid #fff;color:#fff;white-space:nowrap;box-shadow:0 2px 3px rgba(0,0,0,.35)}
+.pin-g b{font-size:13.5px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;}
 .pin-h{width:19px;height:19px;border-radius:50%;background:#fff;color:var(--r);display:grid;place-items:center;font-size:11.5px;font-weight:800;line-height:1}
 .pin-u{position:absolute;left:50%;bottom:1px;width:11px;height:11px;margin-left:-5.5px;background:var(--r);border-right:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(45deg)}
 .pin.kare .pin-g{border-radius:5px}.pin.kare .pin-h{border-radius:3px}
@@ -286,7 +286,7 @@ button.t-title[aria-expanded=true] .ok{transform:rotate(180deg)}
 .yakin .pin:not(.sec) .pin-g{height:31px}.yakin .pin:not(.sec) .pin-g b{font-size:15px}
 .mk-hedef{position:absolute;left:50%;bottom:2px;width:70px;height:70px;margin:0 0 -35px -35px;border-radius:50%;border:4px solid #F0E442;animation:atis 1.4s ease-out infinite;pointer-events:none}
 @keyframes atis{0%{transform:scale(.4);opacity:1}100%{transform:scale(1.4);opacity:0}}
-.kume{background:#2b3442;color:#fff;border:3px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.35);line-height:1}
+.kume{background:#2b3442;color:#fff;border:3px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;font-weight:800;line-height:1}
 .kume small{font-size:9px;font-weight:700;opacity:.85}
 .parsel-ad{background:rgba(255,255,255,.88);border:1px solid #2d6a4f;border-radius:8px;padding:2px 6px;font-size:11px;font-weight:800;color:#123a28;white-space:nowrap;text-align:center;line-height:1.2}
 .pin-kap .parsel-ad{position:absolute;transform:translate(-50%,-50%)}.pin-kap .parsel-ad.bos{display:none}.yakin .pin-kap .parsel-ad.bos{display:block}
