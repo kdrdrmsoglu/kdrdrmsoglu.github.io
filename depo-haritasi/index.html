@@ -78,7 +78,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: '19 Aralık 2026 · 27',
+  SURUM: '19 Aralık 2026 · 28',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -1538,12 +1538,12 @@ function toplamCiz(gor) {
   Object.keys(AYARLAR.DURUM_GORUNUMU).forEach(k => {
     const g = AYARLAR.DURUM_GORUNUMU[k];
     const c = document.createElement('button'); c.type = 'button';
-    const on = !filtre.durum.length || filtre.durum.indexOf(k) >= 0;
+    const on = filtre.durum.length ? filtre.durum.indexOf(k) >= 0 : k === 'aktif';   // seçim yokken haritada yalnızca aktifler var
     c.className = 'tot-chip' + (on ? '' : ' off');
     c.setAttribute('aria-pressed', filtre.durum.indexOf(k) >= 0);
     c.setAttribute('aria-label', g.ad + ': ' + say[k] + ' istif, ' + fmt3(hac[k]) + ' metreküp. Yalnızca bunları göstermek için dokunun.');
     c.innerHTML = sekilSvg(k) + '<span>' + esc(g.ad) + ': ' + fmt0(say[k]) + '<small>' + fmt3(hac[k]) + ' m³</small></span>';
-    c.onclick = () => { yalnizKapat(); const i = filtre.durum.indexOf(k); if (i >= 0) filtre.durum.splice(i, 1); else filtre.durum = [k]; haritaVerisiniUygula(); };
+    c.onclick = () => { yalnizKapat(); const i = filtre.durum.indexOf(k); if (i >= 0) filtre.durum.splice(i, 1); else filtre.durum = [k]; haritaVerisiniUygula(); if (kutu.id === 'menu-toplam') pencereKapat(); };
     kutu.appendChild(c);
   }); });
 }
@@ -1688,7 +1688,11 @@ function parselKumesi() {
     // Çok uzakta parseller bölge bölge toplanır (A PARSELİ, B PARSELİ…), yaklaşınca parsel parsel
     const bolge = z < AYARLAR.BOLGE_BALONU_YAKINLIGI;
     const tekTek = [];
-    tum.forEach(m => { if (m._istif.durum !== 'aktif') { tekTek.push(m); return; } let ad = m._istif._grup || 'Parsel dışı'; if (bolge && /^[A-Z]/.test(ad)) ad = ad[0] + ' PARSELİ'; if (!grup.has(ad)) grup.set(ad, []); grup.get(ad).push(m); });
+    // Haritada normalde yalnızca aktif istifler (parsel baloncuklarıyla). Yarım, devir ve sevk edilenler yalnızca üstten
+    // kendi düğmelerine basılınca görünür ve o zaman bütün haritada tek tek açılır. "Sadece bu" ile aranan istif her zaman görünür.
+    tum.forEach(m => { const d = m._istif.durum; if (yalniz) { tekTek.push(m); return; }
+      if (d !== 'aktif') { if (filtre.durum.indexOf(d) >= 0) tekTek.push(m); return; }
+      if (filtre.durum.length && filtre.durum.indexOf('aktif') < 0) return; let ad = m._istif._grup || 'Parsel dışı'; if (bolge && /^[A-Z]/.test(ad)) ad = ad[0] + ' PARSELİ'; if (!grup.has(ad)) grup.set(ad, []); grup.get(ad).push(m); });
     let odak = null;
     if (z >= AYARLAR.TUM_ISTIFLER_YAKINLIGI) odak = '*';
     else if (z >= AYARLAR.PARSEL_ACMA_YAKINLIGI) {
