@@ -41,7 +41,7 @@ const AYARLAR = {
   // Bu klasördeki görsel dosyalarının adları.
   // Planı değiştirmek için yeni görseli aynı klasöre yükleyip adını buraya yazın.
   LOGO_DOSYASI: 'logo.webp',
-  // plan-6.png: beyaz zemini olmayan, yalnızca çizgilerden oluşan plan (uydu görüntüsünün üzerine biner).
+  // plan-6.png: eski plan görseli (artık haritada gösterilmiyor, yönetici çiziminde yer tutucu).
   PLAN_DOSYASI: 'plan-6.png',
   // Harita zemini: şefin (Özkan Kanbur) haritasındaki depo planı, kendi koordinatlarıyla birebir (vektör çizim). Uydu görüntüsü yok.
   SEF_PLANI_DOSYASI: 'sef-plani.json',
@@ -51,10 +51,9 @@ const AYARLAR = {
   // Plan görselinin haritadaki köşeleri (enlem, boylam).
   // Plan biraz kaymışsa yönetici panelindeki "Plan hizalama" bölümünden de düzeltebilirsiniz;
   // oradaki ayar bunun yerine geçer.
-  // Ücretsiz uydu görüntüsü bu bölgede gerçek GPS konumuna göre kaymış duruyor. Görüntü bu kadar batıya ve kuzeye
+
   // çekilerek çizilir; böylece istifler, telefonun konumu ve yol tarifi haritayla aynı yere düşer.
   // İstifler haritada hep aynı yöne kaymış görünürse bu sayıları değiştirin (1 birim yaklaşık 0,75 metre).
-  UYDU_KAYMASI: { batiya: 14, kuzeye: 13 },
 
   PLAN_KOSELERI: {
     guneyBati: [41.9474102, 34.7560249],   // sol alt köşe
@@ -79,10 +78,8 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: '19 Aralık 2026 · 16',
+  SURUM: '19 Aralık 2026 · 18',
 
-  // Zemin artık yalnızca uydu görüntüsüdür (sokak haritası ve Google kaldırıldı). Bu satır eski sürümle uyum için duruyor.
-  ILK_ZEMIN: 'uydu',
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
   // (Parsel toplamları açılırsa parsel adları ve toplamları gelir.)
@@ -93,13 +90,20 @@ const AYARLAR = {
   // İçeride yakınlaştırma serbesttir.
   UZAKLASMA_PAYI: 0.2,
 
-  // Haritayı döndürme. Telefonda iki parmakla çevirerek döndürebilirsiniz; bilgisayarda Shift tuşuna basılıyken fareyle.
-  // ILK_ACI: harita açılınca kaç derece dönük gelsin (derece, artı değer saat yönünde çevirir).
-  //   -54: parsel şeritleri ekranda dik durur.   0: kuzey yukarıda (her zamanki harita).
-  // Ekrandaki pusula düğmesi dik görünüm ile kuzey yukarıda arasında geçiş yapar.
-  HARITA_DONDURME: { ACIK: true, ILK_ACI: -54 },
+  // Haritanın sabit dönüş açısı (derece, artı değer saat yönünde çevirir). Harita bu açıda sabit durur,
+  // elle döndürülemez. -54.63: A ve B parsel şeritleri ekranda tam dik durur (şeritlerin doğrultusundan hesaplandı).
+  // 0 yazarsanız kuzey yukarıda olur.
+  HARITA_DONDURME: { ACIK: true, ILK_ACI: -54.63 },
 
-  // Parsel çizgilerinin rengi ve kalınlığı. Altında koyu bir gölge çizgisi vardır; uydu görüntüsünde rahat seçilir.
+  // Harita en fazla, deponun tamamı ekrana sığacak kadar uzaklaşır. Ekranın altında düğmelerin kapladığı yükseklik
+  // (piksel); depo bu alanın üstüne sığdırılır. Üstteki başlık ve arama çubuğu kendiliğinden ölçülür.
+  EKRAN_ALT_BOSLUK: 80,
+  // Deponun dış çevresi (şefin çiziminden: çit, zemin ve parsel girişleri). En uzak görünüm ve açılış bu çevreye göre ayarlanır.
+  DEPO_CEVRESI: [[41.95016, 34.764337], [41.95027, 34.76429], [41.951045, 34.763867], [41.951145, 34.763806], [41.951235, 34.763699], [41.951295, 34.763578], [41.95211, 34.761087], [41.952155, 34.760815], [41.952165, 34.760674], [41.952165, 34.760479], [41.95215, 34.760196], [41.952125, 34.759917], [41.95208, 34.759631], [41.951485, 34.757033], [41.95145, 34.756899], [41.9514, 34.756771], [41.951335, 34.75666], [41.95125, 34.756552], [41.951145, 34.756485], [41.95103, 34.756448], [41.950915, 34.756445], [41.9508, 34.756472], [41.950695, 34.756532], [41.950495, 34.756687], [41.950365, 34.756821], [41.947935, 34.759887], [41.94792, 34.760784], [41.94948, 34.764143]],
+  // Harita açılınca "tamamı sığar" seviyesinden ne kadar yakın gelsin (0 = tamamı görünür, 0.5 = yarım kademe yakın).
+  ACILIS_YAKINLIGI: 0,
+
+  // Parsel çizgilerinin rengi ve kalınlığı. Altında koyu bir gölge çizgisi vardır; çizimin üstünde rahat seçilir.
   PARSEL_CIZGI_RENGI: '#E69F00',
   PARSEL_CIZGI_KALINLIGI: 3,
 
@@ -121,7 +125,7 @@ const AYARLAR = {
 
   // Birbirine değen işaretler sayı balonunda toplanır. Bu yakınlaştırmadan sonra hiç toplanmaz
   // (daha küçük sayı = daha erken tek tek görünür).
-  KUMELEME_KAPANMA_YAKINLASTIRMASI: 21,
+  KUMELEME_KAPANMA_YAKINLASTIRMASI: 20,
 
   /* ---------- 3. YOL TARİFİ ---------- */
 
@@ -136,6 +140,14 @@ const AYARLAR = {
 
   // Telefon depo planından bu kadar metre uzaktaysa rota "Giriş kapısı"ndan başlar.
   DEPO_DISI_METRE: 400,
+
+  // Depo dışındayken giriş kapısına kadar gerçek yürüme yolu bu ücretsiz, anahtar istemeyen yönlendirme hizmetinden alınır
+  // (OpenStreetMap yürüme yönlendirmesi). Boş bırakılırsa ya da hizmete ulaşılamazsa rota giriş kapısından başlar.
+  YURUME_YONLENDIRME_ADRESI: 'https://routing.openstreetmap.de/routed-foot/route/v1/foot/',
+
+  // Depo içinde: istife giden düz çizgi başka bir parselin içinden geçmiyorsa doğrudan istife gidilir;
+  // geçiyorsa depo yolları üzerinden en kısa yol kullanılır.
+  DEPO_ICI_DOGRUDAN: true,
 
   // "Rotayı izle" önizlemesi yürüme hızının kaç katı hızla oynasın?
   ONIZLEME_HIZ_KATI: 5,
@@ -259,7 +271,6 @@ button.t-title[aria-expanded=true] .ok{transform:rotate(180deg)}
 @media(pointer:coarse){.leaflet-control-zoom{display:none}}
 .gezinme .leaflet-bottom.leaflet-left{bottom:calc(150px + var(--safe-b))}
 .leaflet-control-attribution:not(.ac){display:none}
-.kaynak-dg{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.8);color:#123a28;border:1px solid #123a28;font:800 13px/1 Georgia,serif;position:relative;padding:0}.kaynak-dg::after{content:'';position:absolute;inset:-9px}
 .leaflet-control-attribution{font-size:9.5px!important;background:rgba(255,255,255,.75)!important}
 .pin-kap{width:0!important;height:0!important}
 .pin{position:absolute;left:0;top:0;transform:translate(-50%,-100%);padding-bottom:8px;cursor:pointer;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
@@ -282,15 +293,14 @@ button.t-title[aria-expanded=true] .ok{transform:rotate(180deg)}
 .parsel-ad{background:rgba(255,255,255,.88);border:1px solid #2d6a4f;border-radius:8px;padding:2px 6px;font-size:11px;font-weight:800;color:#123a28;white-space:nowrap;text-align:center;line-height:1.2}
 .pin-kap .parsel-ad{position:absolute;transform:translate(-50%,-50%)}.pin-kap .parsel-ad.bos{display:none}.yakin .pin-kap .parsel-ad.bos{display:block}
 .orta .pin-kap .parsel-ad small{display:none}.orta .pin-kap .parsel-ad{font-size:9.5px;padding:0 4px;line-height:1.25}
-.leaflet-top.leaflet-right .pusula-dg{margin-top:68px}
-.dp-t{pointer-events:none;white-space:nowrap;font-weight:700;letter-spacing:.4px;font-size:var(--dp-fs,12px);color:#2b3442;text-shadow:0 0 3px #fff,0 0 2px #fff;line-height:1}.dp-t.dp-buyuk{font-size:calc(var(--dp-fs,12px)*2.2);font-weight:800;color:#8a8270;text-shadow:none;letter-spacing:2px}.dp-t.dp-yapi{font-size:calc(var(--dp-fs,12px)*.72);font-weight:600;letter-spacing:.6px}.dp-t.dp-giris{font-size:calc(var(--dp-fs,12px)*.74);color:#b7791f;text-shadow:0 0 3px #fff}.dp-uzak .dp-t{display:none}.dp-orta .dp-t.dp-yapi,.dp-orta .dp-t.dp-giris{display:none}
+.dp-t{pointer-events:none;white-space:nowrap;font-weight:700;letter-spacing:.4px;font-size:var(--dp-fs,12px);color:#2b3442;text-shadow:0 0 3px #fff,0 0 2px #fff;line-height:1}.dp-t.dp-buyuk{font-size:calc(var(--dp-fs,12px)*2.2);font-weight:800;color:#8a8270;text-shadow:none;letter-spacing:2px}.dp-t.dp-yapi{font-size:calc(var(--dp-fs,12px)*.72);font-weight:600;letter-spacing:.6px}.dp-t.dp-giris{font-size:max(12px,calc(var(--dp-fs,12px)*.85));font-weight:800;color:#1a1a1a;background:#fff;border:2px solid #1a1a1a;border-radius:999px;padding:4px 10px;text-shadow:none;box-shadow:0 2px 6px rgba(0,0,0,.25);letter-spacing:.3px}.dp-yapi-ad{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;background:#1f5c43;color:#fff;font:800 12px Inter,system-ui,sans-serif;padding:3px 9px;border-radius:999px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);pointer-events:none}.dp-uzak .dp-yapi-ad{display:none}
+.dp-bina{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;background:#0b4f7a;color:#fff;font:800 13px Inter,system-ui,sans-serif;padding:5px 11px 5px 8px;border-radius:999px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);pointer-events:none}.dp-bina svg{width:16px;height:16px}.dp-uzak .dp-bina{font-size:11px;padding:3px 8px 3px 6px}.dp-uzak .dp-t{display:none}.dp-orta .dp-t.dp-yapi{display:none}.dp-uzak .dp-t.dp-giris{display:none}
 #map.plan-zemin{background:#f1f2ef}
 .kume{position:relative}.kume::before{content:'';position:absolute;inset:-7px;border-radius:50%;background:conic-gradient(#0072B2 0 var(--oran,0deg),#009E73 var(--oran,0deg) 360deg);z-index:-1}
 .pin-bk{width:12px;height:10px;flex:none;margin-left:-1px}
-.gosterge{position:absolute;left:10px;bottom:62px;z-index:500;display:flex;gap:8px;flex-wrap:wrap;background:rgba(255,255,255,.94);border:1px solid #d9dccf;border-radius:12px;padding:5px 9px;font:700 11.5px Inter,system-ui,sans-serif;color:#2b3442;box-shadow:0 2px 6px rgba(0,0,0,.12);pointer-events:none}
+.gezinme .gosterge{display:none}
+.gosterge{position:absolute;left:10px;top:66px;bottom:auto;z-index:500;display:flex;gap:8px;flex-wrap:wrap;background:rgba(255,255,255,.94);border:1px solid #d9dccf;border-radius:12px;padding:5px 9px;font:700 11.5px Inter,system-ui,sans-serif;color:#2b3442;box-shadow:0 2px 6px rgba(0,0,0,.12);pointer-events:none}
 .gosterge span{display:inline-flex;align-items:center;gap:5px}.gosterge i{display:inline-grid;place-items:center;width:20px;height:16px;border-radius:8px;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
-.pusula-dg{display:flex;align-items:center;gap:6px;background:#fff;border:2px solid #123a28;border-radius:22px;padding:5px 12px 5px 6px;font:800 13px Inter,system-ui,sans-serif;color:#123a28;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer}
-.pusula-ok{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:30px;height:30px;transition:transform .2s}.pusula-ok svg{width:26px;height:26px}
 .parsel-ad small{display:block;font-weight:600;color:#3d5a4a;font-size:10px}
 .ben{width:28px;height:28px;position:relative}
 .ben .yon{position:absolute;left:50%;top:50%;width:0;height:0;transition:transform .3s}
@@ -687,13 +697,6 @@ tfoot td{position:sticky;bottom:0;background:#e9f3ec;font-weight:800}
     </div>
 
     <div class="card">
-      <h2>🛰 Google harita zemini (isteğe bağlı)</h2>
-      <div class="note" style="margin:0 0 8px">Boş bırakırsanız ücretsiz uydu görüntüsü kullanılır. Google'ın kendi görüntüsü için Google Cloud'dan alınan "Maps JavaScript API" anahtarını yazın.</div>
-      <div class="f"><label for="google-anahtar">Google harita anahtarı</label><input id="google-anahtar" autocomplete="off" spellcheck="false"></div>
-      <div class="btns"><button class="btn p" onclick="googleKaydet()">Kaydet</button></div>
-    </div>
-
-    <div class="card">
       <h2>🧭 Plan hizalama</h2>
       <div class="note" style="margin:0 0 8px">Plan görseli gerçek konumla örtüşmüyorsa köşe koordinatlarını düzeltin. "Önizle" ile haritada görün, uygunsa kaydedin.</div>
       <div class="grid2">
@@ -963,7 +966,7 @@ async function girisSonrasi(yeniGiris) {
   toplamAcKapa(false); yalniz = null; istifleriGizle(false); $('screen-map').classList.remove('yaziyor'); bantCiz(); $('ara').value = ''; $('ara-yalniz').classList.add('hidden');
   if (misafir) { filtre = { parsel: [], agac: [], urun: [], yil: [], durum: [], kaynak: [], arama: '' }; tamEkran(false); }
   ekran('screen-map');
-  if (harita && yeniGiris) { harita.invalidateSize(); harita.fitBounds(planSinirlari(), { animate: false }); }
+  if (harita && yeniGiris) { harita.invalidateSize(); if (!(depoyaBakGenel && depoyaBakGenel(true))) harita.fitBounds(planSinirlari(), { animate: false }); }
   haritaKur();
   const onbellek = yerelOku('veri', null);
   if (onbellek) { veri = onbellek; try { konumlariOturt(); haritaVerisiniUygula(); } catch (h) { toast('Kayıtlı veriler gösterilemedi, yenisi alınıyor…', true); } }
@@ -1057,7 +1060,6 @@ async function veriYenile(gosterge) {
   try {
     const r = await api('veriGetir'); if (!oturum) return;   // yanıt beklenirken çıkış yapılmış
     veri = { istifler: r.istifler, yolAgi: r.yolAgi, parseller: r.parseller, girisKapisi: r.girisKapisi, planKoseleri: r.planKoseleri, listeler: r.listeler, disHarita: r.disHarita, googleAnahtar: r.googleAnahtar || '', zaman: r.sunucuZamani }; konumlariOturt();
-    if (r.googleAnahtar !== undefined) googleHazirla(r.googleAnahtar);
     if (r.yetkiler) { oturum.yetkiler = r.yetkiler; yerelYaz('oturum', oturum); }
     yerelYaz('veri', veri);
     $('cevrimdisi').classList.add('hidden');
@@ -1215,23 +1217,10 @@ function planSinirlari() {
   return L.latLngBounds(L.latLng(k[0][0], k[0][1]), L.latLng(k[1][0], k[1][1]));
 }
 
-/* Uydu karolarını AYARLAR.UYDU_KAYMASI kadar kaydırarak çizen katman */
-const KaydirilmisKatman = typeof L === 'undefined' ? null : L.TileLayer.extend({
-  _kayma: function () { const p = 256 * Math.pow(2, this._tileZoom) / 40075016.686; return L.point(AYARLAR.UYDU_KAYMASI.batiya * p, AYARLAR.UYDU_KAYMASI.kuzeye * p); },
-  _getTiledPixelBounds: function (orta) { const s = L.TileLayer.prototype._getTiledPixelBounds.call(this, orta), k = this._kayma(); return L.bounds(s.min.add(k), s.max.add(k)); },
-  _getTilePos: function (k) { return L.TileLayer.prototype._getTilePos.call(this, k).subtract(this._kayma()); }
-});
-
-/* Zeminler: uydu ve sokak haritası ücretsiz açık kaynaklardan gelir. Yönetici panelinden Google harita
-   anahtarı girilirse aynı düğmeler Google Haritalar'ın kendi görüntüsünü gösterir. */
-let zeminAdi = 'uydu', zeminKatmani = null, planAcik = true, googleHazir = false, haritaSiniri = null;
-/* Zemin yalnızca Esri uydu görüntüsüdür; karolar yalnızca uzaklaşma sınırı içinde indirilir. */
-function zeminKatmaniYap() {
-  return new KaydirilmisKatman('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 22, maxNativeZoom: 18, bounds: haritaSiniri ? haritaSiniri.pad(0.25) : undefined, attribution: 'Uydu görüntüsü: Esri, Maxar, Earthstar Geographics' });
-}
+/* Harita zemini yalnızca deponun çizimli planıdır (uydu görüntüsü kullanılmaz). */
+let planAcik = true, haritaSiniri = null, depoyaBakGenel = null;
 function zeminSec() {
-  // Uydu görüntüsü kullanılmaz: zemin, şefin planıdır (açık renkli zemin üstüne vektör çizim)
-  if (zeminKatmani) { harita.removeLayer(zeminKatmani); zeminKatmani = null; }
+  // Zemin, şefin planıdır (açık renkli zemin üstüne vektör çizim)
   $('map').classList.add('plan-zemin');
 }
 function planGoster(acik) {
@@ -1247,21 +1236,23 @@ function yapiSinirlari(y, s) {
   return L.latLngBounds(c(y.guneyBati), c(y.kuzeyDogu));
 }
 /* Şefin planı: Özkan Kanbur'un haritasındaki çizimin aynısı (aynı koordinatlar, aynı renkler). Yalnızca ilk açılışta indirilir. */
-let sefPlaniDurum = 0;
+let sefPlaniDurum = 0, sefPlaniVerisi = null;
 function sefPlaniYukle() {
   if (sefPlaniDurum) return; sefPlaniDurum = 1;
   fetch(AYARLAR.SEF_PLANI_DOSYASI).then(c => c.json()).then(v => { sefPlaniCiz(v); sefPlaniDurum = 2; }).catch(() => { sefPlaniDurum = 0; });
 }
 function sefPlaniCiz(veri) {
+  sefPlaniVerisi = veri; engeller = null;   // yol tarifi bu çizimdeki parsellerin etrafından dolaşır
+  // Bölge renkleri renk körlüğüne uygun (Okabe-Ito paletinin açık tonları: A mavi, B turuncu, C mor, D sarı); her parselin adı da üstünde yazar.
   const RENK = { zemin: '#e7e3da', zeminCizgi: '#cfc8b9', alan: '#dcd7cc', alanCizgi: '#c6bfb0', parsel: '#ddd8cd', parselCizgi: '#968e7f', yol: '#b98a2c', cit: '#7b8494',
-    sektor: { A: '#7fcfbf', B: '#f2c98a', C: '#bfb5f5', D: '#f4aaa4' }, sinir: 'rgba(20,30,45,.30)', eksen: 'rgba(20,30,45,.35)', yesil: '#8cc9aa', yesilCizgi: '#2f7d5b', pbina: '#3a86b8', giris: '#b7791f' };
+    sektor: { A: '#A6D4F0', B: '#F5CD7A', C: '#E3B7D0', D: '#F7EE9A' }, sektorCizgi: { A: '#2a6f9e', B: '#9a6400', C: '#8a3d6b', D: '#8a7f00' }, sinir: 'rgba(20,30,45,.30)', eksen: 'rgba(20,30,45,.35)', yesil: '#8cc9aa', yesilCizgi: '#2f7d5b', pbina: '#3a86b8', giris: '#b7791f' };
   const cizici = L.canvas({ pane: 'plan', padding: 0.3 }), o = s => Object.assign(s, { pane: 'plan', renderer: cizici, interactive: false });
   const ll = c => c.map(p => [p[1], p[0]]);
   const merkez = r => { let x = 0, y = 0, a = 0; for (let i = 0; i < r.length - 1; i++) { const f = r[i][0] * r[i + 1][1] - r[i + 1][0] * r[i][1]; a += f; x += (r[i][0] + r[i + 1][0]) * f; y += (r[i][1] + r[i + 1][1]) * f; } a *= 3; return a ? L.latLng(y / a, x / a) : L.latLng(r[0][1], r[0][0]); };
   const aci = (a, b) => { const p = harita.project([a[1], a[0]], 18), q = harita.project([b[1], b[0]], 18); let d = Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI; if (d > 90) d -= 180; if (d < -90) d += 180; return d; };
   // Yazılar ekranda okunur kalır: dönmeyen katmanda durur, açıları harita dönünce --yon kadar çevrilir
   const yazi = (konum, metin, sinif, donus) => planKatmani.addLayer(L.marker(konum, { pane: 'planYazi', interactive: false, keyboard: false,
-    icon: L.divIcon({ className: '', iconSize: [0, 0], html: '<div class="dp-t ' + (sinif || '') + '" style="transform:translate(-50%,-50%) rotate(calc(' + (donus || 0).toFixed(1) + 'deg + var(--yon, 0deg)))">' + esc(metin) + '</div>' }) }));
+    icon: L.divIcon({ className: '', iconSize: [0, 0], html: '<div class="dp-t ' + (sinif || '') + '" style="transform:translate(-50%,-50%)">' + esc(metin) + '</div>' }) }));
   const sira = { zemin: 0, alan: 1, parsel: 2, yol: 3, istif: 4, parselbina: 5, bina: 6, yapi: 6, cit: 7, giris: 8 };
   veri.features.slice().sort((a, b) => (sira[a.properties.layer] || 0) - (sira[b.properties.layer] || 0)).forEach(f => {
     const P = f.properties, g = f.geometry;
@@ -1270,19 +1261,24 @@ function sefPlaniCiz(veri) {
       if (P.layer === 'zemin') planKatmani.addLayer(L.polygon(ll(r), o({ color: RENK.zeminCizgi, weight: 1.5, fillColor: RENK.zemin, fillOpacity: 1 })));
       else if (P.layer === 'alan') planKatmani.addLayer(L.polygon(ll(r), o({ color: RENK.alanCizgi, weight: 1, fillColor: RENK.alan, fillOpacity: 1 })));
       else if (P.layer === 'parsel') { planKatmani.addLayer(L.polygon(ll(r), o({ color: RENK.parselCizgi, weight: 1.3, dashArray: '8 6', fillColor: RENK.parsel, fillOpacity: 1 }))); yazi(merkez(r), P.name, 'dp-buyuk', 0); }
-      else if (P.layer === 'istif') { planKatmani.addLayer(L.polygon(ll(r), o({ color: RENK.sinir, weight: 1, fillColor: RENK.sektor[String(P.name)[0]] || '#ccc', fillOpacity: 0.85 })));
+      else if (P.layer === 'istif') { planKatmani.addLayer(L.polygon(ll(r), o({ color: RENK.sektorCizgi[String(P.name)[0]] || '#555', weight: 1.6, fillColor: RENK.sektor[String(P.name)[0]] || '#ccc', fillOpacity: 1 })));
         if (P.axis) planKatmani.addLayer(L.polyline(ll(P.axis), o({ color: RENK.eksen, weight: 1, dashArray: '5 6' })));
         yazi(merkez(r), P.name, '', P.axis ? aci(P.axis[0], P.axis[1]) : 0); }
-      else if (P.layer === 'parselbina') planKatmani.addLayer(L.polygon(ll(r), o({ color: RENK.pbina, weight: 1.3, dashArray: '6 5', fill: false })));
-      else { planKatmani.addLayer(L.polygon(ll(r), o({ color: RENK.yesilCizgi, weight: 1.1, fillColor: RENK.yesil, fillOpacity: 1 }))); if (P.name) yazi(merkez(r), P.name, 'dp-yapi', 0); }
+      else if (P.layer === 'parselbina') { planKatmani.addLayer(L.polygon(ll(r), o({ color: '#5b6b7a', weight: 1.5, fillColor: '#eef1f4', fillOpacity: 1 }))); }
+      else if (P.layer === 'bina') { planKatmani.addLayer(L.polygon(ll(r), o({ color: '#0b4f7a', weight: 2.2, fillColor: '#9cc3de', fillOpacity: 1 })));
+        planKatmani.addLayer(L.marker(merkez(r), { pane: 'planYazi', interactive: false, keyboard: false, icon: L.divIcon({ className: '', iconSize: [0, 0],
+          html: '<div class="dp-bina" style="position:absolute;transform:translate(-50%,-50%)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><path d="M6 10v10h12V10" fill="none" stroke="#fff" stroke-width="2.4"/></svg>Ana Bina</div>' }) })); }
+      else { planKatmani.addLayer(L.polygon(ll(r), o({ color: '#1f5c43', weight: 1.6, fillColor: RENK.yesil, fillOpacity: 1 })));
+        if (P.name) { const ad = String(P.name).toLocaleLowerCase('tr-TR').replace(/(^|\s)\S/g, h => h.toLocaleUpperCase('tr-TR'));
+          planKatmani.addLayer(L.marker(merkez(r), { pane: 'planYazi', interactive: false, keyboard: false, icon: L.divIcon({ className: '', iconSize: [0, 0], html: '<div class="dp-yapi-ad">' + esc(ad) + '</div>' }) })); } }
     } else if (g.type === 'LineString') {
       const c = g.coordinates;
       if (P.layer === 'cit') { planKatmani.addLayer(L.polyline(ll(c), o({ color: RENK.cit, weight: 1.3, opacity: 0.95 }))); planKatmani.addLayer(L.polyline(ll(c), o({ color: RENK.cit, weight: 6, opacity: 0.75, dashArray: '1.3 15', lineCap: 'butt' }))); }
       else if (P.layer === 'yol') planKatmani.addLayer(L.polyline(ll(c), o({ color: RENK.yol, weight: 1.3, opacity: 0.6, dashArray: '7 9' })));
       else if (P.layer === 'giris') { const a = aci(c[0], c[1]); planKatmani.addLayer(L.polyline(ll(c), o({ color: RENK.giris, weight: 2, opacity: 0.9 })));
         planKatmani.addLayer(L.marker([c[1][1], c[1][0]], { pane: 'planYazi', interactive: false, keyboard: false, icon: L.divIcon({ className: '', iconSize: [0, 0],
-          html: '<svg width="16" height="16" viewBox="0 0 18 18" style="transform:translate(-8px,-8px) rotate(calc(' + a.toFixed(1) + 'deg + var(--yon, 0deg)));overflow:visible"><path d="M18 9 L3 2 L6 9 L3 16 Z" fill="' + RENK.giris + '"/></svg>' }) }));
-        yazi(L.latLng((c[0][1] + c[1][1]) / 2, (c[0][0] + c[1][0]) / 2), String(P.name).replace('PARSEL', 'Parsel') + ' girişi', 'dp-giris', a); }
+          html: '<svg width="26" height="26" viewBox="0 0 18 18" style="transform:translate(-13px,-13px) rotate(calc(' + a.toFixed(1) + 'deg + var(--yon, 0deg)));overflow:visible"><path d="M18 9 L3 2 L6 9 L3 16 Z" fill="#1a1a1a" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>' }) }));
+        yazi(L.latLng((c[0][1] + c[1][1]) / 2, (c[0][0] + c[1][0]) / 2), String(P.name).replace('PARSEL', 'Parsel') + ' girişi', 'dp-giris', 0); }
     }
   });
   const yakinlik = () => { const z = harita.getZoom(), k = $('map'); k.style.setProperty('--dp-fs', Math.max(8, Math.min(26, 12 * Math.pow(2, z - 17.6))).toFixed(1) + 'px'); k.classList.toggle('dp-uzak', z < 16.4); k.classList.toggle('dp-orta', z >= 16.4 && z < 17.4); };
@@ -1292,31 +1288,13 @@ function sefPlaniCiz(veri) {
 function planSiniriKoy(s) { let i = 0; yapiKatmani.eachLayer(k => k.setBounds(yapiSinirlari(AYARLAR.YAPILAR[i++], s))); }
 function katmanAc() {
   pencereAc(baslik('🗺 Harita görünümü') +
-    '<label class="sw"><input type="checkbox"' + (parselAcik ? ' checked' : '') + ' onchange="parselGorunumu()"><span>Parsel toplamlarını göster<small>Her parselde kaç istif ve kaç m³ olduğu</small></span></label>' +
-    '<div class="note">Zemin: Esri uydu görüntüsü (ücretsiz).</div>');
+    '<label class="sw"><input type="checkbox"' + (parselAcik ? ' checked' : '') + ' onchange="parselGorunumu()"><span>Parsel istif sayılarını göster<small>Her parselde kaç istif olduğu</small></span></label>' +
+    '<div class="note">Zemin: deponun çizimli planı.</div>');
 }
-let googleDenendi = '';
-function googleHazirla(anahtar) {
-  return;   // Google haritası kullanılmıyor: yalnızca uydu zemini var, boşuna veri harcanmasın.
-  if (!anahtar || googleHazir || googleDenendi === anahtar || !navigator.onLine) return;
-  googleDenendi = anahtar;
-  const yukle = u => new Promise((ok, red) => { const s = document.createElement('script'); s.src = u; s.async = true; s.onload = ok; s.onerror = red; document.head.appendChild(s); });
-  window.gm_authFailure = () => { googleHazir = false; if (harita) zeminSec(zeminAdi); if (oturum && oturum.rol === 'yonetici') toast('Google harita anahtarı kabul edilmedi. Ücretsiz uydu görüntüsü kullanılıyor.', true); };
-  const hazir = new Promise(ok => { window.googleHaritaHazir = ok; });
-  yukle('https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(anahtar) + '&language=tr&region=TR&loading=async&callback=googleHaritaHazir').then(() => hazir)
-    .then(() => yukle('kutuphane/Leaflet.GoogleMutant.js'))
-    .then(() => { googleHazir = true; if (harita) zeminSec(zeminAdi); }).catch(() => { googleDenendi = ''; });
-}
-
 function haritaKur() {
   if (harita) return;
   const s = planSinirlari();
-  harita = L.map('map', { rotate: AYARLAR.HARITA_DONDURME.ACIK, bearing: AYARLAR.HARITA_DONDURME.ACIK ? AYARLAR.HARITA_DONDURME.ILK_ACI : 0, touchRotate: AYARLAR.HARITA_DONDURME.ACIK, shiftKeyRotate: AYARLAR.HARITA_DONDURME.ACIK, rotateControl: false, zoomControl: false, minZoom: 5, maxZoom: 22, zoomSnap: 0.25, wheelPxPerZoomLevel: 90, attributionControl: false, bounceAtZoomLimits: false });
-  // Uydu görüntüsünün kaynağı yazı olarak durmaz; küçük "i" düğmesine dokununca açılır (görüntüyü veren kurumun şartı)
-  const kaynak = L.control.attribution({ position: 'bottomleft', prefix: false }).addTo(harita);
-  const dg = L.control({ position: 'bottomleft' });
-  dg.onAdd = () => { const b = L.DomUtil.create('button', 'kaynak-dg'); b.type = 'button'; b.textContent = 'i'; b.title = 'Harita kaynağı'; b.setAttribute('aria-label', 'Harita kaynağı'); L.DomEvent.disableClickPropagation(b); b.onclick = () => kaynak.getContainer().classList.toggle('ac'); return b; };
-  dg.addTo(harita);
+  harita = L.map('map', { rotate: AYARLAR.HARITA_DONDURME.ACIK, bearing: AYARLAR.HARITA_DONDURME.ACIK ? AYARLAR.HARITA_DONDURME.ILK_ACI : 0, touchRotate: false, shiftKeyRotate: false, compassBearing: false, rotateControl: false, zoomControl: false, minZoom: 5, maxZoom: 22, zoomSnap: 0.25, wheelPxPerZoomLevel: 90, attributionControl: false, bounceAtZoomLimits: false });
   // Döndürülebilen haritada çizim, yapılar ve rota da haritayla birlikte dönmeli: döndürme katmanının içine konur
   const donen = harita.getPane('rotatePane') || undefined;
   harita.createPane('plan', donen); harita.getPane('plan').style.zIndex = 350; harita.getPane('plan').style.pointerEvents = 'none';
@@ -1324,39 +1302,43 @@ function haritaKur() {
   // Rota okları dönmeyen katmanda durur (işaretçiler gibi); yönleri --yon ile düzeltilir
   harita.createPane('rotaOk', harita.getPane('norotatePane') || undefined); harita.getPane('rotaOk').style.zIndex = 450; harita.getPane('rotaOk').style.pointerEvents = 'none';
   harita.createPane('planYazi', harita.getPane('norotatePane') || undefined); harita.getPane('planYazi').style.zIndex = 450; harita.getPane('planYazi').style.pointerEvents = 'none';
+  // Parsel adları istif baloncuklarının altında kalır (baloncuklar üste biner, adlar onları kapatmaz)
+  harita.createPane('parselAd', harita.getPane('norotatePane') || undefined); harita.getPane('parselAd').style.zIndex = 550;
   planKatmani = L.layerGroup(); yapiKatmani = L.layerGroup(AYARLAR.YAPILAR.map(y => L.imageOverlay(y.dosya, yapiSinirlari(y, s), { pane: 'plan', zIndex: 2 })));
   sefPlaniYukle(); planKatmani.addTo(harita);   // şefin planı her zaman görünür; bina resimleri gösterilmez
   // Uzaklaşma sınırı: bu alanın dışına kaydırılamaz, kenarda boşluk görünmez
   haritaSiniri = s.pad(AYARLAR.UZAKLASMA_PAYI);
   harita.setMaxBounds(haritaSiniri); harita.options.maxBoundsViscosity = 1;
-  // En uzak yakınlaştırma: döndürülmüş ekran da sınırın içinde kalacak kadar (hesap dönme eklentisinden bağımsız yapılır)
-  const enAzYakinlik = () => { const b = harita.getSize(); if (b.x < 50 || b.y < 50) return; const a = (harita.getBearing ? harita.getBearing() : 0) * Math.PI / 180, c = Math.abs(Math.cos(a)), si = Math.abs(Math.sin(a));
-    const crs = harita.options.crs, k1 = crs.latLngToPoint(haritaSiniri.getNorthWest(), 0), k2 = crs.latLngToPoint(haritaSiniri.getSouthEast(), 0), gx = Math.abs(k2.x - k1.x), gy = Math.abs(k2.y - k1.y);
-    const kat = Math.max((b.x * c + b.y * si) / gx, (b.x * si + b.y * c) / gy);   // dönük ekranın kapladığı alan, sınırın sıfır yakınlaştırmadaki boyuna oranı
-    const z = Math.min(19, Math.ceil(Math.log2(kat) * 4) / 4); harita.setMinZoom(z); if (harita._loaded && harita.getZoom() < z) harita.setZoom(z); };   // harita görünmezken ölçülmez
-  harita.on('resize rotate', enAzYakinlik);
+  // En uzak yakınlaştırma: dönük haritada deponun tamamı, üst çubuklar ve alt düğmeler dışında kalan alana tam sığar
+  const kullanilan = () => { const b = harita.getSize(), mr = $('map').getBoundingClientRect();
+    let ust = 0; [$('ust-ozet'), $('ara'), document.querySelector('.gosterge')].forEach(e => { if (e && e.offsetParent) ust = Math.max(ust, e.getBoundingClientRect().bottom - mr.top); });
+    ust = Math.min(b.y / 3, ust + 8); const alt = Math.min(b.y / 4, AYARLAR.EKRAN_ALT_BOSLUK); return { b, ust, alt, w: b.x - 16, h: b.y - ust - alt }; };
+  const sigmaYakinligi = () => { const k = kullanilan(); if (k.b.x < 50 || k.b.y < 50 || k.h < 50) return null;
+    const a = (harita.getBearing ? harita.getBearing() : 0) * Math.PI / 180, crs = harita.options.crs;
+    const p = AYARLAR.DEPO_CEVRESI.map(q => crs.latLngToPoint(L.latLng(q[0], q[1]), 0)).map(q => [q.x * Math.cos(a) - q.y * Math.sin(a), q.x * Math.sin(a) + q.y * Math.cos(a)]);
+    const gx = Math.max(...p.map(q => q[0])) - Math.min(...p.map(q => q[0])), gy = Math.max(...p.map(q => q[1])) - Math.min(...p.map(q => q[1]));
+    return Math.floor(Math.log2(Math.min(k.w / gx, k.h / gy)) * 4) / 4; };
+  const enAzYakinlik = () => { const z = sigmaYakinligi(); if (z === null) return; harita.setMinZoom(Math.min(19, z)); if (harita._loaded && harita.getZoom() < z) harita.setZoom(z); };   // harita görünmezken ölçülmez
+  // Açılış görünümü: depo ortada, üst çubukların altında kalan alanın ortasında
+  // Deponun ortası: dönük ekranda çevrenin kapladığı dikdörtgenin ortası
+  const depoOrtasi = () => { const a = (harita.getBearing ? harita.getBearing() : 0) * Math.PI / 180, crs = harita.options.crs;
+    const p = AYARLAR.DEPO_CEVRESI.map(q => crs.latLngToPoint(L.latLng(q[0], q[1]), 0)), r = p.map(q => [q.x * Math.cos(a) - q.y * Math.sin(a), q.x * Math.sin(a) + q.y * Math.cos(a)]);
+    const ox = (Math.max(...r.map(q => q[0])) + Math.min(...r.map(q => q[0]))) / 2, oy = (Math.max(...r.map(q => q[1])) + Math.min(...r.map(q => q[1]))) / 2;
+    return crs.pointToLatLng(L.point(ox * Math.cos(a) + oy * Math.sin(a), -ox * Math.sin(a) + oy * Math.cos(a)), 0); };
+  const depoyaBak = (acilis, yumusak) => { const z = sigmaYakinligi(); if (z === null) return false; const k = kullanilan();
+    const hz = Math.min(19, z + (acilis ? AYARLAR.ACILIS_YAKINLIGI : 0)), m = depoOrtasi();
+    // Üstteki çubuklar ve alttaki düğmeler kadar kaydırılır: depo boş kalan alanın ortasına gelir
+    harita.setView(m, hz, { animate: !!yumusak }); harita.panBy([0, -(k.ust - k.alt) / 2], { animate: false }); return true; };
+  depoyaBakGenel = depoyaBak;
+  harita.on('resize', enAzYakinlik);  harita.on('resize rotate', enAzYakinlik);
   // Haritadaki yön okları (rota okları, konum yönü) ekranda dik durur; harita dönünce açıları bu değer kadar çevrilir
   const yonYaz = () => $('map').style.setProperty('--yon', (harita.getBearing ? harita.getBearing() : 0) + 'deg');
   harita.on('rotate', yonYaz); yonYaz();
-  if (AYARLAR.HARITA_DONDURME.ACIK && harita.setBearing) {
-    // Pusula düğmesi: ok her zaman kuzeyi gösterir; dokununca dik görünüm ile kuzey yukarıda arasında geçer
-    const pus = L.control({ position: 'topright' });
-    pus.onAdd = () => {
-      const b = L.DomUtil.create('button', 'pusula-dg'); b.type = 'button';
-      const yaz = () => { const d = harita.getBearing(), kuzey = Math.abs(((d + 540) % 360) - 180) < 1;
-        b.innerHTML = '<span class="pusula-ok" style="transform:rotate(' + d + 'deg)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#fff" stroke="#123a28" stroke-width="1.5"/><path d="M12 3l3.2 9H8.8z" fill="#123a28"/><path d="M12 21l-3.2-9h6.4z" fill="#fff" stroke="#123a28" stroke-width="1.2"/><text x="12" y="9.6" text-anchor="middle" font-size="5.5" font-weight="800" fill="#fff" font-family="sans-serif">K</text></svg></span><span class="pusula-yazi">' + (kuzey ? 'Dik görünüm' : 'Kuzeye dön') + '</span>';
-        b.title = kuzey ? 'Parselleri dik göster' : 'Kuzeyi yukarı al'; b.setAttribute('aria-label', b.title); };
-      L.DomEvent.disableClickPropagation(b);
-      b.onclick = () => { const d = harita.getBearing(), kuzey = Math.abs(((d + 540) % 360) - 180) < 1; harita.setBearing(kuzey ? AYARLAR.HARITA_DONDURME.ILK_ACI : 0); };
-      harita.on('rotate', yaz); yaz(); return b;
-    };
-    pus.addTo(harita);
-  }
   zeminSec();
   harita.setView(s.getCenter(), 17, { animate: false });   // dönük haritada sığdırma hesabı için önce bir görünüm gerekir
   enAzYakinlik();
-  harita.fitBounds(s, { animate: false });
-  enAzYakinlik();
+  if (!depoyaBak(true)) harita.fitBounds(s, { animate: false });
+  harita.once('resize', () => { if (!harita._depoyaBakildi) { harita._depoyaBakildi = depoyaBak(true); } });
   if (!matchMedia('(pointer: coarse)').matches) L.control.zoom({ position: 'bottomleft', zoomInTitle: 'Yakınlaştır', zoomOutTitle: 'Uzaklaştır' }).addTo(harita);
   L.control.scale({ position: 'bottomleft', imperial: false }).addTo(harita);
   parselKatmani = L.layerGroup().addTo(harita);
@@ -1371,7 +1353,7 @@ function haritaKur() {
       const bkSay = ic.filter(x => x._istif && barkodluMu(x._istif)).length, oran = Math.round(bkSay / Math.max(1, n) * 360);
       const boy = n < 10 ? 44 : n < 50 ? 52 : 60;
       // Kümenin dış halkası: mavi kısım barkodlu, yeşil kısım barkodsuz istiflerin payı
-      return L.divIcon({ html: '<div class="kume" title="' + bkSay + ' barkodlu, ' + (n - bkSay) + ' barkodsuz" style="width:' + boy + 'px;height:' + boy + 'px;--oran:' + oran + 'deg">' + n + (m > 0 && !(oturum && oturum.rol === 'misafir') ? '<small>' + Math.max(1, Math.round(m)).toLocaleString('tr-TR') + ' m³</small>' : '') + '</div>', className: '', iconSize: [boy, boy] });
+      return L.divIcon({ html: '<div class="kume" title="' + bkSay + ' barkodlu, ' + (n - bkSay) + ' barkodsuz" style="width:' + boy + 'px;height:' + boy + 'px;--oran:' + oran + 'deg">' + n + '</div>', className: '', iconSize: [boy, boy] });
     }
   });
   harita.addLayer(kume);
@@ -1473,7 +1455,7 @@ function toplamCiz(gor) {
   }); });
 }
 
-function tumHarita() { harita.flyToBounds(planSinirlari(), { duration: .8 }); }
+function tumHarita() { if (!(depoyaBakGenel && depoyaBakGenel(false, true))) harita.flyToBounds(planSinirlari(), { duration: .8 }); }
 
 function istifSec(id) { if (cizim.aktif) return; secili = id; const s = veri.istifler.find(x => x.id === id); if (!s) return; haritaVerisiniUygula(); kartCiz(s); $('kart').classList.remove('hidden'); if (konumluMu(s) && !harita._animatingZoom && !(harita._flyToFrame)) { const p = harita.latLngToContainerPoint([Number(s.enlem), Number(s.boylam)]), b = harita.getSize(), alt = b.x < 760 ? b.y * .4 : b.y - 120; if (p.y > alt && p.y <= b.y) harita.panBy([0, p.y - b.y * .25]); } }
 function istifeOdaklan(id, ac) {
@@ -2041,6 +2023,82 @@ function rotaHesapla(bas, son) {   // [enlem, boylam] -> { noktalar, yolVar }
   return { noktalar: temiz, yolVar: true };
 }
 
+/* En kısa yürüyüş yolu: istif şeritlerinin ve boş alanların içinden geçmeden, köşelerinin yanından dolaşarak gider
+   (yol ağına bağlı kalmaz). Başlangıcın ve istifin bulunduğu şerit engel sayılmaz. */
+let engeller = null;
+function engelleriKur() {
+  const m = depoMerkezi(), L0 = [];
+  const kaynak = sefPlaniVerisi ? sefPlaniVerisi.features.filter(f => (f.properties.layer === 'istif' || f.properties.layer === 'alan') && f.geometry.type === 'Polygon').map(f => f.geometry.coordinates[0].map(c => [c[1], c[0]]))
+    : (veri.parseller || []).map(p => p.noktalar);
+  const kabuk = P => { const a = P.slice().sort((x, y) => x[0] - y[0] || x[1] - y[1]), c = (o, p, q) => (p[0] - o[0]) * (q[1] - o[1]) - (p[1] - o[1]) * (q[0] - o[0]), alt = [], ust = [];
+    a.forEach(p => { while (alt.length > 1 && c(alt[alt.length - 2], alt[alt.length - 1], p) <= 0) alt.pop(); alt.push(p); });
+    a.slice().reverse().forEach(p => { while (ust.length > 1 && c(ust[ust.length - 2], ust[ust.length - 1], p) <= 0) ust.pop(); ust.push(p); });
+    return alt.slice(0, -1).concat(ust.slice(0, -1)); };
+  const sade = (P, e) => { if (P.length < 4) return P; const sonuc = [P[0]]; for (let i = 1; i < P.length; i++) { const a = sonuc[sonuc.length - 1]; if (Math.hypot(P[i][0] - a[0], P[i][1] - a[1]) >= e) sonuc.push(P[i]); } return sonuc; };
+  kaynak.forEach(ham => {
+    if (!ham || ham.length < 3) return;
+    const d = ham.map(n => duzlem(n, m)), h = sade(kabuk(d), 2.5); if (h.length < 3) return;
+    const cx = h.reduce((a, p) => a + p[0], 0) / h.length, cy = h.reduce((a, p) => a + p[1], 0) / h.length;
+    // Köşeler şeridin 1,5 metre dışına alınır: yürüyen kişi şeridin kenarından geçer
+    const dis = h.map(p => { const vx = p[0] - cx, vy = p[1] - cy, l = Math.hypot(vx, vy) || 1; return [p[0] + vx / l * 1.5, p[1] + vy / l * 1.5]; });
+    const xs = h.map(p => p[0]), ys = h.map(p => p[1]);
+    L0.push({ h, dis, ham, kutu: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] });
+  });
+  engeller = { m, liste: L0 };
+}
+function engelliRota(bas, son) {
+  if (!engeller) engelleriKur();
+  if (!engeller.liste.length) return null;
+  const m = engeller.m, A = duzlem(bas, m), B = duzlem(son, m);
+  const icinde = (q, P) => { let r = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if (((yi > q[1]) !== (yj > q[1])) && (q[0] < (xj - xi) * (q[1] - yi) / (yj - yi) + xi)) r = !r; } return r; };
+  const E = engeller.liste.filter(o => !icinde(A, o.h) && !icinde(B, o.h));
+  const kes = (p, q, a, b) => { const d = (u, v, w) => (v[0] - u[0]) * (w[1] - u[1]) - (v[1] - u[1]) * (w[0] - u[0]); return (d(p, q, a) * d(p, q, b) < 0) && (d(a, b, p) * d(a, b, q) < 0); };
+  const gorur = (p, q) => E.every(o => {
+    const k = o.kutu; if (Math.max(p[0], q[0]) < k[0] || Math.min(p[0], q[0]) > k[2] || Math.max(p[1], q[1]) < k[1] || Math.min(p[1], q[1]) > k[3]) return true;
+    for (let i = 0, j = o.h.length - 1; i < o.h.length; j = i++) if (kes(p, q, o.h[j], o.h[i])) return false;
+    return !icinde([(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], o.h);
+  });
+  if (gorur(A, B)) return [bas, son];
+  const N = [A, B].concat(...E.map(o => o.dis.filter(p => !E.some(x => icinde(p, x.h)))));
+  const uz = new Array(N.length).fill(Infinity), once = new Array(N.length).fill(-1), bitti = new Array(N.length).fill(false), H = i => Math.hypot(N[i][0] - B[0], N[i][1] - B[1]);
+  uz[0] = 0;
+  for (let adim = 0; adim < N.length; adim++) {
+    let u = -1, b = Infinity; for (let i = 0; i < N.length; i++) if (!bitti[i] && uz[i] + H(i) < b) { b = uz[i] + H(i); u = i; }
+    if (u < 0 || u === 1) break; bitti[u] = true;
+    for (let v = 0; v < N.length; v++) { if (bitti[v] || v === u) continue; const w = Math.hypot(N[u][0] - N[v][0], N[u][1] - N[v][1]); if (uz[u] + w < uz[v] && gorur(N[u], N[v])) { uz[v] = uz[u] + w; once[v] = u; } }
+  }
+  if (!isFinite(uz[1])) return null;
+  const yol = []; for (let x = 1; x >= 0; x = once[x]) yol.unshift(x);
+  return yol.map(i => i === 0 ? bas : i === 1 ? son : geriCevir(N[i], m));
+}
+// Düz çizgi başka bir parselin içinden geçmiyorsa doğrudan; geçiyorsa şeritlerin yanından en kısa yürüyüş yolu, o da bulunamazsa depo yolları
+function yurumeRotasi(bas, son) {
+  try { const r = engelliRota(bas, son); if (r) return { noktalar: r, yolVar: true }; } catch (e) { /* çizim yoksa aşağıdaki yönteme geçilir */ }
+
+  if (AYARLAR.DEPO_ICI_DOGRUDAN) {
+    const P = (veri.parseller || []).filter(p => p.noktalar && p.noktalar.length > 2);
+    const izinli = P.filter(p => noktaIcinde(bas, p.noktalar) || noktaIcinde(son, p.noktalar));
+    const d = mesafe(bas, son), adim = Math.max(2, Math.ceil(d / 2));
+    let engel = false;
+    for (let i = 1; i < adim && !engel; i++) { const k = i / adim, n = [bas[0] + (son[0] - bas[0]) * k, bas[1] + (son[1] - bas[1]) * k];
+      engel = P.some(p => izinli.indexOf(p) < 0 && noktaIcinde(n, p.noktalar)); }
+    if (!engel) return { noktalar: [bas, son], yolVar: true };
+  }
+  return rotaHesapla(bas, son);
+}
+// Depo dışından giriş kapısına gerçek yürüme yolu (ücretsiz yönlendirme hizmeti). Olmazsa null döner.
+async function disYurumeYolu(bas, son) {
+  if (!AYARLAR.YURUME_YONLENDIRME_ADRESI || !navigator.onLine) return null;
+  const k = new AbortController(), z = setTimeout(() => k.abort(), 9000);
+  try {
+    const c = await fetch(AYARLAR.YURUME_YONLENDIRME_ADRESI + bas[1] + ',' + bas[0] + ';' + son[1] + ',' + son[0] + '?overview=full&geometries=geojson', { signal: k.signal });
+    const v = await c.json(); const g = v && v.routes && v.routes[0] && v.routes[0].geometry;
+    if (!g || !g.coordinates || g.coordinates.length < 2) return null;
+    return g.coordinates.map(p => [p[1], p[0]]);
+  } catch (e) { return null; } finally { clearTimeout(z); }
+}
+function googleYurumeAdresi(s) { return 'https://www.google.com/maps/dir/?api=1&destination=' + Number(s.enlem) + ',' + Number(s.boylam) + '&travelmode=walking'; }
+
 /* ======================= YOL TARİFİ (ANİMASYONLU) ======================= */
 const nav = { aktif: false, takip: true, izle: null, sim: null, hedefId: null, rota: [], kum: [], toplam: 0, adimlar: [], katman: null, ben: null, wake: null, sapma: 0, sonHesap: 0, kalan: 0, yonAci: null, depoDisi: false };
 
@@ -2100,8 +2158,15 @@ async function yolTarifiBaslat(id) {
   yukleniyor(false);
   // iPhone pusula izni (dokunma sırasında istenmeli)
   try { if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') DeviceOrientationEvent.requestPermission().catch(() => { }); } catch (e) { /* yoksay */ }
-  nav.depoDisi = false;
-  if (bas && depoyaUzaklik(bas) > AYARLAR.DEPO_DISI_METRE) { nav.depoDisi = true; uyari = 'Depoya ' + mesafeYaz(depoyaUzaklik(bas)) + ' uzaktasınız. Rota giriş kapısından başlıyor; "Rotayı izle" ile önizleyebilirsiniz.'; bas = null; }
+  nav.depoDisi = false; nav.disYol = null;
+  if (bas && depoyaUzaklik(bas) > AYARLAR.DEPO_DISI_METRE) {
+    // Depo dışındasınız: konumunuzdan giriş kapısına gerçek yürüme yolu, kapıdan istife depo içi yol
+    yukleniyor(true, 'Yürüme yolu hesaplanıyor…');
+    const dy = await disYurumeYolu(bas, gecisNoktasi());
+    yukleniyor(false);
+    if (dy) { nav.disYol = dy; uyari = 'Depoya ' + mesafeYaz(depoyaUzaklik(bas)) + ' uzaktasınız. Rota bulunduğunuz yerden yürüme yoluyla başlıyor.'; }
+    else { nav.depoDisi = true; uyari = 'Depoya ' + mesafeYaz(depoyaUzaklik(bas)) + ' uzaktasınız ve yürüme yolu alınamadı. Rota giriş kapısından başlıyor; "Google Haritalar" düğmesiyle bulunduğunuz yerden yürüme tarifi alabilirsiniz.'; bas = null; }
+  }
   if (!bas) { nav.depoDisi = true; bas = gecisNoktasi(); }
   nav.aktif = true; nav.hedefId = id; nav.takip = true; nav.sapma = 0;
   document.body.classList.add('gezinme');
@@ -2119,7 +2184,13 @@ async function yolTarifiBaslat(id) {
 
 function rotaKur(bas, s, animasyon) {
   const hedef = [Number(s.enlem), Number(s.boylam)];
-  const r = rotaHesapla(bas, hedef);
+  let r;
+  if (nav.disYol && depoyaUzaklik(bas) > 30) {
+    // Depo dışı: kapıya kadar gerçek yürüme yolu (yeniden hesapta en yakın noktasından devam eder), kapıdan sonrası depo içi
+    let en = 0, enD = Infinity; nav.disYol.forEach((p, i) => { const d = mesafe(bas, p); if (d < enD) { enD = d; en = i; } });
+    const ic = yurumeRotasi(gecisNoktasi(), hedef);
+    r = { noktalar: [bas].concat(nav.disYol.slice(en)).concat(ic.noktalar.slice(1)), yolVar: true };
+  } else r = yurumeRotasi(bas, hedef);
   const a = adimlariCikar(r.noktalar);
   nav.rota = r.noktalar; nav.kum = a.kum; nav.adimlar = a.adimlar; nav.toplam = a.kum[a.kum.length - 1]; nav.kalan = nav.toplam; nav.sonHesap = Date.now();
   if (nav.katman) harita.removeLayer(nav.katman);
@@ -2180,12 +2251,12 @@ function navArayuzu(s) {
   const m = $('map').parentElement;
   ['nav-ust', 'nav-alt', 'nav-ortala'].forEach(x => $(x) && $(x).remove());
   const ust = document.createElement('div'); ust.className = 'nav-ust'; ust.id = 'nav-ust'; ust.setAttribute('role', 'status'); ust.setAttribute('aria-live', 'polite');
-  ust.innerHTML = '<div class="yonok" id="nav-ok">' + okSvg(0) + '</div><div style="min-width:0"><div class="t1" id="nav-t1">Rota hazırlanıyor…</div><div class="t2" id="nav-t2">İstif ' + esc(s.numara) + '</div></div>';
+  ust.innerHTML = '<div class="yonok" id="nav-ok">' + okSvg(0) + '</div><div style="min-width:0"><div class="t1" id="nav-t1">Rota hazırlanıyor…</div><div class="t2" id="nav-t2">İstif ' + esc(noSade(s.numara)) + '</div></div>';
   const alt = document.createElement('div'); alt.className = 'nav-alt'; alt.id = 'nav-alt';
-  alt.innerHTML = '<div class="nav-ozet"><span class="b" id="nav-kalan">—</span><span class="k" id="nav-sure"></span><span class="k" style="margin-left:auto">İstif ' + esc(s.numara) + '</span></div>' +
+  alt.innerHTML = '<div class="nav-ozet"><span class="b" id="nav-kalan">—</span><span class="k" id="nav-sure"></span><span class="k" style="margin-left:auto">İstif ' + esc(noSade(s.numara)) + '</span></div>' +
     '<div class="ilerleme" aria-hidden="true"><div id="nav-bar"></div></div>' +
     '<div class="btns">' + (nav.depoDisi ? '<button class="btn mavi" id="nav-izle" onclick="rotayiIzle()">▶ Rotayı izle</button>' : '') +
-    '<button class="btn s" onclick="istifSec(\'' + s.id + '\')">İstif kartı</button><button class="btn d" onclick="navDurdur()">✕ Bitir</button></div>';
+    '<button class="btn s" onclick="istifSec(\'' + s.id + '\')">İstif kartı</button><a class="btn s" href="' + googleYurumeAdresi(s) + '" target="_blank" rel="noopener">Google Haritalar</a><button class="btn d" onclick="navDurdur()">✕ Bitir</button></div>';
   const ort = document.createElement('button'); ort.className = 'ortala hidden'; ort.id = 'nav-ortala'; ort.type = 'button'; ort.textContent = '◎ Ortala';
   ort.onclick = () => { nav.takip = true; ort.classList.add('hidden'); const p = nav.ben ? nav.ben.getLatLng() : null; if (p) harita.flyTo(p, Math.max(harita.getZoom(), 19.5), { duration: .6 }); };
   m.appendChild(ust); m.appendChild(alt); m.appendChild(ort);
@@ -2204,10 +2275,11 @@ function navGuncelle(n) {
   const kalanAdim = Math.max(0, sonraki.mesafe - gidilen);
   const sonra = nav.adimlar[nav.adimlar.indexOf(sonraki) + 1];
   if (!$('nav-t1')) return;
-  $('nav-t1').textContent = sonraki.son ? (kalanAdim < 15 ? 'İstif ' + metin(veri.istifler.find(x => x.id === nav.hedefId).numara) + ' hemen önünüzde' : mesafeYaz(kalanAdim) + ' düz gidin, istif orada') : mesafeYaz(kalanAdim) + ' sonra ' + sonraki.metin.toLocaleLowerCase('tr-TR');
-  $('nav-t2').textContent = sonra ? 'Ardından: ' + sonra.metin.toLocaleLowerCase('tr-TR') : 'Toplam rota ' + mesafeYaz(nav.toplam);
+  const duz = !sonraki.son && kalanAdim > 60;   // dönüş henüz uzaksa "düz devam edin"
+  $('nav-t1').textContent = sonraki.son ? (kalanAdim < 15 ? 'İstif ' + noSade(veri.istifler.find(x => x.id === nav.hedefId).numara) + ' hemen önünüzde' : mesafeYaz(kalanAdim) + ' sonra istife varacaksınız') : duz ? 'Düz devam edin' : mesafeYaz(kalanAdim) + ' sonra ' + sonraki.metin.toLocaleLowerCase('tr-TR');
+  $('nav-t2').textContent = duz ? mesafeYaz(kalanAdim) + ' sonra ' + sonraki.metin.toLocaleLowerCase('tr-TR') : sonra ? 'Ardından: ' + (sonra.son ? 'İstife varacaksınız' : sonra.metin.toLocaleLowerCase('tr-TR')) : 'Toplam rota ' + mesafeYaz(nav.toplam);
   // Ok: yürünen yöne göre dönüşün açısı (pusula yoksa dönüş açısı)
-  const okAci = sonraki.son ? 0 : Math.max(-135, Math.min(135, sonraki.aci));
+  const okAci = sonraki.son || duz ? 0 : Math.max(-135, Math.min(135, sonraki.aci));
   $('nav-ok').innerHTML = okSvg(okAci);
   // Varış
   if (kalanHedef <= AYARLAR.VARDINIZ_MESAFESI_METRE) return vardiniz();
@@ -2262,7 +2334,7 @@ function vardiniz() {
   try { navigator.vibrate && navigator.vibrate([220, 120, 220]); } catch (e) { /* yoksay */ }
   const s = veri.istifler.find(x => x.id === nav.hedefId);
   const d = document.createElement('div'); d.className = 'vardiniz'; d.id = 'vardiniz'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
-  d.innerHTML = '<div class="k"><div class="ik">🎯</div><h2>Vardınız</h2><p style="color:var(--muted);font-weight:600;margin:0 0 14px">İstif ' + esc(s ? s.numara : '') + (nav.depoDisi ? ' (önizleme)' : '') + '</p><div class="btns" style="flex-direction:column">' +
+  d.innerHTML = '<div class="k"><div class="ik">🎯</div><h2>İstife vardınız</h2><p style="color:var(--muted);font-weight:600;margin:0 0 14px">İstif ' + esc(s ? noSade(s.numara) : '') + (nav.depoDisi ? ' (önizleme)' : '') + '</p><div class="btns" style="flex-direction:column">' +
     '<button class="btn p" onclick="vardinizKapat(true)">İstif kartını aç</button>' +
     (s && yetki('bol') ? '<button class="btn tur" onclick="vardinizKapat(false);bol(\'' + s.id + '\')">✂️ Böl</button>' : '') +
     '<button class="btn s" onclick="vardinizKapat(false)">Kapat</button></div></div>';
@@ -2305,8 +2377,8 @@ function parselCiz() {
     const pol = L.polygon(p.noktalar, { color: AYARLAR.PARSEL_CIZGI_RENGI, weight: planAcik ? 1.5 : kal, dashArray: planAcik ? '6 6' : null, fillColor: AYARLAR.PARSEL_CIZGI_RENGI, fillOpacity: secili ? .28 : .06 }).addTo(parselKatmani);
     const tik = () => { if (oturum.rol === 'misafir') return; yalnizKapat(); const i = filtre.parsel.indexOf(p.ad); if (i >= 0) filtre.parsel.splice(i, 1); else filtre.parsel = [p.ad]; haritaVerisiniUygula(); toast(filtre.parsel.length ? p.ad + ' parseli seçildi.' : 'Parsel seçimi kaldırıldı.'); };
     pol.on('click', tik);
-    const toplam = parselAcik ? '<small>' + icindekiler.length + ' istif · ' + fmt3(icindekiler.reduce((a, s) => a + depodakiHacim(s), 0)) + ' m³</small>' : '';
-    const m = L.marker(pol.getBounds().getCenter(), { icon: L.divIcon({ html: '<div class="parsel-ad' + (parselAcik && !icindekiler.length ? ' bos' : '') + '">' + (secili ? '✓ ' : '') + esc(p.ad) + toplam + '</div>', className: 'pin-kap', iconSize: [0, 0], iconAnchor: [0, 0] }) }).addTo(parselKatmani);
+    const toplam = parselAcik ? '<small>' + icindekiler.length + ' istif</small>' : '';
+    const m = L.marker(pol.getBounds().getCenter(), { pane: 'parselAd', icon: L.divIcon({ html: '<div class="parsel-ad' + (parselAcik && !icindekiler.length ? ' bos' : '') + '">' + (secili ? '✓ ' : '') + esc(p.ad) + toplam + '</div>', className: 'pin-kap', iconSize: [0, 0], iconAnchor: [0, 0] }) }).addTo(parselKatmani);
     m.on('click', tik);
   });
 }
@@ -2484,7 +2556,6 @@ async function yonetimYukle() {
       l.querySelector('b').textContent = d.ad; l.querySelector('small').textContent = d.aciklama + (k === 'tfa' && y.ozellikler.tfa && !y.tfaCalisiyor ? ' Şu an çalışmıyor: Telegram botu girilmemiş.' : '');
       ol.appendChild(l);
     });
-    $('google-anahtar').value = veri.googleAnahtar || '';
     const bl = $('bildirim-listesi'); bl.innerHTML = '';
     Object.keys(y.bildirimAdlari).forEach(k => {
       const l = document.createElement('label'); l.className = 'sw';
@@ -2546,7 +2617,7 @@ function ozellikKaydet() {
   const o = {}; document.querySelectorAll('[data-ozellik]').forEach(x => { o[x.dataset.ozellik] = x.checked; });
   yIslem('ozellikKaydet', { ozellikler: o, yoneticiSifresi: s }, 'Özellikler kaydedildi.').then(r => { if (r) veriYenile(false); });
 }
-function googleKaydet() { const a = $('google-anahtar').value.trim(); yIslem('googleAnahtarKaydet', { anahtar: a }, a ? 'Google harita anahtarı kaydedildi.' : 'Google harita anahtarı kaldırıldı. Sayfayı yenileyin.').then(r => { if (r && a) { veri.googleAnahtar = a; googleHazirla(a); } }); }
+
 function disHaritaAyar(acik) {
   if (acik && !confirm('Dış haritadaki istifler bu haritaya otomatik alınacak. Bu yalnızca okuma yapar; sizin istifleriniz dış haritaya gönderilmez. Açılsın mı?')) { $('dis-acik').checked = false; return; }
   yIslem('disHaritaAyar', { acik }, 'Dış harita aktarımı ' + (acik ? 'açıldı.' : 'kapatıldı.'));
