@@ -1228,9 +1228,9 @@ function yalnizKapat(uzaklas) {
 // Filtre açıkken de şerit görünür; böylece harita boş kalınca nedeni hemen anlaşılır
 function seridiKapat() { if (yalniz) { istifleriGoster(true); return; } filtre = { parsel: [], agac: [], urun: [], yil: [], durum: [], kaynak: [], arama: '' }; haritaVerisiniUygula(); }
 function bantCiz() {
-  const fs = filtreSayisi(); $('yalniz-bant').classList.toggle('ac', !!yalniz || fs > 0);
+  // Aramayla tek istif gösterilirken şerit çıkmaz (aramayı silmek ya da "İstifleri göster" yeter); yalnızca filtre açıkken görünür
+  const fs = filtreSayisi(); $('yalniz-bant').classList.toggle('ac', !yalniz && fs > 0);
   if (!yalniz && fs) { const n = gorunenler().length; $('yalniz-yazi').textContent = 'Filtre açık: ' + (n ? n + ' istif görünüyor' : 'uyan istif yok'); }
-  if (yalniz) $('yalniz-yazi').textContent = 'Sadece ' + veri.istifler.filter(s => yalniz.indexOf(s.id) >= 0).map(s => s.numara).join(' ve ') + ' gösteriliyor';
 }
 
 /* ---- İstifleri gizle: harita boş kalır; aranan ya da seçilen istif yine görünür ---- */
