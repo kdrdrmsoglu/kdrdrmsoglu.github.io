@@ -78,7 +78,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: '20 Aralık 2026 · 34',
+  SURUM: '20 Aralık 2026 · 35',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -2305,7 +2305,6 @@ const HK_BOLUMLER = [
   { k: 'ebatEksik', baslik: 'Ebatı eksik', simge: '📄?', renk: '#CC79A7', zemin: '#F6E1EC', aciklama: 'ORBİS\'e göre depoda ama yıl klasöründe (örnek: 2026 BARKODLU EBATLAR) ebat dosyası bulunamayan istifler. DEPODA KALAN klasörüne bakılmaz.' },
   { k: 'duzeltilen', baslik: 'Yılı ya da barkodu düzeltilen pinler', simge: '✓', renk: '#56B4E9', zemin: '#E1F1FB', aciklama: 'Haritaya yeni eklenen pinin yılı ya da barkodlu/barkodsuz bilgisi ORBİS listesine uymuyordu. Pin ORBİS\'teki tek eşine göre kendiliğinden düzeltildi; haritada yeni yılı ve bilgileriyle görünür.' },
   { k: 'belirsiz', baslik: 'Kontrol edilecek pinler', simge: '⚠', renk: '#B8A200', zemin: '#FBF8D0', aciklama: 'Bu pinler kendiliğinden düzeltilemedi ve "gitti" sayılmadı. Ya ORBİS\'te aynı numaralı birden fazla istif var, ya pinin yılına ait liste henüz yüklenmedi, ya da pinin yılı yanlış girilmiş olabilir. Haritada pinin yılını ve barkod durumunu kontrol edin.' },
-  { k: 'arsivlenenler', baslik: 'Gidenler arşivinde', simge: '🗄', renk: '#6B6B6B', zemin: '#F1F1F1', ayri: true, aciklama: 'Daha önce onaylanıp Gidenler arşivine alınmış istifler. Eksik ve fazla listelerine karışmazlar, burada ayrı tutulur. "DİKKAT" yazanlar ORBİS\'e göre hâlâ depoda görünüyor; bunları arşivden geri almanız gerekebilir.' },
   { k: 'fazlaEbat', baslik: 'Fazla ebat', simge: '📄!', renk: '#555555', zemin: '#E8E8E8', dosya: true, aciklama: 'Yıl klasöründe dosyası duran ama istifi ORBİS\'e göre depoda olmayan ebatlar. Tamamı nakledilen istiflerin ebatları kontrolden hemen sonra İstif Bölücü\'den kaldırılır. ORBİS listesinde hiç bulunmayan istiflerin ebatları kendiliğinden kaldırılmaz, burada listelenir; çünkü tek dosya yüklendiğinde liste eksik olabilir. Birden fazla istif numarası taşıyan dosyalar da burada kalır.' }
 ];
 const hkNorm = s => String(s ?? '').toLocaleLowerCase('tr-TR').replace(/\s+/g, ' ').trim();
@@ -2437,8 +2436,8 @@ function orbisYukleAc() {
     '<div id="hk-durum" class="rapor hidden" role="status" aria-live="polite"></div>' +
     (r ? '<div class="rapor" style="margin-top:10px"><b>Son kontrol:</b> ' + esc(String(r.tarih || '').slice(0, 16)) + (r.yil ? ' · ' + esc(r.yil) + ' yılı' : '') + ' · ' + hkBakilacak(r) + '</div>' : '') +
     '<div class="btns" style="margin-top:12px">' + (r ? '<button type="button" class="btn s" onclick="hkGoster()">📋 Son kontrol raporu</button>' : '') +
-    '<button type="button" class="btn s" onclick="hkArsivAc()">🗄 Gidenler arşivi</button></div>' +
-    '<div class="note">Yalnızca seçtiğiniz yılın istiflerine dokunulur. Tamamı nakledilen istifler siz onaylamadan arşive taşınmaz. Haritaya yeni eklenmiş bir pin, ORBİS\'te gitmiş görünen bir istifle eşleşirse "gitti" sayılmaz, "Kontrol edilecek pinler" bölümüne düşer.</div>');
+    '<button type="button" class="btn s" onclick="hkEbatSil(null, \'\')">📄✕ Giden istiflerin ebatlarını kaldır</button></div>' +
+    '<div class="note">Yüklediğiniz dosyalardaki bütün yıllar (örnek: 2025, 2026, 2027) birlikte kontrol edilir; yıl sorulmaz, her istifin yılı kendi numarasından alınır. Tamamı nakledilen istifler siz onaylamadan arşive taşınmaz. Haritaya yeni eklenmiş bir pin, ORBİS\'te gitmiş görünen bir istifle eşleşirse "gitti" sayılmaz, "Kontrol edilecek pinler" bölümüne düşer.</div>');
 }
 function hkBakilacak(r) {
   const n = (r.tamamiNakledildi || []).length + (r.haritadaYok || []).length + (r.bilgiEksik || []).length + (r.belirsiz || []).length + (r.ebatEksik || []).length + (r.fazlaEbat || []).length + (r.arsivlenenler || []).filter(x => x.dikkat).length;
@@ -2511,14 +2510,8 @@ async function hkYukle_(files) {
     alert('Dosyalar kaydedildi (' + fmt0((k.yeniIstif || 0) + (k.guncelIstif || 0)) + ' istif, ' + fmt0((k.yeniSatis || 0) + (k.guncelSatis || 0)) + ' satış satırı).\n\nSatış satırları henüz hiçbir istifle eşleşmedi. İlgili istif listesini yüklediğinizde kendiliğinden bağlanacak.' + (notlar.length ? '\n\n' + notlar.join('\n') : ''));
     veriYenile(false); return;
   }
-  let secilen = yillar;
-  if (yillar.length > 1) {
-    const aciklama = y => { const v = k.yillar[y]; return [v.BR ? fmt0(v.BR) + ' barkodlu' : '', v.SD ? fmt0(v.SD) + ' barkodsuz' : '', v.satis ? fmt0(v.satis) + ' satış satırı' : ''].filter(Boolean).join(' · '); };
-    const s = await hkSec('Hangi yılın istifleri kontrol edilsin?', 'Dosyalar kaydedildi. Yalnızca seçtiğiniz yılın istifleri ve ebatları karşılaştırılır; diğer yıllara dokunulmaz.',
-      [{ deger: 'hepsi', baslik: 'Hepsi (' + yillar.join(', ') + ')', aciklama: 'Her yıl sırayla kontrol edilir' }].concat(yillar.map(y => ({ deger: y, baslik: y + ' yılı', aciklama: aciklama(y) }))));
-    if (!s) { hkDurum(''); toast('Dosyalar kaydedildi; kontrol yapılmadı.'); veriYenile(false); return; }
-    secilen = s === 'hepsi' ? yillar : [s];
-  }
+  // Yıl sorulmaz: yüklenen dosyalarda hangi yıllar varsa hepsi sırayla kontrol edilir
+  const secilen = yillar;
   const raporlar = [];
   for (const yil of secilen) {
     hkDurum(yil + ' yılı ortak defterle karşılaştırılıyor… Bu birkaç dakika sürebilir, pencereyi kapatmayın.');
@@ -2632,7 +2625,7 @@ function hkGoster() {
   if (r.satisToplam === 0) html += '<div class="note">Satışı olan liste henüz hiç yüklenmedi. Satışı yapılan istiflerin nakil durumu bilinmediği için "Haritada yok" bölümünde gitmiş istifler de görünebilir. Satışı olan listeyi yüklediğinizde kendiliğinden düzelir.</div>';
   if (r.eslesmeyenSatis) html += '<div class="note">Bilgi: kayıtlı satış listelerindeki ' + fmt0(r.eslesmeyenSatis) + ' satır yüklenmiş istif listeleriyle eşleşmedi (çoğu Gidenler arşivindeki ya da listesi yüklenmemiş istiflerdir).</div>';
   if (r.ebatHata) html += '<div class="note">Ebat klasörleri okunamadı, ebat kontrolü yapılmadı: ' + esc(r.ebatHata) + '</div>';
-  html += '<div class="btns" style="margin-top:12px"><button type="button" class="btn s" onclick="hkExcel()">⬇ Raporu Excel olarak indir</button><button type="button" class="btn s" onclick="hkArsivAc()">🗄 Gidenler arşivi</button><button type="button" class="btn s" onclick="orbisYukleAc()">📤 Yeni dosya yükle</button></div>';
+  html += '<div class="btns" style="margin-top:12px"><button type="button" class="btn s" onclick="hkExcel()">⬇ Raporu Excel olarak indir</button><button type="button" class="btn s" onclick="hkEbatSil(null, \'\')">📄✕ Giden istiflerin ebatlarını kaldır</button><button type="button" class="btn s" onclick="orbisYukleAc()">📤 Yeni dosya yükle</button></div>';
   pencereAc(html, true);
 }
 function hkBolumeGit(k) { const d = $('hk-' + k); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return false; }
@@ -2654,36 +2647,6 @@ async function hkOnayla() {
   } catch (e) { if (e.kilitli) { kilitAc(() => hkGoster()); return; } if (!e.oturum) toast(hata(e), true); }
 }
 
-async function hkArsivAc() {
-  if (!oturum || oturum.rol === 'misafir') return;
-  pencereAc(baslik('🗄 Gidenler arşivi') + '<div class="note">Arşiv yükleniyor…</div>', true);
-  try { HK.arsiv = await hkApi('hkArsiv'); hkArsivCiz(); }
-  catch (e) { if (!e.oturum) pencereAc(baslik('🗄 Gidenler arşivi') + '<div class="f-err show">' + esc(hata(e)) + '</div>'); }
-}
-function hkArsivCiz() {
-  const l = (HK.arsiv || []).filter(x => hkEsles(x, HK.arsivAra));
-  const t = l.reduce((a, x) => ({ adet: a.adet + (Number(x.adet) || 0), m3: a.m3 + (Number(x.m3) || 0) }), { adet: 0, m3: 0 });
-  let h = baslik('🗄 Gidenler arşivi') +
-    '<div class="f"><label for="hk-arsiv-ara">Ara (istif numarası, cins, şirket)</label><input id="hk-arsiv-ara" type="search" autocomplete="off" value="' + esc(HK.arsivAra) + '" oninput="hkArsivAraYaz(this)"></div>' +
-    '<div class="ozet-kutu"><div><div class="l">GENEL TOPLAM' + (HK.arsivAra ? ' (ARAMAYA GÖRE)' : '') + '</div><div class="v">' + fmt0(l.length) + ' istif</div></div><div><div class="l">ADET</div><div class="v">' + fmt0(t.adet) + ' adet</div></div><div><div class="l">HACİM</div><div class="v">' + fmt3(t.m3) + ' m³</div></div></div>' +
-    '<div class="btns" style="margin:0 0 4px"><button type="button" class="btn s" onclick="hkEbatSil(null, \'\')">📄✕ Arşivdeki istiflerin ebatlarını İstif Bölücü\'den kaldır</button></div>' +
-    '<div class="note" style="margin:0 0 10px">Önce yıl seçilir, sonra kaldırılacak dosyaların listesi gösterilir. Dosyalar TARAKÇI DEPO ORTAK › YEDEKLER › GİDEN EBATLAR klasörüne taşınır; DEPODA KALAN - EBATLAR klasörüne dokunulmaz.</div>';
-  if (!l.length) h += '<div class="note">Arşivde istif yok.</div>';
-  else h += '<div class="tbl"><table><thead><tr><th>İstif</th><th>Barkod</th><th>Cins ve nevi</th><th>Adet</th><th>m³</th><th>Arşive giriş</th><th></th></tr></thead><tbody>' +
-    l.map(x => '<tr><td><b>' + esc(x.yil + ' · ' + x.numara) + '</b></td><td>' + esc(x.barkod) + '</td><td>' + esc(x.cins) + '</td><td class="s">' + fmt0(x.adet) + '</td><td class="s">' + fmt3(x.m3) + '</td><td>' + esc(String(x.arsivTarihi).slice(0, 16)) + '<br><small>' + esc(x.arsivleyen || '') + '</small></td><td><button type="button" class="btn s" style="min-height:36px;padding:0 10px" onclick="hkGeriAl(\'' + esc(String(x.anahtar).replace(/['\\]/g, '')) + '\')">↩ Geri al</button></td></tr>').join('') + '</tbody></table></div>';
-  pencereAc(h, true);
-}
-function hkArsivAraYaz(el) { HK.arsivAra = el.value; const p = el.selectionStart; hkArsivCiz(); const b = $('hk-arsiv-ara'); if (b) { b.focus(); try { b.setSelectionRange(p, p); } catch (e) { /* desteklenmiyor */ } } }
-async function hkGeriAl(anahtar) {
-  if (oturum.rol !== 'yonetici' && oturum.yetkiler && oturum.yetkiler.kilitli) { kilitAc(() => hkArsivAc()); return; }
-  if (!confirm('Bu istif arşivden çıkarılıp haritadaki eski yerine geri alınacak. Onaylıyor musunuz?')) return;
-  try {
-    const r = await hkApi('hkGeriAl', { anahtar });
-    toast('✓ İstif arşivden geri alındı.' + (r && r.ebatGeriKonan ? ' ' + r.ebatGeriKonan + ' ebat dosyası İstif Bölücü\'deki yerine geri konuldu.' : ''));
-    HK.arsiv = (HK.arsiv || []).filter(x => x.anahtar !== anahtar); hkArsivCiz(); veriYenile(false);
-  } catch (e) { if (e.kilitli) { kilitAc(() => hkArsivAc()); return; } if (!e.oturum) toast(hata(e), true); }
-}
-
 /* Giden istiflerin ebatları: önce yıl ve liste, onayla İstif Bölücü klasöründen GİDEN EBATLAR klasörüne taşınır */
 async function hkEbatSil(anahtarlar, yil) {
   if (HK.ebatCalisiyor) { toast('Ebat kaldırma zaten çalışıyor, bitmesini bekleyin.', true); return; }
@@ -2694,34 +2657,30 @@ async function hkEbatSil(anahtarlar, yil) {
   finally { HK.ebatCalisiyor = false; }
 }
 async function hkEbatSil_(anahtarlar, yil) {
-  let on;
-  if (!yil) {
-    toast('Ebat dosyaları aranıyor…');
-    on = await hkApi('hkEbatOnizle', { anahtarlar: anahtarlar || null, yil: '' });
-    // Yıl listesi sabit değil: ebat klasörlerinde ve arşivde hangi yıllar varsa hepsi gelir (2027, 2028 … kendiliğinden eklenir)
-    const ys = [...new Set([...(on.tumYillar || []), ...Object.keys(on.yillar || {})])].sort().reverse();
-    if (!ys.length) { toast('Ebat klasörlerinde ve arşivde yıl bulunamadı.'); return; }
-    yil = await hkSec('Hangi yılın ebatları kaldırılsın?', 'Yalnızca seçtiğiniz yılın klasörlerindeki (örnek: 2026 EBATLAR, 2026 BARKODLU EBATLAR) ebatlar listelenir.',
-      ys.map(y => ({ deger: y, baslik: y + ' yılı', aciklama: (on.yillar || {})[y] ? fmt0(on.yillar[y]) + ' ebat dosyası kaldırılmayı bekliyor' : 'kaldırılacak ebat dosyası yok' })));
-    if (!yil) return;
-  }
-  on = await hkApi('hkEbatOnizle', { anahtarlar: anahtarlar || null, yil });
-  const d = on.dosyalar || [], atl = on.atlanan || [];
-  if (!d.length) { toast(atl.length ? yil + ' yılında kaldırılacak ebat yok. ' + atl.length + ' dosya birden fazla istif numarası taşıdığı için atlandı.' : yil + ' yılının klasörlerinde bu istiflerin ebat dosyası bulunamadı.'); return; }
-  const ornek = d.slice(0, 15).map(x => '• ' + x.klasor + ' / ' + x.ad).join('\n') + (d.length > 15 ? '\n… ve ' + (d.length - 15) + ' dosya daha' : '');
-  const not = atl.length ? '\n\nBirden fazla istif numarası taşıdığı için dokunulmayacak ' + atl.length + ' dosya: ' + atl.slice(0, 5).map(x => x.ad).join(', ') + (atl.length > 5 ? ' …' : '') : '';
-  if (!confirm(yil + ' yılı: ' + d.length + ' ebat dosyası İstif Bölücü\'den kaldırılacak:\n\n' + ornek + not + '\n\nDosyalar çöpe atılmaz; TARAKÇI DEPO ORTAK › YEDEKLER › GİDEN EBATLAR klasörüne taşınır ve İstif Bölücü\'de görünmez. DEPODA KALAN - EBATLAR klasörüne ve başka yıllara dokunulmaz. İstif arşivden geri alınırsa ebatı da eski yerine döner.\n\nKaldırılsın mı?')) return;
+  toast('Ebat dosyaları aranıyor…');
+  // Yıl sorulmaz: kaldırılmayı bekleyen bütün yılların (2025, 2026, 2027 …) dosyaları tek listede gelir
+  const on = await hkApi('hkEbatOnizle', { anahtarlar: anahtarlar || null, yil: yil || '' });
+  const dosyalar = {}, atlanan = on.atlanan || []; let toplam = 0;
+  (on.dosyalar || []).forEach(x => { (dosyalar[x.yil] = dosyalar[x.yil] || []).push(x); toplam++; });
+  const dolu = Object.keys(dosyalar).sort();
+  if (!toplam) { toast(atlanan.length ? 'Kaldırılacak ebat yok. ' + atlanan.length + ' dosya birden fazla istif numarası taşıdığı için atlandı.' : 'Bu istiflerin ebat dosyası bulunamadı.'); return; }
+  const ozet = dolu.map(y => y + ': ' + dosyalar[y].length + ' dosya').join(' · ');
+  const ornek = dolu.flatMap(y => dosyalar[y]).slice(0, 15).map(x => '• ' + x.klasor + ' / ' + x.ad).join('\n') + (toplam > 15 ? '\n… ve ' + (toplam - 15) + ' dosya daha' : '');
+  const not = atlanan.length ? '\n\nBirden fazla istif numarası taşıdığı için dokunulmayacak ' + atlanan.length + ' dosya: ' + atlanan.slice(0, 5).map(x => x.ad).join(', ') + (atlanan.length > 5 ? ' …' : '') : '';
+  if (!confirm('Giden istiflerin ' + toplam + ' ebat dosyası İstif Bölücü\'den kaldırılacak (' + ozet + '):\n\n' + ornek + not + '\n\nDosyalar silinmez; TARAKÇI DEPO ORTAK › YEDEKLER › GİDEN EBATLAR klasörüne taşınır ve İstif Bölücü\'de görünmez. DEPODA KALAN - EBATLAR klasörüne dokunulmaz.\n\nKaldırılsın mı?')) return;
   let silinen = 0, hatalar = [];
   try {
-    for (let tur = 0; tur < 30; tur++) {
-      toast('Ebatlar kaldırılıyor… (' + silinen + ' / ' + d.length + ')');
-      const r = await hkApi('hkEbatSil', { anahtarlar: anahtarlar || null, yil });
-      silinen += r.silinen; hatalar = hatalar.concat(r.silinemeyen || []);
-      if (!r.kalan || !r.silinen) break;
+    for (const y of dolu) {
+      for (let tur = 0; tur < 30; tur++) {
+        toast('Ebatlar kaldırılıyor… (' + silinen + ' / ' + toplam + ')');
+        const r = await hkApi('hkEbatSil', { anahtarlar: anahtarlar || null, yil: y });
+        silinen += r.silinen; hatalar = hatalar.concat(r.silinemeyen || []);
+        if (!r.kalan || !r.silinen) break;
+      }
     }
   } catch (e) { if (e.oturum || e.kilitli) throw e; toast('Kaldırma yarıda kaldı: ' + hata(e) + ' · Yapılanlar kaydedildi; düğmeye yeniden basarak kalanlara devam edebilirsiniz.', true); }
   if (hatalar.length) alert(silinen + ' ebat dosyası kaldırıldı.\n\nKaldırılamayan ' + hatalar.length + ' dosya yerinde duruyor:\n\n' + hatalar.slice(0, 15).map(x => '• ' + x.klasor + ' / ' + x.ad + ' (' + x.hata + ')').join('\n'));
-  else toast('✓ ' + yil + ' yılı: ' + silinen + ' ebat dosyası İstif Bölücü\'den kaldırıldı (GİDEN EBATLAR klasöründe duruyor).');
+  else toast('✓ ' + silinen + ' ebat dosyası İstif Bölücü\'den kaldırıldı (GİDEN EBATLAR klasöründe duruyor).');
 }
 
 function hkExcel() {
@@ -2737,7 +2696,6 @@ function hkExcel() {
   sayfa('Fazla ebat', ['Yıl', 'İstif No', 'Barkod', 'Neden', 'Ebat dosyası', 'Klasör'], r.fazlaEbat || [], x => [x.yil, x.numara, x.barkod, x.grup, x.ad, x.klasor]);
   sayfa('Düzeltilen pinler', ['Yıl', 'İstif No', 'Barkod', 'Değişiklik', 'Cins ve nevi', 'Adet', 'm³', 'Parsel'], r.duzeltilen || [], x => [x.yil, x.numara, x.barkod, x.grup, x.cins, x.adet, x.m3, x.parsel]);
   sayfa('Kontrol edilecek pinler', ['Yıl', 'İstif No', 'Barkod', 'Neden', 'Cins ve nevi', 'Adet', 'm³', 'Parsel'], r.belirsiz || [], x => [x.yil, x.numara, x.barkod, x.grup, x.cins, x.adet, x.m3, x.parsel]);
-  sayfa('Gidenler arşivinde', ['Yıl', 'İstif No', 'Barkod', 'ORBİS durumu', 'Cins ve nevi', 'Adet', 'm³', 'Ebat', 'Arşive giriş'], r.arsivlenenler || [], x => [x.yil, x.numara, x.barkod, x.grup, x.cins, x.adet, x.m3, x.ebat, x.arsivTarihi]);
   XLSX.writeFile(wb, 'HAFTALIK_ISTIF_KONTROLU_' + String(r.tarih).slice(0, 10) + '.xlsx');
 }
 
