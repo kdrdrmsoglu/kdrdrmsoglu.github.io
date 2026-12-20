@@ -471,6 +471,19 @@ tbody tr{cursor:pointer}tbody tr:active{background:#eef5f0}
 td.s{text-align:right;font-variant-numeric:tabular-nums}
 tfoot td{position:sticky;bottom:0;background:#e9f3ec;font-weight:800}
 .hk-sec-bg{z-index:2300}
+.menu-satir.orbis{background:#0072B2;border:2px solid #005a8c;color:#fff}.menu-satir.orbis small{color:#e6f1fa}
+.hk-giris{background:linear-gradient(135deg,#0072B2,#009E73);color:#fff;border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:.88rem;line-height:1.4}
+.hk-giris b{display:block;font-size:1.02rem;margin-bottom:2px}
+.hk-adim{display:flex;gap:12px;border:2px solid var(--c);border-left-width:8px;border-radius:14px;padding:12px;margin-bottom:10px;background:var(--z)}
+.hk-adim>div{flex:1;min-width:0}
+.hk-no{width:36px;height:36px;border-radius:50%;background:var(--c);color:var(--y,#fff);font-weight:900;font-size:1.05rem;display:flex;align-items:center;justify-content:center;flex:none}
+.hk-adim h4{margin:3px 0 4px;font-size:1rem;font-weight:800;color:#13251b}
+.hk-adim p{font-size:.8rem;color:#33443a;margin:0 0 8px;line-height:1.4}
+.hk-adim.calisiyor{box-shadow:0 0 0 3px var(--c)}
+.hk-adim .hk-simdi{display:none;font-size:.74rem;font-weight:900;background:var(--c);color:var(--y,#fff);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:middle}
+.hk-adim.calisiyor .hk-simdi{display:inline-block}
+.hk-cipler{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.hk-cip{display:inline-flex;align-items:center;gap:6px;border:2px solid;border-radius:999px;padding:5px 11px;font-size:.8rem;font-weight:800;color:#1f2937;min-height:36px}
 .hk-secim{display:grid;gap:8px}
 .hk-secim button{display:block;width:100%;text-align:left;padding:12px 14px;border:2px solid #c9d6ce;border-radius:13px;background:#fff;min-height:56px}
 .hk-secim button:focus-visible,.hk-secim button:hover{border-color:#0072B2;background:#eef5fb}
@@ -1258,7 +1271,7 @@ function menuAc() {
   pencereAc(baslik('Menü') + '<div class="totals ac menu-toplam" id="menu-toplam"></div><div class="menu-liste">' +
     (fark ? s('<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>', '⚠ İstif listesi', 'ORBİS ile ' + fark + ' fark var · raporu görmek için dokunun', 'raporAcik=true;listeAc()').replace('class="menu-satir"', 'class="menu-satir kirmizi"')
       : s('<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>', 'İstif listesi', 'Bütün istifler, arama, sıralama ve toplam', 'listeAc()')) +
-    (oturum.rol !== 'misafir' ? s('<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 18v-6M9 15l3-3 3 3"/>', 'ORBİS Excel yükle', 'Barkodlu, barkodsuz ve satışı olan listeler · tek ya da birden çok dosya', 'orbisYukleAc()') : '') +
+    (oturum.rol !== 'misafir' ? s('<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 18v-6M9 15l3-3 3 3"/>', '📤 ORBİS Excel yükle', 'ORBİS listelerini yükleyin, harita kendiliğinden güncellensin', 'orbisYukleAc()').replace('class="menu-satir"', 'class="menu-satir orbis"') : '') +
     s('<path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/>', 'Parsel toplamları', parselAcik ? 'Açık, kapatmak için dokunun' : 'Her parselde kaç istif ve kaç m³ var', 'parselGorunumu()') +
     s('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5"/>', 'Harita görünümü', 'Parsel toplamları', 'katmanAc()') +
     (oturum.rol === 'yonetici' ? s('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>', 'Yönetim', 'Ayarlar, kullanıcılar, Telegram', 'yonetimAc()') : '') +
@@ -2411,7 +2424,7 @@ async function hkApi(islem, ek) {
     throw e;
   }
 }
-function hkDurum(t) { const d = $('hk-durum'); if (d) { d.textContent = t; d.classList.toggle('hidden', !t); } if (t) toast(t); }
+function hkDurum(t) { const d = $('hk-durum'); if (d) { d.textContent = t ? '⏳ ' + t : ''; d.classList.toggle('hidden', !t); } const a = $('hk-adim-2'); if (a) a.classList.toggle('calisiyor', !!t); if (t) toast(t); }
 /** Seçim penceresi (açık pencerenin üstünde): seçilen değeri ya da vazgeçilirse null döndürür. secenekler: [{ deger, baslik, aciklama }] */
 function hkSec(bas, aciklama, secenekler) {
   return new Promise(res => {
@@ -2430,14 +2443,23 @@ function hkSec(bas, aciklama, secenekler) {
 function orbisYukleAc() {
   if (!oturum || oturum.rol === 'misafir') { toast('ORBİS listelerini yüklemek için kullanıcı ya da yönetici girişi gerekir.', true); return; }
   const r = HK.rapor;
+  const adim = (no, renk, zemin, yazi, simge, bas, icerik, id) => '<div class="hk-adim"' + (id ? ' id="' + id + '"' : '') + ' style="--c:' + renk + ';--z:' + zemin + (yazi ? ';--y:' + yazi : '') + '"><span class="hk-no" aria-hidden="true">' + no + '</span><div><h4>' + simge + ' ' + no + '. adım: ' + bas + '<span class="hk-simdi">⏳ Şu an</span></h4>' + icerik + '</div></div>';
+  const cipler = r ? HK_BOLUMLER.filter(b => (r[b.k] || []).length).map(b => '<button type="button" class="hk-cip" style="border-color:' + b.renk + ';background:' + b.zemin + '" onclick="hkGoster();setTimeout(()=>hkBolumeGit(\'' + b.k + '\'),60)">' + b.simge + ' ' + b.baslik + ': ' + fmt0(r[b.k].length) + '</button>').join('') : '';
   pencereAc(baslik('📤 ORBİS Excel yükle') +
-    '<div class="note" style="margin:0 0 10px">ORBİS\'ten indirdiğiniz barkodlu ve barkodsuz istif listelerini ve satışı olan listeleri seçin. Tek dosya ya da birden çok dosya birlikte seçilebilir (Excel ya da CSV). Her yükleme kayıtlı ORBİS bilgisini günceller, sonra seçtiğiniz yılın istifleri ortak defterle karşılaştırılır.</div>' +
-    '<label class="btn p hk-dosya" for="hk-dosya">📂 Dosyaları seç ve yükle</label><input type="file" id="hk-dosya" class="hidden" accept=".xlsx,.xls,.csv,.txt" multiple onchange="hkDosyaSecildi(event)">' +
-    '<div id="hk-durum" class="rapor hidden" role="status" aria-live="polite"></div>' +
-    (r ? '<div class="rapor" style="margin-top:10px"><b>Son kontrol:</b> ' + esc(String(r.tarih || '').slice(0, 16)) + (r.yil ? ' · ' + esc(r.yil) + ' yılı' : '') + ' · ' + hkBakilacak(r) + '</div>' : '') +
-    '<div class="btns" style="margin-top:12px">' + (r ? '<button type="button" class="btn s" onclick="hkGoster()">📋 Son kontrol raporu</button>' : '') +
-    '<button type="button" class="btn s" onclick="hkEbatSil(null, \'\')">📄✕ Giden istiflerin ebatlarını kaldır</button></div>' +
-    '<div class="note">Yüklediğiniz dosyalardaki bütün yıllar (örnek: 2025, 2026, 2027) birlikte kontrol edilir; yıl sorulmaz, her istifin yılı kendi numarasından alınır. Tamamı nakledilen istifler siz onaylamadan arşive taşınmaz. Haritaya yeni eklenmiş bir pin, ORBİS\'te gitmiş görünen bir istifle eşleşirse "gitti" sayılmaz, "Kontrol edilecek pinler" bölümüne düşer.</div>');
+    '<div class="hk-giris"><b>ORBİS listelerinizi buraya yükleyin</b>Harita, ortak defter ve İstif Bölücü ebatları ORBİS\'e göre kendiliğinden güncellenir. Üç adımda biter.</div>' +
+    adim(1, '#0072B2', '#EAF3FA', '', '📂', 'Dosyaları seçin',
+      '<p>ORBİS\'ten indirdiğiniz <b>barkodlu istif listesi</b>, <b>barkodsuz istif listesi</b> ve <b>satışı olan listeler</b>. Hepsini birlikte seçebilirsiniz (Excel ya da CSV). 2025, 2026 ve 2027 dosyaları birlikte olabilir; yıl sorulmaz.</p>' +
+      '<label class="btn p hk-dosya" for="hk-dosya">📂 Dosyaları seç ve yükle</label><input type="file" id="hk-dosya" class="hidden" accept=".xlsx,.xls,.csv,.txt" multiple onchange="hkDosyaSecildi(event)">') +
+    adim(2, '#E69F00', '#FDF3DD', '#3d2a00', '🔄', 'Kontrol',
+      '<p>Dosyalar okunur, kaydedilir ve her yılın istifleri ortak defterle karşılaştırılır. Birkaç dakika sürebilir; bu pencereyi kapatmayın. Tamamı nakledilen istifler siz onaylamadan arşive taşınmaz.</p>' +
+      '<div id="hk-durum" class="rapor hidden" role="status" aria-live="polite"></div>', 'hk-adim-2') +
+    adim(3, '#009E73', '#E3F5EF', '', '✓', 'Sonuç',
+      (r ? '<p><b>Son kontrol:</b> ' + esc(String(r.tarih || '').slice(0, 16)) + (r.yil ? ' · ' + esc(r.yil) + ' yılları' : '') + ' · ' + hkBakilacak(r) + '</p>' +
+        (cipler ? '<div class="hk-cipler">' + cipler + '</div>' : '') +
+        '<div class="btns"><button type="button" class="btn s" onclick="hkGoster()">📋 Raporu aç</button><button type="button" class="btn s" onclick="hkEbatSil(null, \'\')">📄✕ Giden istiflerin ebatlarını kaldır</button></div>'
+        : '<p>Henüz kontrol yapılmadı. Dosyaları yükleyince rapor burada ve ayrı pencerede açılır.</p>' +
+        '<div class="btns"><button type="button" class="btn s" onclick="hkEbatSil(null, \'\')">📄✕ Giden istiflerin ebatlarını kaldır</button></div>')) +
+    '<div class="note">Haritaya yeni eklenmiş bir pin, ORBİS\'te gitmiş görünen bir istifle eşleşirse "gitti" sayılmaz, "Kontrol edilecek pinler" bölümüne düşer.</div>');
 }
 function hkBakilacak(r) {
   const n = (r.tamamiNakledildi || []).length + (r.haritadaYok || []).length + (r.bilgiEksik || []).length + (r.belirsiz || []).length + (r.ebatEksik || []).length + (r.fazlaEbat || []).length + (r.arsivlenenler || []).filter(x => x.dikkat).length;
