@@ -78,7 +78,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: '20 Aralık 2026 · 31',
+  SURUM: '20 Aralık 2026 · 32',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -168,6 +168,10 @@ const AYARLAR = {
 
   // Harita açıkken istifler kaç saniyede bir sunucudan tazelensin?
   YENILEME_ARALIGI_SANIYE: 60,
+
+  // STOK TAKİP uygulamasının adresi (sonu /exec ile biter). Menüdeki "ORBİS Excel yükle" bu uygulamanın
+  // yükleme ekranını harita içinde açar; ORBİS listeleri yalnızca STOK TAKİP'in koduyla okunur ve ortak deftere yazılır.
+  STOK_TAKIP_ADRESI: 'https://script.google.com/macros/s/AKfycbylsvHdpdI7011Ckmr0BLv9Q-IUe0ZgkKeZf36z3DXLmD-YVkb4tsZn9hF5FyRbff3iUw/exec',
 
   // Portalınızın adresi (İstif Bölücü ile şifresiz geçiş bunun üzerinden çalışır).
   PORTAL_ADRESI: 'https://kdrdrmsoglu.github.io'
@@ -458,6 +462,11 @@ thead th{position:sticky;top:0;background:#f3f7f4;font-weight:800;color:var(--fo
 tbody tr{cursor:pointer}tbody tr:active{background:#eef5f0}
 td.s{text-align:right;font-variant-numeric:tabular-nums}
 tfoot td{position:sticky;bottom:0;background:#e9f3ec;font-weight:800}
+.orbis-pencere{position:fixed;inset:0;z-index:2600;background:#fff;display:flex;flex-direction:column}
+.orbis-pencere .op-ust{background:var(--forest);color:#fff;padding:calc(8px + var(--safe-t)) 10px 8px 14px;display:flex;align-items:center;gap:10px}
+.orbis-pencere .op-ust>div{flex:1}.orbis-pencere .op-ust small{display:block;font-size:.74rem;opacity:.9;font-weight:600}
+.orbis-pencere .op-ust button{flex:none;min-height:44px;padding:0 12px;border-radius:11px;background:#fff;color:var(--forest);font-weight:800}
+.orbis-pencere iframe{flex:1;width:100%;border:0}
 .rapor{border:2px solid #2d6a4f;background:#eef7f1;border-radius:13px;padding:8px 10px;margin-bottom:10px}
 .rapor.kirmizi{border-color:#b91c1c;background:#fdecec}
 .rapor-ust{display:flex;align-items:center;gap:8px;font-weight:800;color:#123a28}.rapor.kirmizi .rapor-ust{color:#8f1414}
@@ -1227,6 +1236,7 @@ function menuAc() {
   pencereAc(baslik('Menü') + '<div class="totals ac menu-toplam" id="menu-toplam"></div><div class="menu-liste">' +
     (fark ? s('<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>', '⚠ İstif listesi', 'ORBİS ile ' + fark + ' fark var · raporu görmek için dokunun', 'raporAcik=true;listeAc()').replace('class="menu-satir"', 'class="menu-satir kirmizi"')
       : s('<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>', 'İstif listesi', 'Bütün istifler, arama, sıralama ve toplam', 'listeAc()')) +
+    (AYARLAR.STOK_TAKIP_ADRESI ? s('<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 18v-6M9 15l3-3 3 3"/>', 'ORBİS Excel yükle', 'Barkodlu, barkodsuz ve satışı olan listeler · tek ya da birden çok dosya', 'orbisYukleAc()') : '') +
     s('<path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/>', 'Parsel toplamları', parselAcik ? 'Açık, kapatmak için dokunun' : 'Her parselde kaç istif ve kaç m³ var', 'parselGorunumu()') +
     s('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5"/>', 'Harita görünümü', 'Parsel toplamları', 'katmanAc()') +
     (oturum.rol === 'yonetici' ? s('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>', 'Yönetim', 'Ayarlar, kullanıcılar, Telegram', 'yonetimAc()') : '') +
@@ -2208,13 +2218,14 @@ function orbisRaporu() {
 function raporKutusu(r) {
   if (!r.ozet) return '';
   if (r.ozet.hata) return '<div class="uyari">⚠ ' + esc(r.ozet.hata) + '</div>';
-  if (!r.ozet.sonKontrolMs) return '<div class="bilgi-not">ORBİS listeleri henüz yüklenmemiş. Haftalık kontrolü STOK TAKİP\'ten yapınca karşılaştırma burada görünür.</div>';
+  if (!r.ozet.sonKontrolMs) return '<div class="bilgi-not">ORBİS listeleri henüz yüklenmemiş. Menüdeki "ORBİS Excel yükle" ile yükleyince karşılaştırma burada görünür.</div>';
   const fark = r.farkSayisi || 0;
   const bolum = (bas, l, ac) => l.length ? '<div class="alt-baslik" style="margin-top:10px">' + bas + ' (' + l.length + ')</div><div class="tbl"><table><thead><tr><th>İstif</th><th>Yıl</th><th>Barkod</th><th>Açıklama</th></tr></thead><tbody>' +
     l.map(x => '<tr onclick="istifDetay(\'' + x.s.id + '\')"><td><b>' + esc(noSade(x.s.numara)) + '</b></td><td>' + esc(x.s.yil || '') + '</td><td>' + (barkodluMu(x.s) ? 'Barkodlu' : 'Barkodsuz') + '</td><td>' + esc(x.not) + '</td></tr>').join('') + '</tbody></table></div>' : '';
   return '<div class="rapor' + (fark ? ' kirmizi' : '') + '">' +
     '<div class="rapor-ust"><span>' + (fark ? '⚠ ORBİS ile ' + fark + ' fark var' : '✓ ORBİS ile fark yok') + '<small>Son ORBİS yüklemesi: ' + esc(r.ozet.sonKontrol) + (r.duzeltilen.length ? ' · ' + r.duzeltilen.length + ' istif kendiliğinden düzeltildi' : '') + (r.haritadaYokSayisi ? ' · haritada yok: ' + r.haritadaYokSayisi + ' istif' : '') + '</small></span>' +
-    '<button type="button" class="btn s" onclick="raporAcik=!raporAcik;listeAc()">' + (raporAcik ? 'Raporu gizle' : 'Raporu göster') + '</button></div>' +
+    '<button type="button" class="btn s" onclick="raporAcik=!raporAcik;listeAc()">' + (raporAcik ? 'Raporu gizle' : 'Raporu göster') + '</button>' +
+    (AYARLAR.STOK_TAKIP_ADRESI ? '<button type="button" class="btn s" onclick="pencereKapat();orbisYukleAc()">📤 ORBİS Excel yükle</button>' : '') + '</div>' +
     (raporAcik ? bolum('⚠ Haritada var, son ORBİS listesinde yok', r.bulunamayan) + bolum('⚠ Haritada iki kez girilmiş', r.ikiKez) +
       bolum('✓ ORBİS\'e göre kendiliğinden düzeltilenler', r.duzeltilen) + bolum('⏳ Karşılaştırma bekleyenler', r.bekleyen) +
       (r.haritadaYokSayisi ? '<div class="btns" style="margin-top:10px"><button class="btn s" onclick="haritadaYokAc()">📍✕ Haritada yok: ' + r.haritadaYokSayisi + ' istif · listeyi aç</button></div>' : '') +
@@ -2229,6 +2240,27 @@ function farkGostergesi() {
   else { if (z) z.remove(); b.setAttribute('aria-label', 'Menü'); }
   return r;
 }
+
+/* ---- ORBİS Excel yükleme: STOK TAKİP'in yükleme ekranı harita içinde açılır ----
+   Dosyaları okuma, ortak deftere yazma ve karşılaştırma tek yerde, STOK TAKİP'te yapılır; burada ikinci bir kopya yoktur.
+   Tek dosya ya da birden çok dosya birlikte seçilebilir. Pencere kapanınca (ya da STOK TAKİP yüklemenin bittiğini bildirince)
+   harita yenilenir: pinlerin yılı, barkodu, adet ve m³ bilgisi ve "Haritada yok" sayısı güncellenir. */
+function orbisYukleAc() {
+  if (!oturum || oturum.rol === 'misafir' || !AYARLAR.STOK_TAKIP_ADRESI) return;
+  orbisYukleKapat(true);
+  const d = document.createElement('div'); d.id = 'orbis-pencere'; d.className = 'orbis-pencere'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'ORBİS Excel yükle');
+  const adres = AYARLAR.STOK_TAKIP_ADRESI + (AYARLAR.STOK_TAKIP_ADRESI.indexOf('?') >= 0 ? '&' : '?') + 'giris=' + (oturum.rol === 'yonetici' ? 'admin' : 'user') + '&bolum=orbis';
+  d.innerHTML = '<div class="op-ust"><div style="min-width:0"><b>📤 ORBİS Excel yükle</b><small>STOK TAKİP\'in yükleme ekranı · "ORBİS Listelerini Yükle" ile tek dosya ya da birden çok dosya seçin</small></div>' +
+    '<button type="button" onclick="orbisYukleKapat()">✕ Kapat, haritayı yenile</button></div><iframe title="STOK TAKİP · ORBİS listelerini yükleme" src="' + esc(adres) + '" allow="clipboard-write"></iframe>';
+  document.body.appendChild(d);
+}
+function orbisYukleKapat(sessiz) { const d = $('orbis-pencere'); if (!d) return; d.remove(); if (!sessiz) veriYenile(true); }
+// STOK TAKİP yüklemeyi bitirince haber verir; harita hemen yenilenir (mesaj veri taşımaz, yalnızca yenileme işaretidir)
+window.addEventListener('message', ev => {
+  let h = ''; try { h = new URL(ev.origin).hostname; } catch (e) { return; }
+  if (!/(^|\.)googleusercontent\.com$|(^|\.)script\.google\.com$/.test(h)) return;
+  if (ev.data && ev.data.tip === 'orbis-yuklendi' && $('orbis-pencere')) { toast('ORBİS listeleri yüklendi. Harita yenileniyor.'); veriYenile(false); }
+});
 
 /* ---- ORBİS'e göre depoda olup haritada pini olmayan istifler ---- */
 function haritadaYokAc() {
