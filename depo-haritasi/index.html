@@ -78,7 +78,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: '21 Aralık 2026 · 44',
+  SURUM: '21 Aralık 2026 · 45',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -595,16 +595,18 @@ tfoot td{position:sticky;bottom:0;background:#e9f3ec;font-weight:800}
 .mini{min-height:36px;padding:0 10px;border-radius:9px;border:1px solid #b9ccbf;background:#fff;font-size:.78rem;font-weight:700;margin:2px}
 .mini.del{color:var(--danger);border-color:#f3b4b4}
 .adm-gezinti{display:flex;flex-wrap:wrap;gap:6px}
-.adm-gezinti button{min-height:40px;padding:0 12px;border-radius:999px;border:2px solid var(--g);background:var(--gz);color:#1a1a1a;font-weight:800;font-size:.84rem;cursor:pointer}
+.adm-gezinti button{min-height:40px;padding:0 12px;border-radius:999px;border:2px solid var(--g);background:#fff;color:#1a1a1a;font-weight:700;font-size:.84rem;cursor:pointer}
+.adm-gezinti button.on{background:var(--gz);border-width:4px;font-weight:900;text-decoration:underline;text-underline-offset:3px}
+.adm-grup[hidden]{display:none}
 .adm-onay{border:2px solid #1B4332;background:#F3F8F5}
 .adm-grup{min-width:0;border:2px solid var(--g);border-radius:16px;background:var(--gz);overflow:hidden}
-.adm-grup>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;border-left:10px solid var(--g)}
+.adm-grup>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:default;border-left:10px solid var(--g)}
 .adm-grup>summary::-webkit-details-marker{display:none}
 .adm-grup .g-simge{font-size:1.5rem;line-height:1}
 .adm-grup .g-yazi{flex:1;display:flex;flex-direction:column;gap:2px}
 .adm-grup .g-yazi b{font-size:1.05rem;color:#1a1a1a}
 .adm-grup .g-yazi small{font-size:.8rem;color:#3d3d3d;font-weight:600}
-.adm-grup .g-ok{font-size:1.2rem;transition:transform .2s;color:#1a1a1a}
+.adm-grup .g-ok{display:none}
 .adm-grup:not([open]) .g-ok{transform:rotate(-90deg)}
 .adm-grup-ic{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:0 10px 10px}
 .adm-grup-ic .card{border-left:6px solid var(--g)}
@@ -763,14 +765,14 @@ tfoot td{position:sticky;bottom:0;background:#e9f3ec;font-weight:800}
     <button class="t-btn" onclick="cikis()">Çıkış</button>
   </header>
   <div class="adm"><div class="adm-ic">
-    <nav class="adm-gezinti" aria-label="Yönetim bölümleri"><button type="button" style="--g:#0072B2;--gz:#E1F1FB" onclick="admGrupAc('kullanici')"><span aria-hidden="true">👥</span> Kullanıcılar ve erişim</button><button type="button" style="--g:#E69F00;--gz:#FDF0D5" onclick="admGrupAc('veri')"><span aria-hidden="true">📊</span> Veri ve raporlar</button><button type="button" style="--g:#009E73;--gz:#DDF3EC" onclick="admGrupAc('telegram')"><span aria-hidden="true">✈️</span> Telegram ve bildirimler</button><button type="button" style="--g:#56B4E9;--gz:#E4F3FC" onclick="admGrupAc('harita')"><span aria-hidden="true">🗺</span> Harita ayarları</button><button type="button" style="--g:#6B6B6B;--gz:#EEEEEE" onclick="admGrupAc('sistem')"><span aria-hidden="true">⚙️</span> Özellikler ve sistem</button></nav>
+    <nav class="adm-gezinti" aria-label="Yönetim bölümleri"><button type="button" data-g="kullanici" aria-pressed="false" style="--g:#0072B2;--gz:#E1F1FB" onclick="admGrupAc('kullanici')"><span class="g-tik"></span><span aria-hidden="true">👥</span> Kullanıcılar ve erişim</button><button type="button" data-g="veri" aria-pressed="false" style="--g:#E69F00;--gz:#FDF0D5" onclick="admGrupAc('veri')"><span class="g-tik"></span><span aria-hidden="true">📊</span> Veri ve raporlar</button><button type="button" data-g="telegram" aria-pressed="false" style="--g:#009E73;--gz:#DDF3EC" onclick="admGrupAc('telegram')"><span class="g-tik"></span><span aria-hidden="true">✈️</span> Telegram ve bildirimler</button><button type="button" data-g="harita" aria-pressed="false" style="--g:#56B4E9;--gz:#E4F3FC" onclick="admGrupAc('harita')"><span class="g-tik"></span><span aria-hidden="true">🗺</span> Harita ayarları</button><button type="button" data-g="sistem" aria-pressed="false" style="--g:#6B6B6B;--gz:#EEEEEE" onclick="admGrupAc('sistem')"><span class="g-tik"></span><span aria-hidden="true">⚙️</span> Özellikler ve sistem</button></nav>
     <div class="card adm-onay">
       <h2>🔐 İşlem onayı</h2>
       <div class="f"><label for="adm-pass">Yönetici şifresi (silme, geri yükleme, devirleri belirleme, Telegram ve bildirim ayarlarında gerekir)</label><input id="adm-pass" type="password" autocomplete="current-password"></div>
     </div>
 
     <details class="adm-grup" id="adm-kullanici" style="--g:#0072B2;--gz:#E1F1FB" open>
-      <summary><span class="g-simge" aria-hidden="true">👥</span><span class="g-yazi"><b>Kullanıcılar ve erişim</b><small>Kullanıcı ekleme, şirket kullanıcıları, misafir girişi, yönetici şifresi</small></span><span class="g-ok" aria-hidden="true">▾</span></summary>
+      <summary onclick="event.preventDefault()"><span class="g-simge" aria-hidden="true">👥</span><span class="g-yazi"><b>Kullanıcılar ve erişim</b><small>Kullanıcı ekleme, şirket kullanıcıları, misafir girişi, yönetici şifresi</small></span><span class="g-ok" aria-hidden="true">▾</span></summary>
       <div class="adm-grup-ic">
       <div class="card">
         <h2>👥 Kullanıcılar</h2>
@@ -809,7 +811,7 @@ tfoot td{position:sticky;bottom:0;background:#e9f3ec;font-weight:800}
     </details>
 
     <details class="adm-grup" id="adm-veri" style="--g:#E69F00;--gz:#FDF0D5" open>
-      <summary><span class="g-simge" aria-hidden="true">📊</span><span class="g-yazi"><b>Veri ve raporlar</b><small>Excel aktarma ve yükleme, yedek, devirler, çöp kutusu, kayıtlar</small></span><span class="g-ok" aria-hidden="true">▾</span></summary>
+      <summary onclick="event.preventDefault()"><span class="g-simge" aria-hidden="true">📊</span><span class="g-yazi"><b>Veri ve raporlar</b><small>Excel aktarma ve yükleme, yedek, devirler, çöp kutusu, kayıtlar</small></span><span class="g-ok" aria-hidden="true">▾</span></summary>
       <div class="adm-grup-ic">
       <div class="card">
         <h2>📊 Veri</h2>
@@ -841,7 +843,7 @@ tfoot td{position:sticky;bottom:0;background:#e9f3ec;font-weight:800}
     </details>
 
     <details class="adm-grup" id="adm-telegram" style="--g:#009E73;--gz:#DDF3EC">
-      <summary><span class="g-simge" aria-hidden="true">✈️</span><span class="g-yazi"><b>Telegram ve bildirimler</b><small>Bot, sohbet ya da grup, hangi olaylarda mesaj gideceği</small></span><span class="g-ok" aria-hidden="true">▾</span></summary>
+      <summary onclick="event.preventDefault()"><span class="g-simge" aria-hidden="true">✈️</span><span class="g-yazi"><b>Telegram ve bildirimler</b><small>Bot, sohbet ya da grup, hangi olaylarda mesaj gideceği</small></span><span class="g-ok" aria-hidden="true">▾</span></summary>
       <div class="adm-grup-ic">
       <div class="card">
         <h2>✈️ Telegram</h2>
@@ -860,7 +862,7 @@ tfoot td{position:sticky;bottom:0;background:#e9f3ec;font-weight:800}
     </details>
 
     <details class="adm-grup" id="adm-harita" style="--g:#56B4E9;--gz:#E4F3FC">
-      <summary><span class="g-simge" aria-hidden="true">🗺</span><span class="g-yazi"><b>Harita ayarları</b><small>Yollar, parseller, giriş kapısı, plan hizalama, dış harita</small></span><span class="g-ok" aria-hidden="true">▾</span></summary>
+      <summary onclick="event.preventDefault()"><span class="g-simge" aria-hidden="true">🗺</span><span class="g-yazi"><b>Harita ayarları</b><small>Yollar, parseller, giriş kapısı, plan hizalama, dış harita</small></span><span class="g-ok" aria-hidden="true">▾</span></summary>
       <div class="adm-grup-ic">
       <div class="card">
         <h2>🛣 Harita düzenleme</h2>
@@ -893,7 +895,7 @@ tfoot td{position:sticky;bottom:0;background:#e9f3ec;font-weight:800}
     </details>
 
     <details class="adm-grup" id="adm-sistem" style="--g:#6B6B6B;--gz:#EEEEEE">
-      <summary><span class="g-simge" aria-hidden="true">⚙️</span><span class="g-yazi"><b>Özellikler ve sistem</b><small>Uygulamadaki özellikleri açıp kapatma, zamanlayıcılar</small></span><span class="g-ok" aria-hidden="true">▾</span></summary>
+      <summary onclick="event.preventDefault()"><span class="g-simge" aria-hidden="true">⚙️</span><span class="g-yazi"><b>Özellikler ve sistem</b><small>Uygulamadaki özellikleri açıp kapatma, zamanlayıcılar</small></span><span class="g-ok" aria-hidden="true">▾</span></summary>
       <div class="adm-grup-ic">
       <div class="card">
         <h2>⚙️ Özellikler (aç / kapat)</h2>
@@ -4194,8 +4196,15 @@ function cizimCik(kaydedildi) {
 /* ======================= YÖNETİCİ PANELİ ======================= */
 let yonetim = null;
 function ySifre() { const v = $('adm-pass').value; if (!v) { toast('Bu işlem için üstteki "Yönetici şifresi" alanına şifrenizi yazın.', true); $('adm-pass').focus(); $('adm-pass').scrollIntoView({ behavior: 'smooth', block: 'center' }); return null; } return v; }
-function admGrupAc(id) { const d = $('adm-' + id); if (!d) return; d.open = true; if (d.scrollIntoView) d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-function yonetimAc() { if (!oturum || rolu() !== 'yonetici') return; kartKapat(); navDurdur(true); ekran('screen-admin'); yonetimYukle(); }
+// Yönetim bölümleri sekme gibi çalışır: basılan grup gösterilir, diğerleri gizlenir; sayfa kaymaz
+function admGrupAc(id) {
+  const gruplar = [...document.querySelectorAll('.adm-grup')]; if (!gruplar.some(d => d.id === 'adm-' + id)) id = 'kullanici';
+  gruplar.forEach(d => { const on = d.id === 'adm-' + id; d.hidden = !on; d.open = true; });
+  document.querySelectorAll('.adm-gezinti button').forEach(b => { const on = b.dataset.g === id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); const t = b.querySelector('.g-tik'); if (t) t.textContent = on ? '✓ ' : ''; });
+  yerelYaz('admSekme', id);
+  const k = document.querySelector('#screen-admin .adm'); if (k) k.scrollTop = 0;
+}
+function yonetimAc() { if (!oturum || rolu() !== 'yonetici') return; kartKapat(); navDurdur(true); ekran('screen-admin'); admGrupAc(yerelOku('admSekme', 'kullanici')); yonetimYukle(); }
 function haritayaDon() { ekran('screen-map'); }
 
 async function yonetimYukle() {
