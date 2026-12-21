@@ -78,7 +78,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: '21 Aralık 2026 · 43',
+  SURUM: '21 Aralık 2026 · 44',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -594,6 +594,21 @@ tfoot td{position:sticky;bottom:0;background:#e9f3ec;font-weight:800}
 .sw small{display:block;color:var(--muted);font-weight:500}
 .mini{min-height:36px;padding:0 10px;border-radius:9px;border:1px solid #b9ccbf;background:#fff;font-size:.78rem;font-weight:700;margin:2px}
 .mini.del{color:var(--danger);border-color:#f3b4b4}
+.adm-gezinti{display:flex;flex-wrap:wrap;gap:6px}
+.adm-gezinti button{min-height:40px;padding:0 12px;border-radius:999px;border:2px solid var(--g);background:var(--gz);color:#1a1a1a;font-weight:800;font-size:.84rem;cursor:pointer}
+.adm-onay{border:2px solid #1B4332;background:#F3F8F5}
+.adm-grup{border:2px solid var(--g);border-radius:16px;background:var(--gz);overflow:hidden}
+.adm-grup>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;border-left:10px solid var(--g)}
+.adm-grup>summary::-webkit-details-marker{display:none}
+.adm-grup .g-simge{font-size:1.5rem;line-height:1}
+.adm-grup .g-yazi{flex:1;display:flex;flex-direction:column;gap:2px}
+.adm-grup .g-yazi b{font-size:1.05rem;color:#1a1a1a}
+.adm-grup .g-yazi small{font-size:.8rem;color:#3d3d3d;font-weight:600}
+.adm-grup .g-ok{font-size:1.2rem;transition:transform .2s;color:#1a1a1a}
+.adm-grup:not([open]) .g-ok{transform:rotate(-90deg)}
+.adm-grup-ic{display:grid;gap:10px;padding:0 10px 10px}
+.adm-grup-ic .card{border-left:6px solid var(--g)}
+.adm-grup-ic .card h2{color:#1a1a1a}
 .adm .tbl{max-height:none}
 .adm .tbl tbody tr{cursor:default}
 
@@ -748,133 +763,152 @@ tfoot td{position:sticky;bottom:0;background:#e9f3ec;font-weight:800}
     <button class="t-btn" onclick="cikis()">Çıkış</button>
   </header>
   <div class="adm"><div class="adm-ic">
-    <div class="card">
+    <nav class="adm-gezinti" aria-label="Yönetim bölümleri"><button type="button" style="--g:#0072B2;--gz:#E1F1FB" onclick="admGrupAc('kullanici')"><span aria-hidden="true">👥</span> Kullanıcılar ve erişim</button><button type="button" style="--g:#E69F00;--gz:#FDF0D5" onclick="admGrupAc('veri')"><span aria-hidden="true">📊</span> Veri ve raporlar</button><button type="button" style="--g:#009E73;--gz:#DDF3EC" onclick="admGrupAc('telegram')"><span aria-hidden="true">✈️</span> Telegram ve bildirimler</button><button type="button" style="--g:#56B4E9;--gz:#E4F3FC" onclick="admGrupAc('harita')"><span aria-hidden="true">🗺</span> Harita ayarları</button><button type="button" style="--g:#6B6B6B;--gz:#EEEEEE" onclick="admGrupAc('sistem')"><span aria-hidden="true">⚙️</span> Özellikler ve sistem</button></nav>
+    <div class="card adm-onay">
       <h2>🔐 İşlem onayı</h2>
       <div class="f"><label for="adm-pass">Yönetici şifresi (silme, geri yükleme, devirleri belirleme, Telegram ve bildirim ayarlarında gerekir)</label><input id="adm-pass" type="password" autocomplete="current-password"></div>
     </div>
 
-    <div class="card">
-      <h2>⚙️ Özellikler (aç / kapat)</h2>
-      <div id="ozellik-listesi" style="display:grid;gap:6px"></div>
-      <div class="btns"><button class="btn p" onclick="ozellikKaydet()">Özellikleri Kaydet</button></div>
-      <div class="note">Kaydetmek için üstteki yönetici şifresi alanını doldurun.</div>
-    </div>
-
-    <div class="card">
-      <h2>👥 Kullanıcılar</h2>
-      <div class="grid2">
-        <div class="f"><label for="nu-ad">Kullanıcı adı</label><input id="nu-ad" maxlength="60"></div>
-        <div class="f"><label for="nu-sifre">Şifre (en az 8 karakter)</label><input id="nu-sifre" type="password" maxlength="100"></div>
+    <details class="adm-grup" id="adm-kullanici" style="--g:#0072B2;--gz:#E1F1FB" open>
+      <summary><span class="g-simge" aria-hidden="true">👥</span><span class="g-yazi"><b>Kullanıcılar ve erişim</b><small>Kullanıcı ekleme, şirket kullanıcıları, misafir girişi, yönetici şifresi</small></span><span class="g-ok" aria-hidden="true">▾</span></summary>
+      <div class="adm-grup-ic">
+      <div class="card">
+        <h2>👥 Kullanıcılar</h2>
+        <div class="grid2">
+          <div class="f"><label for="nu-ad">Kullanıcı adı</label><input id="nu-ad" maxlength="60"></div>
+          <div class="f"><label for="nu-sifre">Şifre (en az 8 karakter)</label><input id="nu-sifre" type="password" maxlength="100"></div>
+        </div>
+        <div class="alt-baslik" style="margin-top:4px">KULLANICI TÜRÜ</div>
+        <div class="secim-grup" role="radiogroup" aria-label="Kullanıcı türü">
+          <button type="button" class="secim on" id="nu-tur-tam" role="radio" aria-checked="true" onclick="nuTur('tam')">✓ Depo kullanıcısı</button>
+          <button type="button" class="secim" id="nu-tur-firma" role="radio" aria-checked="false" onclick="nuTur('firma')">Şirket kullanıcısı</button>
+        </div>
+        <div id="nu-sirket-alan" class="hidden">
+          <div class="note" style="margin:6px 0">Şirket kullanıcısı yalnızca seçilen şirketlerin aldığı istifleri görür: haritada ve istif listesinde arar, toplamları, satış durumunu ve satış tarihini, ebatları görür, yol tarifi alır. İstif ekleyemez, silemez, yerini değiştiremez, bölemez. Girişte de Telegram doğrulama kodu ve aydınlatma metni gelir. Şirket adları ORBİS listelerindeki "Satın alan" adlarıdır.</div>
+          <div id="nu-sirket-secici"></div>
+        </div>
+        <div class="btns"><button class="btn p" onclick="kullaniciKaydet()">Ekle / Şifre Güncelle</button><button class="btn s" onclick="yonetimYukle()">Listeyi Yenile</button></div>
+        <div class="tbl" style="margin-top:10px"><table><thead><tr><th>Kullanıcı</th><th>Tür ve şirket</th><th>Durum</th><th>Telegram</th><th>Son giriş</th><th>İşlem</th></tr></thead><tbody id="kul-govde"><tr><td colspan="6">Yükleniyor…</td></tr></tbody></table></div>
+        <div class="note">İSTİF BÖLÜCÜ'deki kullanıcı adlarını <b>aynen</b> yazın; böylece iki uygulama arasında şifresiz geçilir. İSTİF BÖLÜCÜ'den gelen kişi bu listede olmasa da haritayı görür, ama istif eklemek ve silmek için burada şifresi olmalıdır. Burada kapatılan kişi geçişle de giremez.</div>
       </div>
-      <div class="alt-baslik" style="margin-top:4px">KULLANICI TÜRÜ</div>
-      <div class="secim-grup" role="radiogroup" aria-label="Kullanıcı türü">
-        <button type="button" class="secim on" id="nu-tur-tam" role="radio" aria-checked="true" onclick="nuTur('tam')">✓ Depo kullanıcısı</button>
-        <button type="button" class="secim" id="nu-tur-firma" role="radio" aria-checked="false" onclick="nuTur('firma')">Şirket kullanıcısı</button>
+      <div class="card">
+        <h2>👁 Misafir erişimi</h2>
+        <label class="sw"><input type="checkbox" id="misafir-acik" onchange="misafirAyar(this.checked)"><span>Misafir girişi açık<small>Misafir yalnızca istifleri görür, numarayla arar ve yol tarifi alır. Genel toplam, liste, filtre, ebat ve bölme misafire kapalıdır.</small></span></label>
       </div>
-      <div id="nu-sirket-alan" class="hidden">
-        <div class="note" style="margin:6px 0">Şirket kullanıcısı yalnızca seçilen şirketlerin aldığı istifleri görür: haritada ve istif listesinde arar, toplamları, satış durumunu ve satış tarihini, ebatları görür, yol tarifi alır. İstif ekleyemez, silemez, yerini değiştiremez, bölemez. Girişte de Telegram doğrulama kodu ve aydınlatma metni gelir. Şirket adları ORBİS listelerindeki "Satın alan" adlarıdır.</div>
-        <div id="nu-sirket-secici"></div>
+      <div class="card">
+        <h2>🔑 Yönetici şifresi</h2>
+        <div class="grid2">
+          <div class="f"><label for="ys-eski">Mevcut şifre</label><input id="ys-eski" type="password"></div>
+          <div class="f"><label for="ys-yeni">Yeni şifre (en az 12 karakter)</label><input id="ys-yeni" type="password"></div>
+        </div>
+        <label class="sw"><input type="checkbox" id="ys-herkes"><span>Tüm açık oturumları kapat<small>Herkes yeniden giriş yapmak zorunda kalır.</small></span></label>
+        <div class="btns"><button class="btn s" onclick="yoneticiSifreDegistir()">Şifreyi Değiştir</button></div>
+        <div class="note" id="veri-dosyasi"></div>
       </div>
-      <div class="btns"><button class="btn p" onclick="kullaniciKaydet()">Ekle / Şifre Güncelle</button><button class="btn s" onclick="yonetimYukle()">Listeyi Yenile</button></div>
-      <div class="tbl" style="margin-top:10px"><table><thead><tr><th>Kullanıcı</th><th>Tür ve şirket</th><th>Durum</th><th>Telegram</th><th>Son giriş</th><th>İşlem</th></tr></thead><tbody id="kul-govde"><tr><td colspan="6">Yükleniyor…</td></tr></tbody></table></div>
-      <div class="note">İSTİF BÖLÜCÜ'deki kullanıcı adlarını <b>aynen</b> yazın; böylece iki uygulama arasında şifresiz geçilir. İSTİF BÖLÜCÜ'den gelen kişi bu listede olmasa da haritayı görür, ama istif eklemek ve silmek için burada şifresi olmalıdır. Burada kapatılan kişi geçişle de giremez.</div>
-    </div>
-
-    <div class="card">
-      <h2>👁 Misafir erişimi</h2>
-      <label class="sw"><input type="checkbox" id="misafir-acik" onchange="misafirAyar(this.checked)"><span>Misafir girişi açık<small>Misafir yalnızca istifleri görür, numarayla arar ve yol tarifi alır. Genel toplam, liste, filtre, ebat ve bölme misafire kapalıdır.</small></span></label>
-    </div>
-
-    <div class="card">
-      <h2>✈️ Telegram</h2>
-      <div class="grid2">
-        <div class="f"><label for="tg-bot">Bot anahtarı (BotFather)</label><input id="tg-bot" type="password" placeholder="Değiştirmek için yazın"></div>
-        <div class="f"><label for="tg-sohbet">Sohbet ya da grup kimliği</label><input id="tg-sohbet" placeholder="-1001234567890"></div>
       </div>
-      <div class="btns"><button class="btn p" onclick="telegramKaydet()">Kaydet</button><button class="btn s" onclick="telegramTest(false)">Deneme mesajı</button><button class="btn s" onclick="telegramTest(true)">Özeti şimdi gönder</button></div>
-      <div class="alt-baslik" style="margin-top:12px">BİLDİRİMLER (AÇ / KAPAT)</div>
-      <div id="bildirim-listesi" style="display:grid;gap:4px"></div>
-      <div class="btns"><button class="btn p" onclick="bildirimKaydet()">Bildirimleri Kaydet</button></div>
-      <div id="tg-durum" class="status">Yükleniyor…</div>
-      <div class="note">Bu uygulama için ayrı bir bot kullanın; STOK TAKİP ya da İSTİF BÖLÜCÜ'nün botu olmaz. Grup kimliği için botu gruba ekleyip grupta bir mesaj yazın; kimliği öğrenme adımları kurulum notundadır.</div>
-    </div>
+    </details>
 
-    <div class="card">
-      <h2>🌐 Dış harita (Özkan Kanbur'un uygulaması)</h2>
-      <label class="sw"><input type="checkbox" id="dis-acik" onchange="disHaritaAyar(this.checked)"><span>Dış haritadaki istifleri otomatik al<small>Yalnızca okunur. Sizin eklediğiniz istifler oraya gönderilmez.</small></span></label>
-      <div class="btns"><button class="btn s" onclick="disEsitle()">Şimdi eşitle</button></div>
-      <div id="dis-durum" class="status">Yükleniyor…</div>
-      <div class="alt-baslik" style="margin-top:12px">ÇAKIŞANLAR (AYNI NUMARA İKİ YERDE)</div>
-      <div id="cakisma-listesi" class="note">Yok.</div>
-    </div>
-
-    <div class="card">
-      <h2>🛣 Harita düzenleme</h2>
-      <div class="note" style="margin:0 0 8px">Yollar, parseller (A1–A13, B1–B13, C1–C12, D1–D5) ve giriş kapısı plandan hazır çizili gelir. Yeri değişen olursa buradan düzeltin.</div>
-      <div class="btns">
-        <button class="btn p" onclick="cizimBaslat('yol')">Yol ağını çiz</button>
-        <button class="btn s" onclick="cizimBaslat('parsel')">Parselleri çiz</button>
-        <button class="btn s" onclick="cizimBaslat('kapi')">Giriş kapısını işaretle</button>
+    <details class="adm-grup" id="adm-veri" style="--g:#E69F00;--gz:#FDF0D5" open>
+      <summary><span class="g-simge" aria-hidden="true">📊</span><span class="g-yazi"><b>Veri ve raporlar</b><small>Excel aktarma ve yükleme, yedek, devirler, çöp kutusu, kayıtlar</small></span><span class="g-ok" aria-hidden="true">▾</span></summary>
+      <div class="adm-grup-ic">
+      <div class="card">
+        <h2>📊 Veri</h2>
+        <div class="btns">
+          <button class="btn s" onclick="excelAktar(true)">Tüm istifleri Excel'e aktar</button>
+          <label class="btn s" for="excel-yukle-adm">Excel'den toplu yükle</label>
+          <input type="file" id="excel-yukle-adm" class="hidden" accept=".xlsx,.xls,.csv" multiple onchange="excelSecildi(event)">
+        </div>
+        <div class="btns">
+          <button class="btn s" onclick="yedekAl()">Yedek al</button>
+          <label class="btn s" for="yedek-dosya">Yedekten geri yükle</label>
+          <input type="file" id="yedek-dosya" class="hidden" accept=".json" onchange="yedekYukle(event)">
+        </div>
+        <div class="btns"><button class="btn d" onclick="devirHesapla()">📅 Devirleri belirle (31 Aralık kuralı)</button></div>
+        <div class="btns"><button class="btn s" onclick="yanlisYilAc()">🛠 Yılı yanlış girilen pinleri düzelt</button></div>
+        <div class="note"><b>Devir kuralı:</b> Bir yılın istifi o yılın 31 Aralık gece 24.00'üne kadar satılmazsa o yılın devridir. Satış tarihi bir sonraki yılın 1 Ocak'ı ya da sonrası ise ya da hiç satılmadıysa devirdir; yıl içinde satılan istif devir sayılmaz. Örnek: 2026 istifi 01.01.2027'de satıldıysa 2026'nın devridir. Harita bu kuralı her açılışta kendiliğinden uygular; bu düğme kayıtlardaki durumu da kurala göre düzeltir. Excel'den yüklemede birden çok dosya seçebilirsiniz.</div>
       </div>
-      <div id="cizim-durum" class="status"></div>
-    </div>
-
-    <div class="card">
-      <h2>🧭 Plan hizalama</h2>
-      <div class="note" style="margin:0 0 8px">Plan görseli gerçek konumla örtüşmüyorsa köşe koordinatlarını düzeltin. "Önizle" ile haritada görün, uygunsa kaydedin.</div>
-      <div class="grid2">
-        <div class="f"><label for="ph-gb">Sol alt köşe (enlem, boylam)</label><input id="ph-gb" placeholder="41.9474102, 34.7560249"></div>
-        <div class="f"><label for="ph-kd">Sağ üst köşe (enlem, boylam)</label><input id="ph-kd" placeholder="41.9528218, 34.7644242"></div>
+      <div class="card">
+        <h2>🗑 Çöp kutusu</h2>
+        <div class="btns"><button class="btn s" onclick="copYukle()">Göster</button><button class="btn d" onclick="copBosalt()">Çöp kutusunu boşalt</button></div>
+        <div id="cop-listesi" class="note"></div>
       </div>
-      <div class="btns"><button class="btn s" onclick="planOnizle()">Önizle</button><button class="btn p" onclick="planKaydet()">Kaydet</button><button class="btn s" onclick="planVarsayilan()">Varsayılana dön</button></div>
-    </div>
-
-    <div class="card">
-      <h2>📊 Veri</h2>
-      <div class="btns">
-        <button class="btn s" onclick="excelAktar(true)">Tüm istifleri Excel'e aktar</button>
-        <label class="btn s" for="excel-yukle-adm">Excel'den toplu yükle</label>
-        <input type="file" id="excel-yukle-adm" class="hidden" accept=".xlsx,.xls,.csv" multiple onchange="excelSecildi(event)">
+      <div class="card">
+        <h2>📜 Kayıtlar</h2>
+        <div class="btns"><button class="btn s" onclick="kayitYukle('girisler')">Giriş kayıtları</button><button class="btn s" onclick="kayitYukle('islemler')">İşlem geçmişi</button></div>
+        <div id="kayit-listesi"></div>
       </div>
-      <div class="btns">
-        <button class="btn s" onclick="yedekAl()">Yedek al</button>
-        <label class="btn s" for="yedek-dosya">Yedekten geri yükle</label>
-        <input type="file" id="yedek-dosya" class="hidden" accept=".json" onchange="yedekYukle(event)">
       </div>
-      <div class="btns"><button class="btn d" onclick="devirHesapla()">📅 Devirleri belirle (31 Aralık kuralı)</button></div>
-      <div class="btns"><button class="btn s" onclick="yanlisYilAc()">🛠 Yılı yanlış girilen pinleri düzelt</button></div>
-      <div class="note"><b>Devir kuralı:</b> Bir yılın istifi o yılın 31 Aralık gece 24.00'üne kadar satılmazsa o yılın devridir. Satış tarihi bir sonraki yılın 1 Ocak'ı ya da sonrası ise ya da hiç satılmadıysa devirdir; yıl içinde satılan istif devir sayılmaz. Örnek: 2026 istifi 01.01.2027'de satıldıysa 2026'nın devridir. Harita bu kuralı her açılışta kendiliğinden uygular; bu düğme kayıtlardaki durumu da kurala göre düzeltir. Excel'den yüklemede birden çok dosya seçebilirsiniz.</div>
-    </div>
+    </details>
 
-    <div class="card">
-      <h2>🗑 Çöp kutusu</h2>
-      <div class="btns"><button class="btn s" onclick="copYukle()">Göster</button><button class="btn d" onclick="copBosalt()">Çöp kutusunu boşalt</button></div>
-      <div id="cop-listesi" class="note"></div>
-    </div>
-
-    <div class="card">
-      <h2>📜 Kayıtlar</h2>
-      <div class="btns"><button class="btn s" onclick="kayitYukle('girisler')">Giriş kayıtları</button><button class="btn s" onclick="kayitYukle('islemler')">İşlem geçmişi</button></div>
-      <div id="kayit-listesi"></div>
-    </div>
-
-    <div class="card">
-      <h2>⏱ Zamanlayıcılar</h2>
-      <div id="zaman-durum" class="status">Yükleniyor…</div>
-      <div class="btns"><button class="btn s" onclick="zamanlayicilariKur()">Zamanlayıcıları kur</button></div>
-      <div class="note">Dış harita eşitleme, günlük özet ve çöp kutusu temizliği zamanlayıcılarla çalışır. Kod.gs'teki süreleri değiştirdiyseniz yeniden kurun.</div>
-    </div>
-
-    <div class="card">
-      <h2>🔑 Yönetici şifresi</h2>
-      <div class="grid2">
-        <div class="f"><label for="ys-eski">Mevcut şifre</label><input id="ys-eski" type="password"></div>
-        <div class="f"><label for="ys-yeni">Yeni şifre (en az 12 karakter)</label><input id="ys-yeni" type="password"></div>
+    <details class="adm-grup" id="adm-telegram" style="--g:#009E73;--gz:#DDF3EC">
+      <summary><span class="g-simge" aria-hidden="true">✈️</span><span class="g-yazi"><b>Telegram ve bildirimler</b><small>Bot, sohbet ya da grup, hangi olaylarda mesaj gideceği</small></span><span class="g-ok" aria-hidden="true">▾</span></summary>
+      <div class="adm-grup-ic">
+      <div class="card">
+        <h2>✈️ Telegram</h2>
+        <div class="grid2">
+          <div class="f"><label for="tg-bot">Bot anahtarı (BotFather)</label><input id="tg-bot" type="password" placeholder="Değiştirmek için yazın"></div>
+          <div class="f"><label for="tg-sohbet">Sohbet ya da grup kimliği</label><input id="tg-sohbet" placeholder="-1001234567890"></div>
+        </div>
+        <div class="btns"><button class="btn p" onclick="telegramKaydet()">Kaydet</button><button class="btn s" onclick="telegramTest(false)">Deneme mesajı</button><button class="btn s" onclick="telegramTest(true)">Özeti şimdi gönder</button></div>
+        <div class="alt-baslik" style="margin-top:12px">BİLDİRİMLER (AÇ / KAPAT)</div>
+        <div id="bildirim-listesi" style="display:grid;gap:4px"></div>
+        <div class="btns"><button class="btn p" onclick="bildirimKaydet()">Bildirimleri Kaydet</button></div>
+        <div id="tg-durum" class="status">Yükleniyor…</div>
+        <div class="note">DEPO HARİTASI, STOK TAKİP ve İSTİF BÖLÜCÜ aynı botu kullanabilir. Bu uygulama bot üzerinden giriş kodu ve bildirim gönderir. Grup kimliği için botu gruba ekleyip grupta bir mesaj yazın; kimliği öğrenme adımları kurulum notundadır.</div>
       </div>
-      <label class="sw"><input type="checkbox" id="ys-herkes"><span>Tüm açık oturumları kapat<small>Herkes yeniden giriş yapmak zorunda kalır.</small></span></label>
-      <div class="btns"><button class="btn s" onclick="yoneticiSifreDegistir()">Şifreyi Değiştir</button></div>
-      <div class="note" id="veri-dosyasi"></div>
-    </div>
+      </div>
+    </details>
+
+    <details class="adm-grup" id="adm-harita" style="--g:#56B4E9;--gz:#E4F3FC">
+      <summary><span class="g-simge" aria-hidden="true">🗺</span><span class="g-yazi"><b>Harita ayarları</b><small>Yollar, parseller, giriş kapısı, plan hizalama, dış harita</small></span><span class="g-ok" aria-hidden="true">▾</span></summary>
+      <div class="adm-grup-ic">
+      <div class="card">
+        <h2>🛣 Harita düzenleme</h2>
+        <div class="note" style="margin:0 0 8px">Yollar, parseller (A1–A13, B1–B13, C1–C12, D1–D5) ve giriş kapısı plandan hazır çizili gelir. Yeri değişen olursa buradan düzeltin.</div>
+        <div class="btns">
+          <button class="btn p" onclick="cizimBaslat('yol')">Yol ağını çiz</button>
+          <button class="btn s" onclick="cizimBaslat('parsel')">Parselleri çiz</button>
+          <button class="btn s" onclick="cizimBaslat('kapi')">Giriş kapısını işaretle</button>
+        </div>
+        <div id="cizim-durum" class="status"></div>
+      </div>
+      <div class="card">
+        <h2>🧭 Plan hizalama</h2>
+        <div class="note" style="margin:0 0 8px">Plan görseli gerçek konumla örtüşmüyorsa köşe koordinatlarını düzeltin. "Önizle" ile haritada görün, uygunsa kaydedin.</div>
+        <div class="grid2">
+          <div class="f"><label for="ph-gb">Sol alt köşe (enlem, boylam)</label><input id="ph-gb" placeholder="41.9474102, 34.7560249"></div>
+          <div class="f"><label for="ph-kd">Sağ üst köşe (enlem, boylam)</label><input id="ph-kd" placeholder="41.9528218, 34.7644242"></div>
+        </div>
+        <div class="btns"><button class="btn s" onclick="planOnizle()">Önizle</button><button class="btn p" onclick="planKaydet()">Kaydet</button><button class="btn s" onclick="planVarsayilan()">Varsayılana dön</button></div>
+      </div>
+      <div class="card">
+        <h2>🌐 Dış harita (Özkan Kanbur'un uygulaması)</h2>
+        <label class="sw"><input type="checkbox" id="dis-acik" onchange="disHaritaAyar(this.checked)"><span>Dış haritadaki istifleri otomatik al<small>Yalnızca okunur. Sizin eklediğiniz istifler oraya gönderilmez.</small></span></label>
+        <div class="btns"><button class="btn s" onclick="disEsitle()">Şimdi eşitle</button></div>
+        <div id="dis-durum" class="status">Yükleniyor…</div>
+        <div class="alt-baslik" style="margin-top:12px">ÇAKIŞANLAR (AYNI NUMARA İKİ YERDE)</div>
+        <div id="cakisma-listesi" class="note">Yok.</div>
+      </div>
+      </div>
+    </details>
+
+    <details class="adm-grup" id="adm-sistem" style="--g:#6B6B6B;--gz:#EEEEEE">
+      <summary><span class="g-simge" aria-hidden="true">⚙️</span><span class="g-yazi"><b>Özellikler ve sistem</b><small>Uygulamadaki özellikleri açıp kapatma, zamanlayıcılar</small></span><span class="g-ok" aria-hidden="true">▾</span></summary>
+      <div class="adm-grup-ic">
+      <div class="card">
+        <h2>⚙️ Özellikler (aç / kapat)</h2>
+        <div id="ozellik-listesi" style="display:grid;gap:6px"></div>
+        <div class="btns"><button class="btn p" onclick="ozellikKaydet()">Özellikleri Kaydet</button></div>
+        <div class="note">Kaydetmek için üstteki yönetici şifresi alanını doldurun.</div>
+      </div>
+      <div class="card">
+        <h2>⏱ Zamanlayıcılar</h2>
+        <div id="zaman-durum" class="status">Yükleniyor…</div>
+        <div class="btns"><button class="btn s" onclick="zamanlayicilariKur()">Zamanlayıcıları kur</button></div>
+        <div class="note">Dış harita eşitleme, günlük özet ve çöp kutusu temizliği zamanlayıcılarla çalışır. Kod.gs'teki süreleri değiştirdiyseniz yeniden kurun.</div>
+      </div>
+      </div>
+    </details>
   </div></div>
 </section>
 
@@ -4160,6 +4194,7 @@ function cizimCik(kaydedildi) {
 /* ======================= YÖNETİCİ PANELİ ======================= */
 let yonetim = null;
 function ySifre() { const v = $('adm-pass').value; if (!v) { toast('Bu işlem için üstteki "Yönetici şifresi" alanına şifrenizi yazın.', true); $('adm-pass').focus(); $('adm-pass').scrollIntoView({ behavior: 'smooth', block: 'center' }); return null; } return v; }
+function admGrupAc(id) { const d = $('adm-' + id); if (!d) return; d.open = true; if (d.scrollIntoView) d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 function yonetimAc() { if (!oturum || rolu() !== 'yonetici') return; kartKapat(); navDurdur(true); ekran('screen-admin'); yonetimYukle(); }
 function haritayaDon() { ekran('screen-map'); }
 
