@@ -78,7 +78,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: '21 Aralık 2026 · 38',
+  SURUM: '21 Aralık 2026 · 39',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -1397,7 +1397,7 @@ function uyduDonusumu() {
   uyduDonusum = { m00, m01, m10, m11, tx, ty, i00: m11 / d, i01: -m01 / d, i10: -m10 / d, i11: m00 / d };
   return uyduDonusum;
 }
-const UYDU_ADRESI = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', UYDU_EN_YAKIN = 19;
+const UYDU_ADRESI = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', UYDU_EN_YAKIN = 18;   // Esri bu bölgede 19'da "Map data not yet available" gösteriyor; daha yakında 18 büyütülür
 const UyduIzgara = L.GridLayer.extend({
   createTile(co, bitti) {
     const t = document.createElement('canvas'), r = Math.min(2, window.devicePixelRatio || 1); t.width = 256 * r; t.height = 256 * r;
