@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "DEPO HARİTASI · E-Satış takibi",
+  "version": "1.0.0",
+  "description": "Ayancık OİM ihalelerinin satış sonucunu e-Satış'tan alıp DEPO HARİTASI'na gönderir; yeni sonuç açıklanınca Telegram'dan haber verir.",
+  "permissions": [
+    "alarms",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://esatis.ogm.gov.tr/*",
+    "https://script.google.com/*",
+    "https://script.googleusercontent.com/*"
+  ],
+  "background": {
+    "service_worker": "arkaplan.js"
+  },
+  "action": {
+    "default_popup": "pencere.html",
+    "default_title": "DEPO HARİTASI · E-Satış takibi"
+  }
+}

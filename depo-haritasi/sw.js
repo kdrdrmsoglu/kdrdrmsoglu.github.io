@@ -12,7 +12,7 @@
                      bu yazıyı değiştirin (örneğin 'depo-haritasi-16'). Böylece
                      telefonlardaki eski resim silinir, yenisi indirilir.
    ============================================================================ */
-const ONBELLEK_SURUMU = 'depo-haritasi-42';
+const ONBELLEK_SURUMU = 'depo-haritasi-43';
 
 const HAZIR_DOSYALAR = [
   './',
@@ -57,6 +57,7 @@ self.addEventListener('fetch', ev => {
   if (url.hostname.endsWith('google.com') || url.hostname.endsWith('googleusercontent.com')) return;
 
   const ayniSite = url.origin === self.location.origin;
+  if (ayniSite && url.pathname.indexOf('/eklenti/') >= 0) return;   // Chrome eklentisi dosyaları her zaman internetten (güncel sürüm)
   const sayfaMi = istek.mode === 'navigate' || (ayniSite && /\/(index\.html)?$/.test(url.pathname));
 
   if (sayfaMi) {                                             // Önce internet, olmazsa kayıtlı kopya

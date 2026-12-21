@@ -78,7 +78,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: '21 Aralık 2026 · 42',
+  SURUM: '21 Aralık 2026 · 43',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -2884,10 +2884,100 @@ function hkGoster() {
   if (r.eslesmeyenSatis) html += '<div class="note">Bilgi: kayıtlı satış listelerindeki ' + fmt0(r.eslesmeyenSatis) + ' satır yüklenmiş istif listeleriyle eşleşmedi (çoğu Gidenler arşivindeki ya da listesi yüklenmemiş istiflerdir).</div>';
   if (r.ebatHata) html += '<div class="note">Ebat klasörleri okunamadı, ebat kontrolü yapılmadı: ' + esc(r.ebatHata) + '</div>';
   if (r.silinenPin) html += '<div class="note">Haritadan silinmiş ' + fmt0(r.silinenPin) + ' pinin ortak defterdeki kaydı karşılaştırılmadı.</div>';
+  html += esatisBolumu();
   html += '<div class="btns" style="margin-top:12px"><button type="button" class="btn s" onclick="hkExcel()">⬇ Raporu Excel olarak indir</button><button type="button" class="btn s" onclick="hkEbatSil(null, \'\')">📄✕ Giden istiflerin ebatlarını kaldır</button></div>';
   const ic = $('pencere-ic'), yer = !$('pencere').classList.contains('hidden') && ic.querySelector('.hk-kartlar') ? ic.scrollTop : 0;
   pencereAc(html, true);
   ic.scrollTop = yer;   // bölüm açılıp kapanırken ekran yerinden oynamaz
+}
+/* ======================= E-SATIŞ İHALELERİ (İstif kontrol paneli) =======================
+   "DEPO HARİTASI · E-Satış takibi" Chrome eklentisi (eklenti klasörü) e-Satış sitesindeki Satış Sonucu PDF'lerinden Tarakçı partilerini sunucuya kaydeder.
+   Burada her parti istif numarası ve barkod türüyle haritadaki istifle eşleştirilir; adet ya da m³ tutmayanlar ayrıca gösterilir.
+   Bu bilgi ihaleyi kazananı gösterir. Kazanan vazgeçebildiği için istiflerin satış durumu buradan değişmez, yalnız ORBİS'ten gelir. */
+const ES = { veri: null, yukleniyor: false, hata: '', secili: null, yalnizTutmayan: false };
+const esTL = n => (Number(n) || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+async function esatisYenile() {
+  if (ES.yukleniyor) return; ES.yukleniyor = true; ES.hata = '';
+  try { ES.veri = await api('esatisOzet'); if (!ES.secili || !ES.veri.ihaleler.some(x => x.ihaleId === ES.secili)) ES.secili = ES.veri.ihaleler[0] ? ES.veri.ihaleler[0].ihaleId : null; }
+  catch (e) { if (e.oturum) { ES.yukleniyor = false; return; } ES.hata = hata(e); }
+  ES.yukleniyor = false;
+  if (!$('pencere').classList.contains('hidden') && $('pencere-ic').querySelector('#es-bolum')) hkGoster();
+}
+// Bir partinin haritadaki istifle durumu
+function esatisEsle(x) {
+  const br = /\bBR\b/.test(x.satisYeri);
+  const l = (veri.istifler || []).filter(s => noSade(s.numara) === String(x.istifNo) && barkodluMu(s) === br)
+    .sort((a, b) => (a.durum === 'sevk') - (b.durum === 'sevk') || Number(b.yil) - Number(a.yil));
+  const s = l[0];
+  if (!s) {
+    const yok = ((veri.orbisOzet && veri.orbisOzet.haritadaYok) || []).some(y => String(y.numara) === String(x.istifNo) && (y.barkod === 'Barkodlu') === br);
+    return yok ? { k: 'kayitsiz', yazi: '📍✕ Haritada kaydı yok (ORBİS\'e göre depoda)' } : { k: 'yok', yazi: '? Haritada bulunamadı' };
+  }
+  const fark = [];
+  if (Number(s.adet) !== Number(x.adet)) fark.push('adet farklı: haritada ' + fmt0(s.adet) + ' adet');
+  if (Math.abs(Number(s.hacim) - Number(x.miktar)) > 0.0015) fark.push('m³ farklı: haritada ' + fmt3(s.hacim) + ' m³');
+  return fark.length ? { k: 'fark', s: s, yazi: '⚠ ' + fark.join(', ') } : { k: 'tutuyor', s: s, yazi: '✓ Haritayla tutuyor' };
+}
+function esatisBolumu() {
+  if (!ES.veri && !ES.yukleniyor && !ES.hata) setTimeout(esatisYenile, 0);
+  const yer = rolu() === 'yonetici' ? '<button type="button" class="btn s" onclick="esatisEklentiAc()">🧩 Chrome eklentisi</button>' : '';
+  let h = '<div id="es-bolum" class="hk-bolum" style="border-color:#0072B2;margin-top:12px"><div class="hk-bolum-ust" style="background:#E1F1FB"><span>🏷 E-Satış ihaleleri</span></div><div class="hk-ic">' +
+    '<div class="note" style="margin:0 0 8px">"E-Satış takibi" Chrome eklentisi yeni ihalelerin satış sonucunu e-Satış\'tan alıp buraya yazar. Bu liste ihaleyi kazananı gösterir; kazanan vazgeçebilir. Satışın kesinleştiğini ORBİS listesi gösterir.</div>';
+  if (ES.hata) return h + '<div class="rapor uyari">✕ E-Satış bilgileri alınamadı: ' + esc(ES.hata) + '</div><div class="btns"><button type="button" class="btn s" onclick="ES.hata=\'\';esatisYenile()">↻ Yeniden dene</button>' + yer + '</div></div></div>';
+  if (!ES.veri) return h + '<div class="note">⏳ Yükleniyor…</div></div></div>';
+  const ih = ES.veri.ihaleler;
+  if (!ih.length) return h + '<div class="bilgi-not">Henüz ihale alınmadı.' + (rolu() === 'yonetici' ? ' Önce "Chrome eklentisi" düğmesindeki adımlarla eklentiyi bilgisayarınızdaki Chrome\'a kurun.' : ' Yönetici E-Satış takibi eklentisini kurunca burada görünür.') + '</div>' + (yer ? '<div class="btns">' + yer + '</div>' : '') + '</div></div>';
+  const sec = ih.find(x => x.ihaleId === ES.secili) || ih[0];
+  const tum = ES.veri.partiler.filter(x => x.ihaleId === sec.ihaleId).sort((a, b) => a.sira - b.sira).map(x => Object.assign({}, x, { e: esatisEsle(x) }));
+  const tutmayan = tum.filter(x => x.e.k !== 'tutuyor'), l = ES.yalnizTutmayan ? tutmayan : tum;
+  esatisBolumu._l = l;
+  const say = id => { const p = ES.veri.partiler.filter(x => x.ihaleId === id); return { n: p.length, t: p.filter(x => esatisEsle(x).k !== 'tutuyor').length }; };
+  h += '<div class="secim-grup" style="flex-wrap:wrap">' + ih.slice(0, 12).map(x => { const c = say(x.ihaleId), on = x.ihaleId === sec.ihaleId;
+    return '<button type="button" class="secim' + (on ? ' on' : '') + '" aria-pressed="' + on + '" onclick="esatisIhaleSec(\'' + esc(x.ihaleId) + '\')">' + (on ? '✓ ' : '') + esc(x.ihaleNo) + ' · ' + esc(x.ihaleTarihi.replace(/\//g, '.')) + ' <small>(' + fmt0(c.n) + ' parti' + (c.t ? ', ⚠ ' + fmt0(c.t) + ' tutmuyor' : '') + ')</small></button>'; }).join('') + '</div>' +
+    '<div class="secim-grup"><button type="button" class="secim' + (ES.yalnizTutmayan ? '' : ' on') + '" aria-pressed="' + !ES.yalnizTutmayan + '" onclick="ES.yalnizTutmayan=false;hkGoster()">' + (ES.yalnizTutmayan ? '' : '✓ ') + 'Bütün partiler <small>(' + fmt0(tum.length) + ')</small></button>' +
+    '<button type="button" class="secim' + (ES.yalnizTutmayan ? ' on' : '') + '" aria-pressed="' + ES.yalnizTutmayan + '" onclick="ES.yalnizTutmayan=true;hkGoster()">' + (ES.yalnizTutmayan ? '✓ ' : '') + '⚠ Haritayla tutmayanlar <small>(' + fmt0(tutmayan.length) + ')</small></button></div>' +
+    '<div class="ozet-kutu"><div><div class="l">GENEL TOPLAM</div><div class="v">' + fmt0(l.length) + ' parti</div></div><div><div class="l">ADET</div><div class="v">' + fmt0(l.reduce((a, x) => a + x.adet, 0)) + ' adet</div></div>' +
+    '<div><div class="l">MİKTAR</div><div class="v">' + fmt3(l.reduce((a, x) => a + x.miktar, 0)) + ' m³</div></div><div><div class="l">İHALE TUTARI</div><div class="v">' + esTL(l.reduce((a, x) => a + x.tutar, 0)) + ' TL</div></div></div>' +
+    '<div class="note" style="margin:0 0 6px">İhale ' + esc(sec.ihaleNo) + ' · ihale tarihi ' + esc(sec.ihaleTarihi.replace(/\//g, '.')) + (sec.onayTarihi ? ' · onay ' + esc(sec.onayTarihi.replace(/\//g, '.')) : '') + ' · ihaledeki ' + fmt0(sec.partiSayisi) + ' partinin ' + fmt0(sec.tarakciSayisi) + ' tanesi Tarakçı\'nın · alındı: ' + esc(sec.alinma) + '</div>';
+  if (!l.length) h += '<div class="note" style="margin:4px 2px">' + (ES.yalnizTutmayan ? '✓ Bu ihalenin bütün partileri haritayla tutuyor.' : 'Bu ihalede Tarakçı partisi yok.') + '</div>';
+  else h += '<div class="tbl"><table><thead><tr><th>İstif</th><th>Barkod</th><th>Parti</th><th>Cins ve nevi</th><th>Adet</th><th>m³</th><th>Kazanan</th><th>İhale bedeli (TL/m³)</th><th>Tutar (TL)</th><th>Haritaya göre</th></tr></thead><tbody>' +
+    l.map((x, i) => '<tr onclick="esatisSatir(' + i + ')" title="' + (x.e.s ? 'İstifin bilgileri için dokunun' : '') + '"><td><b>' + esc(x.istifNo) + '</b></td><td>' + (/\bBR\b/.test(x.satisYeri) ? '■ Barkodlu' : '□ Barkodsuz') + '</td><td>' + esc(x.partiNo) + '</td><td>' + esc(x.cins) + '</td>' +
+      '<td class="s">' + fmt0(x.adet) + '</td><td class="s">' + fmt3(x.miktar) + '</td><td>' + esc(x.kazanan) + '</td><td class="s">' + esTL(x.ihaleBedeli) + '</td><td class="s">' + esTL(x.tutar) + '</td><td>' + (x.e.k === 'tutuyor' ? esc(x.e.yazi) : '<b>' + esc(x.e.yazi) + '</b>') + '</td></tr>').join('') + '</tbody></table></div>';
+  h += '<div class="btns"><button type="button" class="btn s" onclick="ES.veri=null;esatisYenile();hkGoster()">↻ Yenile</button>' + yer +
+    (rolu() === 'yonetici' ? '<button type="button" class="btn s" onclick="esatisSil(\'' + esc(sec.ihaleId) + '\')">✕ Bu ihaleyi sil</button>' : '') + '</div>';
+  return h + '</div></div>';
+}
+function esatisIhaleSec(id) { ES.secili = id; hkGoster(); }
+function esatisSatir(i) { const x = (esatisBolumu._l || [])[i]; if (x && x.e.s) istifDetay(x.e.s.id, 'hk'); }
+async function esatisSil(id) {
+  const x = ES.veri && ES.veri.ihaleler.find(y => y.ihaleId === id); if (!x) return;
+  if (!confirm(x.ihaleNo + ' ihalesinin bilgileri silinsin mi? Eklenti bir sonraki bakışta yeniden alır.')) return;
+  try { await api('esatisSil', { ihaleId: id }); toast(x.ihaleNo + ' silindi.'); ES.veri = null; ES.secili = null; esatisYenile(); hkGoster(); } catch (e) { if (!e.oturum) toast(hata(e), true); }
+}
+// Yönetici: E-Satış takibi Chrome eklentisini kurma adımları ve eklentiye girilecek anahtar
+async function esatisEklentiAc(yenile) {
+  if (yenile && !confirm('Yeni anahtar üretilsin mi? Eklentideki eski anahtar çalışmaz; yenisini eklentiye yeniden yapıştırmanız gerekir.')) return;
+  let r; try { r = await api('esatisAnahtar', yenile ? { yenile: true } : {}); } catch (e) { if (!e.oturum) toast(hata(e), true); return; }
+  esatisEklentiAc._a = r.anahtar;
+  const zip = new URL('eklenti/depo-haritasi-esatis-takibi.zip', location.href).href;
+  pencereAc('<h3><button type="button" class="geri-btn" onclick="hkGoster()" aria-label="Geri">← Geri</button>🧩 E-Satış takibi (Chrome eklentisi)<button class="x" onclick="pencereKapat()" aria-label="Kapat">✕</button></h3>' +
+    '<div class="note" style="margin:0 0 10px">Eklenti bilgisayardaki Chrome açık olduğu sürece 30 dakikada bir e-Satış\'taki Ayancık ihalelerine bakar. Yeni satış sonucu açıklanınca Tarakçı partilerini buraya yazar ve Telegram\'dan haber verir. Bir kez kurmanız yeter.</div>' +
+    '<ol style="margin:0 0 12px;padding-left:22px;line-height:1.6">' +
+    '<li><b>Eklentiyi indir</b> düğmesiyle dosyayı bilgisayara indirin. İndirilen dosyaya sağ tıklayıp <b>Tümünü ayıkla</b> deyin; "DEPO HARİTASI E-Satış takibi" adında bir klasör çıkar.</li>' +
+    '<li>Chrome\'un adres çubuğuna <b>chrome://extensions</b> yazıp Enter\'a basın.</li>' +
+    '<li>Sağ üstteki <b>Geliştirici modu</b> düğmesini açın.</li>' +
+    '<li><b>Paketlenmemiş öğe yükle</b>\'ye basın ve çıkan "DEPO HARİTASI E-Satış takibi" klasörünü seçin.</li>' +
+    '<li>Chrome\'un sağ üstündeki yapboz simgesine basın, "DEPO HARİTASI · E-Satış takibi"nin yanındaki iğneye basarak sabitleyin.</li>' +
+    '<li>Eklentiyi açın. Buradaki <b>Anahtarı kopyala</b> düğmesiyle anahtarı kopyalayıp eklentideki kutuya yapıştırın, <b>Kaydet</b>\'e basın.</li>' +
+    '<li><b>Şimdi kontrol et</b>\'e basın. İlk bakışta son ihaleler sessizce alınır; bundan sonra yeni sonuç çıkınca Telegram\'dan haber gelir.</li></ol>' +
+    '<div class="btns" style="margin:0 0 10px"><a class="btn p" href="' + esc(zip) + '" download style="text-decoration:none">⬇ Eklentiyi indir</a><button type="button" class="btn s" onclick="esatisAnahtarKopyala()">📋 Anahtarı kopyala</button></div>' +
+    '<div class="rapor uyari">ⓘ Anahtar bu haritaya bilgi yazmaya yarar; başkasıyla paylaşmayın. Paylaşıldıysa <b>Anahtarı yenile</b>\'ye basın ve yenisini eklentiye yapıştırın.</div>' +
+    '<div class="note" style="margin:6px 0">Chrome açılışta "geliştirici modundaki eklentiler" uyarısı gösterebilir; eklenti sizin kurduğunuz bu eklentidir. Telegram bildirimini Yönetim › Bildirimler bölümünden kapatabilirsiniz.</div>' +
+    '<div class="btns"><button type="button" class="btn s" onclick="esatisEklentiAc(true)">🔑 Anahtarı yenile</button></div>', true);
+}
+async function esatisAnahtarKopyala() {
+  try { await navigator.clipboard.writeText(esatisEklentiAc._a || ''); toast('Anahtar kopyalandı. Eklentideki kutuya yapıştırıp Kaydet\'e basın.'); }
+  catch (e) { toast('Kopyalanamadı. Sayfayı yenileyip yeniden deneyin.', true); }
 }
 // Üstteki bölüm düğmesi: o bölümün listesini açar ya da kapatır
 function hkBolumAc(k) { HK.secili = HK.secili === k ? null : k; hkGoster(); }
@@ -2988,6 +3078,11 @@ function hkExcel() {
   sayfa('ETB bekleniyor', ['Yıl', 'İstif No', 'Barkod', 'Kalan bilgisi', 'Kalan adet', 'Kalan m³', 'Parsel'], canli.etbBekleniyor, x => [x.yil, x.numara, x.barkod, sy(x.grup), x.kalanAdet, x.kalanM3, x.parsel]);
   sayfa('Kaynaklar uyuşmuyor', ['Yıl', 'İstif No', 'Barkod', 'Kalan bilgisi', 'Kalan adet', 'Kalan m³', 'Uyuşmazlık'], canli.asamaUyari, x => [x.yil, x.numara, x.barkod, sy(x.grup), x.kalanAdet, x.kalanM3, x.uyari]);
   sayfa('Tamamı nakledildi', ['Yıl', 'İstif No', 'Barkod', 'Cins ve nevi', 'Adet', 'm³', 'Alan şirket', 'Satış tarihi'], r.tamamiNakledildi || [], x => [x.yil, x.numara, x.barkod, x.cins, x.adet, x.m3, x.alan, x.satisTarihi]);
+  if (ES.veri && ES.veri.partiler.length) {
+    const ihA = {}; ES.veri.ihaleler.forEach(x => { ihA[x.ihaleId] = x; });
+    sayfa('E-Satış ihaleleri', ['İhale no', 'İhale tarihi', 'İstif No', 'Barkod', 'Parti No', 'Cins ve nevi', 'Boy', 'Adet', 'm³', 'Muhammen bedel (TL/m³)', 'İhale bedeli (TL/m³)', 'Tutar (TL)', 'Kazanan', 'Haritaya göre'],
+      ES.veri.partiler, x => { const h = ihA[x.ihaleId] || {}; return [h.ihaleNo, String(h.ihaleTarihi || '').replace(/\//g, '.'), x.istifNo, /\bBR\b/.test(x.satisYeri) ? 'Barkodlu' : 'Barkodsuz', x.partiNo, x.cins, x.boy, x.adet, x.miktar, x.muhammen, x.ihaleBedeli, x.tutar, x.kazanan, esatisEsle(x).yazi]; });
+  }
   sayfa(HARITADA_YOK_ADI, ['Yıl', 'İstif No', 'Barkod', 'Durum', 'Cins ve nevi', 'Kalan adet', 'Kalan m³', 'Alan şirket'], r.haritadaYok || [], x => [x.yil, x.numara, x.barkod, sy(x.grup), x.cins, x.kalanAdet, x.kalanM3, x.alan]);
   sayfa('Kısmen nakledildi', ['Yıl', 'İstif No', 'Barkod', 'Cins ve nevi', 'Toplam adet', 'Kalan adet', 'Kalan m³', 'Eski kalan adet', 'Eski kalan m³'], r.kismen || [], x => [x.yil, x.numara, x.barkod, x.cins, x.adet, x.kalanAdet, x.kalanM3, x.eskiKalanAdet, x.eskiKalanM3]);
   sayfa('Bulunamadı', ['Yıl', 'İstif No', 'Barkod', 'Cins ve nevi', 'Adet', 'm³', 'Parsel'], r.bilgiEksik || [], x => [x.yil, x.numara, x.barkod, x.cins, x.adet, x.m3, x.parsel]);
