@@ -78,7 +78,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: '20 Aralık 2026 · 36',
+  SURUM: '21 Aralık 2026 · 37',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -1750,15 +1750,16 @@ function kartCiz(s) {
     '<div><div class="l">HACİM</div><div class="v">' + (s.hacim !== null && s.hacim !== '' ? fmt3(s.hacim) + ' m³' : '—') + '</div></div>' +
     '<div><div class="l">ADET</div><div class="v">' + (s.adet ? fmt0(s.adet) + ' adet' : '—') + '</div></div>' +
     '<div><div class="l">YIL</div><div class="v">' + esc(s.yil || '—') + '</div></div>' +
-    (yarimKalan ? '<div style="grid-column:span 3;background:#fff4ec;border-color:#f0c9a8"><div class="l">' + (s.orbis ? 'DEPODA KALAN (ORBİS)' : 'DEPODA KALAN (BÖLÜNDÜKTEN SONRA)') + '</div><div class="v">' + fmt3(s.kalanHacim) + ' m³ · ' + fmt0(s.kalanAdet) + ' adet</div></div>' : '') +
+    (yarimKalan ? '<div style="grid-column:span 3;background:#fff4ec;border-color:#f0c9a8"><div class="l">' + (s.saha && s.saha.esas !== 'ORBİS' ? 'DEPODA KALAN (' + esc(sahaKaynakAdi(s.saha.esas)) + ')' : (s.orbis ? 'DEPODA KALAN (ORBİS)' : 'DEPODA KALAN (BÖLÜNDÜKTEN SONRA)')) + '</div><div class="v">' + fmt3(s.kalanHacim) + ' m³ · ' + fmt0(s.kalanAdet) + ' adet</div></div>' : '') +
     '</div>' +
     (s.orbis ? '<div class="bilgi-not" style="background:#eef5fb;border-color:#b9d6ee">' +
       '<div style="font-weight:700;margin-bottom:2px">ORBİS bilgisi' + (s.barkod ? ' · ' + (s.barkod === 'Barkodsuz' ? '◇ Barkodsuz' : '▮ Barkodlu') : '') + '</div>' +
       (s.orbis.alan ? '<div>Alan şirket: <b>' + esc(s.orbis.alan) + '</b></div>' : '') +
       (s.orbis.durum ? '<div>Durum: ' + esc(s.orbis.durum) + (s.orbis.nakil ? ' · ' + esc(s.orbis.nakil) : '') + '</div>' : '') +
       (s.orbis.satisTarihi ? '<div>Satış tarihi: ' + esc(s.orbis.satisTarihi) + '</div>' : '') +
-      (s.orbis.onayBekliyor ? '<div style="font-weight:700">⚠ ORBİS\'e göre tamamı nakledildi; STOK TAKİP haftalık kontrolde onay bekliyor.</div>' : '') +
+      (s.orbis.onayBekliyor ? '<div style="font-weight:700">⚠ ORBİS\'e göre tamamı nakledildi; menüdeki ORBİS kontrolünde onay bekliyor.</div>' : '') +
       '<div style="opacity:.75">Son ORBİS kontrolü: ' + esc(s.orbis.sonKontrol) + '</div></div>' : '') +
+    sahaKarti(s) +
     (s.not ? '<div class="bilgi-not">📝 ' + esc(s.not) + '</div>' : '') +
     '<div class="btns">' +
     (yetki('ebat') && ozellik('ebat') ? '<button class="btn p" onclick="ebatAc(\'' + s.id + '\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 4h18v16H3zM3 9h18M3 14.5h18M9 4v16M15 4v16"/></svg>Ebatlar</button>' : '') +
@@ -1771,6 +1772,17 @@ function kartCiz(s) {
     (oturum.rol === 'kullanici' && oturum.yetkiler && oturum.yetkiler.kilitli ? '<div class="btns"><button class="btn s" onclick="kilitAc()">🔒 Düzenlemek ya da silmek için şifre yazın</button></div>' : '') +
     (sira >= 0 && sirali.length > 1 ? '<div class="gezin"><button class="btn s" onclick="komsuIstif(-1)">← Önceki istif</button><button class="btn s" onclick="komsuIstif(1)">Sonraki istif →</button></div>' : '') +
     (oturum.rol === 'misafir' ? '' : '<div class="son-deg">Son değişiklik: ' + esc(s.degistiren || s.olusturan || '—') + (s.degistirme ? ' · ' + esc(tarihGoster(s.degistirme)) : '') + '</div>');
+}
+/* İstif Bölücü, STOK TAKİP (ETB) ve haritada elle girilen sevk bilgisi (sunucu en küçük kalanı esas alır) */
+function sahaKaynakAdi(k) { return k === 'STOK TAKİP (ETB)' ? 'STOK TAKİP ETB' : (k === 'Haritada elle girildi' ? 'ELLE GİRİLEN' : String(k || '').toLocaleUpperCase('tr-TR')); }
+function sahaKarti(s) {
+  const h = s.saha; if (!h || !(h.kaynaklar || []).length) return '';
+  const satir = k => '<div>' + (k.kaynak === h.esas ? '▶ ' : '• ') + '<b>' + esc(k.kaynak) + '</b>' + (k.tarih ? ' · ' + esc(k.tarih) : '') + ': ' +
+    (Number(k.kalanAdet) <= 0 ? 'tamamı sevk edildi' : 'depoda ' + fmt0(k.kalanAdet) + ' adet · ' + fmt3(k.kalanHacim) + ' m³ kaldı') +
+    (k.etbSayisi ? ' (' + fmt0(k.etbSayisi) + ' ETB ile ' + fmt0(k.sevkAdet) + ' adet · ' + fmt3(k.sevkHacim) + ' m³ sevk)' : '') + '</div>';
+  return '<div class="bilgi-not" style="background:#f6eef2;border-color:#d9b3c4"><div style="font-weight:700;margin-bottom:2px">🚛 Sevk bilgisi</div>' + h.kaynaklar.map(satir).join('') +
+    (h.orbisOnayli ? '<div>✓ ORBİS ile uyumlu (ORBİS\'te depoda ' + fmt0(h.orbisKalanAdet) + ' adet).</div>' :
+      '<div style="font-weight:700">⚠ ORBİS\'te henüz görünmüyor (ORBİS\'e göre depoda ' + fmt0(h.orbisKalanAdet) + ' adet · ' + fmt3(h.orbisKalanHacim) + ' m³). Haritada ▶ işaretli bilgi gösteriliyor; ORBİS listesi yüklenince karşılaştırılır.</div>') + '</div>';
 }
 function tarihGoster(t) { const m = String(t).match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/); return m ? m[3] + '.' + m[2] + '.' + m[1] + ' ' + m[4] + ':' + m[5] : String(t); }
 function komsuIstif(d) {
@@ -2314,11 +2326,12 @@ const HK_BOLUMLER = [
   { k: 'tamamiNakledildi', baslik: 'Tamamı nakledildi', simge: '🚚', renk: '#0072B2', zemin: '#D6E6F5', aciklama: 'ORBİS\'e göre tamamı nakledilmiş ama haritada duruyor. Onaylarsanız haritadan kalkar ve Gidenler arşivine geçer.' },
   { k: 'haritadaYok', baslik: 'Haritada yok', simge: '📍✕', renk: '#E69F00', zemin: '#FBE7C2', aciklama: 'ORBİS\'e göre depoda ama haritada pini olmayan istifler.' },
   { k: 'kismen', baslik: 'Kısmen nakledildi', simge: '◐', renk: '#009E73', zemin: '#D2F0E6', aciklama: 'Kalan adet ve m³ ORBİS\'e göre güncellendi. Eski değerler yanında yazıyor.' },
+  { k: 'sevkOnaysiz', baslik: 'Sevk edildi görünüyor, ORBİS\'te depoda', simge: '🚛?', renk: '#882255', zemin: '#F2DCE6', aciklama: 'İstif Bölücü\'de bölünüp araca yüklenen ya da STOK TAKİP\'e ETB\'si yüklenen istifler haritada hemen yarım ya da sevk edildi görünür. Bu bölümdekiler ORBİS listesinde hâlâ depoda (ya da daha fazla kalanla) görünüyor. "Yeni listede görünmesi beklenir" yazanlar son ORBİS listesi yüklendikten sonra sevk edildi; "Kontrol edin" yazanlar ORBİS listesi yüklenmeden önce sevk edildiği hâlde ORBİS\'te görünmüyor. Haritada sahadaki bilgi esas alınır; yanlışsa istifi Düzenle ile düzeltin.' },
   { k: 'bilgiEksik', baslik: 'ORBİS listesinde bulunamadı', simge: '?', renk: '#D55E00', zemin: '#F8DCCB', aciklama: 'Haritada var ama yüklenen ORBİS listelerinde yok. Numarayı ve barkod durumunu kontrol edin.' },
-  { k: 'ebatEksik', baslik: 'Ebatı eksik', simge: '📄?', renk: '#CC79A7', zemin: '#F6E1EC', aciklama: 'ORBİS\'e göre depoda ama yıl klasöründe (örnek: 2026 BARKODLU EBATLAR) ebat dosyası bulunamayan istifler. DEPODA KALAN klasörüne bakılmaz.' },
+  { k: 'ebatEksik', baslik: 'Ebatı eksik', simge: '📄?', renk: '#CC79A7', zemin: '#F6E1EC', aciklama: 'ORBİS\'e göre depoda ama yıl klasöründe (örnek: 2026 BARKODLU EBATLAR) ya da DEPODA KALAN - EBATLAR klasöründe ebat dosyası bulunamayan istifler. "Yarım istif" yazanların bir kısmı gitmiş ama kalan ebatı (örnek: 959 KALAN.xlsx) DEPODA KALAN - EBATLAR klasöründe yok.' },
   { k: 'duzeltilen', baslik: 'Yılı ya da barkodu düzeltilen pinler', simge: '✓', renk: '#56B4E9', zemin: '#E1F1FB', aciklama: 'Haritaya yeni eklenen pinin yılı ya da barkodlu/barkodsuz bilgisi ORBİS listesine uymuyordu. Pin ORBİS\'teki tek eşine göre kendiliğinden düzeltildi; haritada yeni yılı ve bilgileriyle görünür.' },
   { k: 'belirsiz', baslik: 'Kontrol edilecek pinler', simge: '⚠', renk: '#B8A200', zemin: '#FBF8D0', aciklama: 'Bu pinler kendiliğinden düzeltilemedi ve "gitti" sayılmadı. Ya ORBİS\'te aynı numaralı birden fazla istif var, ya pinin yılına ait liste henüz yüklenmedi, ya da pinin yılı yanlış girilmiş olabilir. Haritada pinin yılını ve barkod durumunu kontrol edin.' },
-  { k: 'fazlaEbat', baslik: 'Fazla ebat', simge: '📄!', renk: '#555555', zemin: '#E8E8E8', dosya: true, aciklama: 'Yıl klasöründe dosyası duran ama istifi ORBİS\'e göre depoda olmayan ebatlar. Tamamı nakledilen istiflerin ebatları kontrolden hemen sonra İstif Bölücü\'den kaldırılır. ORBİS listesinde hiç bulunmayan istiflerin ebatları kendiliğinden kaldırılmaz, burada listelenir; çünkü tek dosya yüklendiğinde liste eksik olabilir. Birden fazla istif numarası taşıyan dosyalar da burada kalır.' }
+  { k: 'fazlaEbat', baslik: 'Fazla ebat', simge: '📄!', renk: '#555555', zemin: '#E8E8E8', dosya: true, aciklama: 'Yıl klasöründe ya da DEPODA KALAN - EBATLAR klasöründe dosyası duran ama istifi depoda olmayan ebatlar. Tamamı nakledilen (ORBİS\'e göre) ya da Gidenler arşivindeki istiflerin ebatları kontrolden hemen sonra İstif Bölücü\'den kaldırılır ve GİDEN EBATLAR klasörüne taşınır. İstif Bölücü ya da ETB\'ye göre gitmiş ama ORBİS\'te henüz görünmeyen istiflerin kalan dosyaları kaldırılmaz; ORBİS doğrulayınca kaldırılır. ORBİS listesinde hiç bulunmayan istiflerin ebatları kendiliğinden kaldırılmaz, burada listelenir; çünkü tek dosya yüklendiğinde liste eksik olabilir. Birden fazla istif numarası taşıyan dosyalar da burada kalır.' }
 ];
 const hkNorm = s => String(s ?? '').toLocaleLowerCase('tr-TR').replace(/\s+/g, ' ').trim();
 /* Başlık eşleştirme: büyük/küçük harf, boşluk ve noktalama farkı gözetilmez ("İstif No", "istif no.", "İSTİF NO" aynı) */
@@ -2462,7 +2475,7 @@ function orbisYukleAc() {
     '<div class="note">Haritaya yeni eklenmiş bir pin, ORBİS\'te gitmiş görünen bir istifle eşleşirse "gitti" sayılmaz, "Kontrol edilecek pinler" bölümüne düşer.</div>');
 }
 function hkBakilacak(r) {
-  const n = (r.tamamiNakledildi || []).length + (r.haritadaYok || []).length + (r.bilgiEksik || []).length + (r.belirsiz || []).length + (r.ebatEksik || []).length + (r.fazlaEbat || []).length + (r.arsivlenenler || []).filter(x => x.dikkat).length;
+  const n = (r.tamamiNakledildi || []).length + (r.haritadaYok || []).length + (r.bilgiEksik || []).length + (r.sevkOnaysiz || []).filter(x => !x.sonraSevk).length + (r.belirsiz || []).length + (r.ebatEksik || []).length + (r.fazlaEbat || []).length + (r.arsivlenenler || []).filter(x => x.dikkat).length;
   return n ? '⚠ ' + fmt0(n) + ' kayıt bakılacak' : '✓ sorun yok';
 }
 function hkDosyaSecildi(ev) {
@@ -2475,7 +2488,7 @@ function hkRaporBirlestir(l) {
   if (l.length === 1) return l[0];
   const r = Object.assign({}, l[l.length - 1]);
   r.yil = l.map(x => x.yil).filter(Boolean).join(', ');
-  ['haritadaYok', 'tamamiNakledildi', 'kismen', 'bilgiEksik', 'ebatEksik', 'fazlaEbat', 'arsivlenenler', 'kaldirilanEbat', 'kapsam'].forEach(k => { r[k] = l.flatMap(x => x[k] || []); });
+  ['haritadaYok', 'tamamiNakledildi', 'kismen', 'sevkOnaysiz', 'bilgiEksik', 'ebatEksik', 'fazlaEbat', 'arsivlenenler', 'kaldirilanEbat', 'kapsam'].forEach(k => { r[k] = l.flatMap(x => x[k] || []); });
   ['duzeltilen', 'belirsiz'].forEach(k => { const g = new Set(); r[k] = l.flatMap(x => x[k] || []).filter(x => !g.has(x.anahtar) && g.add(x.anahtar)); });
   const kd = {}; l.forEach(x => (x.kapsamDisi || []).forEach(y => { kd[y.ad] = Math.max(kd[y.ad] || 0, y.sayi); })); r.kapsamDisi = Object.keys(kd).sort().map(ad => ({ ad, sayi: kd[ad] }));
   ['orbisToplam', 'guncellenen', 'haritadanEklenen', 'fazlaOtomatik'].forEach(k => { r[k] = l.reduce((t, x) => t + (Number(x[k]) || 0), 0); });
@@ -2609,6 +2622,10 @@ function hkGoster() {
       h += bas(['İstif', 'Barkod', 'Cins ve nevi', 'Toplam adet', 'Kalan adet (ORBİS)', 'Kalan m³ (ORBİS)', 'Haritadaki eski kalan']) + '<tbody>' +
         l.map((x, i) => '<tr ' + sat(b.k, i) + '>' + td(no(x)) + td(bk(x)) + td(esc(x.cins)) + td(fmt0(x.adet), 's') + td('<b>' + fmt0(x.kalanAdet) + '</b>', 's') + td('<b>' + fmt3(x.kalanM3) + '</b>', 's') +
           td(fmt0(x.eskiKalanAdet) + ' adet · ' + fmt3(x.eskiKalanM3) + ' m³' + (Number(x.eskiKalanAdet) !== Number(x.kalanAdet) ? ' <b>↻ güncellendi</b>' : '')) + '</tr>').join('');
+    } else if (b.k === 'sevkOnaysiz') {
+      h += bas(['İstif', 'Barkod', 'Sahadaki bilgi', 'Sahaya göre kalan', 'ORBİS\'te kalan', 'Ne yapmalı']) + '<tbody>' +
+        l.map((x, i) => '<tr ' + sat(b.k, i) + '>' + td(no(x)) + td(bk(x)) + td(esc(x.grup)) + td('<b>' + (Number(x.sahaKalanAdet) <= 0 ? 'Tamamı sevk edildi' : fmt0(x.sahaKalanAdet) + ' adet · ' + fmt3(x.sahaKalanM3) + ' m³') + '</b>') +
+          td(fmt0(x.kalanAdet) + ' adet · ' + fmt3(x.kalanM3) + ' m³') + td(x.sonraSevk ? '⏳ Yeni ORBİS listesinde görünmesi beklenir' : '<b>⚠ Kontrol edin</b>: ORBİS listesi bu sevkten sonra yüklendiği hâlde görünmüyor') + '</tr>').join('');
     } else if (b.k === 'ebatEksik') {
       h += bas(['İstif', 'Barkod', 'Durum', 'Cins ve nevi', 'Kalan adet', 'Kalan m³']) + '<tbody>' +
         l.map((x, i) => '<tr ' + sat(b.k, i) + '>' + td(no(x)) + td(bk(x)) + td(esc(x.grup)) + td(esc(x.cins || '—')) + td(fmt0(x.kalanAdet), 's') + td(fmt3(x.kalanM3), 's') + '</tr>').join('');
@@ -2751,6 +2768,7 @@ function hkExcel() {
   sayfa('Haritada yok', ['Yıl', 'İstif No', 'Barkod', 'Durum', 'Cins ve nevi', 'Kalan adet', 'Kalan m³', 'Alan şirket'], r.haritadaYok || [], x => [x.yil, x.numara, x.barkod, x.grup, x.cins, x.kalanAdet, x.kalanM3, x.alan]);
   sayfa('Kısmen nakledildi', ['Yıl', 'İstif No', 'Barkod', 'Cins ve nevi', 'Toplam adet', 'Kalan adet', 'Kalan m³', 'Eski kalan adet', 'Eski kalan m³'], r.kismen || [], x => [x.yil, x.numara, x.barkod, x.cins, x.adet, x.kalanAdet, x.kalanM3, x.eskiKalanAdet, x.eskiKalanM3]);
   sayfa('Bulunamadı', ['Yıl', 'İstif No', 'Barkod', 'Cins ve nevi', 'Adet', 'm³', 'Parsel'], r.bilgiEksik || [], x => [x.yil, x.numara, x.barkod, x.cins, x.adet, x.m3, x.parsel]);
+  sayfa('Sevk ORBİSte görünmüyor', ['Yıl', 'İstif No', 'Barkod', 'Sahadaki bilgi', 'Sahaya göre kalan adet', 'Sahaya göre kalan m³', 'ORBİS kalan adet', 'ORBİS kalan m³', 'Not'], r.sevkOnaysiz || [], x => [x.yil, x.numara, x.barkod, x.grup, x.sahaKalanAdet, x.sahaKalanM3, x.kalanAdet, x.kalanM3, x.durumNotu]);
   sayfa('Ebatı eksik', ['Yıl', 'İstif No', 'Barkod', 'Durum', 'Cins ve nevi', 'Kalan adet', 'Kalan m³'], r.ebatEksik || [], x => [x.yil, x.numara, x.barkod, x.grup, x.cins, x.kalanAdet, x.kalanM3]);
   sayfa('Fazla ebat', ['Yıl', 'İstif No', 'Barkod', 'Neden', 'Ebat dosyası', 'Klasör'], r.fazlaEbat || [], x => [x.yil, x.numara, x.barkod, x.grup, x.ad, x.klasor]);
   sayfa('Düzeltilen pinler', ['Yıl', 'İstif No', 'Barkod', 'Değişiklik', 'Cins ve nevi', 'Adet', 'm³', 'Parsel'], r.duzeltilen || [], x => [x.yil, x.numara, x.barkod, x.grup, x.cins, x.adet, x.m3, x.parsel]);
