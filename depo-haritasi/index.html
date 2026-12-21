@@ -78,7 +78,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: '21 Aralık 2026 · 41',
+  SURUM: '21 Aralık 2026 · 42',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -115,7 +115,7 @@ const AYARLAR = {
   DURUM_GORUNUMU: {
     aktif: { ad: 'Tam istif', cogul: 'Tam istifler', harf: 'A', sekil: 'daire',      renk: '#0072B2' },   // üst çubukta ve filtrede "Tüm istifler" olarak görünür
     yarim: { ad: 'Kısmen nakledilen istif', cogul: 'Kısmen nakledilen istifler', harf: 'Y', sekil: 'yarimDaire', renk: '#D55E00' },
-    devir: { ad: 'Devir', cogul: 'Devir', harf: 'D', sekil: 'kare',       renk: '#6B6B6B' },
+    devir: { ad: 'Devir istifi', cogul: 'Devir istifleri', harf: 'D', sekil: 'kare',       renk: '#6B6B6B' },
     sevk:  { ad: 'Nakledilen istif', cogul: 'Nakledilen istifler', harf: 'S', sekil: 'cizgili',    renk: '#1A1A1A' }
   },
 
@@ -1308,7 +1308,7 @@ function seridiKapat() { if (yalniz) { istifleriGoster(true); return; } filtre =
 function bantCiz() {
   // Aramayla tek istif gösterilirken şerit çıkmaz (aramayı silmek ya da "İstifleri göster" yeter); yalnızca filtre açıkken görünür
   const fs = filtreSayisi(); $('yalniz-bant').classList.toggle('ac', !yalniz && fs > 0);
-  if (!yalniz && fs) { const n = gorunenler().length; $('yalniz-yazi').textContent = 'Filtre açık: ' + (n ? n + ' istif görünüyor' : 'uyan istif yok'); }
+  if (!yalniz && fs) { const n = gorunenler().length; $('yalniz-yazi').textContent = filtreAdi() + ': ' + (n ? fmt0(n) + ' istif görünüyor' : 'uyan istif yok'); }
 }
 
 /* ---- İstifleri gizle: harita boş kalır; aranan ya da seçilen istif yine görünür ---- */
@@ -1364,6 +1364,20 @@ function tamEkran(ac) {
   [80, 450].forEach(ms => setTimeout(() => harita && harita.invalidateSize(), ms));
 }
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) tamEkran(false); });
+// Bantta uygulanan filtrelerin adı (örnek: "Kısmen nakledilen istifler · Parsel: A3, B4")
+function filtreAdi() {
+  const kisa = (l, f) => { const a = l.map(f || (x => x)); return a.length > 3 ? a.slice(0, 3).join(', ') + ' ve ' + (a.length - 3) + ' tane daha' : a.join(', '); };
+  const p = [];
+  if (filtre.durum.length) p.push(kisa(filtre.durum, d => (AYARLAR.DURUM_GORUNUMU[d] || {}).cogul || d));
+  if (filtre.satis.length) p.push(kisa(filtre.satis));
+  if (filtre.yil.length) p.push('Yıl: ' + kisa(filtre.yil));
+  if (filtre.parsel.length) p.push('Parsel: ' + kisa(filtre.parsel));
+  if (filtre.agac.length) p.push('Ağaç türü: ' + kisa(filtre.agac));
+  if (filtre.urun.length) p.push('Ürün cinsi: ' + kisa(filtre.urun));
+  if (filtre.kaynak.length) p.push('Kaynak: ' + kisa(filtre.kaynak));
+  if (filtre.arama) p.push('Arama: "' + filtre.arama + '"');
+  return p.length ? p.join(' · ') : 'Filtre açık';
+}
 function filtreSayisi() { return ['parsel', 'agac', 'urun', 'yil', 'durum', 'kaynak', 'satis'].reduce((a, k) => a + (filtre[k] && filtre[k].length ? 1 : 0), 0) + (filtre.arama ? 1 : 0); }
 
 /* ======================= HARİTA ======================= */
@@ -1680,7 +1694,7 @@ function haritaKur() {
   // Gösterge: işaret renklerinin anlamı (renk tek başına kullanılmaz: barkodlu işarette barkod simgesi de var)
   const gs = L.DomUtil.create('div', 'gosterge', $('map'));
   gs.innerHTML = '<span><i class="g-bk" style="background:' + AYARLAR.BARKOD_RENGI.barkodlu + '"></i>Barkodlu</span><span><i class="g-bks" style="border-color:' + AYARLAR.BARKOD_RENGI.barkodsuz + '"></i>Barkodsuz</span>' +
-    '<span><b class="g-d" style="background:' + AYARLAR.DURUM_GORUNUMU.yarim.renk + '">' + esc(AYARLAR.DURUM_GORUNUMU.yarim.harf) + '</b>Kısmen nakledilen</span><span><b class="g-d" style="background:' + AYARLAR.DURUM_GORUNUMU.devir.renk + '">' + esc(AYARLAR.DURUM_GORUNUMU.devir.harf) + '</b>Devir</span>';
+    '<span><b class="g-d" style="background:' + AYARLAR.DURUM_GORUNUMU.yarim.renk + '">' + esc(AYARLAR.DURUM_GORUNUMU.yarim.harf) + '</b>Kısmen nakledilen</span><span><b class="g-d" style="background:' + AYARLAR.DURUM_GORUNUMU.devir.renk + '">' + esc(AYARLAR.DURUM_GORUNUMU.devir.harf) + '</b>Devir istifi</span>';
   if (yerelOku('gostergeGizli', false)) gs.classList.add('hidden');
   harita.on('click', haritaTiklandi);
   harita.on('click', () => toplamAcKapa(false));
@@ -1733,7 +1747,7 @@ function haritaVerisiniUygula() {
   veri.istifler.forEach(x => { x._parsel = parselBul(x); x._grup = grupParseli(x); });
   const gor = gorunenler();
   // Aktif görünümde (hiçbir durum seçili değil ya da yalnızca Aktif): bir parsele yaklaşınca o parseldeki yarım ve devir istifler de açılır
-  const aktifGorunum = !yalniz && (!filtre.durum.length || (filtre.durum.length === 1 && filtre.durum[0] === 'aktif'));
+  const aktifGorunum = !yalniz && !filtre.durum.length;   // bütün istifler: kısmen nakledilen ve devir istifler parseli açılınca görünür
   const hrt = haritadakiler(aktifGorunum ? veri.istifler.filter(x => filtreUyar(x, 'durum') && (x.durum === 'aktif' || x.durum === 'yarim' || x.durum === 'devir')) : gor);
   const gorIds = new Set(hrt.filter(konumluMu).map(x => x.id));
   // Kaldırılanlar
@@ -1777,15 +1791,15 @@ function toplamCiz(gor) {
   Object.keys(AYARLAR.DURUM_GORUNUMU).forEach(k => {
     const g = AYARLAR.DURUM_GORUNUMU[k];
     const c = document.createElement('button'); c.type = 'button';
-    // "Tam istifler": haritanın olağan görünümüne döner (tam istifler parsel parsel, kısmen nakledilen ve devir istifler
-    // parseli açılınca); sayısı yalnızca tam istifler. Diğerleri yalnızca o durumdakileri gösterir.
-    const tum = k === 'aktif', ad = g.cogul || g.ad;
-    const on = tum ? (!filtre.durum.length || filtre.durum.indexOf('aktif') >= 0) : filtre.durum.indexOf(k) >= 0;
-    c.className = 'tot-chip' + (on ? '' : ' off');
+    // Her düğme yalnızca kendi durumundaki istifleri gösterir; seçili düğmeye yeniden dokununca bütün istifler görünür.
+    // Hiçbiri seçili değilken (bütün istifler) hiçbir düğme soluk ya da çizili görünmez.
+    const ad = g.cogul || g.ad;
+    const on = filtre.durum.indexOf(k) >= 0;
+    c.className = 'tot-chip' + (on || !filtre.durum.length ? '' : ' off');
     c.setAttribute('aria-pressed', on);
-    c.setAttribute('aria-label', ad + ': ' + say[k] + ' istif, ' + fmt3(hac[k]) + ' metreküp. ' + (tum ? 'Haritanın olağan görünümüne dönmek için dokunun.' : 'Yalnızca bunları göstermek için dokunun.'));
+    c.setAttribute('aria-label', ad + ': ' + say[k] + ' istif, ' + fmt3(hac[k]) + ' metreküp. ' + (on ? 'Bütün istifleri göstermek için dokunun.' : 'Yalnızca bunları göstermek için dokunun.'));
     c.innerHTML = sekilSvg(k) + '<span>' + (on ? '✓ ' : '') + esc(ad) + ': ' + fmt0(say[k]) + '<small>' + fmt3(hac[k]) + ' m³</small></span>';
-    c.onclick = () => { yalnizKapat(); if (tum) filtre.durum = []; else { const i = filtre.durum.indexOf(k); if (i >= 0) filtre.durum.splice(i, 1); else filtre.durum = [k]; } haritaVerisiniUygula(); if (kutu.id === 'menu-toplam') pencereKapat(); };
+    c.onclick = () => { yalnizKapat(); { const i = filtre.durum.indexOf(k); if (i >= 0) filtre.durum.splice(i, 1); else filtre.durum = [k]; } haritaVerisiniUygula(); if (kutu.id === 'menu-toplam') pencereKapat(); };
     kutu.appendChild(c);
   });
   // ORBİS'e göre depoda olup haritada pini olmayan istifler
