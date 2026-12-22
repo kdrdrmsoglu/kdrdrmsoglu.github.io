@@ -84,7 +84,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: '22 Aralık 2026 · 60',
+  SURUM: '22 Aralık 2026 · 61',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -3377,7 +3377,14 @@ function esatisGitti(x, br) {
   const h = ((ES.veri && ES.veri.ihaleler) || []).find(z => z.ihaleId === x.ihaleId) || {}, ms = esTarihMs(h.onayTarihi) || esTarihMs(h.ihaleTarihi), son = veri.orbisOzet && veri.orbisOzet.sonKontrolMs;
   return ms && son && son > ms ? '🚚 Depoda değil (ORBİS\'e göre)' : '';
 }
-const esTutuyor = e => e.k === 'tutuyor' || e.k === 'gitti';
+// İstif sonra yeniden ihaleye çıktıysa eski ihaledeki adet ve m³ haritayla karşılaştırılmaz; sonraki ihale geçerlidir
+function esatisSonraki(x, br) {
+  const ih = {}; ((ES.veri && ES.veri.ihaleler) || []).forEach(z => { ih[z.ihaleId] = z; });
+  const ms = esTarihMs((ih[x.ihaleId] || {}).ihaleTarihi); if (!ms) return null;
+  const y = ES.veri.partiler.find(z => String(z.istifNo) === String(x.istifNo) && /\bBR\b/.test(z.satisYeri) === br && esTarihMs((ih[z.ihaleId] || {}).ihaleTarihi) > ms);
+  return y ? ih[y.ihaleId] : null;
+}
+const esTutuyor = e => e.k === 'tutuyor' || e.k === 'gitti' || e.k === 'yeniden';
 function esatisEsle(x) {
   const br = /\bBR\b/.test(x.satisYeri);
   const l = (veri.istifler || []).filter(s => noSade(s.numara) === String(x.istifNo) && barkodluMu(s) === br)
@@ -3393,6 +3400,8 @@ function esatisEsle(x) {
   const fark = [];
   if (Number(s.adet) && Number(s.adet) !== Number(x.adet)) fark.push('adet farklı: haritada ' + fmt0(s.adet) + ' adet');
   if (Number(s.hacim) && Math.abs(Number(s.hacim) - Number(x.miktar)) > 0.0015) fark.push('m³ farklı: haritada ' + fmt3(s.hacim) + ' m³');
+  const son = fark.length ? esatisSonraki(x, br) : null;
+  if (son) return { k: 'yeniden', s: s, duz: duz, yazi: '↻ Yeniden ihaleye çıktı (' + son.ihaleNo + ')' };
   return fark.length ? { k: 'fark', s: s, duz: duz, yazi: '⚠ ' + fark.join(', ') + duz } : { k: 'tutuyor', s: s, duz: duz, yazi: (Number(s.adet) && Number(s.hacim) ? '✓ Haritayla tutuyor' : '✓ Haritada adet ya da m³ boş') + duz };
 }
 function esatisBolumu() {

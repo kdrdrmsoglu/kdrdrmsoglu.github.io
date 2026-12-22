@@ -63,6 +63,8 @@ test('E-Satış: giden istif uyarı sayılmıyor', () => {
     veri.istifler=[]; veri.orbisOzet={sonKontrolMs:new Date(2026,11,22).getTime(),haritadaYok:[{numara:'990',barkod:'Barkodlu'}]}`);
   const e = (no, yer, ih) => js(`esatisEsle({istifNo:'${no}',satisYeri:'TARAKÇI ${yer}',ihaleId:'${ih}',adet:1,miktar:1})`).k;
   assert.deepEqual([e('784', 'BR SD', 1), e('778', 'BR SD', 1), e('990', 'BR SD', 1), e('5', 'SD', 2)], ['gitti', 'gitti', 'kayitsiz', 'yok']);
+  c("ES.veri.partiler=[{istifNo:'9',satisYeri:'BR',ihaleId:'1',adet:5,miktar:1},{istifNo:'9',satisYeri:'BR',ihaleId:'2',adet:4,miktar:1}]; veri.istifler=[{id:'x',numara:'.9.',yil:2026,adet:4,hacim:1}]");
+  assert.deepEqual(js('ES.veri.partiler.map(p=>esatisEsle(p).k)'), ['yeniden', 'tutuyor']);
   c('ES.veri=null; HK.rapor=null; veri.orbisOzet=null');
 });
 const api = f => { ortam.__api = f; c('api=(i,e)=>i==="istifKaydet"?__api(e):Promise.reject(Object.assign(new Error("ağ"),{baglanti:true}))'); };
