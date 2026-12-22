@@ -84,7 +84,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: '22 Aralık 2026 · 63',
+  SURUM: '22 Aralık 2026 · 64',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -193,14 +193,15 @@ const AYARLAR = {
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --forest:#123a28; --forest-2:#1b4d36; --forest-3:#2d6a4f; --mint:#43b889; --mint-2:#55c99a;
+  --forest:#1B4332; --forest-2:#1B4D36; --forest-3:#2D6A4F; --mint:#43b889; --mint-2:#55c99a;
   --ink:#10241a; --muted:#4a6153; --line:#d3dfd7; --paper:#f3f6f4; --card:#ffffff;
   --blue:#0072B2; --orange:#D55E00; --danger:#b91c1c;
   --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
 }
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{background:var(--paper);color:var(--ink);font-size:15px;line-height:1.4;overflow:hidden}
+body{background:var(--paper);color:var(--ink);font-size:15px;line-height:1.4;overflow:hidden;font-variant-numeric:tabular-nums;font-variant-emoji:text}
+.smg{width:1.2em;height:1.2em;flex:none;display:inline-block;vertical-align:-.22em;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 button:disabled{opacity:.45;cursor:not-allowed}
 input,textarea,select{font:inherit;color:inherit}
@@ -230,7 +231,7 @@ input,textarea,select{font:inherit;color:inherit}
 .panel{display:grid;gap:10px;text-align:left}
 .a-btn{width:100%;min-height:50px;border-radius:13px;padding:12px 14px;border:1px solid rgba(230,245,236,.16);color:#fff;font-weight:700;font-size:.95rem;display:flex;align-items:center;justify-content:center;gap:9px;transition:filter .15s,transform .15s}
 .a-btn:hover{filter:brightness(1.08)}.a-btn:active{transform:scale(.99)}
-.a-btn.ghost{background:rgba(255,255,255,.09)}.a-btn.go{background:var(--mint);border-color:var(--mint-2)}.a-btn.dark{background:rgba(4,22,15,.62)}
+.a-btn.ghost{background:rgba(255,255,255,.09)}.a-btn.go{background:#237A57;border-color:var(--mint-2)}.a-btn.dark{background:rgba(4,22,15,.62)}
 .a-btn svg{width:20px;height:20px;flex:none}
 .a-link{color:#c2ddce;font-weight:700;padding:6px 0;text-align:left;min-height:40px}
 .a-note{color:#d9ebdf;background:rgba(255,255,255,.08);border:1px solid rgba(220,245,230,.15);border-radius:10px;padding:10px 12px;font-size:.84rem}
@@ -314,7 +315,7 @@ button.t-title[aria-expanded=true] .ok{transform:rotate(180deg)}
 @keyframes atis{0%{transform:scale(.4);opacity:1}100%{transform:scale(1.4);opacity:0}}
 .kume{background:#2b3442;color:#fff;border:3px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;font-weight:800;line-height:1}
 .kume small{font-size:9px;font-weight:700;opacity:.85}
-.parsel-ad{background:rgba(255,255,255,.88);border:1px solid #2d6a4f;border-radius:8px;padding:2px 6px;font-size:11px;font-weight:800;color:#123a28;white-space:nowrap;text-align:center;line-height:1.2}
+.parsel-ad{background:rgba(255,255,255,.88);border:1px solid var(--forest-3);border-radius:8px;padding:2px 6px;font-size:11px;font-weight:800;color:var(--forest);white-space:nowrap;text-align:center;line-height:1.2}
 .pin-kap .parsel-ad{position:absolute;transform:translate(-50%,-50%)}.pin-kap .parsel-ad.bos{display:none}.yakin .pin-kap .parsel-ad.bos{display:block}
 .orta .pin-kap .parsel-ad small{display:none}.orta .pin-kap .parsel-ad{font-size:9.5px;padding:0 4px;line-height:1.25}
 .dp-t{pointer-events:none;white-space:nowrap;font-weight:700;letter-spacing:.4px;font-size:var(--dp-fs,12px);color:#2b3442;text-shadow:0 0 3px #fff,0 0 2px #fff;line-height:1}.dp-t.dp-buyuk{font-size:calc(var(--dp-fs,12px)*2.2);font-weight:800;color:#8a8270;text-shadow:none;letter-spacing:2px}.dp-t.dp-yapi{font-size:calc(var(--dp-fs,12px)*.72);font-weight:600;letter-spacing:.6px}.dp-t.dp-giris{font-size:max(12px,calc(var(--dp-fs,12px)*.85));font-weight:800;color:#1a1a1a;background:#fff;border:2px solid #1a1a1a;border-radius:999px;padding:4px 10px;text-shadow:none;box-shadow:0 2px 6px rgba(0,0,0,.25);letter-spacing:.3px}.dp-yapi-ad{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;background:#1f5c43;color:#fff;font:800 12px Inter,system-ui,sans-serif;padding:3px 9px;border-radius:999px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);pointer-events:none}.dp-uzak .dp-yapi-ad{display:none}
@@ -349,10 +350,10 @@ button.t-title[aria-expanded=true] .ok{transform:rotate(180deg)}
 @keyframes akis{to{stroke-dashoffset:-26}}
 .ok-ikon{width:22px;height:22px}
 .ok-ikon svg{width:22px;height:22px;display:block}
-.kapi{background:#fff;border:2px solid #123a28;border-radius:8px;font-size:11px;font-weight:800;padding:2px 5px;white-space:nowrap}
+.kapi{background:#fff;border:2px solid var(--forest);border-radius:8px;font-size:11px;font-weight:800;padding:2px 5px;white-space:nowrap}
 .ciz-tut{width:26px;height:26px;border-radius:50%;background:#fff;border:4px solid #D55E00;box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:grab}
-.ciz-tasi{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;background:#123a28;color:#fff;font:800 12px Inter,system-ui,sans-serif;padding:6px 10px;border-radius:999px;border:2px solid #fff;cursor:move;box-shadow:0 2px 6px rgba(0,0,0,.35)}
-.renk-sec{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.renk-sec button{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 10px;border-radius:999px;border:1.5px solid #b9ccbf;background:#fff;font-weight:700;font-size:.8rem}.renk-sec button.on{border-color:#123a28;box-shadow:0 0 0 2px #123a28}.renk-sec i{width:20px;height:20px;border-radius:50%;border:1px solid rgba(0,0,0,.25)}
+.ciz-tasi{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;background:var(--forest);color:#fff;font:800 12px Inter,system-ui,sans-serif;padding:6px 10px;border-radius:999px;border:2px solid #fff;cursor:move;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.renk-sec{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.renk-sec button{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 10px;border-radius:999px;border:1.5px solid #b9ccbf;background:#fff;font-weight:700;font-size:.8rem}.renk-sec button.on{border-color:var(--forest);box-shadow:0 0 0 2px var(--forest)}.renk-sec i{width:20px;height:20px;border-radius:50%;border:1px solid rgba(0,0,0,.25)}
 .ciz-nokta{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #D55E00}
 
 /* ---------- Sağdaki yüzen düğmeler ---------- */
@@ -364,7 +365,7 @@ button.t-title[aria-expanded=true] .ok{transform:rotate(180deg)}
 .fab .rozet{position:absolute;right:-5px;top:-5px;background:#D55E00;color:#fff;border-radius:999px;font-size:.66rem;padding:2px 6px}
 .menu-toplam{position:static!important;box-shadow:none!important;border:0!important;padding:0 0 10px!important}
 .menu-liste{display:grid;gap:6px}@media(min-width:560px){.menu-liste{grid-template-columns:1fr 1fr}}
-.menu-satir{display:flex;align-items:center;gap:12px;min-height:54px;padding:6px 14px;border-radius:13px;border:1px solid #c9d8cf;background:#f5f8f6;color:#123a28;text-align:left;font-weight:800;font-size:.98rem}
+.menu-satir{display:flex;align-items:center;gap:12px;min-height:54px;padding:6px 14px;border-radius:13px;border:1px solid #c9d8cf;background:#f5f8f6;color:var(--forest);text-align:left;font-weight:800;font-size:.98rem}
 .menu-satir svg{width:24px;height:24px;flex:none}.menu-satir small{display:block;font-weight:600;font-size:.78rem;color:#48604f}
 /* İstifleri gizle / göster */
 #fab-gizle{right:66px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:.86rem}
@@ -431,11 +432,11 @@ button.t-title[aria-expanded=true] .ok{transform:rotate(180deg)}
 .is-kutu{border:1px solid #c9d8cf;border-radius:13px;background:#f8fbf9;padding:10px 12px;margin-bottom:8px}.is-kutu.sorun{border-color:#D55E00}
 .is-kutu .btns{margin-top:8px}.is-kutu .sayim-btn{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.sayim-btn .btn{padding:0 4px;font-size:.88rem}#sayim-liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:0 10px}
 details.is-kutu summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;list-style:none}details.is-kutu summary::-webkit-details-marker{display:none}
-.is-ad{flex:1;min-width:0;font-weight:800;color:#123a28}.is-ad small{display:block;font-weight:600;color:#48604f}
-.is-say{background:#123a28;color:#fff;border-radius:999px;min-width:34px;text-align:center;padding:4px 10px}
+.is-ad{flex:1;min-width:0;font-weight:800;color:var(--forest)}.is-ad small{display:block;font-weight:600;color:#48604f}
+.is-say{background:var(--forest);color:#fff;border-radius:999px;min-width:34px;text-align:center;padding:4px 10px}
 details.is-kutu[open] summary{margin-bottom:8px}
-.gecmis{list-style:none;margin:0 0 10px;padding:0 0 0 14px;border-left:3px solid #2d6a4f}
-.gecmis li{position:relative;padding:0 0 14px 8px;overflow-wrap:anywhere}.gecmis li::before{content:"";position:absolute;left:-21px;top:5px;width:11px;height:11px;border-radius:50%;background:#2d6a4f}
+.gecmis{list-style:none;margin:0 0 10px;padding:0 0 0 14px;border-left:3px solid var(--forest-3)}
+.gecmis li{position:relative;padding:0 0 14px 8px;overflow-wrap:anywhere}.gecmis li::before{content:"";position:absolute;left:-21px;top:5px;width:11px;height:11px;border-radius:50%;background:var(--forest-3)}
 .gecmis time{display:block;font-size:.76rem;font-weight:700;color:#48604f}.gecmis small{font-weight:700;color:#48604f}
 .qr-etiket{display:flex;align-items:center;gap:12px;border:1px solid #c9d8cf;border-radius:12px;padding:10px;margin-bottom:10px;background:#fff;color:#000}
 .qr-kare{width:130px;flex:none}.qr-kare svg{width:100%;height:auto;display:block}.qr-no{font-size:2.1rem;font-weight:800;line-height:1.1}
@@ -453,7 +454,7 @@ details.is-kutu[open] summary{margin-bottom:8px}
 @keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
 .tutamak{width:44px;height:5px;border-radius:9px;background:#cdd9d1;margin:0 auto 10px}
 .sheet h3{font-size:1.12rem;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:8px}
-.sheet h3 .x{margin-left:auto;width:40px;height:40px;border-radius:10px;background:#eef3f0;font-size:1.2rem}
+.sheet h3 .x{margin-left:auto;width:44px;height:44px;flex:none;border-radius:10px;background:#eef3f0;font-size:1.2rem}
 .f{margin-bottom:10px}
 .f label{display:block;font-size:.83rem;font-weight:700;margin-bottom:4px}
 .f input,.f select,.f textarea{width:100%;min-height:48px;border:1px solid #b9ccbf;border-radius:12px;padding:0 13px;font-size:16px;outline:none;background:#fbfdfc}
@@ -468,7 +469,7 @@ details.is-kutu[open] summary{margin-bottom:8px}
 .btn svg{width:19px;height:19px;flex:none}
 .btn.p{background:var(--forest);color:#fff}.btn.s{background:#eef3f0;color:var(--ink);border:1px solid #cddbd2}
 .btn.d{background:#fff;color:var(--danger);border:1px solid #f3b4b4}
-.btn.mavi{background:#0072B2;color:#fff}.btn.tur{background:#D55E00;color:#fff}
+.btn.mavi{background:#0072B2;color:#fff}.btn.tur{background:#B84F00;color:#fff}
 
 /* İstif kartı */
 .kart-ust{display:flex;align-items:center;gap:12px;margin-bottom:10px}
@@ -476,7 +477,7 @@ details.is-kutu[open] summary{margin-bottom:8px}
 .kart-ust .ik svg{width:46px;height:46px}
 .kart-no{font-size:1.45rem;font-weight:800;line-height:1.1}
 .kart-alt{font-size:.85rem;color:var(--muted)}
-.kart-x{margin-left:auto;width:42px;height:42px;border-radius:11px;background:#eef3f0;font-size:1.2rem;flex:none}
+.kart-x{margin-left:auto;width:44px;height:44px;border-radius:11px;background:#eef3f0;font-size:1.2rem;flex:none}
 .bilgi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}
 .bilgi>div{background:#f6f9f7;border:1px solid #e1e9e4;border-radius:11px;padding:7px 8px;line-height:1.2}
 .bilgi .l{font-size:.66rem;font-weight:800;color:var(--muted);letter-spacing:.4px}
@@ -486,11 +487,11 @@ details.is-kutu[open] summary{margin-bottom:8px}
 .bilgi-not{border-radius:12px;padding:9px 12px;font-size:.83rem;margin-bottom:10px;background:#f3f7ff;border:1px solid #c7d6f7;color:#1e3a8a}
 .son-deg{font-size:.74rem;color:var(--muted);margin-top:8px}
 .gezin{display:flex;gap:8px;margin-top:8px}
-.gezin .btn{min-height:42px;font-size:.84rem}
+.gezin .btn{min-height:44px;font-size:.84rem}
 
 /* Filtre */
 .secim-grup{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-.secim{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid #b9ccbf;background:#fff;font-weight:700;font-size:.84rem;display:flex;align-items:center;gap:6px}
+.secim{min-height:44px;padding:0 12px;border-radius:999px;border:1px solid #b9ccbf;background:#fff;font-weight:700;font-size:.84rem;display:flex;align-items:center;gap:6px}
 .secim.on{background:var(--forest);border-color:var(--forest);color:#fff}
 .secim svg{width:18px;height:18px}
 .alt-baslik{font-size:.74rem;font-weight:800;letter-spacing:.5px;color:var(--muted);margin:2px 0 6px}
@@ -536,9 +537,9 @@ tfoot td{position:sticky;bottom:0;background:#e9f3ec;font-weight:800}
 .yt-secim button svg{width:58px;height:58px}
 .yt-secim .yt-yuru{background:#0072B2}.yt-secim .yt-kamyon{background:var(--forest)}
 .yt-secim .yt-sure{font-variant-numeric:tabular-nums}
-.rapor{border:2px solid #2d6a4f;background:#eef7f1;border-radius:13px;padding:8px 10px;margin-bottom:10px}
+.rapor{border:2px solid var(--forest-3);background:#eef7f1;border-radius:13px;padding:8px 10px;margin-bottom:10px}
 .rapor.kirmizi{border-color:#b91c1c;background:#fdecec}
-.rapor-ust{display:flex;align-items:center;gap:8px;font-weight:800;color:#123a28}.rapor.kirmizi .rapor-ust{color:#8f1414}
+.rapor-ust{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--forest)}.rapor.kirmizi .rapor-ust{color:#8f1414}
 .rapor-ust>span{flex:1;min-width:0}.rapor-ust small{display:block;font-weight:600;font-size:.74rem;color:#48604f}
 .menu-satir.kirmizi{background:#fdecec;border:2px solid #b91c1c;color:#8f1414}.menu-satir.kirmizi small{color:#8f1414}
 .fark-rozet{position:absolute;right:-4px;top:-4px;background:#b91c1c;color:#fff;border:2px solid #fff;border-radius:999px;font-size:.62rem;font-weight:800;padding:1px 5px;line-height:1.3}
@@ -548,7 +549,7 @@ tfoot td{position:sticky;bottom:0;background:#e9f3ec;font-weight:800}
 .sut-ara{width:100%;min-width:70px;font-size:.78rem;padding:4px 6px;border:1px solid #c9d8cf;border-radius:7px;font-weight:500}
 /* İstif listesi: bilgisayarda geniş pencere, sağa sola kaydırmadan bütün sütunlar */
 .sheet.liste-pencere{width:min(1700px,100%)}
-.geri-btn{min-height:40px;padding:0 12px;border-radius:10px;background:#eef3f0;font-weight:800;font-size:.9rem;color:var(--forest);flex:none}
+.geri-btn{min-height:44px;padding:0 12px;border-radius:10px;background:#eef3f0;font-weight:800;font-size:.9rem;color:var(--forest);flex:none}
 .liste-filtre{display:grid;gap:6px;margin:0 0 8px}
 .liste-filtre .secim-grup{align-items:center;margin:0}
 .liste-filtre .lf-ad{font-size:.74rem;font-weight:800;color:var(--muted);letter-spacing:.3px;margin-right:2px}
@@ -613,7 +614,7 @@ tfoot td{position:sticky;bottom:0;background:#e9f3ec;font-weight:800}
 .cizim{position:absolute;left:8px;right:8px;top:8px;z-index:970;background:#fff;border:2px solid #D55E00;border-radius:16px;padding:8px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .cizim .bas{font-weight:800;font-size:.86rem;margin:0 4px 6px;color:#7a3400}
 .cizim .aciklama{font-size:.78rem;color:var(--muted);margin:0 4px 6px}
-.cizim .btns .btn{min-height:42px;font-size:.8rem;flex:1 1 90px}
+.cizim .btns .btn{min-height:44px;font-size:.8rem;flex:1 1 90px}
 
 /* Yönetim */
 #screen-admin{background:var(--paper)}
@@ -660,11 +661,84 @@ tfoot td{position:sticky;bottom:0;background:#e9f3ec;font-weight:800}
 .secim small{font-weight:600;opacity:.75}
 .ebat th,.ebat td{text-align:center;line-height:1.2}.ebat td small{color:var(--muted);font-weight:600}.ebat td:first-child,.ebat th:first-child{position:sticky;left:0;background:#f3f7f4;z-index:1}.ebat thead th:first-child{z-index:3}.ebat tbody tr{cursor:default}
 .tbl tbody tr{cursor:pointer}
+
+/* Telefonda dokunma alanı en az 44 piksel */
+@media (max-width:700px){
+  .hk-cip,.mini,.btn.mini,.adm-gezinti button,.kalan-kaynak summary,.liste-tbl th .srt,.a-link{min-height:44px}.kalan-kaynak summary{line-height:44px}.liste-tbl th .srt{min-width:44px}
+  .tbl .btn{min-height:44px!important}
+}
+/* Telefonda tablolar yana kaydırılmaz: her satır, sütun adlarıyla birlikte bir karttır (tabloKart) */
+@media (max-width:700px){
+  .tbl:has(>.kartli){border:0;background:none;overflow:visible;max-height:none}
+  .kartli,.kartli tbody{display:block}
+  .kartli thead tr{display:block}.kartli thead th{display:none}
+  .kartli thead th:has(input){display:flex;align-items:center;gap:10px;min-height:44px;position:static}.kartli thead th:has(input)::after{content:'Hepsini seç'}
+  .kartli tbody tr{display:block;background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px 12px;margin-bottom:8px}
+  .kartli tbody tr.hidden{display:none}
+  .kartli td,.kartli td.s{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border:0;padding:4px 0;text-align:right;white-space:normal;overflow-wrap:anywhere}
+  .kartli td::before{content:attr(data-b);flex:none;max-width:42%;text-align:left;font-weight:700;color:var(--muted)}
+  .kartli td[data-b=""]::before{content:none}.kartli td[data-b=""]{justify-content:flex-start}
+  .kartli td>div{min-width:0!important}.kartli input[type=checkbox]{width:24px;height:24px;margin:4px 0}
+}
 </style>
 </head>
 <body>
 
 <!-- ============ GİRİŞ ============ -->
+<!-- Düğme ve başlık simgeleri: tek tip ince çizgi. Kullanımı: <svg class="smg" aria-hidden="true"><use href="#i-pin"/></svg> -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-anahtar" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></symbol>
+  <symbol id="i-ara" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+  <symbol id="i-araba" viewBox="0 0 24 24"><path d="M4 16v-4l2-5h12l2 5v4zM4 12h16"/><circle cx="7.5" cy="17" r="1.7"/><circle cx="16.5" cy="17" r="1.7"/></symbol>
+  <symbol id="i-arac" viewBox="0 0 24 24"><path d="M14.5 6.5a4 4 0 0 1 5-1.5l-2.7 2.7 1.5 1.5L21 6.5a4 4 0 0 1-5.5 5L7 20a2 2 0 0 1-3-3l8.5-8.5a4 4 0 0 1 2-2z"/></symbol>
+  <symbol id="i-arsiv" viewBox="0 0 24 24"><path d="M3 4h18v5H3zM5 9v11h14V9M10 13h4"/></symbol>
+  <symbol id="i-arti" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-ayar" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="i-bina" viewBox="0 0 24 24"><path d="M5 21V4h10v17M15 9h4v12M3 21h18M8 8h4M8 12h4M8 16h4"/></symbol>
+  <symbol id="i-cetvel" viewBox="0 0 24 24"><path d="M3 16L16 3l5 5L8 21zM7 12l2 2M10 9l2 2M13 6l2 2"/></symbol>
+  <symbol id="i-cop" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-dokun" viewBox="0 0 24 24"><path d="M9 13V5a1.7 1.7 0 0 1 3.4 0v6l5 1.2c1.2.3 1.8 1.2 1.6 2.4L18 21h-7l-4.5-6c-1-1.5 1-3 2.5-2z"/></symbol>
+  <symbol id="i-dosya" viewBox="0 0 24 24"><path d="M14 3H6v18h12V7zM14 3v4h4M9 12h6M9 16h6"/></symbol>
+  <symbol id="i-dosya-sil" viewBox="0 0 24 24"><path d="M14 3H6v18h12V7zM14 3v4h4M9.5 12l5 5M14.5 12l-5 5"/></symbol>
+  <symbol id="i-dosya-soru" viewBox="0 0 24 24"><path d="M14 3H6v18h12V7zM14 3v4h4M10 12a2 2 0 1 1 2.6 1.9c-.4.2-.6.4-.6.9M12 18h.01"/></symbol>
+  <symbol id="i-dosya-uyari" viewBox="0 0 24 24"><path d="M14 3H6v18h12V7zM14 3v4h4M12 11v4M12 18h.01"/></symbol>
+  <symbol id="i-dunya" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol>
+  <symbol id="i-dur" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></symbol>
+  <symbol id="i-el" viewBox="0 0 24 24"><path d="M7 12V6.5a1.5 1.5 0 0 1 3 0V11V4.5a1.5 1.5 0 0 1 3 0V11V6a1.5 1.5 0 0 1 3 0v8c0 4-2 7-5.5 7S6 18.5 4 14c-.6-1.5 1.5-2.5 3-1z"/></symbol>
+  <symbol id="i-etiket" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 7z"/><path d="M7.5 8h.01"/></symbol>
+  <symbol id="i-gonder" viewBox="0 0 24 24"><path d="M21 4L3 11l6 3 3 6z"/><path d="M9 14L21 4"/></symbol>
+  <symbol id="i-goz" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-harita" viewBox="0 0 24 24"><path d="M9 4L3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20"/></symbol>
+  <symbol id="i-hedef" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></symbol>
+  <symbol id="i-indir" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M4 20h16"/></symbol>
+  <symbol id="i-kalem" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></symbol>
+  <symbol id="i-kamyon" viewBox="0 0 24 24"><path d="M2 6h12v10H2zM14 10h4l4 3v3h-8z"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></symbol>
+  <symbol id="i-kapi" viewBox="0 0 24 24"><path d="M6 21V3h12v18M3 21h18M14 12h.01"/></symbol>
+  <symbol id="i-kaydet" viewBox="0 0 24 24"><path d="M4 4h13l3 3v13H4zM8 4v5h7V4M8 20v-6h8v6"/></symbol>
+  <symbol id="i-kilit" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="i-kilit-acik" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.7-1.5"/></symbol>
+  <symbol id="i-kisiler" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.7 3.3-5.5 6.5-5.5s5.7 1.8 6.5 5.5M16 5a3.3 3.3 0 0 1 0 6.2M18 15c2 .8 3.1 2.5 3.5 5"/></symbol>
+  <symbol id="i-klasor" viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v11H3z"/></symbol>
+  <symbol id="i-liste" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6"/></symbol>
+  <symbol id="i-makas" viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.5"/><circle cx="6" cy="17" r="2.5"/><path d="M8.2 8.3L20 17M8.2 15.7L20 7"/></symbol>
+  <symbol id="i-not" viewBox="0 0 24 24"><path d="M5 4h14v11l-5 5H5zM14 20v-5h5M8 9h8M8 13h4"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+  <symbol id="i-pin-soru" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><path d="M10 8.5a2 2 0 1 1 2.6 1.9c-.4.2-.6.5-.6 1M12 14h.01"/></symbol>
+  <symbol id="i-pin-yok" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><path d="M4 3l16 17"/></symbol>
+  <symbol id="i-pusula" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
+  <symbol id="i-renk" viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></symbol>
+  <symbol id="i-saat" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-soru" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 16.5h.01"/></symbol>
+  <symbol id="i-tablo" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6"/></symbol>
+  <symbol id="i-takvim" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-uydu" viewBox="0 0 24 24"><path d="M9 9l6 6M4 8l4-4 4 4-4 4zM12 16l4-4 4 4-4 4zM4 16a5 5 0 0 0 4 4"/></symbol>
+  <symbol id="i-yarim" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></symbol>
+  <symbol id="i-yapboz" viewBox="0 0 24 24"><path d="M4 8h5a2 2 0 1 1 4 0h5v5a2 2 0 1 0 0 4v3H4z"/></symbol>
+  <symbol id="i-yenile" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5"/></symbol>
+  <symbol id="i-yol" viewBox="0 0 24 24"><path d="M7 3L4 21M17 3l3 18M12 4v3M12 10.5v3M12 17v3"/></symbol>
+  <symbol id="i-yukle" viewBox="0 0 24 24"><path d="M12 16V5M7 9l5-5 5 5M4 20h16"/></symbol>
+  <symbol id="i-yuru" viewBox="0 0 24 24"><circle cx="13" cy="4.5" r="1.8"/><path d="M12 8l-3 2v3M12 8l1 6-3 7M13 14l3 3v4M12.5 9.5L16 12"/></symbol>
+</defs></svg>
 <section id="screen-auth" class="screen">
   <!-- Orman manzarası ve yürüyen orman muhafaza memuru (diğer uygulamalarla aynı çizim) -->
   <div class="forest-scene" aria-hidden="true">
@@ -710,10 +784,10 @@ tfoot td{position:sticky;bottom:0;background:#e9f3ec;font-weight:800}
     <div id="auth-msg" class="msg"></div>
 
     <div id="p-home" class="panel">
-      <button id="btn-guest" class="a-btn ghost" onclick="girisMisafir()">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Misafir Olarak Devam Et</button>
       <button class="a-btn go" onclick="panelGoster('p-user')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Kullanıcı Girişi Yap</button>
+      <button id="btn-guest" class="a-btn ghost" onclick="girisMisafir()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Misafir Olarak Devam Et</button>
       <button class="a-btn dark" onclick="panelGoster('p-admin')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Yönetici Girişi Yap</button>
     </div>
@@ -787,9 +861,9 @@ tfoot td{position:sticky;bottom:0;background:#e9f3ec;font-weight:800}
     </div>
     <div class="bottom" id="alt-cubuk">
       <button class="b-btn hidden" id="btn-yerlesmemis" onclick="yerlesmemisAc()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><path d="M12 7v4M12 14h.01"/></svg>Yerleştir<span class="rozet" id="yerlesmemis-sayi"></span></button>
-      <button class="b-btn hidden" id="btn-kilitle" onclick="kilitKapat()" aria-label="İstif ekleme ve silmeyi kilitle"><span style="font-size:1.15rem;line-height:1" aria-hidden="true">🔓</span><span id="kilit-sure"></span></button>
+      <button class="b-btn hidden" id="btn-kilitle" onclick="kilitKapat()" aria-label="İstif ekleme ve silmeyi kilitle"><span style="font-size:1.15rem;line-height:1" aria-hidden="true"><svg class="smg" aria-hidden="true"><use href="#i-kilit-acik"/></svg></span><span id="kilit-sure"></span></button>
       <button class="b-btn p hidden" id="btn-ekle" onclick="eklemeModu()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>İstif ekle</button>
-      <button class="b-btn p hidden" id="btn-kilit" onclick="kilitAc()"><span style="font-size:1.15rem;line-height:1" aria-hidden="true">🔒</span>İstif ekle / sil</button>
+      <button class="b-btn p hidden" id="btn-kilit" onclick="kilitAc()"><span style="font-size:1.15rem;line-height:1" aria-hidden="true"><svg class="smg" aria-hidden="true"><use href="#i-kilit"/></svg></span>İstif ekle / sil</button>
     </div>
   </div>
 </section>
@@ -802,17 +876,17 @@ tfoot td{position:sticky;bottom:0;background:#e9f3ec;font-weight:800}
     <button class="t-btn" onclick="cikis()">Çıkış</button>
   </header>
   <div class="adm"><div class="adm-ic">
-    <nav class="adm-gezinti" aria-label="Yönetim bölümleri"><button type="button" data-g="kullanici" aria-pressed="false" style="--g:#0072B2;--gz:#E1F1FB" onclick="admGrupAc('kullanici')"><span class="g-tik"></span><span aria-hidden="true">👥</span> Kullanıcılar ve erişim</button><button type="button" data-g="veri" aria-pressed="false" style="--g:#E69F00;--gz:#FDF0D5" onclick="admGrupAc('veri')"><span class="g-tik"></span><span aria-hidden="true">📊</span> Veri ve raporlar</button><button type="button" data-g="telegram" aria-pressed="false" style="--g:#009E73;--gz:#DDF3EC" onclick="admGrupAc('telegram')"><span class="g-tik"></span><span aria-hidden="true">✈️</span> Telegram ve bildirimler</button><button type="button" data-g="harita" aria-pressed="false" style="--g:#56B4E9;--gz:#E4F3FC" onclick="admGrupAc('harita')"><span class="g-tik"></span><span aria-hidden="true">🗺</span> Harita ayarları</button><button type="button" data-g="sistem" aria-pressed="false" style="--g:#6B6B6B;--gz:#EEEEEE" onclick="admGrupAc('sistem')"><span class="g-tik"></span><span aria-hidden="true">⚙️</span> Özellikler ve sistem</button></nav>
+    <nav class="adm-gezinti" aria-label="Yönetim bölümleri"><button type="button" data-g="kullanici" aria-pressed="false" style="--g:#0072B2;--gz:#E1F1FB" onclick="admGrupAc('kullanici')"><span class="g-tik"></span><span aria-hidden="true"><svg class="smg" aria-hidden="true"><use href="#i-kisiler"/></svg></span> Kullanıcılar ve erişim</button><button type="button" data-g="veri" aria-pressed="false" style="--g:#E69F00;--gz:#FDF0D5" onclick="admGrupAc('veri')"><span class="g-tik"></span><span aria-hidden="true"><svg class="smg" aria-hidden="true"><use href="#i-tablo"/></svg></span> Veri ve raporlar</button><button type="button" data-g="telegram" aria-pressed="false" style="--g:#009E73;--gz:#DDF3EC" onclick="admGrupAc('telegram')"><span class="g-tik"></span><span aria-hidden="true"><svg class="smg" aria-hidden="true"><use href="#i-gonder"/></svg></span> Telegram ve bildirimler</button><button type="button" data-g="harita" aria-pressed="false" style="--g:#56B4E9;--gz:#E4F3FC" onclick="admGrupAc('harita')"><span class="g-tik"></span><span aria-hidden="true"><svg class="smg" aria-hidden="true"><use href="#i-harita"/></svg></span> Harita ayarları</button><button type="button" data-g="sistem" aria-pressed="false" style="--g:#6B6B6B;--gz:#EEEEEE" onclick="admGrupAc('sistem')"><span class="g-tik"></span><span aria-hidden="true"><svg class="smg" aria-hidden="true"><use href="#i-ayar"/></svg></span> Özellikler ve sistem</button></nav>
     <div class="card adm-onay">
-      <h2>🔐 İşlem onayı</h2>
+      <h2><svg class="smg" aria-hidden="true"><use href="#i-kilit"/></svg> İşlem onayı</h2>
       <div class="f"><label for="adm-pass">Yönetici şifresi (silme, geri yükleme, devirleri belirleme, Telegram ve bildirim ayarlarında gerekir)</label><input id="adm-pass" type="password" autocomplete="current-password"></div>
     </div>
 
     <details class="adm-grup" id="adm-kullanici" style="--g:#0072B2;--gz:#E1F1FB" open>
-      <summary onclick="event.preventDefault()"><span class="g-simge" aria-hidden="true">👥</span><span class="g-yazi"><b>Kullanıcılar ve erişim</b><small>Kullanıcı ekleme, şirket kullanıcıları, misafir girişi, yönetici şifresi</small></span><span class="g-ok" aria-hidden="true">▾</span></summary>
+      <summary onclick="event.preventDefault()"><span class="g-simge" aria-hidden="true"><svg class="smg" aria-hidden="true"><use href="#i-kisiler"/></svg></span><span class="g-yazi"><b>Kullanıcılar ve erişim</b><small>Kullanıcı ekleme, şirket kullanıcıları, misafir girişi, yönetici şifresi</small></span><span class="g-ok" aria-hidden="true">▾</span></summary>
       <div class="adm-grup-ic">
       <div class="card">
-        <h2>👥 Kullanıcılar</h2>
+        <h2><svg class="smg" aria-hidden="true"><use href="#i-kisiler"/></svg> Kullanıcılar</h2>
         <div class="grid2">
           <div class="f"><label for="nu-ad">Kullanıcı adı</label><input id="nu-ad" maxlength="60"></div>
           <div class="f"><label for="nu-sifre">Şifre (en az 8 karakter)</label><input id="nu-sifre" type="password" maxlength="100"></div>
@@ -831,11 +905,11 @@ tfoot td{position:sticky;bottom:0;background:#e9f3ec;font-weight:800}
         <div class="note">İSTİF BÖLÜCÜ'deki kullanıcı adlarını <b>aynen</b> yazın; böylece iki uygulama arasında şifresiz geçilir. İSTİF BÖLÜCÜ'den gelen kişi bu listede olmasa da haritayı görür, ama istif eklemek ve silmek için burada şifresi olmalıdır. Burada kapatılan kişi geçişle de giremez.</div>
       </div>
       <div class="card">
-        <h2>👁 Misafir erişimi</h2>
+        <h2><svg class="smg" aria-hidden="true"><use href="#i-goz"/></svg> Misafir erişimi</h2>
         <label class="sw"><input type="checkbox" id="misafir-acik" onchange="misafirAyar(this.checked)"><span>Misafir girişi açık<small>Misafir yalnızca istifleri görür, numarayla arar ve yol tarifi alır. Genel toplam, liste, filtre, ebat ve bölme misafire kapalıdır.</small></span></label>
       </div>
       <div class="card">
-        <h2>🔑 Yönetici şifresi</h2>
+        <h2><svg class="smg" aria-hidden="true"><use href="#i-anahtar"/></svg> Yönetici şifresi</h2>
         <div class="grid2">
           <div class="f"><label for="ys-eski">Mevcut şifre</label><input id="ys-eski" type="password"></div>
           <div class="f"><label for="ys-yeni">Yeni şifre (en az 12 karakter)</label><input id="ys-yeni" type="password"></div>
@@ -848,10 +922,10 @@ tfoot td{position:sticky;bottom:0;background:#e9f3ec;font-weight:800}
     </details>
 
     <details class="adm-grup" id="adm-veri" style="--g:#E69F00;--gz:#FDF0D5" open>
-      <summary onclick="event.preventDefault()"><span class="g-simge" aria-hidden="true">📊</span><span class="g-yazi"><b>Veri ve raporlar</b><small>Excel aktarma ve yükleme, yedek, devirler, çöp kutusu, kayıtlar</small></span><span class="g-ok" aria-hidden="true">▾</span></summary>
+      <summary onclick="event.preventDefault()"><span class="g-simge" aria-hidden="true"><svg class="smg" aria-hidden="true"><use href="#i-tablo"/></svg></span><span class="g-yazi"><b>Veri ve raporlar</b><small>Excel aktarma ve yükleme, yedek, devirler, çöp kutusu, kayıtlar</small></span><span class="g-ok" aria-hidden="true">▾</span></summary>
       <div class="adm-grup-ic">
       <div class="card">
-        <h2>📊 Veri</h2>
+        <h2><svg class="smg" aria-hidden="true"><use href="#i-tablo"/></svg> Veri</h2>
         <div class="btns">
           <button class="btn s" onclick="excelAktar(true)">Tüm istifleri Excel'e aktar</button>
           <label class="btn s" for="excel-yukle-adm">Excel'den toplu yükle</label>
@@ -864,17 +938,17 @@ tfoot td{position:sticky;bottom:0;background:#e9f3ec;font-weight:800}
           <input type="file" id="yedek-dosya" class="hidden" accept=".json" onchange="yedekYukle(event)">
         </div>
         <div class="note" id="son-yedek"></div>
-        <div class="bilgi-not">📅 Devirler kendiliğinden belirlenir: harita her açılışta kuralı uygular, sunucu da her gece 03.00'te kayıtlara yazar (Özellikler ve sistem › Zamanlayıcılar bölümünden açılıp kapatılır).</div>
-        <div class="btns"><button class="btn s" onclick="yanlisYilAc()">🛠 Yılı yanlış girilen pinleri düzelt</button></div>
+        <div class="bilgi-not"><svg class="smg" aria-hidden="true"><use href="#i-takvim"/></svg> Devirler kendiliğinden belirlenir: harita her açılışta kuralı uygular, sunucu da her gece 03.00'te kayıtlara yazar (Özellikler ve sistem › Zamanlayıcılar bölümünden açılıp kapatılır).</div>
+        <div class="btns"><button class="btn s" onclick="yanlisYilAc()"><svg class="smg" aria-hidden="true"><use href="#i-arac"/></svg> Yılı yanlış girilen pinleri düzelt</button></div>
         <div class="note"><b>Devir kuralı:</b> Bir yılın istifi o yılın 31 Aralık gece 24.00'üne kadar satılmazsa o yılın devridir. Satış tarihi bir sonraki yılın 1 Ocak'ı ya da sonrası ise ya da hiç satılmadıysa devirdir; yıl içinde satılan istif devir sayılmaz. Örnek: 2026 istifi 01.01.2027'de satıldıysa 2026'nın devridir. Harita bu kuralı her açılışta kendiliğinden uygular; bu düğme kayıtlardaki durumu da kurala göre düzeltir. Excel'den yüklemede birden çok dosya seçebilirsiniz.</div>
       </div>
       <div class="card">
-        <h2>🗑 Çöp kutusu</h2>
+        <h2><svg class="smg" aria-hidden="true"><use href="#i-cop"/></svg> Çöp kutusu</h2>
         <div class="btns"><button class="btn s" onclick="copYukle()">Göster</button><button class="btn d" onclick="copBosalt()">Çöp kutusunu boşalt</button></div>
         <div id="cop-listesi" class="note"></div>
       </div>
       <div class="card">
-        <h2>📜 Kayıtlar</h2>
+        <h2><svg class="smg" aria-hidden="true"><use href="#i-liste"/></svg> Kayıtlar</h2>
         <div class="btns"><button class="btn s" onclick="kayitYukle('girisler')">Giriş kayıtları</button><button class="btn s" onclick="kayitYukle('islemler')">İşlem geçmişi</button></div>
         <div id="kayit-listesi"></div>
       </div>
@@ -882,10 +956,10 @@ tfoot td{position:sticky;bottom:0;background:#e9f3ec;font-weight:800}
     </details>
 
     <details class="adm-grup" id="adm-telegram" style="--g:#009E73;--gz:#DDF3EC">
-      <summary onclick="event.preventDefault()"><span class="g-simge" aria-hidden="true">✈️</span><span class="g-yazi"><b>Telegram ve bildirimler</b><small>Bot, sohbet ya da grup, hangi olaylarda mesaj gideceği</small></span><span class="g-ok" aria-hidden="true">▾</span></summary>
+      <summary onclick="event.preventDefault()"><span class="g-simge" aria-hidden="true"><svg class="smg" aria-hidden="true"><use href="#i-gonder"/></svg></span><span class="g-yazi"><b>Telegram ve bildirimler</b><small>Bot, sohbet ya da grup, hangi olaylarda mesaj gideceği</small></span><span class="g-ok" aria-hidden="true">▾</span></summary>
       <div class="adm-grup-ic">
       <div class="card">
-        <h2>✈️ Telegram</h2>
+        <h2><svg class="smg" aria-hidden="true"><use href="#i-gonder"/></svg> Telegram</h2>
         <div class="grid2">
           <div class="f"><label for="tg-bot">Bot anahtarı (BotFather)</label><input id="tg-bot" type="password" placeholder="Değiştirmek için yazın"></div>
           <div class="f"><label for="tg-sohbet">Sohbet ya da grup kimliği</label><input id="tg-sohbet" placeholder="-1001234567890"></div>
@@ -901,10 +975,10 @@ tfoot td{position:sticky;bottom:0;background:#e9f3ec;font-weight:800}
     </details>
 
     <details class="adm-grup" id="adm-harita" style="--g:#56B4E9;--gz:#E4F3FC">
-      <summary onclick="event.preventDefault()"><span class="g-simge" aria-hidden="true">🗺</span><span class="g-yazi"><b>Harita ayarları</b><small>Yollar, parseller, giriş kapısı, plan hizalama, dış harita</small></span><span class="g-ok" aria-hidden="true">▾</span></summary>
+      <summary onclick="event.preventDefault()"><span class="g-simge" aria-hidden="true"><svg class="smg" aria-hidden="true"><use href="#i-harita"/></svg></span><span class="g-yazi"><b>Harita ayarları</b><small>Yollar, parseller, giriş kapısı, plan hizalama, dış harita</small></span><span class="g-ok" aria-hidden="true">▾</span></summary>
       <div class="adm-grup-ic">
       <div class="card">
-        <h2>🛣 Harita düzenleme</h2>
+        <h2><svg class="smg" aria-hidden="true"><use href="#i-yol"/></svg> Harita düzenleme</h2>
         <div class="note" style="margin:0 0 8px">Yollar, parseller (A1–A13, B1–B13, C1–C12, D1–D5) ve giriş kapısı plandan hazır çizili gelir. Yeri değişen olursa buradan düzeltin.</div>
         <div class="btns">
           <button class="btn p" onclick="cizimBaslat('yol')">Yol ağını çiz</button>
@@ -914,7 +988,7 @@ tfoot td{position:sticky;bottom:0;background:#e9f3ec;font-weight:800}
         <div id="cizim-durum" class="status"></div>
       </div>
       <div class="card">
-        <h2>🧭 Plan hizalama</h2>
+        <h2><svg class="smg" aria-hidden="true"><use href="#i-pusula"/></svg> Plan hizalama</h2>
         <div class="note" style="margin:0 0 8px">Plan görseli gerçek konumla örtüşmüyorsa köşe koordinatlarını düzeltin. "Önizle" ile haritada görün, uygunsa kaydedin.</div>
         <div class="grid2">
           <div class="f"><label for="ph-gb">Sol alt köşe (enlem, boylam)</label><input id="ph-gb" placeholder="41.9474102, 34.7560249"></div>
@@ -923,7 +997,7 @@ tfoot td{position:sticky;bottom:0;background:#e9f3ec;font-weight:800}
         <div class="btns"><button class="btn s" onclick="planOnizle()">Önizle</button><button class="btn p" onclick="planKaydet()">Kaydet</button><button class="btn s" onclick="planVarsayilan()">Varsayılana dön</button></div>
       </div>
       <div class="card">
-        <h2>🌐 Dış harita (Özkan Kanbur'un uygulaması)</h2>
+        <h2><svg class="smg" aria-hidden="true"><use href="#i-dunya"/></svg> Dış harita (Özkan Kanbur'un uygulaması)</h2>
         <label class="sw"><input type="checkbox" id="dis-acik" onchange="disHaritaAyar(this.checked)"><span>Dış haritadaki istifleri otomatik al<small>Yalnızca okunur. Sizin eklediğiniz istifler oraya gönderilmez.</small></span></label>
         <div class="btns"><button class="btn s" onclick="disEsitle()">Şimdi eşitle</button></div>
         <div id="dis-durum" class="status">Yükleniyor…</div>
@@ -934,16 +1008,16 @@ tfoot td{position:sticky;bottom:0;background:#e9f3ec;font-weight:800}
     </details>
 
     <details class="adm-grup" id="adm-sistem" style="--g:#6B6B6B;--gz:#EEEEEE">
-      <summary onclick="event.preventDefault()"><span class="g-simge" aria-hidden="true">⚙️</span><span class="g-yazi"><b>Özellikler ve sistem</b><small>Uygulamadaki özellikleri açıp kapatma, zamanlayıcılar</small></span><span class="g-ok" aria-hidden="true">▾</span></summary>
+      <summary onclick="event.preventDefault()"><span class="g-simge" aria-hidden="true"><svg class="smg" aria-hidden="true"><use href="#i-ayar"/></svg></span><span class="g-yazi"><b>Özellikler ve sistem</b><small>Uygulamadaki özellikleri açıp kapatma, zamanlayıcılar</small></span><span class="g-ok" aria-hidden="true">▾</span></summary>
       <div class="adm-grup-ic">
       <div class="card">
-        <h2>⚙️ Özellikler (aç / kapat)</h2>
+        <h2><svg class="smg" aria-hidden="true"><use href="#i-ayar"/></svg> Özellikler (aç / kapat)</h2>
         <div id="ozellik-listesi" style="display:grid;gap:6px"></div>
         <div class="btns"><button class="btn p" onclick="ozellikKaydet()">Özellikleri Kaydet</button></div>
         <div class="note">Kaydetmek için üstteki yönetici şifresi alanını doldurun.</div>
       </div>
       <div class="card">
-        <h2>⏱ Zamanlayıcılar</h2>
+        <h2><svg class="smg" aria-hidden="true"><use href="#i-saat"/></svg> Zamanlayıcılar</h2>
         <div id="zaman-listesi" style="display:grid;gap:6px"></div>
         <div class="btns"><button class="btn p" onclick="zamanlayiciKaydet()">Zamanlayıcıları Kaydet</button></div>
         <div id="zaman-durum" class="status">Yükleniyor…</div>
@@ -1362,9 +1436,9 @@ function kilitDurumu() {
 setInterval(() => { if (oturum) kilitDurumu(); }, 15000);
 function kilitAc(sonra) {
   kilitAc._sonra = typeof sonra === 'function' ? sonra : null;
-  pencereAc(baslik('🔒 İstif ekle / sil') + '<div id="kl-hata" class="f-err"></div><div class="note" style="margin:0 0 10px">İstif eklemek, değiştirmek ya da silmek için kendi kullanıcı şifrenizi yazın.</div>' +
+  pencereAc(baslik('<svg class="smg" aria-hidden="true"><use href="#i-kilit"/></svg> İstif ekle / sil') + '<div id="kl-hata" class="f-err"></div><div class="note" style="margin:0 0 10px">İstif eklemek, değiştirmek ya da silmek için kendi kullanıcı şifrenizi yazın.</div>' +
     '<div class="f"><label for="kl-sifre">' + esc(oturum.ad) + ' şifresi</label><input id="kl-sifre" type="password" autocomplete="current-password" onkeydown="if(event.key===\'Enter\')kilitGonder()"></div>' +
-    '<div class="btns"><button class="btn s" onclick="pencereKapat()">Vazgeç</button><button class="btn p" id="kl-btn" onclick="kilitGonder()">🔓 Aç</button></div>');
+    '<div class="btns"><button class="btn s" onclick="pencereKapat()">Vazgeç</button><button class="btn p" id="kl-btn" onclick="kilitGonder()"><svg class="smg" aria-hidden="true"><use href="#i-kilit-acik"/></svg> Aç</button></div>');
   setTimeout(() => $('kl-sifre') && $('kl-sifre').focus(), 150);
 }
 async function kilitGonder() {
@@ -1470,7 +1544,7 @@ function satisYazisi(s) { return s && s.esatis ? SATIS_VAR + ' · ' + (s.esatis.
 // Satış bilgisinin kaynağı: ORBİS listesi gelene kadar E-SATIŞ, sonra ORBİS
 function satisKaynagi(s) { return s && s.esatis ? 'E-SATIŞ' : (s && s.orbis ? 'ORBİS' : ''); }
 function alanSirket(s) { return s && s.esatis ? s.esatis.kazanan : (s && s.orbis && s.orbis.alan || ''); }
-function kaynakRozet(k) { return k === 'E-SATIŞ' ? '<span class="es-kaynak">🏷 Kaynak: E-SATIŞ</span>' : k === 'ORBİS' ? '<span class="or-kaynak">▦ Kaynak: ORBİS</span>' : ''; }
+function kaynakRozet(k) { return k === 'E-SATIŞ' ? '<span class="es-kaynak"><svg class="smg" aria-hidden="true"><use href="#i-etiket"/></svg> Kaynak: E-SATIŞ</span>' : k === 'ORBİS' ? '<span class="or-kaynak">▦ Kaynak: ORBİS</span>' : ''; }
 function disMi(s) { return String(s.kaynak || '').indexOf('dış harita') === 0; }
 function kaynakAdi(s) { return disMi(s) ? 'Dış harita' : 'Sizin haritanız'; }
 
@@ -1547,10 +1621,10 @@ function menuAc() {
   const s = (ikon, ad, alt, is) => '<button type="button" class="menu-satir" onclick="pencereKapat();' + is + '">' + sv(ikon) + '<span>' + ad + '<small>' + alt + '</small></span></button>';
   const fark = orbisRaporu().farkSayisi || 0;
   pencereAc(baslik('Menü') + '<div class="totals ac menu-toplam" id="menu-toplam"></div><div class="menu-liste">' +
-    (fark ? s('<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>', '⚠ İstif listesi', 'ORBİS ile ' + fark + ' fark var · raporu görmek için dokunun', 'raporAcik=true;listeAc(\'menu\')').replace('class="menu-satir"', 'class="menu-satir kirmizi"')
+    (fark ? s('<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>', 'İstif listesi', 'ORBİS ile ' + fark + ' fark var · raporu görmek için dokunun', 'raporAcik=true;listeAc(\'menu\')').replace('class="menu-satir"', 'class="menu-satir kirmizi"')
       : s('<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>', 'İstif listesi', 'Bütün istifler, arama, sıralama ve toplam', 'listeAc(\'menu\')')) +
     (personel() ? s('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 9l1.5 1.5L12 8M8 15l1.5 1.5L12 14M15 9.5h2M15 15.5h2"/>', 'Bugün yapılacaklar', (n => n ? fmt0(n) + ' istif ilgilenmenizi bekliyor' : 'Bekleyen iş yok')(yapilacaklar().reduce((a, x) => a + x.l.length, 0)), 'yapilacaklarAc()') : '') +
-    (personel() ? s('<path d="M4 4h16v16H4z"/><path d="M4 10h16M10 10v10"/>', '📋 İstif kontrol paneli', 'ORBİS Excel yükle, kontrol sonuçları, E-Satış ihaleleri ve ETB bekleyen istifler' + (canliBolumler().etbBekleniyor.length ? ' · ⏳ ' + canliBolumler().etbBekleniyor.length + ' istif ETB bekliyor' : ''), 'hkAc()').replace('class="menu-satir"', 'class="menu-satir orbis"') : '') +
+    (personel() ? s('<path d="M4 4h16v16H4z"/><path d="M4 10h16M10 10v10"/>', 'İstif kontrol paneli', 'ORBİS Excel yükle, kontrol sonuçları, E-Satış ihaleleri ve ETB bekleyen istifler' + (canliBolumler().etbBekleniyor.length ? ' · ' + canliBolumler().etbBekleniyor.length + ' istif ETB bekliyor' : ''), 'hkAc()').replace('class="menu-satir"', 'class="menu-satir orbis"') : '') +
     (personel() ? s('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M8 11l2 2 4-4"/>', 'Sahada sayım', 'Yakınınızdaki istifleri tek dokunuşla işaretleyin', 'sayimAc()') : '') +
     s('<path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/>', 'Parsel toplamları', parselAcik ? 'Açık, kapatmak için dokunun' : 'Her parselde kaç istif ve kaç m³ var', 'parselGorunumu()') +
     s('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5"/>', 'Harita görünümü', 'Zemin: çizimli plan ya da uydu görüntüsü', 'katmanAc()') +
@@ -1837,11 +1911,11 @@ function sefPlaniCiz(pv) {
 function planSiniriKoy(s) { let i = 0; yapiKatmani.eachLayer(k => k.setBounds(yapiSinirlari(AYARLAR.YAPILAR[i++], s))); }
 function katmanAc() {
   const sec = (k, ad, alt, ikon) => '<button type="button" class="zemin-sec' + (zemin === k ? ' on' : '') + '" aria-pressed="' + (zemin === k) + '" onclick="zeminSec(\'' + k + '\');katmanAc()"><span class="zs-ik" aria-hidden="true">' + ikon + '</span><span><b>' + (zemin === k ? '✓ ' : '') + ad + '</b><small>' + alt + '</small></span></button>';
-  pencereAc(baslik('🗺 Harita görünümü') +
+  pencereAc(baslik('<svg class="smg" aria-hidden="true"><use href="#i-harita"/></svg> Harita görünümü') +
     '<div class="alt-baslik">HARİTA ZEMİNİ</div><div class="zemin-grup">' +
-    sec('plan', 'Çizimli plan', 'Deponun çizimi, parsel renkleri ve adları (şefin haritası gibi)', '🗺') +
-    sec('uydu', 'Uydu görüntüsü ve plan', 'Gerçek uydu görüntüsü; üstünde parsel çizgileri ve adları', '🛰') +
-    sec('uydu-yalin', 'Yalnızca uydu görüntüsü', 'Çizim yok; parsel adları ve istifler görünür', '🌍') + '</div>' +
+    sec('plan', 'Çizimli plan', 'Deponun çizimi, parsel renkleri ve adları (şefin haritası gibi)', '<svg class="smg" aria-hidden="true"><use href="#i-harita"/></svg>') +
+    sec('uydu', 'Uydu görüntüsü ve plan', 'Gerçek uydu görüntüsü; üstünde parsel çizgileri ve adları', '<svg class="smg" aria-hidden="true"><use href="#i-uydu"/></svg>') +
+    sec('uydu-yalin', 'Yalnızca uydu görüntüsü', 'Çizim yok; parsel adları ve istifler görünür', '<svg class="smg" aria-hidden="true"><use href="#i-dunya"/></svg>') + '</div>' +
     '<div class="alt-baslik" style="margin-top:10px">GÖSTER</div>' +
     '<label class="sw"><input type="checkbox"' + (parselAcik ? ' checked' : '') + ' onchange="parselGorunumu()"><span>Parsel istif sayılarını göster<small>Her parselde kaç istif olduğu</small></span></label>' +
     '<label class="sw"><input type="checkbox"' + (yerelOku('gostergeGizli', false) ? '' : ' checked') + ' onchange="gostergeAyar(this.checked)"><span>İşaret açıklamasını göster<small>Barkodlu, barkodsuz, kısmen nakledilen ve devir işaretlerinin anlamı (sol üstte)</small></span></label>' +
@@ -2134,10 +2208,10 @@ function kartCiz(s) {
     '<div class="kart-alt">' + esc([dl.agacTuru, dl.urunCinsi].filter(Boolean).join(' · ') || 'Ürün bilgisi girilmemiş') + '</div></div>' +
     '<button class="kart-x" onclick="kartKapat()" aria-label="Kapat">✕</button></div>' +
     '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">' +
-    '<span class="etiket" style="color:' + g.renk + '">' + esc(g.harf) + ' · ' + esc(g.ad) + '</span>' +
+    '<span class="etiket" style="color:color-mix(in srgb,' + g.renk + ' 82%,black)">' + esc(g.harf) + ' · ' + esc(g.ad) + '</span>' +
     '<span class="etiket" style="color:#3d5a4a">' + (barkodluMu(s) ? '■ Barkodlu' : '□ Barkodsuz') + '</span>' +
     (personel() ? '<span class="etiket" style="color:#3d5a4a">' + esc(kaynakAdi(s)) + '</span>' : '') +
-    (s._parsel ? '<span class="etiket" style="color:#3d5a4a">📍 ' + esc(s._parsel) + '</span>' : '') + '</div>' +
+    (s._parsel ? '<span class="etiket" style="color:#3d5a4a"><svg class="smg" aria-hidden="true"><use href="#i-pin"/></svg> ' + esc(s._parsel) + '</span>' : '') + '</div>' +
     (s.disYok ? '<div class="uyari">Bu istif dış haritada artık yok. Nakledilmiş ya da silinmiş olabilir; durumunu kontrol edin.</div>' : '') +
     (konumluMu(s) ? '' : '<div class="uyari">Bu istif henüz haritaya yerleştirilmemiş. "Konumu değiştir" ile yerini işaretleyin.</div>') +
     '<div class="bilgi">' +
@@ -2146,7 +2220,7 @@ function kartCiz(s) {
     '<div><div class="l">YIL</div><div class="v">' + esc(s.yil || '—') + '</div></div>' +
     '</div>' + kalanKutusu(s) +
     (s.esatis ? '<div class="bilgi-not" style="background:#FDF0D5;border-color:#E69F00">' +
-      '<div style="font-weight:700;margin-bottom:2px">🏷 E-Satış bilgisi ' + kaynakRozet('E-SATIŞ') + '</div>' +
+      '<div style="font-weight:700;margin-bottom:2px"><svg class="smg" aria-hidden="true"><use href="#i-etiket"/></svg> E-Satış bilgisi ' + kaynakRozet('E-SATIŞ') + '</div>' +
       '<div>İhaleyi kazanan: <b>' + esc(s.esatis.kazanan || '—') + '</b></div>' +
       '<div>Satış: <b>✔ ' + esc(satisYazisi(s)) + '</b></div>' +
       '<div>İhale ' + esc(s.esatis.ihaleNo) + ' · parti ' + esc(s.esatis.partiNo || '—') + ' · ' + esTL(s.esatis.tutar) + ' TL</div>' +
@@ -2161,16 +2235,16 @@ function kartCiz(s) {
       '<div>Satış: <b>' + (satisDurumuOrbis(s) === SATIS_VAR ? '✔ ' : '✕ ') + esc(satisYazisiOrbis(s)) + '</b></div>' +
       (s.orbis.onayBekliyor ? '<div style="font-weight:700">⚠ ORBİS\'e göre tamamı nakledildi; İstif kontrol panelinde onay bekliyor.</div>' : '') +
       '<div style="opacity:.75">Son ORBİS kontrolü: ' + esc(s.orbis.sonKontrol) + '</div></div>' : '') +
-    (s.not ? '<div class="bilgi-not">📝 ' + esc(s.not) + '</div>' : '') +
+    (s.not ? '<div class="bilgi-not"><svg class="smg" aria-hidden="true"><use href="#i-not"/></svg> ' + esc(s.not) + '</div>' : '') +
     '<div class="btns">' +
     (yetki('ebat') && ozellik('ebat') ? '<button class="btn p" onclick="ebatAc(\'' + s.id + '\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 4h18v16H3zM3 9h18M3 14.5h18M9 4v16M15 4v16"/></svg>Ebatlar</button>' : '') +
     (yetki('bol') && ozellik('bol') ? '<button class="btn tur" onclick="bol(\'' + s.id + '\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg>Böl</button>' : '') +
     '</div>' +
     (konumluMu(s) ? '<div class="btns">' + (yetki('yolTarifi') && ozellik('yolTarifi') ? '<button class="btn mavi" onclick="yolTarifiSec(\'' + s.id + '\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg>Depo içi yol tarifi</button>' : '') +
-      '<a class="btn s" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + Number(s.enlem) + ',' + Number(s.boylam) + '">🚗 Google Haritalar\'da aç</a></div>' : '') +
-    (yetki('duzenle') ? '<div class="btns"><button class="btn s" onclick="istifFormu(\'' + s.id + '\')">✏️ Düzenle</button><button class="btn s" onclick="tasimaSec(\'' + s.id + '\')">📍 Yerini değiştir</button><button class="btn s" onclick="konumaTasi(\'' + s.id + '\')">🎯 Bulunduğum yere taşı</button>' +
-      (yetki('sil') ? '<button class="btn d" onclick="istifSil(\'' + s.id + '\')">🗑 Sil</button>' : '') + '</div>' : '') +
-    (rolu() === 'kullanici' && oturum.yetkiler && oturum.yetkiler.kilitli ? '<div class="btns"><button class="btn s" onclick="kilitAc()">🔒 Düzenlemek ya da silmek için şifre yazın</button></div>' : '') +
+      '<a class="btn s" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + Number(s.enlem) + ',' + Number(s.boylam) + '"><svg class="smg" aria-hidden="true"><use href="#i-araba"/></svg> Google Haritalar\'da aç</a></div>' : '') +
+    (yetki('duzenle') ? '<div class="btns"><button class="btn s" onclick="istifFormu(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-kalem"/></svg> Düzenle</button><button class="btn s" onclick="tasimaSec(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-pin"/></svg> Yerini değiştir</button><button class="btn s" onclick="konumaTasi(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-hedef"/></svg> Bulunduğum yere taşı</button>' +
+      (yetki('sil') ? '<button class="btn d" onclick="istifSil(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-cop"/></svg> Sil</button>' : '') + '</div>' : '') +
+    (rolu() === 'kullanici' && oturum.yetkiler && oturum.yetkiler.kilitli ? '<div class="btns"><button class="btn s" onclick="kilitAc()"><svg class="smg" aria-hidden="true"><use href="#i-kilit"/></svg> Düzenlemek ya da silmek için şifre yazın</button></div>' : '') +
     (personel() ? '<div class="btns"><button class="btn s" onclick="gecmisAc(\'' + s.id + '\')">Geçmişi göster</button><button class="btn s" onclick="qrAc(\'' + s.id + '\')">QR etiketi</button></div>' : '') +
     (sira >= 0 && sirali.length > 1 ? '<div class="gezin"><button class="btn s" onclick="komsuIstif(-1)">← Önceki istif</button><button class="btn s" onclick="komsuIstif(1)">Sonraki istif →</button></div>' : '') +
     (!personel() ? '' : '<div class="son-deg">Son değişiklik: ' + esc(s.degistiren || s.olusturan || '—') + (s.degistirme ? ' · ' + esc(tarihGoster(s.degistirme)) : '') + '</div>');
@@ -2201,7 +2275,7 @@ function kalanKutusu(s) {
   return '<div class="kalan-kutu' + (a && a.uyari ? ' uyarili' : '') + '"><div class="l">DEPODA KALAN</div>' +
     '<div class="v">' + (sevk ? 'Tamamı nakledildi' : fmt3(depodakiHacim(s)) + ' m³ · ' + fmt0(depodakiAdet(s)) + ' adet') + '</div>' +
     (a ? '<div class="asama">' + esc(asamaYazisi(a)) + (a.orbisEski ? ' · ORBİS listesi bundan önce alındı' : '') + '</div>' : '') +
-    (a && a.etbBekleniyor ? '<div class="asama">⏳ ETB bekleniyor</div>' : '') +
+    (a && a.etbBekleniyor ? '<div class="asama"><svg class="smg" aria-hidden="true"><use href="#i-saat"/></svg> ETB bekleniyor</div>' : '') +
     (a && a.uyari ? '<div class="asama-uyari">⚠ ' + esc(a.uyari) + '</div>' : '') + detay + '</div>';
 }
 function tarihGoster(t) { const m = String(t).match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/); return m ? m[3] + '.' + m[2] + '.' + m[1] + ' ' + m[4] + ':' + m[5] : String(t); }
@@ -2212,12 +2286,19 @@ function komsuIstif(d) {
 }
 
 /* ======================= PENCERE YARDIMCISI ======================= */
-function pencereAc(html, genis) { const p = $('pencere-ic'); p.className = 'sheet' + (genis ? ' genis' : '') + (genis === 'liste' ? ' liste-pencere' : '') + (genis === 'tam' ? ' tam-tablo' : ''); p.innerHTML = html; $('pencere').classList.remove('hidden'); }
+function pencereAc(html, genis) { const p = $('pencere-ic'); p.className = 'sheet' + (genis ? ' genis' : '') + (genis === 'liste' ? ' liste-pencere' : '') + (genis === 'tam' ? ' tam-tablo' : ''); p.innerHTML = html; tabloKart(p); $('pencere').classList.remove('hidden'); }
 function pencereKapat() { sayimDur(); if (hizli.izle !== null) hizliKapat(); altKapat(); $('pencere').classList.add('hidden'); $('pencere-ic').innerHTML = ''; }
 function baslik(t) { return '<h3>' + t + '<button class="x" onclick="pencereKapat()" aria-label="Kapat">✕</button></h3>'; }
 /* İkinci pencere: İstif kontrol panelinin bölümleri panelin üstünde ayrı pencerede açılır; kapatınca panel yerinde durur (sayfa kaymaz) */
+// Telefonda tablolar kart olarak görünür (stil: .kartli): her hücre kendi sütun başlığını taşır
+function tabloKart(kok) {
+  kok.querySelectorAll('.tbl:not(.ebat):not(.liste-tbl) > table').forEach(t => {
+    const b = [...t.querySelectorAll('thead th')]; if (!b.length || b.some(x => x.colSpan > 1)) return;
+    t.classList.add('kartli'); t.querySelectorAll('tbody tr').forEach(r => { if (r.cells.length === b.length) [...r.cells].forEach((h, i) => { h.dataset.b = b[i].textContent.trim(); if (h.childNodes.length > 1) { const k = document.createElement('div'); k.append(...h.childNodes); h.append(k); } }); });
+  });
+}
 function altBaslik(t) { return '<h3>' + t + '<button class="x" onclick="altKapat()" aria-label="Kapat">✕</button></h3>'; }
-function altAc(html) { const p = $('alt-ic'), ilk = $('alt').classList.contains('hidden'), yer = ilk ? 0 : p.scrollTop; p.innerHTML = html; $('alt').classList.remove('hidden'); p.scrollTop = yer; }
+function altAc(html) { const p = $('alt-ic'), ilk = $('alt').classList.contains('hidden'), yer = ilk ? 0 : p.scrollTop; p.innerHTML = html; tabloKart(p); $('alt').classList.remove('hidden'); p.scrollTop = yer; }
 function altGizle() { const a = $('alt'); if (!a) return; a.classList.add('hidden'); $('alt-ic').innerHTML = ''; }
 function altKapat() { if (typeof HK !== 'undefined') HK.secili = null; altGizle(); }
 
@@ -2351,7 +2432,7 @@ function konumSorunu(n, dogruluk) {
 function hizliKonumYaz() {
   const e = $('hz-konum'); if (!e || !hizli.konum || hizli.izle === null) return;
   const m = Math.round(hizli.dogruluk), pr = parselBul({ enlem: hizli.konum[0], boylam: hizli.konum[1] }), so = konumSorunu(hizli.konum, hizli.dogruluk);
-  e.textContent = !konumNetMi(hizli.okuma, hizli.bas) ? '📍 Konum netleşiyor… (yaklaşık ' + m + ' metre)' : so ? '⚠ ' + so : '📍 Konum alındı (yaklaşık ' + m + ' metre doğrulukla)' + (pr ? ' · ' + pr + ' parseli' : '');
+  e.textContent = !konumNetMi(hizli.okuma, hizli.bas) ? 'Konum netleşiyor… (yaklaşık ' + m + ' metre)' : so ? '⚠ ' + so : 'Konum alındı (yaklaşık ' + m + ' metre doğrulukla)' + (pr ? ' · ' + pr + ' parseli' : '');
 }
 function hizliYilSecenekleri() { return [BUGUN_YIL, BUGUN_YIL + 1]; }
 function hizliYil(y) { hizli.yil = y; yerelYaz('sonYil', y); yerelYaz('sonYilZaman', Date.now()); const h = $('hz-yil-hata'); if (h) h.classList.remove('show'); document.querySelectorAll('#hz-yil .secim').forEach(b => { const on = Number(b.dataset.yil) === y; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.textContent = (on ? '✓ ' : '') + b.dataset.yil; }); }
@@ -2364,19 +2445,19 @@ function hizliEkle(on) {
   // Yıl ancak son 30 dakika içinde seçildiyse hazır gelir; yoksa her seferinde yeniden seçilir (yanlış yılla kayıt olmasın)
   const tazeSecim = Date.now() - Number(yerelOku('sonYilZaman', 0)) < 30 * 60000;
   hizli.yil = on && on.yil ? on.yil : (tazeSecim && yillar.indexOf(son) >= 0 ? son : null);
-  pencereAc(baslik('➕ Yeni istif') +
-    '<div id="hz-konum" class="bilgi-not" role="status">📍 Telefonun konumu alınıyor…</div>' +
+  pencereAc(baslik('<svg class="smg" aria-hidden="true"><use href="#i-arti"/></svg> Yeni istif') +
+    '<div id="hz-konum" class="bilgi-not" role="status"><svg class="smg" aria-hidden="true"><use href="#i-pin"/></svg> Telefonun konumu alınıyor…</div>' +
     '<div class="f"><label for="hz-no">İstif numarası</label><input id="hz-no" inputmode="numeric" autocomplete="off" maxlength="30" style="font-size:22px;font-weight:800;min-height:58px" onkeydown="if(event.key===\'Enter\')this.blur()" value="' + esc(on && on.no || '') + '"></div>' +
     '<div class="f"><label>İstifin yılı' + (hizli.yil ? '' : ' (seçin)') + '</label><div id="hz-yil-hata" class="f-err" role="alert">Önce istifin yılını seçin.</div><div class="secim-grup" id="hz-yil" role="group" aria-label="İstifin yılı">' + yillar.map(y => '<button type="button" class="secim' + (y === hizli.yil ? ' on' : '') + '" data-yil="' + y + '" aria-pressed="' + (y === hizli.yil) + '" onclick="hizliYil(' + y + ')">' + (y === hizli.yil ? '✓ ' : '') + y + '</button>').join('') + '</div>' +
     '<div class="h">Gelecek yılın istifini ekliyorsanız ' + (BUGUN_YIL + 1) + '\'i seçin. ORBİS listesi yüklenince yıl ORBİS\'e göre düzeltilir.</div></div>' +
     '<div class="note" style="margin:0 0 8px">Barkod durumuna dokununca istif hemen kaydedilir ve haritada görünür.</div>' +
     '<div class="btns"><button class="btn" style="background:' + AYARLAR.BARKOD_RENGI.barkodlu + ';color:#fff;min-height:64px;font-size:1.05rem" onclick="hizliKaydet(true)">' + BARKOD_SIMGE.replace('class="pin-bk"', 'class="pin-bk" style="width:22px;height:18px"') + ' Barkodlu</button>' +
     '<button class="btn" style="background:' + AYARLAR.BARKOD_RENGI.barkodsuz + ';color:#fff;min-height:64px;font-size:1.05rem" onclick="hizliKaydet(false)">◇ Barkodsuz</button></div>' +
-    '<div class="btns"><button class="btn s" onclick="hizliHaritadan()">🗺 Yerini haritada seçeceğim</button></div>');
+    '<div class="btns"><button class="btn s" onclick="hizliHaritadan()"><svg class="smg" aria-hidden="true"><use href="#i-harita"/></svg> Yerini haritada seçeceğim</button></div>');
   setTimeout(() => $('hz-no') && $('hz-no').focus(), 120);
   if (on && on.konum) {
     hizli.konum = on.konum; const pr = parselBul({ enlem: on.konum[0], boylam: on.konum[1] });
-    $('hz-konum').textContent = '📍 Haritada seçtiğiniz yer' + (pr ? ' · ' + pr + ' parseli' : '') + '. Başka bir yer için "Yerini haritada seçeceğim"e yeniden basın.';
+    $('hz-konum').textContent = 'Haritada seçtiğiniz yer' + (pr ? ' · ' + pr + ' parseli' : '') + '. Başka bir yer için "Yerini haritada seçeceğim"e yeniden basın.';
     return;
   }
   if (!navigator.geolocation) { $('hz-konum').textContent = 'Bu cihaz konum vermiyor. "Yerini haritada seçeceğim" ile devam edin.'; return; }
@@ -2398,7 +2479,7 @@ function hizliHaritadan() {
   pencereKapat(); hizliKapat();
   ekleme = { tur: 'yeni' };
   harita.getContainer().style.cursor = 'crosshair';
-  modBant('👆 Yeni istifin yerine haritada dokunun', [{ ad: 'Vazgeç', is: 'modIptal()' }]);
+  modBant('Yeni istifin yerine haritada dokunun', [{ ad: 'Vazgeç', is: 'modIptal()' }]);
 }
 
 /* ---- Haritanın üstündeki işlem şeridi (yer seçme ve sürükleme sırasında) ---- */
@@ -2420,11 +2501,11 @@ function tasimaSec(id) {
   const s = veri.istifler.find(x => x.id === id); if (!s) return;
   if (!konumluMu(s)) { konumDegistir(id); return; }
   $('kart').classList.add('hidden');
-  pencereAc(baslik('📍 İstif ' + esc(noSade(s.numara)) + ' · yerini değiştir') +
+  pencereAc(baslik('<svg class="smg" aria-hidden="true"><use href="#i-pin"/></svg> İstif ' + esc(noSade(s.numara)) + ' · yerini değiştir') +
     '<div class="note" style="margin:0 0 10px">Yeni yeri nasıl seçmek istersiniz?</div>' +
     '<div class="btns" style="flex-direction:column">' +
-    '<button class="btn p" style="min-height:58px" onclick="pencereKapat();konumDegistir(\'' + s.id + '\')">👆 Haritada yeni yerine dokun</button>' +
-    '<button class="btn mavi" style="min-height:58px" onclick="pencereKapat();surukleBasla(\'' + s.id + '\')">✋ İşareti sürükle</button>' +
+    '<button class="btn p" style="min-height:58px" onclick="pencereKapat();konumDegistir(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-dokun"/></svg> Haritada yeni yerine dokun</button>' +
+    '<button class="btn mavi" style="min-height:58px" onclick="pencereKapat();surukleBasla(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-el"/></svg> İşareti sürükle</button>' +
     '<button class="btn s" onclick="pencereKapat()">Vazgeç</button></div>');
 }
 const sur = { id: null, m: null };
@@ -2434,9 +2515,9 @@ function surukleBasla(id) {
   sur.id = id;
   const eski = isaretler.get(id); if (eski && eski.setOpacity) eski.setOpacity(.3);
   sur.m = L.marker([Number(s.enlem), Number(s.boylam)], { draggable: true, autoPan: true, zIndexOffset: 3000, keyboard: false,
-    icon: L.divIcon({ html: pinHtml(s, true, '<span class="mk-hedef"></span>') + '<span class="sur-el" aria-hidden="true">✋</span>', className: 'pin-kap sur-kap', iconSize: [0, 0], iconAnchor: [0, 0] }) }).addTo(harita);
+    icon: L.divIcon({ html: pinHtml(s, true, '<span class="mk-hedef"></span>') + '<span class="sur-el" aria-hidden="true"><svg class="smg" aria-hidden="true"><use href="#i-el"/></svg></span>', className: 'pin-kap sur-kap', iconSize: [0, 0], iconAnchor: [0, 0] }) }).addTo(harita);
   harita.flyTo(sur.m.getLatLng(), Math.max(harita.getZoom(), 19.5), { duration: .6 });
-  modBant('✋ İstif ' + noSade(s.numara) + ' işaretini basılı tutup yeni yerine sürükleyin', [{ ad: 'Kaydet', is: 'surukleKaydet()', ana: true }, { ad: 'Vazgeç', is: 'modIptal()' }]);
+  modBant('İstif ' + noSade(s.numara) + ' işaretini basılı tutup yeni yerine sürükleyin', [{ ad: 'Kaydet', is: 'surukleKaydet()', ana: true }, { ad: 'Vazgeç', is: 'modIptal()' }]);
 }
 function surukleBitir() {
   if (sur.m && harita) harita.removeLayer(sur.m);
@@ -2518,14 +2599,14 @@ function eklemeModu() {
   kartKapat(); hizli.bekleyen = null;
   ekleme = { tur: 'yeni' };
   harita.getContainer().style.cursor = 'crosshair';
-  modBant('👆 Yeni istifin yerine haritada dokunun', [{ ad: 'Vazgeç', is: 'modIptal()' }]);
+  modBant('Yeni istifin yerine haritada dokunun', [{ ad: 'Vazgeç', is: 'modIptal()' }]);
 }
 function konumDegistir(id) {
   const s = veri.istifler.find(x => x.id === id);
   surukleBitir(); ekleme = { tur: 'tasi', id: id };
   $('kart').classList.add('hidden');
   harita.getContainer().style.cursor = 'crosshair';
-  modBant('👆 İstif ' + (s ? noSade(s.numara) : '') + ' için haritada yeni yere dokunun', [{ ad: 'Vazgeç', is: 'modIptal()' }]);
+  modBant('İstif ' + (s ? noSade(s.numara) : '') + ' için haritada yeni yere dokunun', [{ ad: 'Vazgeç', is: 'modIptal()' }]);
 }
 function haritaTiklandi(e) {
   if (cizim.aktif) { cizimTik(e); return; }
@@ -2538,7 +2619,7 @@ function haritaTiklandi(e) {
 }
 function yerlesmemisAc() {
   const yer = veri.istifler.filter(x => !konumluMu(x)).sort((a, b) => metin(a.numara).localeCompare(metin(b.numara), 'tr', { numeric: true }));
-  let h = baslik('📍 Haritaya yerleştirilmemiş istifler (' + yer.length + ')') +
+  let h = baslik('<svg class="smg" aria-hidden="true"><use href="#i-pin"/></svg> Haritaya yerleştirilmemiş istifler (' + yer.length + ')') +
     '<div class="note" style="margin:0 0 8px">Excel\'den yüklenen ama konumu olmayan istifler. Birini seçip haritada yerine dokunun.</div><div class="tbl"><table><thead><tr><th>İstif</th><th>Ürün</th><th>Hacim</th></tr></thead><tbody>';
   yer.forEach(s => { h += '<tr onclick="pencereKapat();konumDegistir(\'' + s.id + '\')"><td><b>' + esc(noSade(s.numara)) + '</b> ' + (barkodluMu(s) ? '■ Barkodlu' : '□ Barkodsuz') + '</td><td>' + esc([s.agacTuru, s.urunCinsi].filter(Boolean).join(' · ')) + '</td><td class="s">' + fmt3(s.hacim) + ' m³</td></tr>'; });
   pencereAc(h + '</tbody></table></div>');
@@ -2555,7 +2636,7 @@ function istifFormu(id, konum) {
   const parselAdlari = (veri.parseller || []).map(p => p.ad);
   const otoParsel = konumluMu(s) ? parselBul(s) : '';
   const durumSec = Object.keys(AYARLAR.DURUM_GORUNUMU).map(k => '<option value="' + k + '"' + (s.durum === k ? ' selected' : '') + '>' + esc(AYARLAR.DURUM_GORUNUMU[k].harf + ' · ' + AYARLAR.DURUM_GORUNUMU[k].ad) + '</option>').join('');
-  pencereAc(baslik(id ? '✏️ İstif ' + esc(noSade(s.numara)) + ' — Düzenle' : '➕ Yeni istif') +
+  pencereAc(baslik(id ? '<svg class="smg" aria-hidden="true"><use href="#i-kalem"/></svg> İstif ' + esc(noSade(s.numara)) + ' — Düzenle' : '<svg class="smg" aria-hidden="true"><use href="#i-arti"/></svg> Yeni istif') +
     '<div id="if-hata" class="f-err"></div>' +
     '<div class="f"><label for="if-no">İstif numarası</label><input id="if-no" value="' + esc(noSade(s.numara || '')) + '" inputmode="text" autocomplete="off" maxlength="30"></div>' +
     '<div class="f"><label for="if-barkod">Barkod</label><select id="if-barkod" data-ilk="' + (barkodluMu(s) ? 1 : 0) + '"' + (s.barkod ? ' disabled' : '') + '><option value="1"' + (barkodluMu(s) ? ' selected' : '') + '>■ Barkodlu</option><option value="0"' + (barkodluMu(s) ? '' : ' selected') + '>□ Barkodsuz</option></select>' + (s.barkod ? '<div class="h">Barkod bilgisi ORBİS\'ten geliyor.</div>' : '') + '</div>' +
@@ -2651,7 +2732,7 @@ function filtreAc() {
   };
   const benzersiz = f => [...new Set(veri.istifler.map(f))].sort((a, b) => String(a).localeCompare(String(b), 'tr', { numeric: true }));
   const gor = gorunenler();
-  pencereAc(baslik('🔎 Filtreler') +
+  pencereAc(baslik('<svg class="smg" aria-hidden="true"><use href="#i-ara"/></svg> Filtreler') +
     '<div class="ozet-kutu"><div><div class="l">SEÇİLENLERİN GENEL TOPLAMI</div><div class="v">' + fmt0(gor.length) + ' istif</div></div><div><div class="l">DEPODA KALAN HACİM</div><div class="v">' + fmt3(gor.reduce((a, s) => a + depodakiHacim(s), 0)) + ' m³</div></div><div><div class="l">DEPODA KALAN ADET</div><div class="v">' + fmt0(gor.reduce((a, s) => a + depodakiAdet(s), 0)) + ' adet</div></div></div>' +
     '<div class="alt-baslik">DURUM</div><div class="secim-grup"><button class="secim' + (filtre.durum.length ? '' : ' on') + '" aria-pressed="' + !filtre.durum.length + '" onclick="filtre.durum=[];haritaVerisiniUygula();filtreAc()">' + (filtre.durum.length ? '' : '✓ ') + 'Tümü <small>(' + say('durum', s => s.durum !== 'sevk') + ')</small></button></div>' +
     grup('', 'durum', Object.keys(AYARLAR.DURUM_GORUNUMU), s => s.durum, d => '<span style="width:20px;height:20px;display:inline-block">' + sekilSvg(d) + '</span>' + esc(AYARLAR.DURUM_GORUNUMU[d].cogul || AYARLAR.DURUM_GORUNUMU[d].ad)) +
@@ -2726,18 +2807,18 @@ function listeAc(geri) {
   const r = orbisRaporu();
   const th = c => '<th class="sut-' + c.k + '"><button type="button" class="srt" onclick="listeSirala(\'' + c.k + '\')">' + c.ad + (listeSira.alan === c.k ? (listeSira.yon > 0 ? ' ▲' : ' ▼') : '') + '</button>' +
     '<input type="search" class="sut-ara" data-k="' + c.k + '" value="' + esc(listeArama.sutun[c.k] || '') + '" placeholder="Ara" aria-label="' + esc(c.ad) + ' sütununda ara" oninput="listeAramaYaz(this)"></th>';
-  let h = '<h3><button type="button" class="geri-btn" onclick="listeGeriDon()" aria-label="Geri">← Geri</button>📋 İstif listesi<button class="x" onclick="pencereKapat()" aria-label="Kapat">✕</button></h3>' +
+  let h = '<h3><button type="button" class="geri-btn" onclick="listeGeriDon()" aria-label="Geri">← Geri</button><svg class="smg" aria-hidden="true"><use href="#i-liste"/></svg> İstif listesi<button class="x" onclick="pencereKapat()" aria-label="Kapat">✕</button></h3>' +
     (firmaMi() && oturum.sirketler && oturum.sirketler.length ? '<div class="bilgi-not">Şirketiniz: <b>' + esc(oturum.sirketler.join(', ')) + '</b>. Yalnızca bu şirketin aldığı istifler görünür.</div>' : '') +
     raporKutusu(r) +
     '<div id="liste-ozet"></div>' +
     '<div id="liste-hizli">' + listeHizliFiltre() + '</div>' +
     '<div class="f" style="margin-bottom:8px"><label for="liste-genel">Her şeyde ara (istif numarası, parti numarası, alan şirket, ağaç türü…)</label><input id="liste-genel" type="search" value="' + esc(listeArama.genel) + '" oninput="listeArama.genel=this.value;listeYenile()" autocomplete="off"></div>' +
     (filtreSayisi() ? '<div class="note" style="margin:0 0 8px">Haritadaki filtre bu listeye de uygulanıyor. Tümünü görmek için filtreleri temizleyin.</div>' : '') +
-    '<div class="btns" style="margin-bottom:8px"><button class="btn s" onclick="listeAramaTemizle()">Aramaları temizle</button>' + (yetki('excelAktar') ? '<button class="btn s" onclick="excelAktar(false, listeSatirlari())">📥 Bu listeyi Excel\'e aktar</button>' : '') + (personel() ? '<button class="btn s" onclick="qrListe()">QR etiketlerini yazdır</button>' : '') +
-    (yetki('topluYukle') ? '<label class="btn s" for="excel-yukle">📤 Excel\'den toplu yükle</label><input type="file" id="excel-yukle" class="hidden" accept=".xlsx,.xls,.csv" multiple onchange="excelSecildi(event)">' : '') + '</div>' +
+    '<div class="btns" style="margin-bottom:8px"><button class="btn s" onclick="listeAramaTemizle()">Aramaları temizle</button>' + (yetki('excelAktar') ? '<button class="btn s" onclick="excelAktar(false, listeSatirlari())"><svg class="smg" aria-hidden="true"><use href="#i-indir"/></svg> Bu listeyi Excel\'e aktar</button>' : '') + (personel() ? '<button class="btn s" onclick="qrListe()">QR etiketlerini yazdır</button>' : '') +
+    (yetki('topluYukle') ? '<label class="btn s" for="excel-yukle"><svg class="smg" aria-hidden="true"><use href="#i-yukle"/></svg> Excel\'den toplu yükle</label><input type="file" id="excel-yukle" class="hidden" accept=".xlsx,.xls,.csv" multiple onchange="excelSecildi(event)">' : '') + '</div>' +
     '<div class="tbl liste-tbl"><table><thead><tr>' + LISTE_SUTUNLARI.map(th).join('') + '</tr></thead><tbody id="liste-govde"></tbody><tfoot id="liste-alt"></tfoot></table></div>' +
     '<div class="note" id="liste-not"></div>' +
-    (personel() ? '<div class="note">📍? işaretli istifler henüz haritaya yerleştirilmemiştir.</div>' : '');
+    (personel() ? '<div class="note"><svg class="smg" aria-hidden="true"><use href="#i-pin-soru"/></svg> işaretli istifler henüz haritaya yerleştirilmemiştir.</div>' : '');
   pencereAc(h, 'liste');
   listeYenile();
 }
@@ -2751,7 +2832,7 @@ function listeYenile() {
   $('liste-ozet').innerHTML = '<div class="ozet-kutu"><div><div class="l">' + (aramali || filtreSayisi() || yalniz ? 'ARANANLARIN GENEL TOPLAMI' : 'DEPO GENEL TOPLAMI') + '</div><div class="v">' + fmt0(l.length) + ' istif</div></div>' +
     '<div><div class="l">DEPODA KALAN HACİM</div><div class="v">' + fmt3(top) + ' m³</div></div><div><div class="l">DEPODA KALAN ADET</div><div class="v">' + fmt0(adet) + ' adet</div></div>' +
     '<div><div class="l">İLK HACİM TOPLAMI</div><div class="v">' + fmt3(hac) + ' m³</div></div></div>';
-  const hucre = (c, s, i) => i === 0 ? '<b>' + esc(c.d(s)) + '</b>' + (konumluMu(s) ? '' : ' 📍?') : c.k === 'satis' ? (satisDurumu(s) === SATIS_VAR ? '<span class="sat-var">✔ ' + esc(c.d(s)) + '</span>' : satisDurumu(s) === SATIS_YOK ? '<span class="sat-yok">✕ ' + esc(c.d(s)) + '</span>' : esc(c.d(s))) : esc(c.d(s));
+  const hucre = (c, s, i) => i === 0 ? '<b>' + esc(c.d(s)) + '</b>' + (konumluMu(s) ? '' : ' <svg class="smg" aria-hidden="true"><use href="#i-pin-soru"/></svg>') : c.k === 'satis' ? (satisDurumu(s) === SATIS_VAR ? '<span class="sat-var">✔ ' + esc(c.d(s)) + '</span>' : satisDurumu(s) === SATIS_YOK ? '<span class="sat-yok">✕ ' + esc(c.d(s)) + '</span>' : esc(c.d(s))) : esc(c.d(s));
   $('liste-govde').innerHTML = sinirli.map(s => '<tr onclick="istifDetay(\'' + s.id + '\')">' + LISTE_SUTUNLARI.map((c, i) => '<td class="sut-' + c.k + (c.sayi ? ' s' : '') + '">' + hucre(c, s, i) + '</td>').join('') + '</tr>').join('') ||
     '<tr><td colspan="' + LISTE_SUTUNLARI.length + '">Aramaya uyan istif yok.</td></tr>';
   $('liste-alt').innerHTML = '<tr><td colspan="7">GENEL TOPLAM (' + fmt0(l.length) + ' istif)</td><td class="s">' + fmt3(hac) + '</td><td class="s">' + fmt3(top) + '</td><td class="s">' + fmt0(l.reduce((a, s) => a + (Number(s.adet) || 0), 0)) + '</td><td colspan="' + (LISTE_SUTUNLARI.length - 10) + '"></td></tr>';
@@ -2799,10 +2880,10 @@ function raporKutusu(r) {
   return '<div class="rapor' + (fark ? ' kirmizi' : '') + '">' +
     '<div class="rapor-ust"><span>' + (fark ? '⚠ ORBİS ile ' + fark + ' fark var' : '✓ ORBİS ile fark yok') + '<small>Son ORBİS yüklemesi: ' + esc(r.ozet.sonKontrol) + (r.duzeltilen.length ? ' · ' + r.duzeltilen.length + ' istif kendiliğinden düzeltildi' : '') + (r.haritadaYokSayisi ? ' · haritada kaydı olmayan: ' + r.haritadaYokSayisi + ' istif' : '') + '</small></span>' +
     '<button type="button" class="btn s" onclick="raporAcik=!raporAcik;listeAc()">' + (raporAcik ? 'Raporu gizle' : 'Raporu göster') + '</button>' +
-    (personel() ? '<button type="button" class="btn s" onclick="hkGoster()">📋 İstif kontrol paneli</button>' : '') + '</div>' +
+    (personel() ? '<button type="button" class="btn s" onclick="hkGoster()"><svg class="smg" aria-hidden="true"><use href="#i-liste"/></svg> İstif kontrol paneli</button>' : '') + '</div>' +
     (raporAcik ? bolum('⚠ Haritada var, son ORBİS listesinde yok', r.bulunamayan) + bolum('⚠ Haritada iki kez girilmiş', r.ikiKez) +
-      bolum('✓ ORBİS\'e göre kendiliğinden düzeltilenler', r.duzeltilen) + bolum('⏳ Karşılaştırma bekleyenler', r.bekleyen) +
-      (r.haritadaYokSayisi ? '<div class="btns" style="margin-top:10px"><button class="btn s" onclick="haritadaYokAc()">📍✕ ' + HARITADA_YOK_ADI + ': ' + r.haritadaYokSayisi + ' istif · listeyi aç</button></div>' : '') +
+      bolum('✓ ORBİS\'e göre kendiliğinden düzeltilenler', r.duzeltilen) + bolum('<svg class="smg" aria-hidden="true"><use href="#i-saat"/></svg> Karşılaştırma bekleyenler', r.bekleyen) +
+      (r.haritadaYokSayisi ? '<div class="btns" style="margin-top:10px"><button class="btn s" onclick="haritadaYokAc()"><svg class="smg" aria-hidden="true"><use href="#i-pin-yok"/></svg> ' + HARITADA_YOK_ADI + ': ' + r.haritadaYokSayisi + ' istif · listeyi aç</button></div>' : '') +
       '<div class="note">Bir satıra dokununca istifin bütün bilgileri açılır; oradan düzenleyebilir, yerini değiştirebilir ya da silebilirsiniz.</div>' : '') +
     '</div>';
 }
@@ -2821,20 +2902,20 @@ function farkGostergesi() {
    Dosyalar telefonda okunur, satırlar sunucuya gönderilir; sunucu ortak defterle karşılaştırıp raporu döndürür. */
 const HK = { rapor: yerelOku('hkRapor', null), arsiv: null, ara: '', arsivAra: '', calisiyor: false, ebatCalisiyor: false };
 const HK_BOLUMLER = [
-  { k: 'tamamiNakledildi', guncel: true, baslik: 'Tamamı nakledildi', simge: '🚚', renk: '#0072B2', zemin: '#D6E6F5', aciklama: 'ORBİS\'e göre tamamı nakledilmiş ama haritada duruyor. Onaylarsanız haritadan kalkar ve Gidenler arşivine geçer.' },
-  { k: 'haritadaYok', baslik: 'Haritada kaydı olmayan istifler', simge: '📍✕', renk: '#E69F00', zemin: '#FBE7C2', aciklama: 'ORBİS\'e göre depoda ama haritada pini olmayan istifler.' },
-  { k: 'kismen', guncel: true, baslik: 'Kısmen nakledildi', simge: '◐', renk: '#009E73', zemin: '#D2F0E6', aciklama: 'Bir kısmı giden istifler. ETB yüklenince ya da istif bölününce kalan miktar kendiliğinden değişir; ORBİS listesi yüklenince ORBİS esas alınır.' },
-  { k: 'sevkOnaysiz', guncel: true, baslik: 'Nakledilen görünüyor, ORBİS\'te depoda', simge: '🚛?', renk: '#882255', zemin: '#F2DCE6', aciklama: 'İstif Bölücü\'de bölünüp araca yüklenen ya da STOK TAKİP\'e ETB\'si yüklenen istifler haritada hemen kısmen nakledilen ya da nakledilen görünür. Bu bölümdekiler ORBİS listesinde hâlâ depoda (ya da daha fazla kalanla) görünüyor. "Yeni listede görünmesi beklenir" yazanlar son ORBİS listesi yüklendikten sonra nakledildi; "Kontrol edin" yazanlar ORBİS listesi yüklenmeden önce nakledildiği hâlde ORBİS\'te görünmüyor. Haritada sahadaki bilgi esas alınır; yanlışsa istifi Düzenle ile düzeltin.' },
+  { k: 'tamamiNakledildi', guncel: true, baslik: 'Tamamı nakledildi', simge: '<svg class="smg" aria-hidden="true"><use href="#i-kamyon"/></svg>', renk: '#0072B2', zemin: '#D6E6F5', aciklama: 'ORBİS\'e göre tamamı nakledilmiş ama haritada duruyor. Onaylarsanız haritadan kalkar ve Gidenler arşivine geçer.' },
+  { k: 'haritadaYok', baslik: 'Haritada kaydı olmayan istifler', simge: '<svg class="smg" aria-hidden="true"><use href="#i-pin-yok"/></svg>', renk: '#E69F00', zemin: '#FBE7C2', aciklama: 'ORBİS\'e göre depoda ama haritada pini olmayan istifler.' },
+  { k: 'kismen', guncel: true, baslik: 'Kısmen nakledildi', simge: '<svg class="smg" aria-hidden="true"><use href="#i-yarim"/></svg>', renk: '#009E73', zemin: '#D2F0E6', aciklama: 'Bir kısmı giden istifler. ETB yüklenince ya da istif bölününce kalan miktar kendiliğinden değişir; ORBİS listesi yüklenince ORBİS esas alınır.' },
+  { k: 'sevkOnaysiz', guncel: true, baslik: 'Nakledilen görünüyor, ORBİS\'te depoda', simge: '<svg class="smg" aria-hidden="true"><use href="#i-kamyon"/></svg>', renk: '#882255', zemin: '#F2DCE6', aciklama: 'İstif Bölücü\'de bölünüp araca yüklenen ya da STOK TAKİP\'e ETB\'si yüklenen istifler haritada hemen kısmen nakledilen ya da nakledilen görünür. Bu bölümdekiler ORBİS listesinde hâlâ depoda (ya da daha fazla kalanla) görünüyor. "Yeni listede görünmesi beklenir" yazanlar son ORBİS listesi yüklendikten sonra nakledildi; "Kontrol edin" yazanlar ORBİS listesi yüklenmeden önce nakledildiği hâlde ORBİS\'te görünmüyor. Haritada sahadaki bilgi esas alınır; yanlışsa istifi Düzenle ile düzeltin.' },
   { k: 'bilgiEksik', baslik: 'ORBİS listesinde bulunamadı', simge: '?', renk: '#D55E00', zemin: '#F8DCCB', aciklama: 'Haritada var ama yüklenen ORBİS listelerinde yok. Numarayı ve barkod durumunu kontrol edin.' },
-  { k: 'ebatEksik', baslik: 'Ebatı eksik', simge: '📄?', renk: '#CC79A7', zemin: '#F6E1EC', aciklama: 'ORBİS\'e göre depoda ama yıl klasöründe (örnek: 2026 BARKODLU EBATLAR) ya da DEPODA KALAN - EBATLAR klasöründe ebat dosyası bulunamayan istifler. "Kısmen nakledilen istif" yazanların bir kısmı gitmiş ama kalan ebatı (örnek: 959 KALAN.xlsx) DEPODA KALAN - EBATLAR klasöründe yok.' },
+  { k: 'ebatEksik', baslik: 'Ebatı eksik', simge: '<svg class="smg" aria-hidden="true"><use href="#i-dosya-soru"/></svg>', renk: '#CC79A7', zemin: '#F6E1EC', aciklama: 'ORBİS\'e göre depoda ama yıl klasöründe (örnek: 2026 BARKODLU EBATLAR) ya da DEPODA KALAN - EBATLAR klasöründe ebat dosyası bulunamayan istifler. "Kısmen nakledilen istif" yazanların bir kısmı gitmiş ama kalan ebatı (örnek: 959 KALAN.xlsx) DEPODA KALAN - EBATLAR klasöründe yok.' },
   { k: 'duzeltilen', baslik: 'Yılı ya da barkodu düzeltilen pinler', simge: '✓', renk: '#56B4E9', zemin: '#E1F1FB', aciklama: 'Haritaya yeni eklenen pinin yılı ya da barkodlu/barkodsuz bilgisi ORBİS listesine uymuyordu. Pin ORBİS\'teki tek eşine göre kendiliğinden düzeltildi; haritada yeni yılı ve bilgileriyle görünür.' },
   { k: 'belirsiz', baslik: 'Kontrol edilecek pinler', simge: '⚠', renk: '#B8A200', zemin: '#FBF8D0', aciklama: 'Bu pinler kendiliğinden düzeltilemedi ve "gitti" sayılmadı. Ya ORBİS\'te aynı numaralı birden fazla istif var, ya pinin yılına ait liste henüz yüklenmedi, ya da pinin yılı yanlış girilmiş olabilir. Haritada pinin yılını ve barkod durumunu kontrol edin.' },
-  { k: 'fazlaEbat', baslik: 'Fazla ebat', simge: '📄!', renk: '#555555', zemin: '#E8E8E8', dosya: true, aciklama: 'Yıl klasöründe ya da DEPODA KALAN - EBATLAR klasöründe dosyası duran ama istifi depoda olmayan ebatlar. Tamamı nakledilen (ORBİS\'e göre) ya da Gidenler arşivindeki istiflerin ebatları kontrolden hemen sonra İstif Bölücü\'den kaldırılır ve GİDEN EBATLAR klasörüne taşınır. İstif Bölücü ya da ETB\'ye göre gitmiş ama ORBİS\'te henüz görünmeyen istiflerin kalan dosyaları kaldırılmaz; ORBİS doğrulayınca kaldırılır. ORBİS listesinde hiç bulunmayan istiflerin ebatları kendiliğinden kaldırılmaz, burada listelenir; çünkü tek dosya yüklendiğinde liste eksik olabilir. Birden fazla istif numarası taşıyan dosyalar da burada kalır.' }
+  { k: 'fazlaEbat', baslik: 'Fazla ebat', simge: '<svg class="smg" aria-hidden="true"><use href="#i-dosya-uyari"/></svg>', renk: '#555555', zemin: '#E8E8E8', dosya: true, aciklama: 'Yıl klasöründe ya da DEPODA KALAN - EBATLAR klasöründe dosyası duran ama istifi depoda olmayan ebatlar. Tamamı nakledilen (ORBİS\'e göre) ya da Gidenler arşivindeki istiflerin ebatları kontrolden hemen sonra İstif Bölücü\'den kaldırılır ve GİDEN EBATLAR klasörüne taşınır. İstif Bölücü ya da ETB\'ye göre gitmiş ama ORBİS\'te henüz görünmeyen istiflerin kalan dosyaları kaldırılmaz; ORBİS doğrulayınca kaldırılır. ORBİS listesinde hiç bulunmayan istiflerin ebatları kendiliğinden kaldırılmaz, burada listelenir; çünkü tek dosya yüklendiğinde liste eksik olabilir. Birden fazla istif numarası taşıyan dosyalar da burada kalır.' }
 ];
 /* Canlı bölümler: ORBİS yüklemesini beklemeden haritadaki güncel bilgiden hesaplanır */
 const HK_CANLI = [
-  { k: 'etbBekleniyor', baslik: 'ETB bekleniyor', simge: '⏳', renk: '#56B4E9', zemin: '#E1F1FB', canli: true, aciklama: 'İstif Bölücü\'de bölünen (ya da haritada elle kısmen nakledilen / nakledilen yapılan) ama bu bölmeden sonra STOK TAKİP\'e ETB\'si yüklenmeyen istifler (Aşama 1/3). Akşam ETB\'ler yüklenince kendiliğinden Aşama 2/3 olur ve bu listeden çıkar.' },
-  { k: 'etbEksik', baslik: 'ETB\'si yüklenmemiş', simge: '📄⚠', renk: '#D55E00', zemin: '#F8DCCB', canli: true, aciklama: 'Bu istiflerin nakledilen adedinin tamamı ya da bir kısmı için STOK TAKİP\'e ETB yüklenmemiştir. ORBİS listesi yüklüyse kalan ORBİS\'ten gelir ve doğrudur. ETB\'ler STOK TAKİP\'e yüklendikçe istifler bu listeden kendiliğinden çıkar.' },
+  { k: 'etbBekleniyor', baslik: 'ETB bekleniyor', simge: '<svg class="smg" aria-hidden="true"><use href="#i-saat"/></svg>', renk: '#56B4E9', zemin: '#E1F1FB', canli: true, aciklama: 'İstif Bölücü\'de bölünen (ya da haritada elle kısmen nakledilen / nakledilen yapılan) ama bu bölmeden sonra STOK TAKİP\'e ETB\'si yüklenmeyen istifler (Aşama 1/3). Akşam ETB\'ler yüklenince kendiliğinden Aşama 2/3 olur ve bu listeden çıkar.' },
+  { k: 'etbEksik', baslik: 'ETB\'si yüklenmemiş', simge: '<svg class="smg" aria-hidden="true"><use href="#i-dosya-uyari"/></svg>', renk: '#D55E00', zemin: '#F8DCCB', canli: true, aciklama: 'Bu istiflerin nakledilen adedinin tamamı ya da bir kısmı için STOK TAKİP\'e ETB yüklenmemiştir. ORBİS listesi yüklüyse kalan ORBİS\'ten gelir ve doğrudur. ETB\'ler STOK TAKİP\'e yüklendikçe istifler bu listeden kendiliğinden çıkar.' },
   { k: 'asamaUyari', baslik: 'Kaynaklar uyuşmuyor', simge: '⚠', renk: '#B8A200', zemin: '#FBF8D0', canli: true, aciklama: 'Yüklü ETB\'ler, ORBİS\'in ya da bölme planının gösterdiğinden daha çok nakil gösteriyor. Esas olan ORBİS\'tir; ETB\'leri kontrol edin.' }
 ];
 /* Tamamı nakledilen, kısmen nakledilen ve nakli ORBİS'te görünmeyen istifler, son ORBİS raporundan değil haritadaki güncel bilgiden gelir:
@@ -2979,7 +3060,7 @@ async function hkApi(islem, ek) {
     throw e;
   }
 }
-function hkDurum(t) { const d = $('hk-durum'); if (d) { d.textContent = t ? '⏳ ' + t : ''; d.classList.toggle('hidden', !t); } const a = $('hk-adim-2'); if (a) a.classList.toggle('calisiyor', !!t); if (t) toast(t); }
+function hkDurum(t) { const d = $('hk-durum'); if (d) { d.textContent = t ? '' + t : ''; d.classList.toggle('hidden', !t); } const a = $('hk-adim-2'); if (a) a.classList.toggle('calisiyor', !!t); if (t) toast(t); }
 /** Seçim penceresi (açık pencerenin üstünde): seçilen değeri ya da vazgeçilirse null döndürür. secenekler: [{ deger, baslik, aciklama }] */
 function hkSec(bas, aciklama, secenekler) {
   return new Promise(res => {
@@ -2998,22 +3079,22 @@ function hkSec(bas, aciklama, secenekler) {
 function orbisYukleAc() {
   if (!personel()) { toast('ORBİS listelerini yüklemek için kullanıcı ya da yönetici girişi gerekir.', true); return; }
   const r = HK.rapor;
-  const adim = (no, renk, zemin, yazi, simge, bas, icerik, id) => '<div class="hk-adim"' + (id ? ' id="' + id + '"' : '') + ' style="--c:' + renk + ';--z:' + zemin + (yazi ? ';--y:' + yazi : '') + '"><span class="hk-no" aria-hidden="true">' + no + '</span><div><h4>' + simge + ' ' + no + '. adım: ' + bas + '<span class="hk-simdi">⏳ Şu an</span></h4>' + icerik + '</div></div>';
+  const adim = (no, renk, zemin, yazi, simge, bas, icerik, id) => '<div class="hk-adim"' + (id ? ' id="' + id + '"' : '') + ' style="--c:' + renk + ';--z:' + zemin + (yazi ? ';--y:' + yazi : '') + '"><span class="hk-no" aria-hidden="true">' + no + '</span><div><h4>' + simge + ' ' + no + '. adım: ' + bas + '<span class="hk-simdi"><svg class="smg" aria-hidden="true"><use href="#i-saat"/></svg> Şu an</span></h4>' + icerik + '</div></div>';
   const cipler = r ? HK_BOLUMLER.filter(b => (r[b.k] || []).length).map(b => '<button type="button" class="hk-cip" style="border-color:' + b.renk + ';background:' + b.zemin + '" onclick="hkBolumeGit(\'' + b.k + '\')">' + b.simge + ' ' + b.baslik + ': ' + fmt0(r[b.k].length) + '</button>').join('') : '';
-  pencereAc(baslik('📤 ORBİS Excel yükle') + '<div class="btns" style="margin:0 0 8px"><button type="button" class="btn s" onclick="hkGoster()">← İstif kontrol paneline dön</button></div>' +
+  pencereAc(baslik('<svg class="smg" aria-hidden="true"><use href="#i-yukle"/></svg> ORBİS Excel yükle') + '<div class="btns" style="margin:0 0 8px"><button type="button" class="btn s" onclick="hkGoster()">← İstif kontrol paneline dön</button></div>' +
     '<div class="hk-giris"><b>ORBİS listelerinizi buraya yükleyin</b>Harita, ortak defter ve İstif Bölücü ebatları ORBİS\'e göre kendiliğinden güncellenir. Üç adımda biter.</div>' +
-    adim(1, '#0072B2', '#EAF3FA', '', '📂', 'Dosyaları seçin',
+    adim(1, '#0072B2', '#EAF3FA', '', '<svg class="smg" aria-hidden="true"><use href="#i-klasor"/></svg>', 'Dosyaları seçin',
       '<p>ORBİS\'ten indirdiğiniz <b>barkodlu istif listesi</b>, <b>barkodsuz istif listesi</b> ve <b>satışı olan listeler</b>. Hepsini birlikte seçebilirsiniz (Excel ya da CSV). 2025, 2026 ve 2027 dosyaları birlikte olabilir; yıl sorulmaz.</p>' +
-      '<label class="btn p hk-dosya" for="hk-dosya">📂 Dosyaları seç ve yükle</label><input type="file" id="hk-dosya" class="hidden" accept=".xlsx,.xls,.csv,.txt" multiple onchange="hkDosyaSecildi(event)">') +
-    adim(2, '#E69F00', '#FDF3DD', '#3d2a00', '🔄', 'Kontrol',
+      '<label class="btn p hk-dosya" for="hk-dosya"><svg class="smg" aria-hidden="true"><use href="#i-klasor"/></svg> Dosyaları seç ve yükle</label><input type="file" id="hk-dosya" class="hidden" accept=".xlsx,.xls,.csv,.txt" multiple onchange="hkDosyaSecildi(event)">') +
+    adim(2, '#E69F00', '#FDF3DD', '#3d2a00', '<svg class="smg" aria-hidden="true"><use href="#i-yenile"/></svg>', 'Kontrol',
       '<p>Dosyalar okunur, kaydedilir ve her yılın istifleri ortak defterle karşılaştırılır. Birkaç dakika sürebilir; bu pencereyi kapatmayın. Tamamı nakledilen istifler siz onaylamadan arşive taşınmaz.</p>' +
       '<div id="hk-durum" class="rapor hidden" role="status" aria-live="polite"></div>', 'hk-adim-2') +
     adim(3, '#009E73', '#E3F5EF', '', '✓', 'Sonuç',
       (r ? '<p><b>Son kontrol:</b> ' + esc(String(r.tarih || '').slice(0, 16)) + (r.yil ? ' · ' + esc(r.yil) + ' yılları' : '') + ' · ' + hkBakilacak(r) + '</p>' +
         (cipler ? '<div class="hk-cipler">' + cipler + '</div>' : '') +
-        '<div class="btns"><button type="button" class="btn s" onclick="hkGoster()">📋 İstif kontrol paneli</button><button type="button" class="btn s" onclick="hkEbatSil(null, \'\')">📄✕ Giden istiflerin ebatlarını kaldır</button></div>'
+        '<div class="btns"><button type="button" class="btn s" onclick="hkGoster()"><svg class="smg" aria-hidden="true"><use href="#i-liste"/></svg> İstif kontrol paneli</button><button type="button" class="btn s" onclick="hkEbatSil(null, \'\')"><svg class="smg" aria-hidden="true"><use href="#i-dosya-sil"/></svg> Giden istiflerin ebatlarını kaldır</button></div>'
         : '<p>Henüz kontrol yapılmadı. Dosyaları yükleyince rapor burada ve ayrı pencerede açılır.</p>' +
-        '<div class="btns"><button type="button" class="btn s" onclick="hkEbatSil(null, \'\')">📄✕ Giden istiflerin ebatlarını kaldır</button></div>')) +
+        '<div class="btns"><button type="button" class="btn s" onclick="hkEbatSil(null, \'\')"><svg class="smg" aria-hidden="true"><use href="#i-dosya-sil"/></svg> Giden istiflerin ebatlarını kaldır</button></div>')) +
     '<div class="note">Haritaya yeni eklenmiş bir pin, ORBİS\'te gitmiş görünen bir istifle eşleşirse "gitti" sayılmaz, "Kontrol edilecek pinler" bölümüne düşer.</div>');
 }
 function hkBakilacak(r) {
@@ -3183,7 +3264,7 @@ function hkGoster() {
     } else if (b.k === 'sevkOnaysiz') {
       h += bas(['İstif', 'Barkod', 'Sahadaki bilgi', 'Sahaya göre kalan', 'ORBİS\'te kalan', 'Alan şirket', 'Ne yapmalı']) + '<tbody>' +
         l.map((x, i) => '<tr ' + sat(b.k, i) + '>' + td(no(x)) + td(bk(x)) + td(esc(sy(x.grup))) + td('<b>' + (Number(x.sahaKalanAdet) <= 0 ? 'Tamamı nakledildi' : fmt0(x.sahaKalanAdet) + ' adet · ' + fmt3(x.sahaKalanM3) + ' m³') + '</b>') +
-          td(fmt0(x.kalanAdet) + ' adet · ' + fmt3(x.kalanM3) + ' m³') + alici(x) + td(x.sonraSevk ? '⏳ Yeni ORBİS listesinde görünmesi beklenir' : '<b>⚠ Kontrol edin</b>: ORBİS listesi bu sevkten sonra yüklendiği hâlde görünmüyor') + '</tr>').join('');
+          td(fmt0(x.kalanAdet) + ' adet · ' + fmt3(x.kalanM3) + ' m³') + alici(x) + td(x.sonraSevk ? '<svg class="smg" aria-hidden="true"><use href="#i-saat"/></svg> Yeni ORBİS listesinde görünmesi beklenir' : '<b>⚠ Kontrol edin</b>: ORBİS listesi bu sevkten sonra yüklendiği hâlde görünmüyor') + '</tr>').join('');
     } else if (b.canli) {
       h += bas(['İstif', 'Barkod', 'Kalan bilgisi', 'Depoda kalan', 'Alan şirket', b.k === 'asamaUyari' ? 'Uyuşmazlık' : b.k === 'etbEksik' ? 'Uyarı' : 'Parsel']) + '<tbody>' +
         l.map((x, i) => '<tr ' + sat(b.k, i) + '>' + td(no(x)) + td(bk(x)) + td(esc(sy(x.grup))) + td(Number(x.kalanAdet) <= 0 ? 'Tamamı nakledildi' : fmt0(x.kalanAdet) + ' adet · ' + fmt3(x.kalanM3) + ' m³') + alici(x) + td(esc(b.k === 'asamaUyari' || b.k === 'etbEksik' ? '⚠ ' + x.uyari : x.parsel || '—')) + '</tr>').join('');
@@ -3205,8 +3286,8 @@ function hkGoster() {
     }
     return h + '</tbody></table></div>';
   };
-  let html = baslik('📋 İstif kontrol paneli') +
-    '<div class="btns" style="margin:0 0 10px"><button type="button" class="btn p hk-dosya" onclick="orbisYukleAc()">📤 ORBİS Excel yükle</button></div>' +
+  let html = baslik('<svg class="smg" aria-hidden="true"><use href="#i-liste"/></svg> İstif kontrol paneli') +
+    '<div class="btns" style="margin:0 0 10px"><button type="button" class="btn p hk-dosya" onclick="orbisYukleAc()"><svg class="smg" aria-hidden="true"><use href="#i-yukle"/></svg> ORBİS Excel yükle</button></div>' +
     (!HK.rapor ? '<div class="bilgi-not">Bu telefonda henüz ORBİS kontrolü yapılmadı. "ORBİS Excel yükle" ile listeleri yükleyince ORBİS bölümleri de burada görünür. ETB bekleyen istifler ve uyuşmazlıklar şimdiden aşağıda.</div>' : '') +
     (r.yil ? '<div class="rapor"><b>Kontrol edilen yıl: ' + esc(r.yil) + '</b>' + (r.digerYil ? ' · haritadaki diğer yıllara ait ' + fmt0(r.digerYil) + ' istife dokunulmadı' : '') + '</div>' : '') +
     '<div class="note" style="margin:6px 0 0"><b>ETB ve bölme bilgisi: ' + esc(tarihGoster(veri.zaman || '')) + '</b> · kendiliğinden yenilenir</div>' +
@@ -3224,7 +3305,7 @@ function hkGoster() {
     const t = hkTopla(bol[acik.k], acik.k === 'tamamiNakledildi');
     html += '<div id="hk-acik" class="hk-bolum" style="border-color:' + acik.renk + '"><div class="hk-bolum-ust" style="background:' + acik.zemin + '"><span>' + acik.simge + ' ' + acik.baslik + ' · ' + fmt0(bol[acik.k].length) + (acik.dosya ? ' ebat dosyası' : ' istif · ' + fmt0(t.adet) + ' adet · ' + fmt3(t.m3) + ' m³') + '</span><button type="button" class="btn s" onclick="hkBolumAc(\'' + acik.k + '\')">Listeyi kapat</button></div>' +
       '<div class="hk-ic"><div class="note" style="margin:0 0 6px">' + acik.aciklama + '</div>' + tablo(acik) +
-      (acik.k === 'tamamiNakledildi' && bol[acik.k].length ? '<div class="btns"><button type="button" class="btn p" onclick="hkOnayla()">🗄 Seçilenleri onayla ve Gidenler arşivine taşı</button></div>' : '') +
+      (acik.k === 'tamamiNakledildi' && bol[acik.k].length ? '<div class="btns"><button type="button" class="btn p" onclick="hkOnayla()"><svg class="smg" aria-hidden="true"><use href="#i-arsiv"/></svg> Seçilenleri onayla ve Gidenler arşivine taşı</button></div>' : '') +
       '</div></div>';
   }
   if ((r.kaldirilanEbat || []).length) html += '<div class="note">✓ ' + fmt0(r.kaldirilanEbat.length) + ' fazla ebat dosyası (tamamı nakledilen ya da ORBİS\'te olmayan istiflerin) İstif Bölücü\'den kaldırıldı ve GİDEN EBATLAR klasörüne taşındı. Kayıtları ortak defterdeki KALDIRILAN EBATLAR sekmesinde.</div>';
@@ -3232,7 +3313,7 @@ function hkGoster() {
   if (r.eslesmeyenSatis) html += '<div class="note">Bilgi: kayıtlı satış listelerindeki ' + fmt0(r.eslesmeyenSatis) + ' satır yüklenmiş istif listeleriyle eşleşmedi (çoğu Gidenler arşivindeki ya da listesi yüklenmemiş istiflerdir).</div>';
   if (r.ebatHata) html += '<div class="note">Ebat klasörleri okunamadı, ebat kontrolü yapılmadı: ' + esc(r.ebatHata) + '</div>';
   if (r.silinenPin) html += '<div class="note">Haritadan silinmiş ' + fmt0(r.silinenPin) + ' pinin ortak defterdeki kaydı karşılaştırılmadı.</div>';
-  html += '<div class="btns" style="margin-top:12px"><button type="button" class="btn s" onclick="hkExcel()">⬇ Raporu Excel olarak indir</button><button type="button" class="btn s" onclick="hkEbatSil(null, \'\')">📄✕ Giden istiflerin ebatlarını kaldır</button></div>';
+  html += '<div class="btns" style="margin-top:12px"><button type="button" class="btn s" onclick="hkExcel()"><svg class="smg" aria-hidden="true"><use href="#i-indir"/></svg> Raporu Excel olarak indir</button><button type="button" class="btn s" onclick="hkEbatSil(null, \'\')"><svg class="smg" aria-hidden="true"><use href="#i-dosya-sil"/></svg> Giden istiflerin ebatlarını kaldır</button></div>';
   const ic = $('pencere-ic'), yer = !$('pencere').classList.contains('hidden') && ic.querySelector('.hk-kartlar') ? ic.scrollTop : 0;
   pencereAc(html, true);
   ic.scrollTop = yer;   // bölüm açılıp kapanırken ekran yerinden oynamaz
@@ -3243,7 +3324,7 @@ function hkAc() { HK.secili = null; hkGoster(); hkRaporAl(); veriYenile(false); 
 // Seçilen bölüm ayrı pencerede: arama, genel toplam ve liste
 function hkAltGoster() {
   const k = HK.secili; if (!k) { altGizle(); return; }
-  if (k === 'esatis') { altAc(altBaslik('🏷 E-Satış ihaleleri') + esatisBolumu()); return; }
+  if (k === 'esatis') { altAc(altBaslik('<svg class="smg" aria-hidden="true"><use href="#i-etiket"/></svg> E-Satış ihaleleri') + esatisBolumu()); return; }
   const acik = (hkGoster._BOL || []).find(b => b.k === k), bol = hkGoster._bol || {};
   if (!acik || !bol[k]) { altGizle(); return; }
   const t = hkTopla(bol[k], k === 'tamamiNakledildi');
@@ -3253,7 +3334,7 @@ function hkAltGoster() {
     '<div class="ozet-kutu"><div><div class="l">GENEL TOPLAM' + (HK.ara ? ' (ARAMAYA GÖRE)' : '') + '</div><div class="v">' + fmt0(bol[k].length) + (acik.dosya ? ' dosya' : ' istif') + '</div></div>' +
     (acik.dosya ? '' : '<div><div class="l">ADET</div><div class="v">' + fmt0(t.adet) + ' adet</div></div><div><div class="l">HACİM</div><div class="v">' + fmt3(t.m3) + ' m³</div></div>') + '</div>' +
     hkGoster._tablo(acik) +
-    (k === 'tamamiNakledildi' && bol[k].length ? '<div class="btns"><button type="button" class="btn p" onclick="hkOnayla()">🗄 Seçilenleri onayla ve Gidenler arşivine taşı</button></div>' : '') +
+    (k === 'tamamiNakledildi' && bol[k].length ? '<div class="btns"><button type="button" class="btn p" onclick="hkOnayla()"><svg class="smg" aria-hidden="true"><use href="#i-arsiv"/></svg> Seçilenleri onayla ve Gidenler arşivine taşı</button></div>' : '') +
     '<div class="btns"><button type="button" class="btn s" onclick="altKapat()">← İstif kontrol paneline dön</button></div>');
 }
 function hkAltAra(el) { HK.ara = el.value; const p = el.selectionStart; hkGoster(); const b = $('hk-alt-ara'); if (b) { b.focus(); try { b.setSelectionRange(p, p); } catch (e) { /* desteklenmiyor */ } } }
@@ -3355,8 +3436,8 @@ function esatisKarti() {
   if (!personel()) return '';
   if (!ES.veri && !ES.yukleniyor && !ES.hata) setTimeout(esatisYenile, 0);
   const on = HK.secili === 'esatis', d = ES.veri, n = d ? d.ihaleler.length : 0, p = d ? d.partiler.length : 0;
-  return '<button type="button" class="hk-kart' + (on ? ' on' : '') + '" aria-haspopup="dialog" style="border-color:#0072B2;background:#E1F1FB" onclick="hkBolumAc(\'esatis\')"><span class="l">' + (on ? '✓ ' : '▶ ') + '🏷 E-Satış ihaleleri</span>' +
-    '<span class="v">' + (d ? fmt0(n) + ' ihale' : (ES.hata ? '✕ alınamadı' : '⏳')) + '</span><span class="a">' + (d ? fmt0(p) + ' Tarakçı partisi' : 'yükleniyor') + '</span></button>';
+  return '<button type="button" class="hk-kart' + (on ? ' on' : '') + '" aria-haspopup="dialog" style="border-color:#0072B2;background:#E1F1FB" onclick="hkBolumAc(\'esatis\')"><span class="l">' + (on ? '✓ ' : '▶ ') + '<svg class="smg" aria-hidden="true"><use href="#i-etiket"/></svg> E-Satış ihaleleri</span>' +
+    '<span class="v">' + (d ? fmt0(n) + ' ihale' : (ES.hata ? '✕ alınamadı' : '<svg class="smg" aria-hidden="true"><use href="#i-saat"/></svg>')) + '</span><span class="a">' + (d ? fmt0(p) + ' Tarakçı partisi' : 'yükleniyor') + '</span></button>';
 }
 function esAraYaz(el) { ES.ara = el.value; const p = el.selectionStart; hkAltGoster(); const b = $('es-ara'); if (b) { b.focus(); try { b.setSelectionRange(p, p); } catch (e) { /* desteklenmiyor */ } } }
 async function esatisYenile() {
@@ -3380,9 +3461,9 @@ function esatisYanlisBarkod(x, br) {
 // Haritada pini olmayan ihale partisi: istif gitmişse bu bir uyarı değildir, bilgi olarak yazılır
 function esatisGitti(x, br) {
   const a = ((HK.rapor && HK.rapor.arsivlenenler) || []).find(y => String(y.numara) === String(x.istifNo) && (y.barkod === 'Barkodlu') === br && !y.dikkat);
-  if (a) return '🚚 Nakledildi, Gidenler arşivinde';
+  if (a) return 'Nakledildi, Gidenler arşivinde';
   const h = ((ES.veri && ES.veri.ihaleler) || []).find(z => z.ihaleId === x.ihaleId) || {}, ms = esTarihMs(h.onayTarihi) || esTarihMs(h.ihaleTarihi), son = veri.orbisOzet && veri.orbisOzet.sonKontrolMs;
-  return ms && son && son > ms ? '🚚 Depoda değil (ORBİS\'e göre)' : '';
+  return ms && son && son > ms ? 'Depoda değil (ORBİS\'e göre)' : '';
 }
 // İstif sonra yeniden ihaleye çıktıysa eski ihaledeki adet ve m³ haritayla karşılaştırılmaz; sonraki ihale geçerlidir
 function esatisSonraki(x, br) {
@@ -3400,7 +3481,7 @@ function esatisEsle(x) {
   if (!s) { s = esatisYanlisBarkod(x, br); if (s) duz = ' · haritada ' + (br ? 'barkodsuz' : 'barkodlu') + ' girilmiş, ihaleye göre düzeltildi'; }
   if (!s) {
     const yok = ((veri.orbisOzet && veri.orbisOzet.haritadaYok) || []).some(y => String(y.numara) === String(x.istifNo) && (y.barkod === 'Barkodlu') === br);
-    if (yok) return { k: 'kayitsiz', yazi: '📍✕ Haritada kaydı yok (ORBİS\'e göre depoda)' };
+    if (yok) return { k: 'kayitsiz', yazi: 'Haritada kaydı yok (ORBİS\'e göre depoda)' };
     const gitti = esatisGitti(x, br);
     return gitti ? { k: 'gitti', yazi: gitti } : { k: 'yok', yazi: '? Henüz haritaya eklenmemiş' };
   }
@@ -3413,11 +3494,11 @@ function esatisEsle(x) {
 }
 function esatisBolumu() {
   if (!ES.veri && !ES.yukleniyor && !ES.hata) setTimeout(esatisYenile, 0);
-  const yer = rolu() === 'yonetici' ? '<button type="button" class="btn s" onclick="esatisEklentiAc()">🧩 Chrome eklentisi</button>' : '';
-  let h = '<div id="es-bolum" class="hk-bolum" style="border-color:#0072B2;margin-top:12px"><div class="hk-bolum-ust" style="background:#E1F1FB"><span>🏷 E-Satış ihaleleri</span></div><div class="hk-ic">' +
+  const yer = rolu() === 'yonetici' ? '<button type="button" class="btn s" onclick="esatisEklentiAc()"><svg class="smg" aria-hidden="true"><use href="#i-yapboz"/></svg> Chrome eklentisi</button>' : '';
+  let h = '<div id="es-bolum" class="hk-bolum" style="border-color:#0072B2;margin-top:12px"><div class="hk-bolum-ust" style="background:#E1F1FB"><span><svg class="smg" aria-hidden="true"><use href="#i-etiket"/></svg> E-Satış ihaleleri</span></div><div class="hk-ic">' +
     '<div class="note" style="margin:0 0 8px">"E-Satış takibi" Chrome eklentisi yeni ihalelerin satış sonucunu e-Satış\'tan alıp buraya yazar. Bu liste ihaleyi kazananı gösterir; kazanan vazgeçebilir. Satışın kesinleştiğini ORBİS listesi gösterir.</div>';
   if (ES.hata) return h + '<div class="rapor uyari">✕ E-Satış bilgileri alınamadı: ' + esc(ES.hata) + '</div><div class="btns"><button type="button" class="btn s" onclick="ES.hata=\'\';esatisYenile()">↻ Yeniden dene</button>' + yer + '</div></div></div>';
-  if (!ES.veri) return h + '<div class="note">⏳ Yükleniyor…</div></div></div>';
+  if (!ES.veri) return h + '<div class="note"><svg class="smg" aria-hidden="true"><use href="#i-saat"/></svg> Yükleniyor…</div></div></div>';
   const ih = ES.veri.ihaleler;
   if (!ih.length) return h + '<div class="bilgi-not">Henüz ihale alınmadı.' + (rolu() === 'yonetici' ? ' Önce "Chrome eklentisi" düğmesindeki adımlarla eklentiyi bilgisayarınızdaki Chrome\'a kurun.' : ' Yönetici E-Satış takibi eklentisini kurunca burada görünür.') + '</div>' + (yer ? '<div class="btns">' + yer + '</div>' : '') + '</div></div>';
   const sec = ih.find(x => x.ihaleId === ES.secili) || ih[0];
@@ -3455,7 +3536,7 @@ async function esatisEklentiAc(yenile) {
   let r; try { r = await api('esatisAnahtar', yenile ? { yenile: true } : {}); } catch (e) { if (!e.oturum) toast(hata(e), true); return; }
   esatisEklentiAc._a = r.anahtar;
   const zip = new URL('eklenti/depo-haritasi-esatis-takibi.zip', location.href).href;
-  pencereAc('<h3><button type="button" class="geri-btn" onclick="hkGoster()" aria-label="Geri">← Geri</button>🧩 E-Satış takibi (Chrome eklentisi)<button class="x" onclick="pencereKapat()" aria-label="Kapat">✕</button></h3>' +
+  pencereAc('<h3><button type="button" class="geri-btn" onclick="hkGoster()" aria-label="Geri">← Geri</button><svg class="smg" aria-hidden="true"><use href="#i-yapboz"/></svg> E-Satış takibi (Chrome eklentisi)<button class="x" onclick="pencereKapat()" aria-label="Kapat">✕</button></h3>' +
     '<div class="note" style="margin:0 0 10px">Eklenti bilgisayardaki Chrome açık olduğu sürece 30 dakikada bir e-Satış\'taki Ayancık ihalelerine bakar. Yeni satış sonucu açıklanınca Tarakçı partilerini buraya yazar ve Telegram\'dan haber verir. Bir kez kurmanız yeter.</div>' +
     '<ol style="margin:0 0 12px;padding-left:22px;line-height:1.6">' +
     '<li><b>Eklentiyi indir</b> düğmesiyle dosyayı bilgisayara indirin. İndirilen dosyaya sağ tıklayıp <b>Tümünü ayıkla</b> deyin; "DEPO HARİTASI E-Satış takibi" adında bir klasör çıkar.</li>' +
@@ -3465,10 +3546,10 @@ async function esatisEklentiAc(yenile) {
     '<li>Chrome\'un sağ üstündeki yapboz simgesine basın, "DEPO HARİTASI · E-Satış takibi"nin yanındaki iğneye basarak sabitleyin.</li>' +
     '<li>Eklentiyi açın. Buradaki <b>Anahtarı kopyala</b> düğmesiyle anahtarı kopyalayıp eklentideki kutuya yapıştırın, <b>Kaydet</b>\'e basın.</li>' +
     '<li><b>Şimdi kontrol et</b>\'e basın. İlk bakışta son ihaleler sessizce alınır; bundan sonra yeni sonuç çıkınca Telegram\'dan haber gelir.</li></ol>' +
-    '<div class="btns" style="margin:0 0 10px"><a class="btn p" href="' + esc(zip) + '" download style="text-decoration:none">⬇ Eklentiyi indir</a><button type="button" class="btn s" onclick="esatisAnahtarKopyala()">📋 Anahtarı kopyala</button></div>' +
+    '<div class="btns" style="margin:0 0 10px"><a class="btn p" href="' + esc(zip) + '" download style="text-decoration:none"><svg class="smg" aria-hidden="true"><use href="#i-indir"/></svg> Eklentiyi indir</a><button type="button" class="btn s" onclick="esatisAnahtarKopyala()"><svg class="smg" aria-hidden="true"><use href="#i-liste"/></svg> Anahtarı kopyala</button></div>' +
     '<div class="rapor uyari">ⓘ Anahtar bu haritaya bilgi yazmaya yarar; başkasıyla paylaşmayın. Paylaşıldıysa <b>Anahtarı yenile</b>\'ye basın ve yenisini eklentiye yapıştırın.</div>' +
     '<div class="note" style="margin:6px 0">Chrome açılışta "geliştirici modundaki eklentiler" uyarısı gösterebilir; eklenti sizin kurduğunuz bu eklentidir. Telegram bildirimini Yönetim › Bildirimler bölümünden kapatabilirsiniz.</div>' +
-    '<div class="btns"><button type="button" class="btn s" onclick="esatisEklentiAc(true)">🔑 Anahtarı yenile</button></div>', true);
+    '<div class="btns"><button type="button" class="btn s" onclick="esatisEklentiAc(true)"><svg class="smg" aria-hidden="true"><use href="#i-anahtar"/></svg> Anahtarı yenile</button></div>', true);
 }
 async function esatisAnahtarKopyala() {
   try { await navigator.clipboard.writeText(esatisEklentiAc._a || ''); toast('Anahtar kopyalandı. Eklentideki kutuya yapıştırıp Kaydet\'e basın.'); }
@@ -3491,7 +3572,7 @@ function hkSatir(ev, k, i) {
   if (s) { istifDetay(s.id, 'hk'); return; }
   const b = HK_BOLUMLER.find(z => z.k === k) || {};
   const sat = (ad, v) => v === '' || v == null ? '' : '<tr><th>' + ad + '</th><td>' + v + '</td></tr>';
-  pencereAc(baslik('📋 İstif ' + esc(x.yil + ' · ' + x.numara)) +
+  pencereAc(baslik('<svg class="smg" aria-hidden="true"><use href="#i-liste"/></svg> İstif ' + esc(x.yil + ' · ' + x.numara)) +
     '<div class="rapor" style="border-color:' + (b.renk || '#999') + ';background:' + (b.zemin || '#f5f5f5') + '">' + (b.simge || '') + ' ' + esc(b.baslik || '') + '</div>' +
     '<div class="tbl" style="margin-top:8px"><table><tbody>' +
     sat('Yıl', esc(x.yil)) + sat('İstif numarası', esc(x.numara)) + sat('Barkod', x.barkod === 'Barkodsuz' ? '□ Barkodsuz' : '■ Barkodlu') +
@@ -3501,7 +3582,7 @@ function hkSatir(ev, k, i) {
     sat('Parsel', esc(x.parsel || '')) + sat('Ebat dosyası', esc(x.ad ? x.klasor + ' / ' + x.ad : '')) +
     '</tbody></table></div>' +
     '<div class="note">Bu istifin haritada pini yok' + (k === 'haritadaYok' ? '. Yerini haritada göstermek için "Haritaya ekle"ye basın.' : '; pin silinmiş ya da hiç eklenmemiş olabilir.') + '</div>' +
-    '<div class="btns">' + (k === 'haritadaYok' && (yetki('ekle') || (oturum.yetkiler && oturum.yetkiler.kilitli)) ? '<button class="btn p" onclick="hkHaritayaEkle(\'' + k + '\',' + i + ')">➕ Haritaya ekle</button>' : '') +
+    '<div class="btns">' + (k === 'haritadaYok' && (yetki('ekle') || (oturum.yetkiler && oturum.yetkiler.kilitli)) ? '<button class="btn p" onclick="hkHaritayaEkle(\'' + k + '\',' + i + ')"><svg class="smg" aria-hidden="true"><use href="#i-arti"/></svg> Haritaya ekle</button>' : '') +
     '<button class="btn s" onclick="hkGoster()">← İstif kontrol paneline dön</button></div>');
 }
 function hkHaritayaEkle(k, i) {
@@ -3510,7 +3591,7 @@ function hkHaritayaEkle(k, i) {
   pencereKapat(); kartKapat();
   hizli.bekleyen = { no: String(x.numara), yil: Number(x.yil) || null };
   ekleme = { tur: 'yeni' }; harita.getContainer().style.cursor = 'crosshair';
-  modBant('👆 İstif ' + x.numara + ' (' + x.yil + ', ' + String(x.barkod || '').toLocaleLowerCase('tr-TR') + ') için haritada yerine dokunun', [{ ad: 'Vazgeç', is: 'modIptal()' }]);
+  modBant('İstif ' + x.numara + ' (' + x.yil + ', ' + String(x.barkod || '').toLocaleLowerCase('tr-TR') + ') için haritada yerine dokunun', [{ ad: 'Vazgeç', is: 'modIptal()' }]);
 }
 function hkBolumeGit(k) { HK.secili = k; hkGoster(); return false; }
 function hkAraYaz(el) { HK.ara = el.value; const p = el.selectionStart; hkGoster(); const b = $('hk-ara'); if (b) { b.focus(); try { b.setSelectionRange(p, p); } catch (e) { /* desteklenmiyor */ } } }
@@ -3601,13 +3682,13 @@ function yokListesi() {
 }
 function haritadaYokAc() {
   const l = yokListesi().sort((a, b) => (Number(b.yil) || 0) - (Number(a.yil) || 0) || metin(a.numara).localeCompare(metin(b.numara), 'tr', { numeric: true })), oz = veri.orbisOzet || null, r = { ozet: oz, haritadaYokSayisi: l.length };
-  let h = baslik('📍✕ ' + HARITADA_YOK_ADI + ' · ' + fmt0(r.haritadaYokSayisi) + ' istif') +
+  let h = baslik('<svg class="smg" aria-hidden="true"><use href="#i-pin-yok"/></svg> ' + HARITADA_YOK_ADI + ' · ' + fmt0(r.haritadaYokSayisi) + ' istif') +
     '<div class="note" style="margin:0 0 8px">ORBİS listelerine göre depoda olan ama haritada pini olmayan istifler. Son ORBİS yüklemesi: ' + esc(r.ozet && r.ozet.sonKontrol || '—') + '. "Kaynak: E-SATIŞ" yazan satırların bilgisi son ORBİS yüklemesinden sonraki E-Satış ihalesinden gelir; ORBİS listesi yüklenince ORBİS bilgisi geçerli olur. İhaleyi kazanan ORBİS\'ten, orada yoksa E-Satış\'tan yazılır.</div>' +
     '<div class="ozet-kutu"><div><div class="l">GENEL TOPLAM</div><div class="v" id="hy-say">' + fmt0(l.length) + ' istif</div></div><div><div class="l">HACİM</div><div class="v" id="hy-hac">' + fmt3(l.reduce((a, x) => a + x.hacim, 0)) + ' m³</div></div><div><div class="l">ADET</div><div class="v" id="hy-adet">' + fmt0(l.reduce((a, x) => a + x.adet, 0)) + ' adet</div></div></div>' +
     '<div class="f"><label for="hy-ara">Ara (istif numarası, yıl, açıklama)</label><input id="hy-ara" type="search" oninput="haritadaYokSuz()" autocomplete="off"></div>' +
     '<div class="tbl"><table><thead><tr><th>İstif</th><th>Yıl</th><th>Barkod</th><th>Açıklama</th><th>Adet</th><th>Hacim (m³)</th><th>Kaynak</th><th>İhaleyi kazanan</th>' + (yetki('ekle') || (oturum.yetkiler && oturum.yetkiler.kilitli) ? '<th></th>' : '') + '</tr></thead><tbody id="hy-govde">' +
     l.map((x, i) => '<tr data-ara="' + esc(kucuk([x.numara, x.yil, x.barkod, x.aciklama, x.kaynak, x.alan].join(' '))) + '" data-i="' + i + '"><td><b>' + esc(x.numara) + '</b></td><td>' + esc(x.yil || '') + '</td><td>' + esc(x.barkod) + '</td><td>' + esc(x.aciklama) + '</td><td class="s">' + fmt0(x.adet) + '</td><td class="s">' + fmt3(x.hacim) + '</td><td>' + kaynakRozet(x.kaynak || 'ORBİS') + '</td><td>' + esc(x.alan || '—') + (x.alan && x.alanKaynak ? '<br>' + kaynakRozet(x.alanKaynak) : '') + (x.es ? '<br><small>İhale ' + esc(x.es.ihaleNo) + ' · onay ' + esc(x.es.onayTarihi || x.es.ihaleTarihi) + '</small>' : '') + '</td>' +
-      (yetki('ekle') || (oturum.yetkiler && oturum.yetkiler.kilitli) ? '<td><button class="btn s" style="min-height:36px;padding:0 10px" onclick="haritayaEkle(' + i + ')">➕ Haritaya ekle</button></td>' : '') + '</tr>').join('') +
+      (yetki('ekle') || (oturum.yetkiler && oturum.yetkiler.kilitli) ? '<td><button class="btn s" style="min-height:36px;padding:0 10px" onclick="haritayaEkle(' + i + ')"><svg class="smg" aria-hidden="true"><use href="#i-arti"/></svg> Haritaya ekle</button></td>' : '') + '</tr>').join('') +
     '</tbody></table></div>' + (r.haritadaYokSayisi > l.length ? '<div class="note">İlk ' + l.length + ' istif gösteriliyor.</div>' : '');
   haritadaYokAc._l = l;
   pencereAc(h, 'tam');
@@ -3624,7 +3705,7 @@ function haritayaEkle(i) {
   pencereKapat(); kartKapat();
   hizli.bekleyen = { no: x.numara, yil: Number(x.yil) || null };
   ekleme = { tur: 'yeni' }; harita.getContainer().style.cursor = 'crosshair';
-  modBant('👆 İstif ' + x.numara + ' (' + (x.yil || '') + ', ' + x.barkod.toLocaleLowerCase('tr-TR') + ') için haritada yerine dokunun', [{ ad: 'Vazgeç', is: 'modIptal()' }]);
+  modBant('İstif ' + x.numara + ' (' + (x.yil || '') + ', ' + x.barkod.toLocaleLowerCase('tr-TR') + ') için haritada yerine dokunun', [{ ad: 'Vazgeç', is: 'modIptal()' }]);
 }
 
 /* ---- İstif ayrıntı penceresi (listeden ve rapordan açılır; haritadaki bilgi kartı açılmaz) ---- */
@@ -3636,9 +3717,9 @@ function istifDetay(id, geri) {
   const satisYili = o && o.satisTarihi ? Number((String(o.satisTarihi).match(/(\d{4})/) || [])[1]) : null;
   const devirYazi = s.yil ? (BUGUN_YIL <= Number(s.yil) ? s.yil + ' yılı bitmedi; devir değil' : (satisYili && satisYili <= Number(s.yil) ? s.yil + ' içinde satıldı (' + o.satisTarihi + '); devir değil' : s.yil + ' yılının devri (31.12.' + s.yil + ' gece 24.00\'e kadar satılmadı)')) : '';
   let h = baslik('İstif ' + esc(noSade(s.numara)) + (s.yil ? ' · ' + esc(s.yil) : '') + ' · ' + (barkodluMu(s) ? 'Barkodlu' : 'Barkodsuz')) +
-    '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"><span class="etiket" style="color:' + g.renk + '">' + esc(g.harf) + ' · ' + esc(g.ad) + '</span>' +
-    (s._parsel ? '<span class="etiket" style="color:#3d5a4a">📍 ' + esc(s._parsel) + '</span>' : '') + (konumluMu(s) ? '' : '<span class="etiket" style="color:#b91c1c">📍? Haritaya yerleştirilmemiş</span>') + '</div>' +
-    notlar.map(x => '<div class="' + (r.duzeltilen.indexOf(x) >= 0 || r.bekleyen.indexOf(x) >= 0 ? 'bilgi-not' : 'uyari') + '">' + (r.duzeltilen.indexOf(x) >= 0 ? '✓ ' : r.bekleyen.indexOf(x) >= 0 ? '⏳ ' : '⚠ ') + esc(x.not) + '</div>').join('') +
+    '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"><span class="etiket" style="color:color-mix(in srgb,' + g.renk + ' 82%,black)">' + esc(g.harf) + ' · ' + esc(g.ad) + '</span>' +
+    (s._parsel ? '<span class="etiket" style="color:#3d5a4a"><svg class="smg" aria-hidden="true"><use href="#i-pin"/></svg> ' + esc(s._parsel) + '</span>' : '') + (konumluMu(s) ? '' : '<span class="etiket" style="color:#b91c1c"><svg class="smg" aria-hidden="true"><use href="#i-pin-soru"/></svg> Haritaya yerleştirilmemiş</span>') + '</div>' +
+    notlar.map(x => '<div class="' + (r.duzeltilen.indexOf(x) >= 0 || r.bekleyen.indexOf(x) >= 0 ? 'bilgi-not' : 'uyari') + '">' + (r.duzeltilen.indexOf(x) >= 0 ? '✓ ' : r.bekleyen.indexOf(x) >= 0 ? '<svg class="smg" aria-hidden="true"><use href="#i-saat"/></svg> ' : '⚠ ') + esc(x.not) + '</div>').join('') +
     '<div class="bilgi detay">' + sat('YIL', s.yil) + sat('BARKOD', barkodluMu(s) ? 'Barkodlu' : 'Barkodsuz') + sat('DURUM', g.ad) + sat('PARSEL', s._parsel || s.parsel || '') +
     sat('AĞAÇ TÜRÜ', dl.agacTuru) + sat('ÜRÜN CİNSİ', dl.urunCinsi) + sat('HACİM', dl.hacim !== null && dl.hacim !== '' && dl.hacim !== undefined ? fmt3(dl.hacim) + ' m³' : '') + sat('ADET', dl.adet ? fmt0(dl.adet) + ' adet' : '') + sat('İHALEDEN GELEN', dl._esDolu ? dl._esDolu + ' (E-SATIŞ)' : '') +
     sat('DEPODA KALAN', s.durum === 'sevk' ? 'Tamamı nakledildi' : fmt3(depodakiHacim(s)) + ' m³ · ' + fmt0(depodakiAdet(s)) + ' adet') + sat('KALAN BİLGİSİ', asamaYazisi(asamaBilgisi(s)) + (asamaBilgisi(s) && asamaBilgisi(s).etbBekleniyor ? ' · ETB bekleniyor' : '')) + sat('DEVİR', devirYazi) + '</div>' + (asamaBilgisi(s) && asamaBilgisi(s).uyari ? '<div class="uyari">⚠ ' + esc(asamaBilgisi(s).uyari) + '</div>' : '') +
@@ -3652,15 +3733,15 @@ function istifDetay(id, geri) {
       (o.onayBekliyor ? '<div class="uyari">⚠ ORBİS\'e göre tamamı nakledildi; İstif kontrol panelinde (Tamamı nakledildi bölümünde) onay bekliyor.</div>' : '') : '<div class="bilgi-not">Bu istifin ORBİS bilgisi yok.</div>') +
     (!personel() ? '' : '<div class="alt-baslik" style="margin-top:10px">KAYIT</div><div class="bilgi detay">' + sat('KAYNAK', kaynakAdi(s) + (s.disYok ? ' (dış haritada artık yok)' : '')) + sat('EKLEYEN', [s.olusturan, s.olusturma ? tarihGoster(s.olusturma) : ''].filter(Boolean).join(' · ')) +
     sat('SON DEĞİŞİKLİK', [s.degistiren, s.degistirme ? tarihGoster(s.degistirme) : ''].filter(Boolean).join(' · ')) + sat('KONUM', konumluMu(s) ? Number(s.enlem).toFixed(6) + ', ' + Number(s.boylam).toFixed(6) : '') + '</div>') +
-    (s.not ? '<div class="bilgi-not">📝 ' + esc(s.not) + '</div>' : '') +
-    '<div class="btns">' + (konumluMu(s) ? '<button class="btn p" onclick="pencereKapat();yalnizGoster([veri.istifler.find(x=>x.id===\'' + s.id + '\')])">🎯 İstife git</button>' : '') +
-    (konumluMu(s) && yetki('yolTarifi') && ozellik('yolTarifi') ? '<button class="btn mavi" onclick="pencereKapat();yolTarifiSec(\'' + s.id + '\')">🧭 Yol tarifi</button>' : '') +
+    (s.not ? '<div class="bilgi-not"><svg class="smg" aria-hidden="true"><use href="#i-not"/></svg> ' + esc(s.not) + '</div>' : '') +
+    '<div class="btns">' + (konumluMu(s) ? '<button class="btn p" onclick="pencereKapat();yalnizGoster([veri.istifler.find(x=>x.id===\'' + s.id + '\')])"><svg class="smg" aria-hidden="true"><use href="#i-hedef"/></svg> İstife git</button>' : '') +
+    (konumluMu(s) && yetki('yolTarifi') && ozellik('yolTarifi') ? '<button class="btn mavi" onclick="pencereKapat();yolTarifiSec(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-pusula"/></svg> Yol tarifi</button>' : '') +
     (yetki('ebat') && ozellik('ebat') ? '<button class="btn s" onclick="ebatAc(\'' + s.id + '\')">Ebatlar</button>' : '') +
-    (yetki('bol') && ozellik('bol') ? '<button class="btn tur" onclick="bol(\'' + s.id + '\')">✂️ Böl</button>' : '') + '</div>' +
-    (yetki('duzenle') ? '<div class="btns"><button class="btn s" onclick="istifFormu(\'' + s.id + '\')">✏️ Düzenle</button>' +
-      '<button class="btn s" onclick="pencereKapat();' + (konumluMu(s) ? 'tasimaSec' : 'konumDegistir') + '(\'' + s.id + '\')">📍 ' + (konumluMu(s) ? 'Yerini değiştir' : 'Haritaya yerleştir') + '</button>' +
-      (yetki('sil') ? '<button class="btn d" onclick="pencereKapat();istifSil(\'' + s.id + '\')">🗑 Sil</button>' : '') + '</div>' : '') +
-    (rolu() === 'kullanici' && oturum.yetkiler && oturum.yetkiler.kilitli ? '<div class="btns"><button class="btn s" onclick="kilitAc()">🔒 Düzenlemek ya da silmek için şifre yazın</button></div>' : '') +
+    (yetki('bol') && ozellik('bol') ? '<button class="btn tur" onclick="bol(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-makas"/></svg> Böl</button>' : '') + '</div>' +
+    (yetki('duzenle') ? '<div class="btns"><button class="btn s" onclick="istifFormu(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-kalem"/></svg> Düzenle</button>' +
+      '<button class="btn s" onclick="pencereKapat();' + (konumluMu(s) ? 'tasimaSec' : 'konumDegistir') + '(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-pin"/></svg> ' + (konumluMu(s) ? 'Yerini değiştir' : 'Haritaya yerleştir') + '</button>' +
+      (yetki('sil') ? '<button class="btn d" onclick="pencereKapat();istifSil(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-cop"/></svg> Sil</button>' : '') + '</div>' : '') +
+    (rolu() === 'kullanici' && oturum.yetkiler && oturum.yetkiler.kilitli ? '<div class="btns"><button class="btn s" onclick="kilitAc()"><svg class="smg" aria-hidden="true"><use href="#i-kilit"/></svg> Düzenlemek ya da silmek için şifre yazın</button></div>' : '') +
     (personel() ? '<div class="btns"><button class="btn s" onclick="gecmisAc(\'' + s.id + '\')">Geçmişi göster</button><button class="btn s" onclick="qrAc(\'' + s.id + '\')">QR etiketi</button></div>' : '') +
     '<div class="btns">' + (geri === 'is' ? '<button class="btn s" onclick="yapilacaklarAc()">← Bugün yapılacaklara dön</button>' : geri === 'hk' ? '<button class="btn s" onclick="hkGoster()">← İstif kontrol paneline dön</button>' : '<button class="btn s" onclick="listeAc()">← İstif listesine dön</button>') + '</div>';
   pencereAc(h, true);
@@ -3672,16 +3753,16 @@ function yapilacaklar() {
   const c = canliBolumler(), r = orbisRaporu(), H = HK.rapor || {}, varMi = id => veri.istifler.some(s => s.id === id);
   const sat = (s, not) => ({ id: s.id, no: noSade(s.numara), yil: s.yil, bk: barkodluMu(s), not }), cs = x => ({ id: x.haritaId, no: x.numara, yil: x.yil, bk: x.barkod === 'Barkodlu', not: x.uyari || x.grup });
   const l = [
-    { k: 'bekleyen', simge: '📤', ad: 'Gönderilemeyen kayıtlar', ne: 'Kaydın yazılıp yazılmayacağına karar verin.', l: kuyruk().filter(x => x.sorun).map(x => ({ no: noSade(x.ek.istif.numara), yil: x.ek.istif.yil, bk: barkodluMu(x.ek.istif), not: x.sorun })), git: 'bekleyenAc()', gitAd: 'Bekleyen kayıtları aç' },
-    { k: 'nakil', simge: '🚚', ad: 'Nakli onay bekleyenler', ne: 'ORBİS\'e göre tamamı nakledildi. Onaylayınca haritadan kalkar.', l: veri.istifler.filter(s => s.orbis && s.orbis.onayBekliyor).map(s => sat(s, 'Tamamı nakledildi, onay bekliyor')), git: 'hkAc()', gitAd: 'İstif kontrol panelini aç' },
-    { k: 'yok', simge: '📍', ad: HARITADA_YOK_ADI, ne: 'Yerini haritada gösterince listeden kalkar.', l: yokListesi().map(x => ({ no: x.numara, yil: x.yil, bk: x.barkod === 'Barkodlu', not: [x.aciklama, x.alan].filter(Boolean).join(' · ') })), git: 'haritadaYokAc()', gitAd: 'Listeyi aç ve haritaya ekle' },
+    { k: 'bekleyen', simge: '<svg class="smg" aria-hidden="true"><use href="#i-yukle"/></svg>', ad: 'Gönderilemeyen kayıtlar', ne: 'Kaydın yazılıp yazılmayacağına karar verin.', l: kuyruk().filter(x => x.sorun).map(x => ({ no: noSade(x.ek.istif.numara), yil: x.ek.istif.yil, bk: barkodluMu(x.ek.istif), not: x.sorun })), git: 'bekleyenAc()', gitAd: 'Bekleyen kayıtları aç' },
+    { k: 'nakil', simge: '<svg class="smg" aria-hidden="true"><use href="#i-kamyon"/></svg>', ad: 'Nakli onay bekleyenler', ne: 'ORBİS\'e göre tamamı nakledildi. Onaylayınca haritadan kalkar.', l: veri.istifler.filter(s => s.orbis && s.orbis.onayBekliyor).map(s => sat(s, 'Tamamı nakledildi, onay bekliyor')), git: 'hkAc()', gitAd: 'İstif kontrol panelini aç' },
+    { k: 'yok', simge: '<svg class="smg" aria-hidden="true"><use href="#i-pin"/></svg>', ad: HARITADA_YOK_ADI, ne: 'Yerini haritada gösterince listeden kalkar.', l: yokListesi().map(x => ({ no: x.numara, yil: x.yil, bk: x.barkod === 'Barkodlu', not: [x.aciklama, x.alan].filter(Boolean).join(' · ') })), git: 'haritadaYokAc()', gitAd: 'Listeyi aç ve haritaya ekle' },
     { k: 'fark', simge: '⚠', ad: 'ORBİS ile uyuşmayan istifler', ne: 'Numarayı, yılı ve barkodu kontrol edin.', l: r.bulunamayan.concat(r.ikiKez).map(x => sat(x.s, x.not)) },
-    { k: 'belirsiz', simge: '❓', ad: 'Kontrol edilecek pinler', ne: 'Yılını ve barkod durumunu kontrol edin.', l: (H.belirsiz || []).filter(x => !x.haritaId || varMi(x.haritaId)).map(x => ({ id: x.haritaId, no: x.numara, yil: x.yil, bk: x.barkod === 'Barkodlu', not: sy(x.grup) })) },
-    { k: 'yersiz', simge: '📍?', ad: 'Haritada yeri seçilmemiş istifler', ne: 'Haritada yerine dokunun.', l: veri.istifler.filter(s => !konumluMu(s) && s.durum !== 'sevk').map(s => sat(s, 'Yeri seçilmemiş')) },
-    { k: 'sayim', simge: '🔎', ad: 'Sayımda sorun çıkanlar', ne: 'Yeri yanlışsa taşıyın, yoksa kaydını kontrol edin.', l: sayimSorunlari().map(x => sat(x.s, (x.sonuc === 'yok' ? 'Sayımda bulunamadı' : 'Sayımda yeri yanlış') + (x.kim ? ' · ' + x.kim : ''))) },
-    { k: 'etb', simge: '📄', ad: 'ETB\'si yüklenmemiş istifler', ne: 'ETB\'yi STOK TAKİP\'e yükleyin.', l: c.etbEksik.map(cs) },
+    { k: 'belirsiz', simge: '<svg class="smg" aria-hidden="true"><use href="#i-soru"/></svg>', ad: 'Kontrol edilecek pinler', ne: 'Yılını ve barkod durumunu kontrol edin.', l: (H.belirsiz || []).filter(x => !x.haritaId || varMi(x.haritaId)).map(x => ({ id: x.haritaId, no: x.numara, yil: x.yil, bk: x.barkod === 'Barkodlu', not: sy(x.grup) })) },
+    { k: 'yersiz', simge: '<svg class="smg" aria-hidden="true"><use href="#i-pin-soru"/></svg>', ad: 'Haritada yeri seçilmemiş istifler', ne: 'Haritada yerine dokunun.', l: veri.istifler.filter(s => !konumluMu(s) && s.durum !== 'sevk').map(s => sat(s, 'Yeri seçilmemiş')) },
+    { k: 'sayim', simge: '<svg class="smg" aria-hidden="true"><use href="#i-ara"/></svg>', ad: 'Sayımda sorun çıkanlar', ne: 'Yeri yanlışsa taşıyın, yoksa kaydını kontrol edin.', l: sayimSorunlari().map(x => sat(x.s, (x.sonuc === 'yok' ? 'Sayımda bulunamadı' : 'Sayımda yeri yanlış') + (x.kim ? ' · ' + x.kim : ''))) },
+    { k: 'etb', simge: '<svg class="smg" aria-hidden="true"><use href="#i-dosya"/></svg>', ad: 'ETB\'si yüklenmemiş istifler', ne: 'ETB\'yi STOK TAKİP\'e yükleyin.', l: c.etbEksik.map(cs) },
     { k: 'uyum', simge: '⚠', ad: 'Kaynakları uyuşmayan istifler', ne: 'ORBİS esas alındı, ETB\'leri kontrol edin.', l: c.asamaUyari.map(cs) },
-    { k: 'aksam', simge: '⏳', ad: 'ETB\'si akşam beklenenler', ne: 'Bugün bölündü, ETB yüklenince kendiliğinden kalkar.', l: c.etbBekleniyor.filter(x => !c.etbEksik.some(z => z.haritaId === x.haritaId)).map(cs) }
+    { k: 'aksam', simge: '<svg class="smg" aria-hidden="true"><use href="#i-saat"/></svg>', ad: 'ETB\'si akşam beklenenler', ne: 'Bugün bölündü, ETB yüklenince kendiliğinden kalkar.', l: c.etbBekleniyor.filter(x => !c.etbEksik.some(z => z.haritaId === x.haritaId)).map(cs) }
   ];
   return l.filter(x => x.l.length);
 }
@@ -3835,20 +3916,20 @@ async function devirHesapla() {
 /* Yılı yanlış girilen pinler: ORBİS kontrolü, yanlış yılla girilmiş yeni pini satılıp arşive taşınmış aynı numaralı istifle eşleştirip
    "Gitti (onay bekliyor)" yaptıysa pinin yılı düzeltilir ve ortak defterdeki o satır silinir. Önce ne değişeceği gösterilir. */
 async function yanlisYilAc() {
-  pencereAc(baslik('🛠 Yılı yanlış girilen pinler') + '<div class="note">Aranıyor…</div>', true);
+  pencereAc(baslik('<svg class="smg" aria-hidden="true"><use href="#i-arac"/></svg> Yılı yanlış girilen pinler') + '<div class="note">Aranıyor…</div>', true);
   let r;
   try { r = await api('yanlisYilListe', {}, { sure: 90000 }); }
-  catch (e) { if (e.oturum) return; pencereAc(baslik('🛠 Yılı yanlış girilen pinler') + '<div class="f-err show">' + esc(/Bilinmeyen işlem/.test(hata(e)) ? 'Bu düğme, sunucu kodunun (Apps Script) yeni sürümü yayınlanınca çalışır.' : hata(e)) + '</div>'); return; }
+  catch (e) { if (e.oturum) return; pencereAc(baslik('<svg class="smg" aria-hidden="true"><use href="#i-arac"/></svg> Yılı yanlış girilen pinler') + '<div class="f-err show">' + esc(/Bilinmeyen işlem/.test(hata(e)) ? 'Bu düğme, sunucu kodunun (Apps Script) yeni sürümü yayınlanınca çalışır.' : hata(e)) + '</div>'); return; }
   const l = r.liste || []; yanlisYilAc._l = l; yanlisYilAc._yil = r.onerilenYil;
-  if (!l.length) { pencereAc(baslik('🛠 Yılı yanlış girilen pinler') + '<div class="rapor">✓ Düzeltilecek pin yok. Ortak defterde, satılıp arşive taşınmış bir istifle yanlışlıkla eşleşmiş yeni pin bulunmadı.</div>'); return; }
-  pencereAc(baslik('🛠 Yılı yanlış girilen pinler · ' + l.length + ' pin') +
+  if (!l.length) { pencereAc(baslik('<svg class="smg" aria-hidden="true"><use href="#i-arac"/></svg> Yılı yanlış girilen pinler') + '<div class="rapor">✓ Düzeltilecek pin yok. Ortak defterde, satılıp arşive taşınmış bir istifle yanlışlıkla eşleşmiş yeni pin bulunmadı.</div>'); return; }
+  pencereAc(baslik('<svg class="smg" aria-hidden="true"><use href="#i-arac"/></svg> Yılı yanlış girilen pinler · ' + l.length + ' pin') +
     '<div class="note" style="margin:0 0 10px">Bu pinler haritaya Gidenler arşivindeki istiflerden sonra eklendi, ama ORBİS kontrolü onları aynı numaralı ve satılıp gitmiş istiflerle eşleştirip "Gitti (onay bekliyor)" yaptı. Büyük olasılıkla yılları yanlış girildi.</div>' +
     '<div class="f"><label>Doğru yıl</label><div class="secim-grup" id="yy-yil" role="group" aria-label="Doğru yıl">' + (r.yillar || [r.onerilenYil]).map(y => '<button type="button" class="secim' + (y === r.onerilenYil ? ' on' : '') + '" data-yil="' + y + '" aria-pressed="' + (y === r.onerilenYil) + '" onclick="yanlisYilSec(' + y + ')">' + (y === r.onerilenYil ? '✓ ' : '') + y + '</button>').join('') + '</div></div>' +
     '<div class="tbl"><table><thead><tr><th><input type="checkbox" checked aria-label="Hepsini seç" onchange="document.querySelectorAll(\'.yy-sec\').forEach(x=>{x.checked=this.checked})"></th><th>İstif</th><th>Parsel</th><th>Haritaya eklendi</th><th>Şimdiki yıl</th><th>Ortak defterde eşleştiği istif</th><th>Arşive giriş</th></tr></thead><tbody>' +
     l.map(x => '<tr><td><input type="checkbox" class="yy-sec" value="' + esc(x.id) + '" checked aria-label="İstif ' + esc(noSade(x.numara)) + ' seç"></td><td><b>' + esc(noSade(x.numara)) + '</b> ' + (barkodluMu(x) ? '■ Barkodlu' : '□ Barkodsuz') + '</td><td>' + esc(x.parsel || '—') + '</td><td>' + esc(x.eklenme) + '</td><td>' + esc(x.yil) + '</td><td>' + esc(x.anahtar) + ' · ' + esc(x.defterDurum) + (x.alan ? '<br><small>' + esc(x.alan) + '</small>' : '') + '</td><td>' + esc(x.arsivTarihi) + '</td></tr>').join('') +
     '</tbody></table></div>' +
     '<div class="rapor" id="yy-ozet" style="margin-top:10px"></div>' +
-    '<div class="btns"><button class="btn s" onclick="pencereKapat()">Vazgeç</button><button class="btn p" onclick="yanlisYilDuzelt()">🛠 Seçilenleri düzelt</button></div>');
+    '<div class="btns"><button class="btn s" onclick="pencereKapat()">Vazgeç</button><button class="btn p" onclick="yanlisYilDuzelt()"><svg class="smg" aria-hidden="true"><use href="#i-arac"/></svg> Seçilenleri düzelt</button></div>');
   yanlisYilSec(r.onerilenYil);
 }
 function yanlisYilSec(y) {
@@ -3999,7 +4080,7 @@ async function excelSecildi(ev) {
   if (!tum.length) { toast('Dosyalarda istif bulunamadı.\n' + rapor.join('\n'), true); return; }
   const mevcut = new Set(veri.istifler.map(s => normNo(s.numara)));
   const varOlan = tum.filter(o => mevcut.has(normNo(o.numara))).length;
-  pencereAc(baslik('📤 Excel\'den toplu yükleme') +
+  pencereAc(baslik('<svg class="smg" aria-hidden="true"><use href="#i-yukle"/></svg> Excel\'den toplu yükleme') +
     '<div class="ozet-kutu"><div><div class="l">BULUNAN İSTİF</div><div class="v">' + tum.length + '</div></div><div><div class="l">YENİ</div><div class="v">' + (tum.length - varOlan) + '</div></div><div><div class="l">HARİTADA ZATEN OLAN</div><div class="v">' + varOlan + '</div></div>' +
     '<div><div class="l">TOPLAM HACİM</div><div class="v">' + fmt3(tum.reduce((a, o) => a + (Number(o.hacim) || 0), 0)) + ' m³</div></div></div>' +
     '<div class="status" style="margin:0 0 10px">' + esc(rapor.join('\n')) + '</div>' +
@@ -4026,9 +4107,9 @@ async function ebatAc(id) {
   let r; try { r = await api('ebatDosyalari', { numara: s.numara }, { sure: 60000 }); } catch (e) { yukleniyor(false); if (!e.oturum) toast(hata(e), true); return; }
   yukleniyor(false); ebat.dosyalar = r.dosyalar;
   if (r.dosyalar.length === 1) return ebatDosyaAc(0);
-  if (!r.dosyalar.length) return pencereAc(baslik('📏 İstif ' + esc(noSade(s.numara)) + ' — Ebatlar') + '<div class="uyari">Bu istifin ebat dosyası bulunamadı. İSTİFLER klasöründe adında "' + esc(noSade(s.numara)) + '" geçen bir Excel dosyası yok.</div><div class="btns"><button class="btn s" onclick="pencereKapat()">Kapat</button></div>');
-  pencereAc(baslik('📏 İstif ' + esc(noSade(s.numara)) + ' — hangi dosya?') + '<div class="note" style="margin:0 0 8px">Adında bu numara geçen ' + r.dosyalar.length + ' dosya bulundu.</div><div style="display:grid;gap:8px">' +
-    r.dosyalar.map((d, i) => '<button class="btn s" style="justify-content:flex-start;text-align:left;min-height:58px" onclick="ebatDosyaAc(' + i + ')">📊 <span><b>' + esc(d.ad) + '</b><br><small style="font-weight:500;color:var(--muted)">' + esc(d.klasor) + ' · ' + esc(d.tarih) + '</small></span></button>').join('') + '</div>');
+  if (!r.dosyalar.length) return pencereAc(baslik('<svg class="smg" aria-hidden="true"><use href="#i-cetvel"/></svg> İstif ' + esc(noSade(s.numara)) + ' — Ebatlar') + '<div class="uyari">Bu istifin ebat dosyası bulunamadı. İSTİFLER klasöründe adında "' + esc(noSade(s.numara)) + '" geçen bir Excel dosyası yok.</div><div class="btns"><button class="btn s" onclick="pencereKapat()">Kapat</button></div>');
+  pencereAc(baslik('<svg class="smg" aria-hidden="true"><use href="#i-cetvel"/></svg> İstif ' + esc(noSade(s.numara)) + ' — hangi dosya?') + '<div class="note" style="margin:0 0 8px">Adında bu numara geçen ' + r.dosyalar.length + ' dosya bulundu.</div><div style="display:grid;gap:8px">' +
+    r.dosyalar.map((d, i) => '<button class="btn s" style="justify-content:flex-start;text-align:left;min-height:58px" onclick="ebatDosyaAc(' + i + ')"><svg class="smg" aria-hidden="true"><use href="#i-tablo"/></svg> <span><b>' + esc(d.ad) + '</b><br><small style="font-weight:500;color:var(--muted)">' + esc(d.klasor) + ' · ' + esc(d.tarih) + '</small></span></button>').join('') + '</div>');
 }
 async function ebatDosyaAc(i) {
   const d = ebat.dosyalar[i]; if (!d) return;
@@ -4077,7 +4158,7 @@ function ebatCiz() {
   const caplar = [...new Set(sec.map(x => x.cap))].sort((a, b) => a - b), top = (l, k) => l.reduce((a, x) => a + x[k], 0);
   const boyYaz = b => b.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' m';
   const huc = l => l.length ? '<b>' + fmt0(top(l, 'adet')) + '</b><br><small>' + fmt3(top(l, 'm3')) + '</small>' : '<span style="color:#b6c6bc">—</span>';
-  pencereAc(baslik('📏 İstif ' + esc(noSade(s.numara)) + ' — Ebatlar') +
+  pencereAc(baslik('<svg class="smg" aria-hidden="true"><use href="#i-cetvel"/></svg> İstif ' + esc(noSade(s.numara)) + ' — Ebatlar') +
     '<div class="ozet-kutu"><div><div class="l">' + (ebat.boy === null ? 'GENEL TOPLAM' : boyYaz(ebat.boy) + ' TOPLAMI') + '</div><div class="v">' + fmt0(top(sec, 'adet')) + ' adet</div></div><div><div class="l">HACİM</div><div class="v">' + fmt3(top(sec, 'm3')) + ' m³</div></div><div><div class="l">ÇAP ARALIĞI</div><div class="v">' + caplar[0] + ' – ' + caplar[caplar.length - 1] + ' cm</div></div></div>' +
     '<div class="alt-baslik">BOY SEÇİN</div><div class="secim-grup"><button class="secim' + (ebat.boy === null ? ' on' : '') + '" aria-pressed="' + (ebat.boy === null) + '" onclick="ebat.boy=null;ebatCiz()">' + (ebat.boy === null ? '✓ ' : '') + 'Tümü</button>' +
     boylar.map(b => '<button class="secim' + (ebat.boy === b ? ' on' : '') + '" aria-pressed="' + (ebat.boy === b) + '" onclick="ebat.boy=' + b + ';ebatCiz()">' + (ebat.boy === b ? '✓ ' : '') + boyYaz(b) + '</button>').join('') + '</div>' +
@@ -4085,7 +4166,7 @@ function ebatCiz() {
     caplar.map(c => { const l = sec.filter(x => x.cap === c); return '<tr><td><b>' + c + '</b></td>' + gB.map(b => '<td>' + huc(l.filter(x => x.boy === b)) + '</td>').join('') + (gB.length > 1 ? '<td>' + huc(l) + '</td>' : '') + '</tr>'; }).join('') +
     '</tbody><tfoot><tr><td>TOPLAM</td>' + gB.map(b => '<td>' + huc(sec.filter(x => x.boy === b)) + '</td>').join('') + (gB.length > 1 ? '<td>' + huc(sec) + '</td>' : '') + '</tr></tfoot></table></div>' +
     '<div class="note">Her kutuda üstte adet, altta m³ yazar. Dosya: ' + esc(ebat.dosya.ad) + ' · ' + esc(ebat.dosya.klasor) + '</div>' +
-    '<div class="btns">' + (ebat.dosyalar.length > 1 ? '<button class="btn s" onclick="ebatAc(ebat.istif.id)">Başka dosya seç</button>' : '') + (yetki('bol') && ozellik('bol') ? '<button class="btn tur" onclick="pencereKapat();bol(ebat.istif.id)">✂️ İstif Bölücü\'de böl</button>' : '') + '<button class="btn s" onclick="pencereKapat()">Kapat</button></div>', true);
+    '<div class="btns">' + (ebat.dosyalar.length > 1 ? '<button class="btn s" onclick="ebatAc(ebat.istif.id)">Başka dosya seç</button>' : '') + (yetki('bol') && ozellik('bol') ? '<button class="btn tur" onclick="pencereKapat();bol(ebat.istif.id)"><svg class="smg" aria-hidden="true"><use href="#i-makas"/></svg> İstif Bölücü\'de böl</button>' : '') + '<button class="btn s" onclick="pencereKapat()">Kapat</button></div>', true);
 }
 
 /* ======================= BÖL (İSTİF BÖLÜCÜ) ======================= */
@@ -4098,13 +4179,13 @@ async function bol(id) {
   yukleniyor(false); bol._no = s.numara;
   if (r.dosyalar.length === 1) return bolucuyuAc(r, r.dosyalar[0], s.numara);
   if (!r.dosyalar.length) {
-    pencereAc(baslik('✂️ İstif ' + esc(noSade(s.numara)) + ' — Böl') + '<div class="uyari">Bu istifin ebat dosyası bulunamadı. İSTİFLER klasöründe adında "' + esc(noSade(s.numara)) + '" geçen bir Excel dosyası yok.</div>' +
+    pencereAc(baslik('<svg class="smg" aria-hidden="true"><use href="#i-makas"/></svg> İstif ' + esc(noSade(s.numara)) + ' — Böl') + '<div class="uyari">Bu istifin ebat dosyası bulunamadı. İSTİFLER klasöründe adında "' + esc(noSade(s.numara)) + '" geçen bir Excel dosyası yok.</div>' +
       '<div class="btns"><button class="btn s" onclick="pencereKapat()">Kapat</button><button class="btn tur" onclick="bolucuyuAc(bol._r,null,bol._no)">İstif Bölücü\'yü yine de aç</button></div>');
     bol._r = r; return;
   }
   bol._r = r;
-  pencereAc(baslik('✂️ İstif ' + esc(noSade(s.numara)) + ' — hangi dosya?') + '<div class="note" style="margin:0 0 8px">Adında bu numara geçen ' + r.dosyalar.length + ' dosya bulundu. Bölmek istediğinizi seçin.</div><div style="display:grid;gap:8px">' +
-    r.dosyalar.map((d, i) => '<button class="btn s" style="justify-content:flex-start;text-align:left;min-height:58px" onclick="bolucuyuAc(bol._r,bol._r.dosyalar[' + i + '],bol._no)">📊 <span><b>' + esc(d.ad) + '</b><br><small style="font-weight:500;color:var(--muted)">' + esc(d.klasor) + ' · ' + esc(d.tarih) + '</small></span></button>').join('') + '</div>');
+  pencereAc(baslik('<svg class="smg" aria-hidden="true"><use href="#i-makas"/></svg> İstif ' + esc(noSade(s.numara)) + ' — hangi dosya?') + '<div class="note" style="margin:0 0 8px">Adında bu numara geçen ' + r.dosyalar.length + ' dosya bulundu. Bölmek istediğinizi seçin.</div><div style="display:grid;gap:8px">' +
+    r.dosyalar.map((d, i) => '<button class="btn s" style="justify-content:flex-start;text-align:left;min-height:58px" onclick="bolucuyuAc(bol._r,bol._r.dosyalar[' + i + '],bol._no)"><svg class="smg" aria-hidden="true"><use href="#i-tablo"/></svg> <span><b>' + esc(d.ad) + '</b><br><small style="font-weight:500;color:var(--muted)">' + esc(d.klasor) + ' · ' + esc(d.tarih) + '</small></span></button>').join('') + '</div>');
 }
 function bolucuyuAc(r, dosya, numara) {
   pencereKapat();
@@ -4360,7 +4441,7 @@ function yolTarifiSec(id) {
   const s = veri.istifler.find(x => x.id === id); if (!s || !konumluMu(s)) return;
   const yuruyen = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:34px;height:34px"><circle cx="13" cy="4" r="2"/><path d="M10 21l2-6 3 3v3M8 12l2-4 4 1 2 3 3 1M10 8l-1 5 3 2"/></svg>';
   const kamyon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:34px;height:34px"><path d="M2 6h11v10H2zM13 9h4l4 4v3h-8z"/><circle cx="6" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/></svg>';
-  pencereAc(baslik('🧭 İstif ' + esc(noSade(s.numara))) +
+  pencereAc(baslik('<svg class="smg" aria-hidden="true"><use href="#i-pusula"/></svg> İstif ' + esc(noSade(s.numara))) +
     '<div class="yt-secim">' +
     '<button type="button" class="yt-yuru" aria-label="Yürüyerek" aria-describedby="yt-sure-yuru" onclick="pencereKapat();yolTarifiBaslat(\'' + s.id + '\',\'yuru\')">' + yuruyen + '<span class="yt-sure" id="yt-sure-yuru">…</span></button>' +
     '<button type="button" class="yt-kamyon" aria-label="Kamyonla" aria-describedby="yt-sure-kamyon" onclick="pencereKapat();yolTarifiBaslat(\'' + s.id + '\',\'kamyon\')">' + kamyon + '<span class="yt-sure" id="yt-sure-kamyon">…</span></button>' +
@@ -4549,7 +4630,7 @@ function pusula(e) {
 
 function rotayiIzle() {
   if (nav.sim) { cancelAnimationFrame(nav.sim); nav.sim = null; $('nav-izle').textContent = '▶ Rotayı izle'; return; }
-  $('nav-izle').textContent = '⏸ Durdur';
+  $('nav-izle').textContent = 'Durdur';
   const hiz = AYARLAR.YURUME_HIZI_KM_SAAT * 1000 / 3600 * AYARLAR.ONIZLEME_HIZ_KATI;   // metre / saniye
   let m = 0, t0 = null;
   nav.takip = true;
@@ -4573,9 +4654,9 @@ function vardiniz() {
   try { navigator.vibrate && navigator.vibrate([220, 120, 220]); } catch (e) { /* yoksay */ }
   const s = veri.istifler.find(x => x.id === nav.hedefId);
   const d = document.createElement('div'); d.className = 'vardiniz'; d.id = 'vardiniz'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
-  d.innerHTML = '<div class="k"><div class="ik">🎯</div><h2>İstife vardınız</h2><p style="color:var(--muted);font-weight:600;margin:0 0 14px">İstif ' + esc(s ? noSade(s.numara) : '') + (nav.depoDisi ? ' (önizleme)' : '') + '</p><div class="btns" style="flex-direction:column">' +
+  d.innerHTML = '<div class="k"><div class="ik"><svg class="smg" aria-hidden="true"><use href="#i-hedef"/></svg></div><h2>İstife vardınız</h2><p style="color:var(--muted);font-weight:600;margin:0 0 14px">İstif ' + esc(s ? noSade(s.numara) : '') + (nav.depoDisi ? ' (önizleme)' : '') + '</p><div class="btns" style="flex-direction:column">' +
     '<button class="btn p" onclick="vardinizKapat(true)">İstif kartını aç</button>' +
-    (s && yetki('bol') ? '<button class="btn tur" onclick="vardinizKapat(false);bol(\'' + s.id + '\')">✂️ Böl</button>' : '') +
+    (s && yetki('bol') ? '<button class="btn tur" onclick="vardinizKapat(false);bol(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-makas"/></svg> Böl</button>' : '') +
     '<button class="btn s" onclick="vardinizKapat(false)">Kapat</button></div></div>';
   document.body.appendChild(d);
 }
@@ -4702,15 +4783,15 @@ function cizimArac() {
     cizim.tur === 'yol' ? 'Yolun üzerinde sırayla dokunarak nokta ekleyin. Uçlar ' + AYARLAR.YOL_BIRLESTIRME_METRE + ' metreden yakınsa yollar kendiliğinden birleşir. Bitince "Bu yolu bitir"e basın.' :
       cizim.tur === 'parsel' ? 'Parselin köşelerine sırayla dokunun (en az 3 köşe). Bitince "Bu parseli bitir"e basıp adını yazın.' : 'Kapının olduğu yere dokunun ya da "Konumum kapı olsun"a basın.';
   const say = cizim.tur === 'yol' ? cizim.yollar.length + ' yol parçası' : cizim.tur === 'parsel' ? cizim.parseller.length + ' parsel' : (cizim.kapi ? 'Kapı işaretli' : 'Kapı işaretli değil');
-  d.innerHTML = '<div class="bas">✏️ ' + b + ' · ' + say + (cizim.mevcut.length ? ' · çizilen: ' + cizim.mevcut.length + ' nokta' : '') + '</div><div class="aciklama">' + ac + '</div><div class="btns">' +
-    (cizim.tur !== 'kapi' ? '<button class="btn ' + (cizim.mod === 'surukle' ? 'p' : 's') + '" onclick="cizimMod(\'surukle\')">✋ ' + (cizim.mod === 'surukle' ? 'Sürüklemeyi bitir' : 'Tut ve sürükle') + '</button>' +
-      (cizim.tur === 'parsel' ? '<button class="btn ' + (cizim.mod === 'kopya' ? 'p' : 's') + '" onclick="cizimMod(\'kopya\')">📄 Parsel kopyala</button><button class="btn ' + (cizim.mod === 'renk' ? 'p' : 's') + '" onclick="cizimMod(\'renk\')">🎨 Renk ver</button>' : '') +
-      '<button class="btn s" onclick="cizimGeri()">↶ Son noktayı sil</button><button class="btn s" onclick="cizimKonumEkle()">📍 Konumumdan nokta</button>' +
+  d.innerHTML = '<div class="bas"><svg class="smg" aria-hidden="true"><use href="#i-kalem"/></svg> ' + b + ' · ' + say + (cizim.mevcut.length ? ' · çizilen: ' + cizim.mevcut.length + ' nokta' : '') + '</div><div class="aciklama">' + ac + '</div><div class="btns">' +
+    (cizim.tur !== 'kapi' ? '<button class="btn ' + (cizim.mod === 'surukle' ? 'p' : 's') + '" onclick="cizimMod(\'surukle\')"><svg class="smg" aria-hidden="true"><use href="#i-el"/></svg> ' + (cizim.mod === 'surukle' ? 'Sürüklemeyi bitir' : 'Tut ve sürükle') + '</button>' +
+      (cizim.tur === 'parsel' ? '<button class="btn ' + (cizim.mod === 'kopya' ? 'p' : 's') + '" onclick="cizimMod(\'kopya\')"><svg class="smg" aria-hidden="true"><use href="#i-dosya"/></svg> Parsel kopyala</button><button class="btn ' + (cizim.mod === 'renk' ? 'p' : 's') + '" onclick="cizimMod(\'renk\')"><svg class="smg" aria-hidden="true"><use href="#i-renk"/></svg> Renk ver</button>' : '') +
+      '<button class="btn s" onclick="cizimGeri()">↶ Son noktayı sil</button><button class="btn s" onclick="cizimKonumEkle()"><svg class="smg" aria-hidden="true"><use href="#i-pin"/></svg> Konumumdan nokta</button>' +
       '<button class="btn mavi" onclick="cizimBitir()">' + (cizim.tur === 'yol' ? 'Bu yolu bitir' : 'Bu parseli bitir') + '</button>' +
-      '<button class="btn ' + (cizim.silme ? 'd' : 's') + '" onclick="cizim.silme=!cizim.silme;cizim.mevcut=[];cizimArac();cizimCiz()">' + (cizim.silme ? 'Silmeyi bırak' : '🗑 Birini sil') + '</button>' +
-      (cizim.tur === 'yol' ? '<button class="btn ' + (cizim.yuruyerek !== null ? 'd' : 's') + '" onclick="yuruyerekCiz()">' + (cizim.yuruyerek !== null ? '⏹ Yürümeyi durdur' : '🚶 Yürüyerek çiz') + '</button>' : '')
-      : '<button class="btn s" onclick="cizimKonumEkle()">📍 Konumum kapı olsun</button><button class="btn s" onclick="cizim.kapi=null;cizimArac();cizimCiz()">Kapıyı kaldır</button>') +
-    '<button class="btn s" onclick="cizimCik(false)">Vazgeç</button><button class="btn p" id="cizim-kaydet" onclick="cizimKaydet()">💾 Kaydet</button></div>' +
+      '<button class="btn ' + (cizim.silme ? 'd' : 's') + '" onclick="cizim.silme=!cizim.silme;cizim.mevcut=[];cizimArac();cizimCiz()">' + (cizim.silme ? 'Silmeyi bırak' : '<svg class="smg" aria-hidden="true"><use href="#i-cop"/></svg> Birini sil') + '</button>' +
+      (cizim.tur === 'yol' ? '<button class="btn ' + (cizim.yuruyerek !== null ? 'd' : 's') + '" onclick="yuruyerekCiz()">' + (cizim.yuruyerek !== null ? '<svg class="smg" aria-hidden="true"><use href="#i-dur"/></svg> Yürümeyi durdur' : '<svg class="smg" aria-hidden="true"><use href="#i-yuru"/></svg> Yürüyerek çiz') + '</button>' : '')
+      : '<button class="btn s" onclick="cizimKonumEkle()"><svg class="smg" aria-hidden="true"><use href="#i-pin"/></svg> Konumum kapı olsun</button><button class="btn s" onclick="cizim.kapi=null;cizimArac();cizimCiz()">Kapıyı kaldır</button>') +
+    '<button class="btn s" onclick="cizimCik(false)">Vazgeç</button><button class="btn p" id="cizim-kaydet" onclick="cizimKaydet()"><svg class="smg" aria-hidden="true"><use href="#i-kaydet"/></svg> Kaydet</button></div>' +
     (cizim.mod === 'renk' ? '<div class="renk-sec">' + PARSEL_RENKLERI.map(([r, ad]) => '<button type="button" class="' + (cizim.renk === r ? 'on' : '') + '" onclick="cizim.renk=\'' + r + '\';cizimArac()"><i style="background:' + r + '"></i>' + ad + '</button>').join('') +
       '<button type="button" class="' + (cizim.renk === '' ? 'on' : '') + '" onclick="cizim.renk=\'\';cizimArac()"><i style="background:repeating-linear-gradient(45deg,#fff 0 4px,#ccc 4px 8px)"></i>Bölge rengi</button></div>' : '');
   $('map').parentElement.appendChild(d);
@@ -4742,7 +4823,7 @@ function cizimCiz() {
       if (cizim.silme) pol.on('click', async e => { L.DomEvent.stop(e); if (await sor(p.ad + ' parseli silinsin mi?')) { cizim.parseller.splice(i, 1); cizimArac(); cizimCiz(); } });
     });
   }
-  if (cizim.tur === 'kapi' && cizim.kapi) L.marker(cizim.kapi, { icon: L.divIcon({ html: '<div class="kapi">🚪 Giriş kapısı</div>', className: '', iconSize: null, iconAnchor: [44, 12] }) }).addTo(k);
+  if (cizim.tur === 'kapi' && cizim.kapi) L.marker(cizim.kapi, { icon: L.divIcon({ html: '<div class="kapi"><svg class="smg" aria-hidden="true"><use href="#i-kapi"/></svg> Giriş kapısı</div>', className: '', iconSize: null, iconAnchor: [44, 12] }) }).addTo(k);
   if (cizim.mevcut.length) {
     if (cizim.tur === 'parsel' && cizim.mevcut.length >= 3) L.polygon(cizim.mevcut, { color: '#D55E00', weight: 3, dashArray: '6 6', fillOpacity: .12, interactive: false }).addTo(k);
     else L.polyline(cizim.mevcut, { color: '#D55E00', weight: 6, interactive: false }).addTo(k);
@@ -4834,6 +4915,8 @@ function admGrupAc(id) {
   const k = document.querySelector('#screen-admin .adm'); if (k) k.scrollTop = 0;
 }
 function yonetimAc() { if (!oturum || rolu() !== 'yonetici') return; kartKapat(); navDurdur(true); ekran('screen-admin'); admGrupAc(yerelOku('admSekme', 'kullanici')); yonetimYukle(); }
+// Yönetim tabloları sonradan dolduğu için her dolumda kart etiketleri yeniden verilir
+if (window.MutationObserver) new MutationObserver(() => tabloKart($('screen-admin'))).observe($('screen-admin'), { childList: true, subtree: true });
 function haritayaDon() { ekran('screen-map'); }
 
 async function yonetimYukle() {
@@ -4848,12 +4931,12 @@ async function yonetimYukle() {
       const tr = document.createElement('tr');
       tr.innerHTML = '<td><b></b></td><td style="white-space:normal;min-width:180px"></td><td>' + (k.etkin ? '✓ Açık' : '✕ Kapalı') + '</td><td></td><td></td><td style="white-space:nowrap"></td>';
       tr.children[0].firstChild.textContent = k.ad;
-      tr.children[1].textContent = (k.sirketler || []).length ? '🏢 Şirket kullanıcısı: ' + k.sirketler.join(', ') : '👷 Depo kullanıcısı';
+      tr.children[1].textContent = (k.sirketler || []).length ? 'Şirket kullanıcısı: ' + k.sirketler.join(', ') : 'Depo kullanıcısı';
       tr.children[3].textContent = k.telegram ? '✓ ' + (k.telefon || 'Bağlı') : '✕ Bağlı değil'; tr.children[4].textContent = k.sonGiris || '—';
       const b1 = document.createElement('button'); b1.className = 'btn s mini'; b1.textContent = k.etkin ? 'Kapat' : 'Aç'; b1.onclick = () => kullaniciEtkin(k.ad, !k.etkin);
       const b2 = document.createElement('button'); b2.className = 'btn s mini'; b2.textContent = 'Şifre'; b2.onclick = () => { $('nu-ad').value = k.ad; $('nu-sifre').value = ''; $('nu-sifre').focus(); toast(k.ad + ' için yeni şifreyi yazıp "Ekle / Şifre Güncelle"ye basın.'); };
       const b3 = document.createElement('button'); b3.className = 'btn d mini'; b3.textContent = 'Sil'; b3.onclick = () => kullaniciSil(k.ad);
-      const b5 = document.createElement('button'); b5.className = 'btn s mini'; b5.textContent = '🏢 Şirketler'; b5.onclick = () => kullaniciSirketAc(k);
+      const b5 = document.createElement('button'); b5.className = 'btn s mini'; b5.textContent = 'Şirketler'; b5.onclick = () => kullaniciSirketAc(k);
       tr.children[5].append(b1, ' ', b2, ' ', b5, ' ');
       if (k.telegram) { const b4 = document.createElement('button'); b4.className = 'btn s mini'; b4.textContent = 'Telegram\'ı sıfırla'; b4.onclick = async () => { if (await sor(k.ad + ' bir sonraki girişte Telegram\'ını yeniden eşleştirecek. Sıfırlansın mı?')) yIslem('telegramSifirla', { ad: k.ad }, k.ad + ' için Telegram eşleştirmesi kaldırıldı.'); }; tr.children[5].append(b4, ' '); }
       tr.children[5].append(b3);
@@ -4960,7 +5043,7 @@ function sirketSeciciCiz(kutuId, secili) {
 let sirketDuzen = null;
 function kullaniciSirketAc(k) {
   sirketDuzen = { ad: k.ad, secili: new Set(k.sirketler || []) };
-  pencereAc(baslik('🏢 ' + esc(k.ad) + ' · şirketler') +
+  pencereAc(baslik('<svg class="smg" aria-hidden="true"><use href="#i-bina"/></svg> ' + esc(k.ad) + ' · şirketler') +
     '<div class="note" style="margin:0 0 8px">Şirket seçilirse ' + esc(k.ad) + ' şirket kullanıcısı olur ve yalnızca bu şirketlerin aldığı istifleri görür (istif ekleme, silme, yer değiştirme ve bölme yapamaz). Hiç şirket seçmezseniz yeniden depo kullanıcısı olur. Değişiklik hemen geçerli olur; gerekirse kişi yeniden giriş yapar.</div>' +
     '<div id="sd-secici"></div><div class="btns"><button class="btn s" onclick="pencereKapat()">Vazgeç</button><button class="btn p" onclick="kullaniciSirketKaydet()">Kaydet</button></div>', true);
   sirketSeciciCiz('sd-secici', sirketDuzen.secili);

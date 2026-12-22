@@ -29,6 +29,11 @@ test('Önbellek listesindeki bütün dosyalar klasörde var', () => {
 });
 test('Plan dosyası okunuyor', () => { JSON.parse(fs.readFileSync(path.join(KLASOR, 'sef-plani.json'), 'utf8')); });
 test('Tarayıcının onay ve uyarı kutuları kullanılmıyor', () => { betikler.forEach(b => assert.ok(!/(^|[^\w.'])(alert|confirm)\(/m.test(b))); });
+test('Simgeler tek tip çizgi: emoji yok, kullanılan her simge tanımlı', () => {
+  const h = fs.readFileSync(path.join(KLASOR, 'index.html'), 'utf8'), var_ = new Set([...h.matchAll(/<symbol id="(i-[a-z-]+)"/g)].map(x => x[1]));
+  assert.deepEqual([...new Set([...h.matchAll(/href="#(i-[a-z-]+)"/g)].map(x => x[1]))].filter(x => !var_.has(x)), []);
+  assert.deepEqual(h.match(/[\u{1F000}-\u{1FAFF}\u23F0-\u23F3\u2795\u2702\u2708\u270F]/gu) || [], []);
+});
 test('İstif numarasında nokta gösterilmiyor, barkod bilgisi korunuyor', () => {
   assert.equal(c("noSade('.1001.')"), '1001'); assert.equal(c("noSade('1001')"), '1001');
   assert.equal(c("barkodluMu({numara:'.1001.'})"), true); assert.equal(c("barkodluMu({numara:'1001'})"), false);
