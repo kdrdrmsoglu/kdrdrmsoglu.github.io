@@ -86,7 +86,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: '22 Aralık 2026 · 54',
+  SURUM: '22 Aralık 2026 · 55',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -2937,7 +2937,8 @@ function hkGoster() {
   const q = HK.ara, canli = canliBolumler();
   const bol = {}; HK_BOLUMLER.forEach(b => { bol[b.k] = (r[b.k] || []).filter(x => hkEsles(x, q)); });
   HK_CANLI.forEach(b => { bol[b.k] = (canli[b.k] || []).filter(x => hkEsles(x, q)); });
-  if (HK.rapor) bol.haritadaYok = hkEsatisEkle(r.haritadaYok || [], esTarihMs(r.tarih)).filter(x => hkEsles(x, q));
+  // Yalnız son ORBİS yüklemesinden sonraki ihaleler eklenir; daha eski ihalenin istifi ORBİS'te depoda değilse nakledilmiştir
+  if (HK.rapor) bol.haritadaYok = hkEsatisEkle(r.haritadaYok || [], Math.max(new Date(String(r.tarih || '').replace(' ', 'T')).getTime() || 0, (veri.orbisOzet && veri.orbisOzet.sonKontrolMs) || 0)).filter(x => hkEsles(x, q));
   const BOLUMLER = HK_CANLI.concat(HK_BOLUMLER);
   hkGoster._bol = bol;
   const hepsi = HK_BOLUMLER.filter(b => b.k !== 'ebatEksik' && b.k !== 'fazlaEbat' && !b.ayri).flatMap(b => bol[b.k]);
