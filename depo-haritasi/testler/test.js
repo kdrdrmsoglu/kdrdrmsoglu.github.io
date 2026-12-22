@@ -1,0 +1,73 @@
+/* DEPO HARİTASI otomatik testleri. Çalıştırma: node depo-haritasi/testler/test.js
+   Sayfanın kendi kodunu sahte bir tarayıcıda çalıştırır; sunucuya bağlanmaz, hiçbir kaydı değiştirmez. */
+const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
+const KLASOR = path.join(__dirname, '..'), html = fs.readFileSync(path.join(KLASOR, 'index.html'), 'utf8'), sw = fs.readFileSync(path.join(KLASOR, 'sw.js'), 'utf8');
+
+const bos = () => new Proxy(function () { }, { get: (h, k) => k === Symbol.toPrimitive ? () => '' : k === 'then' ? undefined : k === 'length' ? 0 : k === Symbol.iterator ? () => [][Symbol.iterator]() : bos(), set: () => true, apply: () => bos(), construct: () => bos() });
+const depo = {}; let dolu = false;
+const ortam = {
+  console, Promise, setTimeout: () => 0, setInterval: () => 0, clearTimeout() { }, clearInterval() { }, URLSearchParams, URL, AbortController, performance,
+  localStorage: { getItem: k => k in depo ? depo[k] : null, setItem(k, v) { if (dolu) throw new Error('dolu'); depo[k] = String(v); }, removeItem(k) { delete depo[k]; }, key: () => null, length: 0 },
+  sessionStorage: bos(), document: bos(), navigator: { onLine: false, userAgent: '' }, location: { search: '', pathname: '/', origin: 'http://test', href: '' }, history: bos(), L: bos(), fetch: () => Promise.reject(new Error('ağ yok')),
+  addEventListener() { }, matchMedia: () => ({ matches: false, addEventListener() { } }), innerWidth: 390, innerHeight: 800, requestAnimationFrame() { }
+};
+ortam.window = ortam; ortam.self = ortam; vm.createContext(ortam);
+const betikler = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+betikler.forEach(b => vm.runInContext(b, ortam));
+const c = kod => vm.runInContext(kod, ortam), js = kod => JSON.parse(c('JSON.stringify(' + kod + ')'));
+
+let gecen = 0; const kalan = [], isler = [];
+const test = (ad, f) => isler.push([ad, f]);
+
+test('Sürüm numaraları birbirini tutuyor', () => {
+  const s = html.match(/SURUM: '[^']*· (\d+)'/)[1];
+  assert.equal(sw.match(/ONBELLEK_SURUMU = 'depo-haritasi-(\d+)'/)[1], s);
+  assert.equal(sw.match(/sef-plani\.json\?s=\d+/)[0], html.match(/sef-plani\.json\?s=\d+/)[0]);
+});
+test('Önbellek listesindeki bütün dosyalar klasörde var', () => {
+  [...sw.match(/HAZIR_DOSYALAR = \[([\s\S]*?)\]/)[1].matchAll(/'\.\/([^']*)'/g)].map(m => m[1].split('?')[0]).filter(Boolean).forEach(d => assert.ok(fs.existsSync(path.join(KLASOR, d)), d));
+});
+test('Plan dosyası okunuyor', () => { JSON.parse(fs.readFileSync(path.join(KLASOR, 'sef-plani.json'), 'utf8')); });
+test('Tarayıcının onay ve uyarı kutuları kullanılmıyor', () => { betikler.forEach(b => assert.ok(!/(^|[^\w.'])(alert|confirm)\(/m.test(b))); });
+test('İstif numarasında nokta gösterilmiyor, barkod bilgisi korunuyor', () => {
+  assert.equal(c("noSade('.1001.')"), '1001'); assert.equal(c("noSade('1001')"), '1001');
+  assert.equal(c("barkodluMu({numara:'.1001.'})"), true); assert.equal(c("barkodluMu({numara:'1001'})"), false);
+  assert.equal(c("noktasiz('.1001. numaralı istif zaten var.')"), '1001 numaralı istif zaten var.');
+});
+test('Tarihler iki yazılışta da aynı okunuyor', () => {
+  assert.equal(c("zamanOku('2026-12-22 14:05')"), c("zamanOku('22.12.2026 14:05')")); assert.equal(c("zamanOku('22/12/2026')"), c("zamanOku('2026-12-22')")); assert.equal(c("zamanOku('')"), 0);
+});
+test('Geçmişte aynı numaralı eski yılın kayıtları görünmüyor', () => {
+  const l = js("gecmisOlaylari({numara:'5',olusturma:'2026-05-01 10:00',olusturan:'A'},[{tarih:'2025-03-01 09:00',islem:'İstif silindi'},{tarih:'2026-06-01 09:00',islem:'İstif güncellendi'}])");
+  assert.deepEqual(l.map(x => x.ad), ['İstif güncellendi', 'Haritaya eklendi']);
+});
+const hazirla = () => { c("kuyrukYaz([]); oturum={rol:'kullanici',oturum:'x',yetkiler:{}}; veri=Object.assign(veri||{},{istifler:[{id:'S1',numara:'1',yil:2026,enlem:41,boylam:34,not:'eski'}]})"); ortam.navigator.onLine = true; };
+test('Bekleyen ekleme ile sonraki düzenlemesi tek kayıtta birleşiyor', () => {
+  hazirla(); c("kuyrugaEkle({id:'YEREL1',numara:'7',yil:2026,enlem:41,boylam:34}); kuyrugaEkle({id:'YEREL1',numara:'8',yil:2026,enlem:41,boylam:34})");
+  const q = js('kuyruk()'); assert.equal(q.length, 1); assert.equal(q[0].ek.istif.numara, '8'); assert.equal(q[0].ek.istif.id, ''); assert.ok(/^[a-z0-9]{12,40}$/.test(q[0].ek.istemciNo));
+});
+test('Hafıza doluysa kayıt sessizce kaybolmuyor', () => { hazirla(); dolu = true; try { assert.equal(c("kuyrugaEkle({id:'',numara:'9',yil:2026})"), false); } finally { dolu = false; } });
+test('Bekleyen taşıma yalnız konumu değiştiriyor', () => {
+  hazirla(); c("kuyrugaEkle({id:'S1',numara:'1',yil:2026,enlem:42,boylam:35,not:'benim'},true); veri.istifler[0].not='başkasının'; kuyrukUygula()");
+  const s = js('veri.istifler[0]'); assert.equal(s.enlem, 42); assert.equal(s.not, 'başkasının');
+});
+const api = f => { ortam.__api = f; c('api=(i,e)=>i==="istifKaydet"?__api(e):Promise.reject(Object.assign(new Error("ağ"),{baglanti:true}))'); };
+const red = y => Promise.reject(Object.assign(new Error('red'), { yanit: y }));
+test('Kuyruk başkasının değişikliğini sormadan ezmiyor', async () => {
+  hazirla(); const g = []; api(e => { g.push(e); return red({ degismis: true }); }); c("kuyrugaEkle({id:'S1',numara:'1',yil:2026,not:'benim'})"); await c('kuyruguGonder()');
+  assert.equal(g[0].zorla, false); const q = js('kuyruk()'); assert.equal(q.length, 1); assert.equal(q[0].tur, 'degismis');
+});
+test('Taşıma, sunucudaki son bilgilerin üstüne yalnız konumu yazıyor', async () => {
+  hazirla(); const g = []; api(e => { g.push(e); return g.length === 1 ? red({ degismis: true, guncel: { id: 'S1', not: 'başkasının', degistirme: 'z' } }) : Promise.resolve({ istif: e.istif }); });
+  c("kuyrugaEkle({id:'S1',numara:'1',yil:2026,enlem:42,boylam:35,not:'benim'},true)"); await c('kuyruguGonder()');
+  assert.equal(g[1].istif.not, 'başkasının'); assert.equal(g[1].istif.enlem, 42); assert.equal(js('kuyruk()').length, 0);
+});
+test('Bağlantı koparsa kuyruk olduğu gibi duruyor', async () => {
+  hazirla(); api(() => Promise.reject(Object.assign(new Error('ağ'), { baglanti: true }))); c("kuyrugaEkle({id:'',numara:'1',yil:2026}); kuyrugaEkle({id:'',numara:'2',yil:2026})"); await c('kuyruguGonder()');
+  assert.equal(js('kuyruk()').filter(x => !x.sorun).length, 2);
+});
+
+(async () => {
+  for (const [ad, f] of isler) { try { await f(); gecen++; console.log('✓ ' + ad); } catch (e) { kalan.push(ad); console.log('✕ ' + ad + '\n    ' + e.message); } }
+  console.log('\n' + gecen + ' geçti, ' + kalan.length + ' kaldı'); process.exit(kalan.length ? 1 : 0);
+})();
