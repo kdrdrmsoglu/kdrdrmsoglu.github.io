@@ -12,7 +12,7 @@
                      bu yazıyı değiştirin (örneğin 'depo-haritasi-16'). Böylece
                      telefonlardaki eski resim silinir, yenisi indirilir.
    ============================================================================ */
-const ONBELLEK_SURUMU = 'depo-haritasi-50';
+const ONBELLEK_SURUMU = 'depo-haritasi-51';
 
 const HAZIR_DOSYALAR = [
   './',
@@ -21,9 +21,9 @@ const HAZIR_DOSYALAR = [
   './kutuphane/leaflet.css',
   './kutuphane/xlsx.full.min.js',
   './sef-plani.json',
-  './ana-bina.png',
-  './cardak-1.png',
-  './cardak-3.png',
+  './ana-bina.webp',
+  './cardak-1.webp',
+  './cardak-2.webp',
   './konteyner-2.png',
   './kapi-3.png',
   './logo.webp'
