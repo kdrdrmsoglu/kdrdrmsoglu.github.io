@@ -78,7 +78,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: '22 Aralık 2026 · 46',
+  SURUM: '22 Aralık 2026 · 47',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -2777,7 +2777,7 @@ async function hkYukle_(files) {
   const cozulen = [], okunamayan = [];
   hkDurum(files.length + ' dosya okunuyor…');
   for (const f of files) {
-    try { cozulen.push(hkDosyaCoz(await hkDosyaSatirlari(f), f.name)); }
+    try { cozulen.push(Object.assign(hkDosyaCoz(await hkDosyaSatirlari(f), f.name), { zaman: f.lastModified || 0 })); }   // zaman: dosyanın indirildiği an
     catch (e) { okunamayan.push(hata(e)); }
   }
   if (!cozulen.length) { hkDurum(''); alert('Hiçbir dosya okunamadı.\n\n' + okunamayan.join('\n')); return; }
@@ -2802,12 +2802,21 @@ async function hkYukle_(files) {
   const dosyalar = cozulen.map(x => x.ad);
   hkDurum(dosyalar.length + ' dosya kaydediliyor…');
   let k;
-  try { k = await hkApi('hkKaydet', { paket: { dosyaAdlari: dosyalar, istifler, satislar } }); }
+  try { k = await hkApi('hkKaydet', { paket: { dosyaAdlari: dosyalar, dosyaZamanlari: cozulen.map(x => x.zaman), istifler, satislar } }); }
   catch (e) { if (e.oturum) throw e; hkDurum(''); toast('ORBİS listeleri kaydedilemedi: ' + hata(e), true); return; }
   const notlar = [];
   if (okunamayan.length) notlar.push('Okunamayan dosya: ' + okunamayan.join(' · '));
   const dd = cozulen.reduce((t, x) => t + (x.digerDepo || 0), 0); if (dd) notlar.push(dd + ' satır Tarakçı dışı bir depoya ait olduğu için alınmadı.');
   const ys = cozulen.reduce((t, x) => t + (x.yilsiz || 0), 0); if (ys) notlar.push(ys + ' satırın yılı okunamadığı için alınmadı.');
+  const tekrar = (k && k.tekrarDosyalar) || [];
+  if (tekrar.length) notlar.push('Daha önce yüklendiği için es geçilen dosya: ' + tekrar.join(' · '));
+  if (k && k.eskiSatir) notlar.push(k.eskiSatir + ' satır, kayıtlı ORBİS bilgisinden eski olduğu için alınmadı.');
+  // Hiçbir dosyada yeni bilgi yok: karşılaştırma yapılmaz, istiflerin görünen durumu değişmez
+  if (k && k.degisiklikYok) {
+    hkDurum('');
+    pencereAc(baslik('ORBİS listesi es geçildi') + '<div class="rapor">' + esc((tekrar.length === dosyalar.length ? 'Bu liste daha önce yüklenmiş, içinde yeni bilgi yok.' : 'Dosyalarda kayıtlı bilgiden daha yeni bir bilgi yok.') + ' Haritada hiçbir şey değişmedi. Güncel durum için ORBİS\'ten yeni liste indirip yükleyin.' + (notlar.length ? ' ' + notlar.join(' ') : '')) + '</div><div class="btns"><button type="button" class="btn p" onclick="orbisYukleAc()">Tamam</button></div>');
+    return;
+  }
   const yillar = Object.keys((k && k.yillar) || {}).sort().reverse();
   if (!yillar.length) {
     hkDurum('');
