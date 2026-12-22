@@ -51,6 +51,13 @@ test('Bekleyen taşıma yalnız konumu değiştiriyor', () => {
   hazirla(); c("kuyrugaEkle({id:'S1',numara:'1',yil:2026,enlem:42,boylam:35,not:'benim'},true); veri.istifler[0].not='başkasının'; kuyrukUygula()");
   const s = js('veri.istifler[0]'); assert.equal(s.enlem, 42); assert.equal(s.not, 'başkasının');
 });
+test('Kontrol paneli eski rapordan değil güncel istiflerden hesaplanıyor', () => {
+  c(`HK.rapor={tarih:'2026-12-22 00:15:00',tamamiNakledildi:[],kismen:[],ebatEksik:[{yil:'2026',numara:'5',barkod:'Barkodsuz',grup:'Haritada var'}]};
+    veri.istifler=[{id:'A',numara:'5',yil:2026,durum:'sevk',adet:39,kalanAdet:0,saha:{asama:2,esas:'STOK TAKİP (ETB)',orbisEski:true,kaynaklar:[{asama:2,kalanAdet:0},{asama:3,kalanAdet:39,kalanHacim:9}]},orbis:{}},
+      {id:'B',numara:'.6.',yil:2026,durum:'yarim',adet:20,kalanAdet:7,kalanHacim:2},{id:'C',numara:'7',yil:2026,durum:'sevk',adet:9,orbis:{onayBekliyor:true,anahtar:'K7'}}]`);
+  const r = js('hkGuncelRapor()'); assert.deepEqual(r.kismen.map(x => [x.numara, x.kalanAdet]), [['6', 7]]); assert.deepEqual(r.tamamiNakledildi.map(x => x.anahtar), ['K7']);
+  assert.deepEqual(r.sevkOnaysiz.map(x => [x.numara, x.kalanAdet, x.sahaKalanAdet]), [['5', 39, 0]]); assert.equal(r.ebatEksik.length, 0);
+});
 const api = f => { ortam.__api = f; c('api=(i,e)=>i==="istifKaydet"?__api(e):Promise.reject(Object.assign(new Error("ağ"),{baglanti:true}))'); };
 const red = y => Promise.reject(Object.assign(new Error('red'), { yanit: y }));
 test('Kuyruk başkasının değişikliğini sormadan ezmiyor', async () => {
