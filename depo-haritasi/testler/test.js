@@ -62,6 +62,7 @@ test('Ebatı eksik listesinde alan şirket yazıyor', () => {
   c(`HK.rapor={tarih:'2026-12-22 17:51:00',ebatEksik:[{yil:'2026',numara:'5',barkod:'Barkodsuz',grup:'Haritada var',alan:''},{yil:'2026',numara:'6',barkod:'Barkodlu',grup:'Haritada yok',alan:''},{yil:'2026',numara:'7',barkod:'Barkodlu',grup:'Haritada yok',alan:''}]}; ES.veri=null;
     veri.istifler=[{id:'A',numara:'5',yil:2026,durum:'yarim',orbis:{alan:'FİRMA A'}}]; veri.orbisOzet={sonKontrolMs:1,haritadaYok:[{yil:2026,numara:'6',barkod:'Barkodlu',adet:3,hacim:1,alan:'FİRMA B'}]}`);
   assert.deepEqual(js('ebatEksikGuncel()').map(x => [x.alan, x.alanKaynak]), [['FİRMA A', 'ORBİS'], ['FİRMA B', 'ORBİS'], ['', '']]);
+  assert.deepEqual(js('hkGuncelRapor().kismen').map(x => [x.alan, x.alanKaynak]), [['FİRMA A', 'ORBİS']]);
   c('HK.rapor=null; veri.orbisOzet=null');
 });
 test('E-Satış: giden istif uyarı sayılmıyor', () => {
