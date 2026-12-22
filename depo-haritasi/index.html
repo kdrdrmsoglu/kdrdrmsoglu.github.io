@@ -84,7 +84,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v66 · 22.12.2026',
+  SURUM: 'v67 · 22.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -632,22 +632,18 @@ tfoot td{position:sticky;bottom:0;background:#e9f3ec;font-weight:800}
 .mini{min-height:36px;padding:0 10px;border-radius:9px;border:1px solid #b9ccbf;background:#fff;font-size:.78rem;font-weight:700;margin:2px}
 .mini.del{color:var(--danger);border-color:#f3b4b4}
 .adm-gezinti{display:flex;flex-wrap:wrap;gap:6px}
-.adm-gezinti button{min-height:40px;padding:0 12px;border-radius:999px;border:2px solid var(--g);background:#fff;color:#1a1a1a;font-weight:700;font-size:.84rem;cursor:pointer}
-.adm-gezinti button.on{background:var(--gz);border-width:4px;font-weight:900;text-decoration:underline;text-underline-offset:3px}
-.adm-grup[hidden]{display:none}
-.adm-onay{border:2px solid #1B4332;background:#F3F8F5}
-.adm-grup{min-width:0;border:2px solid var(--g);border-radius:16px;background:var(--gz);overflow:hidden}
-.adm-grup>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:default;border-left:10px solid var(--g)}
-.adm-grup>summary::-webkit-details-marker{display:none}
-.adm-grup .g-simge{font-size:1.5rem;line-height:1}
-.adm-grup .g-yazi{flex:1;display:flex;flex-direction:column;gap:2px}
-.adm-grup .g-yazi b{font-size:1.05rem;color:#1a1a1a}
-.adm-grup .g-yazi small{font-size:.8rem;color:#3d3d3d;font-weight:600}
-.adm-grup .g-ok{display:none}
-.adm-grup:not([open]) .g-ok{transform:rotate(-90deg)}
-.adm-grup-ic{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:0 10px 10px}
-.adm-grup-ic .card{border-left:6px solid var(--g)}
-.adm-grup-ic .card h2{color:#1a1a1a}
+.adm-gezinti button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--cizgi);background:var(--dugme);color:var(--ink);font-weight:700;font-size:.88rem;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.adm-gezinti button.on{background:var(--forest);border-color:var(--forest);color:#fff}
+.adm-grup[hidden],.adm-grup>summary{display:none}
+/* Yönetim: tek zemin; bölümler yalnız boşluk ve tek ince çizgiyle ayrılır */
+.adm-ic{max-width:1200px;gap:14px}
+.adm-yuzey{background:var(--dugme);border:1px solid var(--cizgi);border-radius:16px;padding:4px 20px}
+.adm-yuzey .card{background:none;border:0;border-radius:0;padding:20px 0;scroll-margin-top:8px}
+.adm-grup-ic .card{border-top:1px solid var(--cizgi)}
+.adm-yuzey .card h2{font-size:1.05rem;color:var(--baslik)}
+.adm-onay .f{margin:0}.adm-yuzey .btn{text-align:center}
+@media(min-width:760px){.adm-onay .f{display:grid;grid-template-columns:minmax(0,1fr) 340px;align-items:center;gap:20px}.adm-onay label{margin:0}}
+.adm-onay label small{display:block;font-weight:500;color:var(--muted);margin-top:2px}
 .adm .tbl{max-height:none}
 .adm .tbl tbody tr{cursor:default}
 
@@ -683,11 +679,11 @@ tfoot td{position:sticky;bottom:0;background:#e9f3ec;font-weight:800}
 /* ======================= STANDART 2 (sürüm 65) =======================
    Yumuşak zemin, sabit başlıklar, renkli menü, tablo araçları, koyu tema ve yazdırma. Renkler yalnız buradaki değişkenlerden gelir. */
 :root{
-  --zemin:#F2F5F3; --yuzey:#FBFDFC; --tbas:#E8EFEA; --satir1:#FBFDFC; --satir2:#F0F5F2; --satir-ust:#DCEBE2; --baslik:#1B4332; --cizgi:#D3DFD7;
+  --zemin:#F2F5F3; --yuzey:#FBFDFC; --tbas:#E8EFEA; --satir1:#FBFDFC; --satir2:#F0F5F2; --satir-ust:#DCEBE2; --baslik:#1B4332; --cizgi:#D3DFD7; --dugme:#FFFFFF;
   --g-istif:#1B6B45; --z-istif:#E3F2E9; --g-veri:#0B5E94; --z-veri:#E1EFF9; --g-harita:#855000; --z-harita:#FBF0DB; --g-yonetim:#5B4596; --z-yonetim:#EDE9F8; --g-uygulama:#42525D; --z-uygulama:#E8EDF1;
 }
 .sheet{background:var(--zemin)}
-.bilgi>div,.ozet-kutu>div,.card,.secim,.adm-gezinti button,.hk-secim button,.qr-etiket{background:var(--yuzey)}
+.bilgi>div,.ozet-kutu>div,.card,.secim,.hk-secim button,.qr-etiket{background:var(--yuzey)}
 .sheet h3{position:sticky;top:-14px;z-index:20;background:var(--zemin);margin:-14px -4px 8px;padding:12px 4px 8px;color:var(--baslik);font-weight:700}
 .sheet h3 .bas-yazi{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.25}
 .sheet h3 .x,.geri-btn,.kart-x{background:var(--tbas);color:var(--baslik);border:1px solid var(--cizgi)}
@@ -756,26 +752,35 @@ td .kopya,.kopya{cursor:copy;border-bottom:1px dotted currentColor}
 @media(min-width:1000px) and (max-width:1150px){.liste-pencere .liste-tbl :is(th,td){padding:6px 4px}.liste-pencere .liste-tbl td.sut-alan{min-width:120px}}
 
 /* Menü */
-.menu-toplam{background:none!important}
+.menu-toplam{background:none!important}.menu-toplam .tot-chip,.menu-toplam .tot-chip.yok-chip{border-width:1px!important}
 .sheet.menu-pencere{width:min(1020px,100%);display:flex;flex-direction:column}.sheet.menu-pencere>*{flex:none}
 @media(min-width:1000px){#pencere .sheet.menu-pencere{width:100%;max-width:none;height:100dvh;max-height:100dvh;border-radius:0;padding:16px 24px 18px}}
 .menu-hizli{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:10px}
 .menu-ara{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--cizgi);background:var(--yuzey);padding:0 14px;font-size:16px;margin-bottom:10px;outline-color:var(--forest-3)}
 .menu-ipucu{display:none}
 .menu-grup{margin-bottom:12px}.menu-grup>b{display:block;font-size:.86rem;font-weight:700;color:var(--baslik);margin:0 2px 6px}
-.menu-satir{--g:var(--g-uygulama);--z:var(--z-uygulama);background:var(--z);border:1px solid color-mix(in srgb,var(--g) 38%,transparent);border-left:5px solid var(--g);color:#10241a;width:100%;transition:background-color .17s,color .17s,box-shadow .17s}
-.menu-satir svg,.menu-satir .smg{color:var(--g);width:24px;height:24px;transition:color .17s}
-.menu-satir small{color:#33443a;transition:color .17s}.menu-satir>span{flex:1;min-width:0;overflow-wrap:anywhere}
-.menu-satir.hizli{min-height:76px;border-width:2px;border-left-width:7px;font-size:1.04rem;box-shadow:0 2px 8px rgba(16,36,26,.1)}
-.menu-satir.hizli svg{width:28px;height:28px}
+.menu-satir{--g:var(--g-uygulama);--z:var(--z-uygulama);background:var(--dugme);border:1px solid var(--cizgi);color:var(--ink);width:100%;transition:background-color .17s,color .17s,border-color .17s}
+.menu-satir svg,.menu-satir .smg{flex:none;box-sizing:border-box;width:38px;height:38px;padding:8px;border-radius:10px;background:var(--z);color:var(--g);transition:background-color .17s,color .17s}
+.menu-satir small{color:var(--muted);transition:color .17s}.menu-satir>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.menu-satir.hizli{min-height:70px;font-size:1.04rem}
+.menu-satir.hizli svg{width:44px;height:44px;padding:9px}
 .menu-satir[data-g=istif]{--g:var(--g-istif);--z:var(--z-istif)}.menu-satir[data-g=veri]{--g:var(--g-veri);--z:var(--z-veri)}.menu-satir[data-g=harita]{--g:var(--g-harita);--z:var(--z-harita)}.menu-satir[data-g=yonetim]{--g:var(--g-yonetim);--z:var(--z-yonetim)}
-.menu-satir.kirmizi{--g:#B91C1C;--z:#FDECEC;border-color:#B91C1C;color:#8f1414}
-@media(hover:hover){.menu-satir:hover,.koyu .menu-satir:hover{background:var(--g);color:#fff}.menu-satir:hover small,.menu-satir:hover svg{color:#fff}}
+.menu-satir.kirmizi{--g:#B91C1C;--z:#FDECEC;background:var(--dugme);border:1px solid var(--cizgi);color:var(--ink)}.menu-satir.kirmizi small{color:#A11919}.menu-satir.kirmizi[data-k=cikis] small{color:var(--muted)}
+@media(hover:hover){.menu-satir:hover,.koyu .menu-satir:hover{background:var(--g);border-color:var(--g);color:#fff}.menu-satir.menu-satir:hover small,.menu-satir.kirmizi[data-k=cikis]:hover small{color:#fff}.menu-satir:hover svg,.koyu .menu-satir:hover svg{background:rgba(255,255,255,.18);color:#fff}}
 .menu-satir:focus-visible{outline:3px solid var(--g);outline-offset:2px}
 @media(hover:hover) and (min-width:760px){
-  .menu-ipucu{--g:var(--g-uygulama);display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 14px;margin-bottom:10px;border-radius:12px;background:var(--g);color:#fff;font-size:.88rem;font-weight:600;transition:background-color .17s}
+  .menu-ipucu{display:flex;align-items:center;min-height:38px;padding:6px 14px;margin-bottom:10px;border-radius:12px;background:var(--tbas);color:var(--ink);font-size:.86rem;font-weight:600;transition:background-color .17s}.menu-ipucu.dolu{background:var(--g);color:#fff}
 }
-@media(min-width:900px){.menu-liste{grid-template-columns:repeat(3,1fr)}}
+/* Düğmeler satırı hep doldurur: tek başına kalan düğme ya da boş sütun olmaz */
+.menu-liste{grid-template-columns:1fr 1fr;gap:8px}
+.menu-liste:not(.suzuk)>:last-child:nth-child(odd){grid-column:1/-1}
+@media(min-width:900px){
+  .menu-liste{grid-template-columns:repeat(6,1fr)}.menu-liste>*,.menu-liste:not(.suzuk)>:last-child:nth-child(odd){grid-column:span 2}
+  .menu-liste:not(.suzuk)>:nth-last-child(2):nth-child(3n+1),.menu-liste:not(.suzuk)>:last-child:nth-child(3n+2),.menu-liste:not(.suzuk):has(>:nth-child(4):last-child)>*{grid-column:span 3}
+  .menu-liste:not(.suzuk)>:only-child,.menu-liste:not(.suzuk)>:last-child:nth-child(3n+1):nth-child(n+5){grid-column:1/-1}
+  .menu-toplam{flex-wrap:nowrap}.menu-toplam .tot-main{flex:1.5 1 0;min-width:0}.menu-toplam .tot-chip{flex:1 1 0;min-width:0}
+}
+@media(max-width:700px){.menu-liste .menu-satir{padding:7px 9px;gap:8px;font-size:.88rem;line-height:1.2}.menu-liste .menu-satir small{font-size:.72rem;margin-top:2px}.menu-liste .menu-satir svg{width:32px;height:32px;padding:6px}}
 /* Görünüm ve Düzen: arama ve hızlı düğmeler altta (tek elle kullanım) */
 .duzen-alt #screen-map .topbar{order:2;padding:3px 6px calc(3px + var(--safe-b))}
 .duzen-alt .ara-kutu,.duzen-alt #screen-map .fab.ust{top:auto;bottom:10px}
@@ -793,7 +798,7 @@ td .kopya,.kopya{cursor:copy;border-bottom:1px dotted currentColor}
   .sheet h3::before{content:"";position:absolute;left:50%;top:6px;width:44px;height:5px;margin-left:-22px;border-radius:9px;background:#9DB2A5}
   .sheet h3{touch-action:none}
   .menu-hizli{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.menu-hizli:has(>:nth-child(2):last-child){grid-template-columns:1fr 1fr}
-  .menu-satir.hizli{flex-direction:column;justify-content:flex-start;gap:5px;text-align:center;padding:9px 5px;border-left-width:2px;border-top-width:6px;font-size:.86rem}.menu-satir.hizli>span{flex:none;width:100%;line-height:1.2}.menu-satir.hizli small{font-size:.7rem;margin-top:2px}
+  .menu-satir.hizli{flex-direction:column;justify-content:flex-start;gap:5px;text-align:center;padding:9px 5px;font-size:.86rem}.menu-satir.hizli>span{flex:none;width:100%;line-height:1.2}.menu-satir.hizli small{font-size:.7rem;margin-top:2px}
   .tbl-arac select{display:block}.tbl-arac .btn{flex:1 1 auto}
   .cip{min-height:44px}
   /* İstif listesi de telefonda karttır; sıralama ve arama üstteki kutulardadır */
@@ -815,7 +820,7 @@ td .kopya,.kopya{cursor:copy;border-bottom:1px dotted currentColor}
 .t-right .t-btn{padding:0 11px}
 
 /* Koyu tema. Açık renkli kutular (uyarı, rapor, bölüm kartı) koyu yazıyla aynen kalır. */
-html.koyu{--zemin:#13231B;--yuzey:#1B3026;--tbas:#24402F;--satir1:#1A2E24;--satir2:#1F3529;--satir-ust:#2C4B3A;--baslik:#E3F3EA;--cizgi:#35503F;
+html.koyu{--zemin:#13231B;--yuzey:#1B3026;--tbas:#24402F;--satir1:#1A2E24;--satir2:#1F3529;--satir-ust:#2C4B3A;--baslik:#E3F3EA;--cizgi:#35503F;--dugme:#1B3026;
   --ink:#E6F0EA;--muted:#B4C8BC;--line:#35503F;--paper:#0F1C15;--card:#1B3026;color-scheme:dark}
 .koyu .totals,.koyu .nav-alt,.koyu .ara-sonuc,.koyu .yalniz-bant,.koyu .is-kutu,.koyu .sirket-liste,.koyu .vardiniz .k,.koyu .cizim{background:var(--yuzey);color:var(--ink);border-color:var(--cizgi)}
 .koyu .ara-sonuc button,.koyu .ara-satir{border-color:var(--cizgi)}.koyu .ara-sonuc .ara-satir .tek{color:#9BD0F2}
@@ -827,15 +832,14 @@ html.koyu{--zemin:#13231B;--yuzey:#1B3026;--tbas:#24402F;--satir1:#1A2E24;--sati
 .koyu .btn.sil{background:#B91C1C;color:#fff}
 .koyu .is-ad,.koyu .is-ad small,.koyu .gecmis time,.koyu .gecmis small,.koyu .sw small{color:var(--muted)}.koyu .is-ad{color:var(--baslik)}
 .koyu .status{background:#0F1C15;color:var(--ink);border-color:var(--cizgi)}
-.koyu .card h2,.koyu .adm-grup-ic .card h2{color:var(--baslik)}.koyu .adm-gezinti button{color:var(--ink)}
-.koyu :is(.uyari,.rapor,.bilgi-not,.hk-adim,.hk-kart,.kalan-kutu,.hk-bolum-ust,.adm-grup>summary,.adm-gezinti button.on,.f-err,.yok-chip,.hk-cip,.secim-acik){--ink:#10241a;--muted:#3f5548;--baslik:#1B4332;--forest:#1B4332;color:#10241a}
+.koyu .card h2{color:var(--baslik)}.koyu .adm-gezinti button.on{background:#2D6A4F;border-color:#6FC79B}
+.koyu :is(.uyari,.rapor,.bilgi-not,.hk-adim,.hk-kart,.kalan-kutu,.hk-bolum-ust,.f-err,.yok-chip,.hk-cip,.secim-acik){--ink:#10241a;--muted:#3f5548;--baslik:#1B4332;--forest:#1B4332;color:#10241a}
 .koyu .hk-bolum-ust span{color:#10241a}.koyu .tot-chip.yok-chip small{color:#3f5548}
 .koyu :is(.uyari,.rapor,.bilgi-not,.hk-adim,.kalan-kutu,.hk-bolum-ust) .btn.s{background:#EEF3F0;color:#10241a;border-color:#CDDBD2}
 .koyu .rapor .tbl{--yuzey:#FBFDFC;--satir1:#FBFDFC;--satir2:#F0F5F2;--tbas:#E8EFEA;--satir-ust:#DCEBE2;--cizgi:#D3DFD7}
-.koyu .adm-onay{background:var(--yuzey);border-color:#6FC79B}.koyu .adm-grup{background:#0F1C15}.koyu .adm-grup>summary{background:var(--gz)}
 .koyu .etiket{background:#F4F8F5}.koyu .sat-var{color:#7BE0B0}.koyu .sat-yok{color:#FFB98A}.koyu .ebat td small{color:var(--muted)}
 .koyu :is(.ozet-kutu>div,.bilgi>div,.secim,.is-kutu,.zemin-sec){border-color:var(--cizgi)}
-.koyu .menu-satir{background:color-mix(in srgb,var(--g) 26%,#13231B);border-color:color-mix(in srgb,var(--g) 65%,#fff);color:#F1F8F4}.koyu .menu-satir small{color:#D3E1D9}.koyu .menu-satir svg{color:color-mix(in srgb,var(--g) 38%,#fff)}
+.koyu .menu-satir svg{background:color-mix(in srgb,var(--g) 45%,#13231B);color:color-mix(in srgb,var(--g) 30%,#fff)}.koyu .menu-satir.kirmizi:not([data-k=cikis]):not(:hover) small{color:#FFC9C9}
 .koyu .menu-toplam{background:none}.koyu .note a{color:#9BD0F2}.koyu .kalan-kaynak summary{color:#5a4b3a}
 .koyu .kvkk{color:#d9ebdf}.koyu .hk-bolum{background:var(--yuzey)}.koyu .hk-secim button{color:var(--ink)}
 
@@ -1046,22 +1050,22 @@ html.koyu{--zemin:#13231B;--yuzey:#1B3026;--tbas:#24402F;--satir1:#1A2E24;--sati
 <!-- ============ YÖNETİM ============ -->
 <section id="screen-admin" class="screen hidden">
   <header class="topbar">
-    <button class="t-btn" onclick="yonetimGeri()" aria-label="Geri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Geri</button>
+    <button class="t-btn" onclick="yonetimGeri()" aria-label="Geri">← Geri</button>
     <div class="t-title"><div class="k">DEPO HARİTASI</div><div class="v">Yönetim</div></div>
-    <div class="t-right"><button class="t-btn" onclick="cikis()">Çıkış</button><button class="t-btn" onclick="haritayaDon()" aria-label="Yönetimi kapat">✕</button></div>
+    <div class="t-right"><button class="t-btn" onclick="haritayaDon()" aria-label="Kapat">✕</button></div>
   </header>
   <div class="adm"><div class="adm-ic">
-    <nav class="adm-gezinti" aria-label="Yönetim bölümleri"><button type="button" data-g="kullanici" aria-pressed="false" style="--g:#0072B2;--gz:#E1F1FB" onclick="admGrupAc('kullanici')"><span class="g-tik"></span><span aria-hidden="true"><svg class="smg" aria-hidden="true"><use href="#i-kisiler"/></svg></span> Kullanıcılar ve erişim</button><button type="button" data-g="veri" aria-pressed="false" style="--g:#E69F00;--gz:#FDF0D5" onclick="admGrupAc('veri')"><span class="g-tik"></span><span aria-hidden="true"><svg class="smg" aria-hidden="true"><use href="#i-tablo"/></svg></span> Veri ve raporlar</button><button type="button" data-g="telegram" aria-pressed="false" style="--g:#009E73;--gz:#DDF3EC" onclick="admGrupAc('telegram')"><span class="g-tik"></span><span aria-hidden="true"><svg class="smg" aria-hidden="true"><use href="#i-gonder"/></svg></span> Telegram ve bildirimler</button><button type="button" data-g="harita" aria-pressed="false" style="--g:#56B4E9;--gz:#E4F3FC" onclick="admGrupAc('harita')"><span class="g-tik"></span><span aria-hidden="true"><svg class="smg" aria-hidden="true"><use href="#i-harita"/></svg></span> Harita ayarları</button><button type="button" data-g="sistem" aria-pressed="false" style="--g:#6B6B6B;--gz:#EEEEEE" onclick="admGrupAc('sistem')"><span class="g-tik"></span><span aria-hidden="true"><svg class="smg" aria-hidden="true"><use href="#i-ayar"/></svg></span> Özellikler ve sistem</button></nav>
+    <nav class="adm-gezinti" aria-label="Yönetim bölümleri"><button type="button" data-g="kullanici" aria-pressed="false" onclick="admGrupAc('kullanici')"><svg class="smg" aria-hidden="true"><use href="#i-kisiler"/></svg> Kullanıcılar</button><button type="button" data-g="veri" aria-pressed="false" onclick="admGrupAc('veri')"><svg class="smg" aria-hidden="true"><use href="#i-arsiv"/></svg> Yedek ve kayıtlar</button><button type="button" data-g="telegram" aria-pressed="false" onclick="admGrupAc('telegram')"><svg class="smg" aria-hidden="true"><use href="#i-gonder"/></svg> Telegram</button><button type="button" data-g="harita" aria-pressed="false" onclick="admGrupAc('harita')"><svg class="smg" aria-hidden="true"><use href="#i-yol"/></svg> Harita ayarları</button><button type="button" data-g="sistem" aria-pressed="false" onclick="admGrupAc('sistem')"><svg class="smg" aria-hidden="true"><use href="#i-ayar"/></svg> Sistem ayarları</button></nav>
+    <div class="adm-yuzey">
     <div class="card adm-onay">
-      <h2><svg class="smg" aria-hidden="true"><use href="#i-kilit"/></svg> İşlem onayı</h2>
-      <div class="f"><label for="adm-pass">Yönetici şifresi (silme, geri yükleme, devirleri belirleme, Telegram ve bildirim ayarlarında gerekir)</label><input id="adm-pass" type="password" autocomplete="current-password"></div>
+            <div class="f"><label for="adm-pass">Yönetici şifresi<small>Silme, geri yükleme, Telegram, bildirim ve sistem ayarlarında gerekir.</small></label><input id="adm-pass" type="password" autocomplete="current-password"></div>
     </div>
 
-    <details class="adm-grup" id="adm-kullanici" style="--g:#0072B2;--gz:#E1F1FB" open>
-      <summary onclick="event.preventDefault()"><span class="g-simge" aria-hidden="true"><svg class="smg" aria-hidden="true"><use href="#i-kisiler"/></svg></span><span class="g-yazi"><b>Kullanıcılar ve erişim</b><small>Kullanıcı ekleme, şirket kullanıcıları, misafir girişi, yönetici şifresi</small></span><span class="g-ok" aria-hidden="true">▾</span></summary>
+    <details class="adm-grup" id="adm-kullanici" open>
+      <summary></summary>
       <div class="adm-grup-ic">
       <div class="card">
-        <h2><svg class="smg" aria-hidden="true"><use href="#i-kisiler"/></svg> Kullanıcılar</h2>
+        <h2><svg class="smg" aria-hidden="true"><use href="#i-kisiler"/></svg> Kullanıcı ekle ya da güncelle</h2>
         <div class="grid2">
           <div class="f"><label for="nu-ad">Kullanıcı adı</label><input id="nu-ad" maxlength="60"></div>
           <div class="f"><label for="nu-sifre">Şifre (en az 8 karakter)</label><input id="nu-sifre" type="password" maxlength="100"></div>
@@ -1084,7 +1088,7 @@ html.koyu{--zemin:#13231B;--yuzey:#1B3026;--tbas:#24402F;--satir1:#1A2E24;--sati
         <label class="sw"><input type="checkbox" id="misafir-acik" onchange="misafirAyar(this.checked)"><span>Misafir girişi açık<small>Misafir yalnızca istifleri görür, numarayla arar ve yol tarifi alır. Genel toplam, liste, filtre, ebat ve bölme misafire kapalıdır.</small></span></label>
       </div>
       <div class="card">
-        <h2><svg class="smg" aria-hidden="true"><use href="#i-anahtar"/></svg> Yönetici şifresi</h2>
+        <h2><svg class="smg" aria-hidden="true"><use href="#i-anahtar"/></svg> Yönetici şifresini değiştir</h2>
         <div class="grid2">
           <div class="f"><label for="ys-eski">Mevcut şifre</label><input id="ys-eski" type="password"></div>
           <div class="f"><label for="ys-yeni">Yeni şifre (en az 12 karakter)</label><input id="ys-yeni" type="password"></div>
@@ -1096,26 +1100,24 @@ html.koyu{--zemin:#13231B;--yuzey:#1B3026;--tbas:#24402F;--satir1:#1A2E24;--sati
       </div>
     </details>
 
-    <details class="adm-grup" id="adm-veri" style="--g:#E69F00;--gz:#FDF0D5" open>
-      <summary onclick="event.preventDefault()"><span class="g-simge" aria-hidden="true"><svg class="smg" aria-hidden="true"><use href="#i-tablo"/></svg></span><span class="g-yazi"><b>Veri ve raporlar</b><small>Excel aktarma ve yükleme, yedek, devirler, çöp kutusu, kayıtlar</small></span><span class="g-ok" aria-hidden="true">▾</span></summary>
+    <details class="adm-grup" id="adm-veri" open>
+      <summary></summary>
       <div class="adm-grup-ic">
       <div class="card">
-        <h2><svg class="smg" aria-hidden="true"><use href="#i-tablo"/></svg> Veri</h2>
+        <h2 id="yedek-karti"><svg class="smg" aria-hidden="true"><use href="#i-kaydet"/></svg> Yedek</h2>
+        <input type="file" id="excel-yukle-adm" class="hidden" accept=".xlsx,.xls,.csv" multiple onchange="excelSecildi(event)">
         <div class="btns">
-          <button class="btn s" onclick="excelAktar(true)">Tüm istifleri Excel'e aktar</button>
-          <label class="btn s" for="excel-yukle-adm">Excel'den toplu yükle</label>
-          <input type="file" id="excel-yukle-adm" class="hidden" accept=".xlsx,.xls,.csv" multiple onchange="excelSecildi(event)">
-        </div>
-        <div class="btns" id="yedek-karti">
           <button class="btn s" onclick="yedekAl()">Yedeği bu cihaza indir</button>
-          <button class="btn s" onclick="driveYedekAl(this)">Drive'a yedekle</button>
           <label class="btn sil" for="yedek-dosya">Yedekten geri yükle</label>
           <input type="file" id="yedek-dosya" class="hidden" accept=".json" onchange="yedekYukle(event)">
         </div>
         <div class="note" id="son-yedek"></div>
-        <div class="bilgi-not" id="devir-karti"><svg class="smg" aria-hidden="true"><use href="#i-takvim"/></svg> Devirler kendiliğinden belirlenir: harita her açılışta kuralı uygular, sunucu da her gece 03.00'te kayıtlara yazar (Özellikler ve sistem › Zamanlayıcılar bölümünden açılıp kapatılır).</div>
+      </div>
+      <div class="card">
+        <h2 id="devir-karti"><svg class="smg" aria-hidden="true"><use href="#i-takvim"/></svg> Devir</h2>
+        <div class="note" style="margin:0 0 8px">Devirler kendiliğinden belirlenir: harita her açılışta kuralı uygular, sunucu da her gece 03.00'te kayıtlara yazar (Sistem ayarları › Zamanlayıcılar bölümünden açılıp kapatılır).</div>
         <div class="btns"><button class="btn s" onclick="yanlisYilAc()"><svg class="smg" aria-hidden="true"><use href="#i-arac"/></svg> Yılı yanlış girilen pinleri düzelt</button></div>
-        <div class="note"><b>Devir kuralı:</b> Bir yılın istifi o yılın 31 Aralık gece 24.00'üne kadar satılmazsa o yılın devridir. Satış tarihi bir sonraki yılın 1 Ocak'ı ya da sonrası ise ya da hiç satılmadıysa devirdir; yıl içinde satılan istif devir sayılmaz. Örnek: 2026 istifi 01.01.2027'de satıldıysa 2026'nın devridir. Harita bu kuralı her açılışta kendiliğinden uygular; bu düğme kayıtlardaki durumu da kurala göre düzeltir. Excel'den yüklemede birden çok dosya seçebilirsiniz.</div>
+        <div class="note"><b>Devir kuralı:</b> Bir yılın istifi o yılın 31 Aralık gece 24.00'üne kadar satılmazsa o yılın devridir. Satış tarihi bir sonraki yılın 1 Ocak'ı ya da sonrası ise ya da hiç satılmadıysa devirdir; yıl içinde satılan istif devir sayılmaz. Örnek: 2026 istifi 01.01.2027'de satıldıysa 2026'nın devridir. Harita bu kuralı her açılışta kendiliğinden uygular; bu düğme kayıtlardaki durumu da kurala göre düzeltir.</div>
       </div>
       <div class="card">
         <h2 id="cop-karti"><svg class="smg" aria-hidden="true"><use href="#i-cop"/></svg> Çöp kutusu</h2>
@@ -1130,27 +1132,29 @@ html.koyu{--zemin:#13231B;--yuzey:#1B3026;--tbas:#24402F;--satir1:#1A2E24;--sati
       </div>
     </details>
 
-    <details class="adm-grup" id="adm-telegram" style="--g:#009E73;--gz:#DDF3EC">
-      <summary onclick="event.preventDefault()"><span class="g-simge" aria-hidden="true"><svg class="smg" aria-hidden="true"><use href="#i-gonder"/></svg></span><span class="g-yazi"><b>Telegram ve bildirimler</b><small>Bot, sohbet ya da grup, hangi olaylarda mesaj gideceği</small></span><span class="g-ok" aria-hidden="true">▾</span></summary>
+    <details class="adm-grup" id="adm-telegram">
+      <summary></summary>
       <div class="adm-grup-ic">
       <div class="card">
-        <h2><svg class="smg" aria-hidden="true"><use href="#i-gonder"/></svg> Telegram</h2>
+        <h2><svg class="smg" aria-hidden="true"><use href="#i-anahtar"/></svg> Bot bağlantısı</h2>
         <div class="grid2">
           <div class="f"><label for="tg-bot">Bot anahtarı (BotFather)</label><input id="tg-bot" type="password" placeholder="Değiştirmek için yazın"></div>
           <div class="f"><label for="tg-sohbet">Sohbet ya da grup kimliği</label><input id="tg-sohbet" placeholder="-1001234567890"></div>
         </div>
         <div class="btns"><button class="btn p" onclick="telegramKaydet()">Kaydet</button><button class="btn s" onclick="telegramTest(false)">Deneme mesajı</button><button class="btn s" onclick="telegramTest(true)">Özeti şimdi gönder</button></div>
-        <div class="alt-baslik" style="margin-top:12px">BİLDİRİMLER (AÇ / KAPAT)</div>
-        <div id="bildirim-listesi" style="display:grid;gap:4px"></div>
-        <div class="btns"><button class="btn p" onclick="bildirimKaydet()">Bildirimleri Kaydet</button></div>
         <div id="tg-durum" class="status">Yükleniyor…</div>
         <div class="note">DEPO HARİTASI, STOK TAKİP ve İSTİF BÖLÜCÜ aynı botu kullanabilir. Bu uygulama bot üzerinden giriş kodu ve bildirim gönderir. Grup kimliği için botu gruba ekleyip grupta bir mesaj yazın; kimliği öğrenme adımları kurulum notundadır.</div>
+      </div>
+      <div class="card">
+        <h2><svg class="smg" aria-hidden="true"><use href="#i-gonder"/></svg> Bildirimler</h2>
+        <div id="bildirim-listesi" style="display:grid;gap:4px"></div>
+        <div class="btns"><button class="btn p" onclick="bildirimKaydet()">Bildirimleri Kaydet</button></div>
       </div>
       </div>
     </details>
 
-    <details class="adm-grup" id="adm-harita" style="--g:#56B4E9;--gz:#E4F3FC">
-      <summary onclick="event.preventDefault()"><span class="g-simge" aria-hidden="true"><svg class="smg" aria-hidden="true"><use href="#i-harita"/></svg></span><span class="g-yazi"><b>Harita ayarları</b><small>Yollar, parseller, giriş kapısı, plan hizalama, dış harita</small></span><span class="g-ok" aria-hidden="true">▾</span></summary>
+    <details class="adm-grup" id="adm-harita">
+      <summary></summary>
       <div class="adm-grup-ic">
       <div class="card">
         <h2><svg class="smg" aria-hidden="true"><use href="#i-yol"/></svg> Harita düzenleme</h2>
@@ -1182,8 +1186,8 @@ html.koyu{--zemin:#13231B;--yuzey:#1B3026;--tbas:#24402F;--satir1:#1A2E24;--sati
       </div>
     </details>
 
-    <details class="adm-grup" id="adm-sistem" style="--g:#6B6B6B;--gz:#EEEEEE">
-      <summary onclick="event.preventDefault()"><span class="g-simge" aria-hidden="true"><svg class="smg" aria-hidden="true"><use href="#i-ayar"/></svg></span><span class="g-yazi"><b>Özellikler ve sistem</b><small>Uygulamadaki özellikleri açıp kapatma, zamanlayıcılar</small></span><span class="g-ok" aria-hidden="true">▾</span></summary>
+    <details class="adm-grup" id="adm-sistem">
+      <summary></summary>
       <div class="adm-grup-ic">
       <div class="card">
         <h2><svg class="smg" aria-hidden="true"><use href="#i-ayar"/></svg> Özellikler (aç / kapat)</h2>
@@ -1201,6 +1205,7 @@ html.koyu{--zemin:#13231B;--yuzey:#1B3026;--tbas:#24402F;--satir1:#1A2E24;--sati
       </div>
       </div>
     </details>
+    </div>
   </div></div>
 </section>
 
@@ -3728,7 +3733,7 @@ async function esatisEklentiAc(yenile) {
     '<li><b>Şimdi kontrol et</b>\'e basın. İlk bakışta son ihaleler sessizce alınır; bundan sonra yeni sonuç çıkınca Telegram\'dan haber gelir.</li></ol>' +
     '<div class="btns" style="margin:0 0 10px"><a class="btn p" href="' + esc(zip) + '" download style="text-decoration:none"><svg class="smg" aria-hidden="true"><use href="#i-indir"/></svg> Eklentiyi indir</a><button type="button" class="btn s" onclick="esatisAnahtarKopyala()"><svg class="smg" aria-hidden="true"><use href="#i-liste"/></svg> Anahtarı kopyala</button></div>' +
     '<div class="rapor uyari">ⓘ Anahtar bu haritaya bilgi yazmaya yarar; başkasıyla paylaşmayın. Paylaşıldıysa <b>Anahtarı yenile</b>\'ye basın ve yenisini eklentiye yapıştırın.</div>' +
-    '<div class="note" style="margin:6px 0">Chrome açılışta "geliştirici modundaki eklentiler" uyarısı gösterebilir; eklenti sizin kurduğunuz bu eklentidir. Telegram bildirimini Yönetim › Bildirimler bölümünden kapatabilirsiniz.</div>' +
+    '<div class="note" style="margin:6px 0">Chrome açılışta "geliştirici modundaki eklentiler" uyarısı gösterebilir; eklenti sizin kurduğunuz bu eklentidir. Telegram bildirimini Menü › Yönetim › Telegram bölümünden kapatabilirsiniz.</div>' +
     '<div class="btns"><button type="button" class="btn s" onclick="esatisEklentiAc(true)"><svg class="smg" aria-hidden="true"><use href="#i-anahtar"/></svg> Anahtarı yenile</button></div>', true);
 }
 async function esatisAnahtarKopyala() {
@@ -5090,7 +5095,7 @@ function ySifre() { const v = $('adm-pass').value; if (!v) { toast('Bu işlem i�
 function admGrupAc(id) {
   const gruplar = [...document.querySelectorAll('.adm-grup')]; if (!gruplar.some(d => d.id === 'adm-' + id)) id = 'kullanici';
   gruplar.forEach(d => { const on = d.id === 'adm-' + id; d.hidden = !on; d.open = true; });
-  document.querySelectorAll('.adm-gezinti button').forEach(b => { const on = b.dataset.g === id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); const t = b.querySelector('.g-tik'); if (t) t.textContent = on ? '✓ ' : ''; });
+  document.querySelectorAll('.adm-gezinti button').forEach(b => { const on = b.dataset.g === id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   yerelYaz('admSekme', id);
   const k = document.querySelector('#screen-admin .adm'); if (k) k.scrollTop = 0;
 }
@@ -5304,7 +5309,6 @@ async function yedekAl() {
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   toast('Yedek indirildi (' + r.yedek['İSTİFLER'].length + ' istif).'); return true;
 }
-async function driveYedekAl(b) { dugmeMesgul(b, true, 'Yedekleniyor…'); try { await yIslem('otomatikYedekAl', {}, r => 'Drive yedeği alındı (' + r.istif + ' istif).'); } finally { dugmeMesgul(b, false); } }
 async function yedekYukle(ev) {
   const f = ev.target.files && ev.target.files[0]; ev.target.value = ''; if (!f) return;
   const s = ySifre(); if (!s) return;
@@ -5372,7 +5376,7 @@ function duzenUygula() {
 function temaDegis() { duzenYaz({ tema: duzen().tema === 'koyu' ? 'acik' : 'koyu' }); }
 function simge(ad) { return '<svg class="smg" aria-hidden="true"><use href="#i-' + ad + '"/></svg>'; }
 function gorunumAc() {
-  const d = duzen(), sec = hizliSecili(), l = menuOgeleri().filter(x => x.g !== 'uygulama');
+  const d = duzen(), sec = hizliSecili(), l = menuOgeleri().filter(x => x.g !== 'uygulama' && x.k !== 'gorunum' && x.k !== 'tema');
   const dug = (on, ad, is) => '<button type="button" class="secim' + (on ? ' on' : '') + '" aria-pressed="' + on + '" onclick="' + is + '">' + (on ? '✓ ' : '') + ad + '</button>';
   pencereAc(baslik(simge('duzen') + ' Görünüm ve Düzen') +
     '<div class="alt-baslik">ARAMA VE HIZLI DÜĞMELERİN YERİ</div><div class="secim-grup">' + dug(d.konum !== 'alt', 'Üstte', "duzenYaz({konum:'ust'});gorunumAc()") + dug(d.konum === 'alt', 'Altta (tek elle kullanım)', "duzenYaz({konum:'alt'});gorunumAc()") + '</div>' +
@@ -5388,7 +5392,8 @@ function hizliDegis(k) {
 }
 
 /* ======================= MENÜ ======================= */
-const MENU_GRUPLARI = [['istif', 'İstifler'], ['veri', 'ORBİS ve Excel'], ['harita', 'Harita'], ['yonetim', 'Yönetim'], ['uygulama', 'Uygulama']];
+const MENU_GRUPLARI = [['istif', 'İstifler'], ['veri', 'ORBİS ve Excel'], ['harita', 'Harita ve görünüm'], ['uygulama', 'Uygulama'], ['yonetim', 'Yönetim ve tema']];
+// ic: işlemin yeri Yönetim ekranı (ya da üst çubuk); menüde yinelenmez, yalnız arayınca ve hızlı işlem seçilince görünür.
 // p: işlem bir pencere açar (← Geri menüye döner). Yetkisi olmayan işlem listeye hiç girmez.
 function menuOgeleri() {
   const P = personel(), Y = rolu() === 'yonetici', fark = orbisRaporu().farkSayisi || 0, oz = veri.orbisOzet || {}, etb = P ? canliBolumler().etbBekleniyor.length : 0, is = P ? yapilacaklar().reduce((a, x) => a + x.l.length, 0) : 0;
@@ -5401,21 +5406,22 @@ function menuOgeleri() {
     P && { k: 'panel', g: 'veri', p: 1, i: 'tablo', ad: 'İstif kontrol paneli', alt: etb ? etb + ' istif ETB bekliyor' : 'ORBİS, E-Satış ve ETB sonuçları', ne: 'ORBİS, E-Satış ve ETB bilgilerini karşılaştırıp bölüm bölüm gösterir.', is: hkAc },
     P && { k: 'orbis', g: 'veri', p: 1, i: 'yukle', ad: 'ORBİS Excel yükle', alt: 'Son yükleme: ' + (oz.sonKontrol || 'henüz yok'), ne: 'ORBİS\'ten indirdiğiniz listeleri yükler ve haritayı günceller.', is: orbisYukleAc },
     yetki('excelAktar') && { k: 'aktar', g: 'veri', i: 'indir', ad: 'Excel\'e aktar', alt: 'Bütün istifler', ne: 'Bütün istifleri toplamlarıyla Excel dosyası olarak indirir.', is: () => excelAktar(true) },
-    Y && { k: 'toplu', g: 'veri', i: 'dosya', ad: 'Excel\'den toplu yükle', alt: 'Hazır listeden istif ekleyin', ne: 'Excel ya da CSV dosyasındaki istifleri haritaya ekler; yüklemeden önce özet gösterir.', is: () => $('excel-yukle-adm').click() },
+    Y && { k: 'toplu', g: 'veri', i: 'dosya', ad: 'Excel\'den toplu yükle', alt: 'Hazır listeden istif ekleyin', ne: 'Excel ya da CSV dosyalarındaki istifleri haritaya ekler; yüklemeden önce özet gösterir.', is: () => $('excel-yukle-adm').click() },
     { k: 'parsel', g: 'harita', i: 'izgara', ad: 'Parsel toplamları', alt: parselAcik ? 'Açık, kapatmak için dokunun' : 'Parsel başına istif ve m³', ne: 'Haritada her parselin istif sayısını ve hacmini yazar.', is: parselGorunumu },
     { k: 'katman', g: 'harita', p: 1, i: 'harita', ad: 'Harita görünümü', alt: 'Çizimli plan ya da uydu', ne: 'Harita zeminini değiştirir: çizimli plan ya da uydu görüntüsü.', is: katmanAc },
-    Y && { k: 'harayar', g: 'harita', i: 'yol', ad: 'Harita ayarları', alt: 'Yollar, parseller, plan', ne: 'Yolları, parselleri, giriş kapısını ve plan hizasını düzenletir.', is: () => yonetimAc('harita') },
-    Y && { k: 'kullanici', g: 'yonetim', i: 'kisiler', ad: 'Kullanıcılar', alt: 'Kullanıcı, şirket ve misafir girişi', ne: 'Kullanıcı ekler, şifre değiştirir, misafir girişini açar ya da kapatır.', is: () => yonetimAc('kullanici') },
-    Y && { k: 'telegram', g: 'yonetim', i: 'gonder', ad: 'Telegram', alt: 'Bot ve bildirimler', ne: 'Telegram botunu ve hangi olaylarda mesaj gideceğini ayarlar.', is: () => yonetimAc('telegram') },
-    Y && { k: 'yedek', g: 'yonetim', i: 'kaydet', ad: 'Yedek al', alt: yedek ? 'Son yedek: ' + tarihGoster(yedek) : 'Her gece kendiliğinden alınır', ne: 'Bütün kayıtların yedeğini Google Drive\'a alır.', is: menuYedek },
-    Y && { k: 'geri', g: 'yonetim', kirmizi: true, i: 'arsiv', ad: 'Yedekten geri yükle', alt: 'Yönetici şifresi ister', ne: 'Kayıtları seçtiğiniz yedekteki duruma döndürür. Şifre ve onay ister.', is: () => yonetimAc('veri', 'yedek-karti') },
-    Y && { k: 'devir', g: 'yonetim', i: 'yenile', ad: 'Devir', alt: 'Devir kuralı ve yıl düzeltme', ne: 'Devir kuralını gösterir ve yılı yanlış girilen pinleri düzeltir.', is: () => yonetimAc('veri', 'devir-karti') },
-    Y && { k: 'cop', g: 'yonetim', i: 'cop', ad: 'Çöp kutusu', alt: 'Silinen istifleri geri alın', ne: 'Silinen istifleri gösterir; geri alabilir ya da kalıcı silebilirsiniz.', is: () => yonetimAc('veri', 'cop-karti') },
-    Y && { k: 'kayit', g: 'yonetim', i: 'not', ad: 'Kayıtlar', alt: 'Girişler ve işlem geçmişi', ne: 'Kimin ne zaman girdiğini ve hangi işlemi yaptığını gösterir.', is: () => yonetimAc('veri', 'kayit-karti') },
-    Y && { k: 'sistem', g: 'yonetim', i: 'ayar', ad: 'Sistem ayarları', alt: 'Özellikler ve zamanlayıcılar', ne: 'Uygulamanın özelliklerini ve zamanlayıcılarını açıp kapatır.', is: () => yonetimAc('sistem') },
+    Y && { k: 'harayar', g: 'yonetim', ic: 1, i: 'yol', ad: 'Harita ayarları', alt: 'Yollar, parseller, plan', ne: 'Yolları, parselleri, giriş kapısını ve plan hizasını düzenletir.', is: () => yonetimAc('harita') },
+    Y && { k: 'kullanici', g: 'yonetim', ic: 1, i: 'kisiler', ad: 'Kullanıcılar', alt: 'Kullanıcı, şirket ve misafir girişi', ne: 'Kullanıcı ekler, şifre değiştirir, misafir girişini açar ya da kapatır.', is: () => yonetimAc('kullanici') },
+    Y && { k: 'telegram', g: 'yonetim', ic: 1, i: 'gonder', ad: 'Telegram', alt: 'Bot ve bildirimler', ne: 'Telegram botunu ve hangi olaylarda mesaj gideceğini ayarlar.', is: () => yonetimAc('telegram') },
+    Y && { k: 'yedek', g: 'veri', i: 'kaydet', ad: 'Yedek al', alt: yedek ? 'Son yedek: ' + tarihGoster(yedek) : 'Her gece kendiliğinden alınır', ne: 'Bütün kayıtların yedeğini Google Drive\'a alır.', is: menuYedek },
+    Y && { k: 'geri', g: 'yonetim', ic: 1, kirmizi: true, i: 'arsiv', ad: 'Yedekten geri yükle', alt: 'Yönetici şifresi ister', ne: 'Kayıtları seçtiğiniz yedekteki duruma döndürür. Şifre ve onay ister.', is: () => yonetimAc('veri', 'yedek-karti') },
+    Y && { k: 'devir', g: 'yonetim', ic: 1, i: 'yenile', ad: 'Devir', alt: 'Devir kuralı ve yıl düzeltme', ne: 'Devir kuralını gösterir ve yılı yanlış girilen pinleri düzeltir.', is: () => yonetimAc('veri', 'devir-karti') },
+    Y && { k: 'cop', g: 'yonetim', ic: 1, i: 'cop', ad: 'Çöp kutusu', alt: 'Silinen istifleri geri alın', ne: 'Silinen istifleri gösterir; geri alabilir ya da kalıcı silebilirsiniz.', is: () => yonetimAc('veri', 'cop-karti') },
+    Y && { k: 'kayit', g: 'yonetim', ic: 1, i: 'not', ad: 'Kayıtlar', alt: 'Girişler ve işlem geçmişi', ne: 'Kimin ne zaman girdiğini ve hangi işlemi yaptığını gösterir.', is: () => yonetimAc('veri', 'kayit-karti') },
+    Y && { k: 'sistem', g: 'yonetim', ic: 1, i: 'ayar', ad: 'Sistem ayarları', alt: 'Özellikler ve zamanlayıcılar', ne: 'Uygulamanın özelliklerini ve zamanlayıcılarını açıp kapatır.', is: () => yonetimAc('sistem') },
+    Y && { k: 'yonetim', g: 'uygulama', i: 'ayar', ad: 'Yönetim', alt: 'Kullanıcılar, yedek ve kayıtlar, Telegram, ayarlar', ne: 'Kullanıcılar, Telegram, harita ve sistem ayarları, geri yükleme, devir, çöp kutusu ve kayıtlar buradadır.', is: () => yonetimAc(yerelOku('admSekme', 'kullanici')) },
     { k: 'esitle', g: 'uygulama', i: 'yenile', ad: 'Eşitle', alt: 'Son: ' + (veri.zaman ? tarihGoster(veri.zaman) : 'henüz yok'), ne: 'İstifleri sunucudan yeniden okur.', is: () => veriYenile(true) },
-    { k: 'gorunum', g: 'uygulama', p: 1, i: 'duzen', ad: 'Görünüm ve Düzen', alt: 'Arama yeri, hızlı işlemler', ne: 'Aramanın yerini, hızlı işlemleri ve temayı bu cihaz için seçtirir.', is: gorunumAc },
-    { k: 'tema', g: 'uygulama', i: koyu ? 'gunes' : 'ay', ad: koyu ? 'Açık tema' : 'Koyu tema', alt: koyu ? 'Güneş altında okunaklı' : 'Akşam ve ofiste göz yormaz', ne: 'Açık ve koyu tema arasında geçiş yapar.', is: temaDegis },
+    { k: 'gorunum', g: 'harita', p: 1, i: 'duzen', ad: 'Görünüm ve Düzen', alt: 'Tema, arama yeri, hızlı işlemler', ne: 'Aramanın yerini, hızlı işlemleri ve temayı bu cihaz için seçtirir.', is: gorunumAc },
+    { k: 'tema', g: 'yonetim', ic: 1, i: koyu ? 'gunes' : 'ay', ad: koyu ? 'Açık tema' : 'Koyu tema', alt: koyu ? 'Güneş altında okunaklı' : 'Akşam ve ofiste göz yormaz', ne: 'Açık ve koyu tema arasında geçiş yapar.', is: temaDegis },
     { k: 'cikis', g: 'uygulama', kirmizi: true, i: 'kapi', ad: 'Çıkış', alt: (oturum && oturum.ad) || '', ne: 'Bu cihazdaki oturumu kapatır.', is: cikis }
   ].filter(Boolean);
 }
@@ -5427,12 +5433,12 @@ function menuAc() {
   if (!oturum || rolu() === 'misafir') return;
   toplamAcKapa(false); $('ara-sonuc').classList.add('hidden');
   const l = menuOgeleri(), hizliK = hizliSecili();
-  const satir = (x, h) => '<button type="button" class="menu-satir' + (h ? ' hizli' : '') + (x.kirmizi ? ' kirmizi' : '') + '" data-g="' + x.g + '" data-k="' + x.k + '" data-ne="' + esc(x.ne) + '" data-ara="' + esc(kucuk(x.ad + ' ' + x.alt + ' ' + x.ne)) + '" onclick="menuIs(\'' + x.k + '\')">' + simge(x.i) + '<span>' + esc(x.ad) + '<small>' + esc(x.alt) + '</small></span></button>';
+  const satir = (x, h) => '<button type="button" class="menu-satir' + (h ? ' hizli' : '') + (x.kirmizi ? ' kirmizi' : '') + (x.ic && !h ? ' ic hidden' : '') + '" data-g="' + x.g + '" data-k="' + x.k + '" data-ne="' + esc(x.ne) + '" data-ara="' + esc(kucuk(x.k === 'yonetim' ? x.ad : x.ad + ' ' + x.alt + ' ' + x.ne)) + '" onclick="menuIs(\'' + x.k + '\')">' + simge(x.i) + '<span>' + esc(x.ad) + '<small>' + esc(x.alt) + '</small></span></button>';
   pencereAc(baslik('Menü') + '<div class="menu-alt"><div class="menu-hizli" aria-label="Hızlı işlemler">' + hizliK.map(k => satir(l.find(x => x.k === k), true)).join('') + '</div>' +
     '<input type="search" class="menu-ara" id="menu-ara" placeholder="Menüde ara…" aria-label="Menüde ara" autocomplete="off" oninput="menuSuz()" onkeydown="if(event.key===\'Enter\')menuIlk()"></div>' +
     '<div class="menu-ipucu" id="menu-ipucu" role="status">Bir düğmenin üzerine gelin, ne işe yaradığı burada yazar.</div>' +
     '<div class="totals ac menu-toplam" id="menu-toplam"></div>' +
-    MENU_GRUPLARI.map(([g, ad]) => { const s = l.filter(x => x.g === g && hizliK.indexOf(x.k) < 0); return s.length ? '<div class="menu-grup"><b>' + ad + '</b><div class="menu-liste">' + s.map(x => satir(x)).join('') + '</div></div>' : ''; }).join('') +
+    MENU_GRUPLARI.map(([g, ad]) => { const s = l.filter(x => x.g === g && hizliK.indexOf(x.k) < 0); return s.length ? '<div class="menu-grup' + (s.every(x => x.ic) ? ' hidden' : '') + '"><b>' + ad + '</b><div class="menu-liste">' + s.map(x => satir(x)).join('') + '</div></div>' : ''; }).join('') +
     '<div id="menu-bos" class="hidden">' + bosSonuc('Menüde bu adla bir işlem yok.', "$('menu-ara').value='';menuSuz()") + '</div>' +
     '<div class="note" style="text-align:center">' + AYARLAR.SURUM + '</div>', 'menu', 'menu', menuAc);
   toplamCiz(gorunenler());
@@ -5440,7 +5446,8 @@ function menuAc() {
 function menuIs(k) { const x = menuOgeleri().find(z => z.k === k); if (!x) return; pencereKapat(); if (x.p) pencereYolu.push({ k: 'menu', ac: menuAc }); x.is(); }
 function menuSuz() {
   const q = kucuk($('menu-ara').value).trim(); let n = 0;
-  document.querySelectorAll('#pencere-ic .menu-satir').forEach(b => { const g = !q || b.dataset.ara.indexOf(q) >= 0; b.classList.toggle('hidden', !g); if (g) n++; });
+  document.querySelectorAll('#pencere-ic .menu-satir').forEach(b => { const g = q ? b.dataset.ara.indexOf(q) >= 0 : !b.classList.contains('ic'); b.classList.toggle('hidden', !g); if (g) n++; });
+  document.querySelectorAll('#pencere-ic .menu-liste').forEach(x => x.classList.toggle('suzuk', !!q));
   document.querySelectorAll('#pencere-ic .menu-grup').forEach(g => g.classList.toggle('hidden', !g.querySelector('.menu-satir:not(.hidden)')));
   $('menu-toplam').classList.toggle('hidden', !!q); $('menu-bos').classList.toggle('hidden', n > 0);
 }
@@ -5449,7 +5456,7 @@ async function menuYedek() { yukleniyor(true, 'Yedek alınıyor…'); try { awai
 // Fare ya da klavyeyle bir menü düğmesine gelince kısa açıklama bandı o grubun renginde değişir
 ['mouseover', 'focusin'].forEach(o => document.addEventListener(o, e => {
   const b = e.target.closest && e.target.closest('.menu-satir'), k = b && $('menu-ipucu'); if (!k) return;
-  k.textContent = b.dataset.ne; k.style.setProperty('--g', b.classList.contains('kirmizi') ? '#B91C1C' : 'var(--g-' + b.dataset.g + ')');
+  k.textContent = b.dataset.ne; k.classList.add('dolu'); k.style.setProperty('--g', b.classList.contains('kirmizi') ? '#B91C1C' : 'var(--g-' + b.dataset.g + ')');
 }));
 
 /* ======================= TABLO ARAÇLARI =======================
