@@ -84,7 +84,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v68 · 22.12.2026',
+  SURUM: 'v69 · 22.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -259,16 +259,22 @@ input,textarea,select{font:inherit;color:inherit}
 .t-title .k{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 button.t-title{min-height:44px;color:#fff;border-radius:11px}
 button.t-title:disabled{opacity:1;cursor:default;color:#fff}
+/* "Özet" düğmesi: çerçeveli, üzerine gelince ve açıkken belirginleşir (misafirde düz başlık kalır) */
+button.t-title:not(:disabled) .v{width:fit-content;max-width:100%;min-height:30px;margin:2px auto 0;padding:0 12px;gap:7px;font-size:.98rem;border:1.5px solid rgba(255,255,255,.55);border-radius:10px;background:rgba(255,255,255,.14);transition:background-color .17s,color .17s,border-color .17s}
+@media(hover:hover){button.t-title:not(:disabled):hover .v{background:#fff;border-color:#fff;color:#1B4332}}
+button.t-title[aria-expanded=true]:not(:disabled) .v{background:#fff;border-color:#fff;color:#1B4332}
+button.t-title:focus-visible{outline:none}button.t-title:focus-visible .v{outline:3px solid var(--mint-2);outline-offset:2px}
+@media(max-width:480px){button.t-title:not(:disabled) .v{font-size:.84rem;padding:0 8px;gap:5px}}
 button.t-title .ok{width:13px;height:13px;flex:none;transition:transform .2s}
 button.t-title[aria-expanded=true] .ok{transform:rotate(180deg)}
 .t-right{display:flex;gap:6px}
 @media(max-width:420px){.t-btn .lbl{display:none}}
 
 /* ---------- Genel toplam şeridi ---------- */
-/* Üstteki başlığa dokununca haritanın üzerine açılır; kapalıyken haritadan yer almaz */
+/* Üstteki "Özet" düğmesine dokununca haritanın üzerine açılır; kapalıyken haritadan yer almaz */
 .totals{position:absolute;left:0;right:0;top:0;z-index:970;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 8px 20px rgba(0,0,0,.2);padding:8px;display:none;flex-wrap:wrap;gap:6px;align-items:stretch}
 .totals.ac{display:flex}
-.totals .tot-main{flex:1 1 100%}.totals .tot-chip{flex:1 1 140px;min-height:44px}
+.totals .tot-main{flex:1 1 100%}.totals .tot-chip{flex:1 1 150px;min-height:44px}
 .totals::-webkit-scrollbar{display:none}
 .tot-main{flex:none;background:var(--forest);color:#fff;border-radius:10px;padding:5px 10px;line-height:1.15;min-width:150px}
 .tot-main .l{font-size:.6rem;font-weight:800;letter-spacing:.6px;color:#bfe3cf}
@@ -278,6 +284,16 @@ button.t-title[aria-expanded=true] .ok{transform:rotate(180deg)}
 .tot-chip.off{opacity:.45;text-decoration:line-through}
 .tot-chip small{display:block;font-weight:600;color:var(--muted);font-size:.68rem}
 .tot-chip svg{width:22px;height:22px;flex:none}
+/* Açılan özet: telefonda ikişerli, bilgisayarda tek sırada durum kartları */
+.totals.ac{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;max-height:100%;overflow-y:auto}
+.totals .tot-main,.totals .yok-chip{grid-column:1/-1}
+.totals .tot-main{padding:9px 14px;line-height:1.3}.totals .tot-main .l{font-size:.78rem}.totals .tot-main .v{font-size:1.2rem}
+.totals .tot-chip{gap:10px;padding:9px 12px;font-size:.88rem;line-height:1.25;overflow-wrap:break-word;transition:border-color .17s,box-shadow .17s}
+.totals .tot-chip b{display:block;font-size:1.15rem;font-weight:800;color:var(--baslik)}.totals .tot-chip small{font-size:.82rem}.totals .tot-chip svg{width:28px;height:28px}
+.totals .tot-chip[aria-pressed=true]{border-color:var(--forest-3);box-shadow:inset 0 0 0 1px var(--forest-3)}
+@media(hover:hover){.totals .tot-chip:hover{border-color:var(--forest-3);box-shadow:0 2px 8px rgba(0,0,0,.16)}}
+@media(max-width:480px){.totals .tot-chip{gap:8px;padding:8px 9px}.totals .tot-chip svg{width:24px;height:24px}}
+@media(min-width:900px){.totals.ac{grid-template-columns:repeat(5,1fr)}.totals .yok-chip{grid-column:auto}.totals .tot-chip:last-child:nth-child(5){grid-column:span 2}}
 
 /* ---------- Harita ---------- */
 #map{flex:1;min-height:0;background:#e9efe9;z-index:1}
@@ -363,7 +379,6 @@ button.t-title[aria-expanded=true] .ok{transform:rotate(180deg)}
 .fab.on{background:var(--forest);color:#fff}
 .fab{position:relative}
 .fab .rozet{position:absolute;right:-5px;top:-5px;background:#D55E00;color:#fff;border-radius:999px;font-size:.66rem;padding:2px 6px}
-.menu-toplam{position:static!important;box-shadow:none!important;border:0!important;padding:0 0 10px!important}
 .menu-liste{display:grid;gap:6px}@media(min-width:560px){.menu-liste{grid-template-columns:1fr 1fr}}
 .menu-satir{display:flex;align-items:center;gap:12px;min-height:54px;padding:6px 14px;border-radius:13px;border:1px solid #c9d8cf;background:#f5f8f6;color:var(--forest);text-align:left;font-weight:800;font-size:.98rem}
 .menu-satir svg{width:24px;height:24px;flex:none}.menu-satir small{display:block;font-weight:600;font-size:.78rem;color:#48604f}
@@ -756,7 +771,6 @@ td .kopya,.kopya{cursor:copy;border-bottom:1px dotted currentColor}
 .kln::after{content:" kalan";font-size:.85em}
 
 /* Menü */
-.menu-toplam{background:none!important}.menu-toplam .tot-chip,.menu-toplam .tot-chip.yok-chip{border-width:1px!important}
 .sheet.menu-pencere{width:min(1020px,100%);display:flex;flex-direction:column}.sheet.menu-pencere>*{flex:none}
 @media(min-width:1000px){#pencere .sheet.menu-pencere{width:100%;max-width:none;height:100dvh;max-height:100dvh;border-radius:0;padding:16px 24px 18px}}
 .menu-hizli{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:10px}
@@ -782,7 +796,6 @@ td .kopya,.kopya{cursor:copy;border-bottom:1px dotted currentColor}
   .menu-liste{grid-template-columns:repeat(6,1fr)}.menu-liste>*,.menu-liste:not(.suzuk)>:last-child:nth-child(odd){grid-column:span 2}
   .menu-liste:not(.suzuk)>:nth-last-child(2):nth-child(3n+1),.menu-liste:not(.suzuk)>:last-child:nth-child(3n+2),.menu-liste:not(.suzuk):has(>:nth-child(4):last-child)>*{grid-column:span 3}
   .menu-liste:not(.suzuk)>:only-child,.menu-liste:not(.suzuk)>:last-child:nth-child(3n+1):nth-child(n+5){grid-column:1/-1}
-  .menu-toplam{flex-wrap:nowrap}.menu-toplam .tot-main{flex:1.5 1 0;min-width:0}.menu-toplam .tot-chip{flex:1 1 0;min-width:0}
 }
 @media(max-width:700px){.menu-liste .menu-satir{padding:7px 9px;gap:8px;font-size:.88rem;line-height:1.2}.menu-liste .menu-satir small{font-size:.72rem;margin-top:2px}.menu-liste .menu-satir svg{width:32px;height:32px;padding:6px}}
 /* Görünüm ve Düzen: arama ve hızlı düğmeler altta (tek elle kullanım) */
@@ -844,7 +857,7 @@ html.koyu{--zemin:#13231B;--yuzey:#1B3026;--tbas:#24402F;--satir1:#1A2E24;--sati
 .koyu .etiket{background:#F4F8F5}.koyu .sat-var{color:#7BE0B0}.koyu .sat-yok{color:#FFB98A}.koyu .ebat td small{color:var(--muted)}
 .koyu :is(.ozet-kutu>div,.bilgi>div,.secim,.is-kutu,.zemin-sec){border-color:var(--cizgi)}
 .koyu .menu-satir svg{background:color-mix(in srgb,var(--g) 45%,#13231B);color:color-mix(in srgb,var(--g) 30%,#fff)}.koyu .menu-satir.kirmizi:not([data-k=cikis]):not(:hover) small{color:#FFC9C9}
-.koyu .menu-toplam{background:none}.koyu .note a{color:#9BD0F2}.koyu .kalan-kaynak summary{color:#5a4b3a}
+.koyu .note a{color:#9BD0F2}.koyu .kalan-kaynak summary{color:#5a4b3a}
 .koyu .kvkk{color:#d9ebdf}.koyu .hk-bolum{background:var(--yuzey)}.koyu .hk-secim button{color:var(--ink)}
 
 /* Yazdırma: yalnız temiz başlık, tablo ve toplamlar (A4) */
@@ -1018,7 +1031,7 @@ html.koyu{--zemin:#13231B;--yuzey:#1B3026;--tbas:#24402F;--satir1:#1A2E24;--sati
   <header class="topbar">
     <button class="t-btn yok-misafir" id="btn-menu" onclick="menuAc()" aria-label="Menü" aria-haspopup="dialog">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="lbl">Menü</span></button>
-    <button type="button" class="t-title" id="ust-ozet" onclick="ustDokun()" aria-expanded="false" aria-controls="totals"><span class="k" id="kim-satir" style="display:block">MİSAFİR</span><span class="v"><span id="ust-ad">DEPO HARİTASI</span><svg class="ok yok-misafir" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></span></button>
+    <button type="button" class="t-title" id="ust-ozet" onclick="toplamAcKapa()" aria-expanded="false" aria-controls="totals"><span class="k" id="kim-satir" style="display:block">MİSAFİR</span><span class="v"><span id="ust-ad">DEPO HARİTASI</span><svg class="ok yok-misafir" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></span></button>
     <div class="t-right">
       <button type="button" class="t-btn tema-btn" onclick="temaDegis()" aria-label="Koyu temaya geç"></button>
       <button class="t-btn yalniz-misafir" onclick="cikis()" aria-label="Çıkış"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span class="lbl">Çıkış</span></button>
@@ -1802,9 +1815,6 @@ function istifleriGoster(ac) {
   if (!sessiz) haritaVerisiniUygula();
 }
 
-/* ---- Üç çizgi menüsü: genel toplam ve bütün bölümler tek listede ---- */
-function ustDokun() { if (innerWidth < 760) menuAc(); else toplamAcKapa(); }
-
 /* ---- Genel toplam paneli ve tam ekran ---- */
 function toplamAcKapa(ac) {
   if (rolu() === 'misafir') ac = false;
@@ -2267,8 +2277,8 @@ function toplamCiz(gor) {
   Object.keys(AYARLAR.DURUM_GORUNUMU).forEach(k => { say[k] = 0; hac[k] = 0; });
   let top = 0, adet = 0;
   gor.forEach(s => { say[s.durum] = (say[s.durum] || 0) + 1; hac[s.durum] = (hac[s.durum] || 0) + depodakiHacim(s); top += depodakiHacim(s); adet += depodakiAdet(s); });
-  if (rolu() && rolu() !== 'misafir') $('ust-ad').textContent = fmt0(gor.length) + ' istif · ' + fmt0(Math.round(top)) + ' m³';
-  [$('totals'), $('menu-toplam')].forEach(kutu => { if (!kutu) return; kutu.innerHTML = '';
+  if (rolu() && rolu() !== 'misafir') $('ust-ad').textContent = 'Özet · ' + fmt0(gor.length) + ' istif · ' + fmt0(Math.round(top)) + ' m³';
+  const kutu = $('totals'); kutu.innerHTML = '';
   const ana = document.createElement('div'); ana.className = 'tot-main';
   ana.innerHTML = '<div class="l">' + (filtreSayisi() || yalniz ? 'SEÇİLENLERİN GENEL TOPLAMI' : 'DEPO GENEL TOPLAMI') + '</div><div class="v">' + fmt0(gor.length) + ' istif · ' + fmt3(top) + ' m³</div><div class="l" style="color:#e6f4ec;font-weight:700;letter-spacing:0">' + fmt0(adet) + ' adet' + (kalanVar(gor) ? ' (depoda kalan)' : '') + '</div>';
   kutu.appendChild(ana);
@@ -2282,8 +2292,8 @@ function toplamCiz(gor) {
     c.className = 'tot-chip' + (on || !filtre.durum.length ? '' : ' off');
     c.setAttribute('aria-pressed', on);
     c.setAttribute('aria-label', ad + ': ' + say[k] + ' istif, ' + fmt3(hac[k]) + ' metreküp. ' + (on ? 'Bütün istifleri göstermek için dokunun.' : 'Yalnızca bunları göstermek için dokunun.'));
-    c.innerHTML = sekilSvg(k) + '<span>' + (on ? '✓ ' : '') + esc(ad) + ': ' + fmt0(say[k]) + '<small>' + fmt3(hac[k]) + ' m³</small></span>';
-    c.onclick = () => { yalnizKapat(); { const i = filtre.durum.indexOf(k); if (i >= 0) filtre.durum.splice(i, 1); else filtre.durum = [k]; } haritaVerisiniUygula(); if (kutu.id === 'menu-toplam') pencereKapat(); };
+    c.innerHTML = sekilSvg(k) + '<span>' + (on ? '✓ ' : '') + esc(ad) + '<b>' + fmt0(say[k]) + ' istif</b><small>' + fmt3(hac[k]) + ' m³</small></span>';
+    c.onclick = () => { yalnizKapat(); { const i = filtre.durum.indexOf(k); if (i >= 0) filtre.durum.splice(i, 1); else filtre.durum = [k]; } haritaVerisiniUygula(); };
     kutu.appendChild(c);
   });
   // ORBİS'e göre depoda olup haritada pini olmayan istifler
@@ -2293,11 +2303,10 @@ function toplamCiz(gor) {
     const c = document.createElement('button'); c.type = 'button'; c.className = 'tot-chip yok-chip';
     const hac = yok.liste.reduce((a, x) => a + (Number(x.hacim) || 0), 0);
     c.setAttribute('aria-label', 'ORBİS\'e göre depoda olup haritada pini olmayan ' + yok.sayi + ' istif. Listeyi açmak için dokunun.');
-    c.innerHTML = YOK_SIMGE + '<span>' + HARITADA_YOK_ADI + ': ' + fmt0(yok.sayi) + '<small>ORBİS\'e göre · ' + fmt3(hac) + ' m³</small></span>';
-    c.onclick = () => { if (kutu.id === 'menu-toplam') pencereKapat(); toplamAcKapa(false); haritadaYokAc(); };
+    c.innerHTML = YOK_SIMGE + '<span>' + HARITADA_YOK_ADI + '<b>' + fmt0(yok.sayi) + ' istif</b><small>ORBİS\'e göre · ' + fmt3(hac) + ' m³</small></span>';
+    c.onclick = () => { toplamAcKapa(false); haritadaYokAc(); };
     kutu.appendChild(c);
   }
-  });
 }
 /* Sunucudan gelen eski adlı yazıları (ortak defterdeki "Yarım", "Haritada yok" gibi) ekranda yeni adlarla gösterir.
    Defterdeki kayıtlar değişmez; diğer uygulamalar aynı değerleri okumaya devam eder. */
@@ -5451,11 +5460,9 @@ function menuAc() {
   pencereAc(baslik('Menü') + '<div class="menu-alt"><div class="menu-hizli" aria-label="Hızlı işlemler">' + hizliK.map(k => satir(l.find(x => x.k === k), true)).join('') + '</div>' +
     '<input type="search" class="menu-ara" id="menu-ara" placeholder="Menüde ara…" aria-label="Menüde ara" autocomplete="off" oninput="menuSuz()" onkeydown="if(event.key===\'Enter\')menuIlk()"></div>' +
     '<div class="menu-ipucu" id="menu-ipucu" role="status">Bir düğmenin üzerine gelin, ne işe yaradığı burada yazar.</div>' +
-    '<div class="totals ac menu-toplam" id="menu-toplam"></div>' +
     MENU_GRUPLARI.map(([g, ad]) => { const s = l.filter(x => x.g === g && hizliK.indexOf(x.k) < 0); return s.length ? '<div class="menu-grup' + (s.every(x => x.ic) ? ' hidden' : '') + '"><b>' + ad + '</b><div class="menu-liste">' + s.map(x => satir(x)).join('') + '</div></div>' : ''; }).join('') +
     '<div id="menu-bos" class="hidden">' + bosSonuc('Menüde bu adla bir işlem yok.', "$('menu-ara').value='';menuSuz()") + '</div>' +
     '<div class="note" style="text-align:center">' + AYARLAR.SURUM + '</div>', 'menu', 'menu', menuAc);
-  toplamCiz(gorunenler());
 }
 function menuIs(k) { const x = menuOgeleri().find(z => z.k === k); if (!x) return; pencereKapat(); if (x.p) pencereYolu.push({ k: 'menu', ac: menuAc }); x.is(); }
 function menuSuz() {
@@ -5463,7 +5470,7 @@ function menuSuz() {
   document.querySelectorAll('#pencere-ic .menu-satir').forEach(b => { const g = q ? b.dataset.ara.indexOf(q) >= 0 : !b.classList.contains('ic'); b.classList.toggle('hidden', !g); if (g) n++; });
   document.querySelectorAll('#pencere-ic .menu-liste').forEach(x => x.classList.toggle('suzuk', !!q));
   document.querySelectorAll('#pencere-ic .menu-grup').forEach(g => g.classList.toggle('hidden', !g.querySelector('.menu-satir:not(.hidden)')));
-  $('menu-toplam').classList.toggle('hidden', !!q); $('menu-bos').classList.toggle('hidden', n > 0);
+  $('menu-bos').classList.toggle('hidden', n > 0);
 }
 function menuIlk() { const b = $('menu-ara').value.trim() && document.querySelector('#pencere-ic .menu-satir:not(.hidden)'); if (b) b.click(); }
 async function menuYedek() { yukleniyor(true, 'Yedek alınıyor…'); try { await yIslem('otomatikYedekAl', {}, r => 'Drive yedeği alındı (' + r.istif + ' istif).'); } finally { yukleniyor(false); } }
@@ -5644,6 +5651,7 @@ document.addEventListener('keydown', e => {
   if (!$('alt').classList.contains('hidden')) altKapat();
   else if (!$('pencere').classList.contains('hidden')) pencereGeri();
   else if (!$('screen-admin').classList.contains('hidden')) yonetimGeri();
+  else if ($('totals').classList.contains('ac')) toplamAcKapa(false);
   else if (!$('kart').classList.contains('hidden')) kartKapat();
   else if (ekleme) { ekleme = null; harita.getContainer().style.cursor = ''; toast('Vazgeçildi.'); }
 });
