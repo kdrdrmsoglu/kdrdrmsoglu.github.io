@@ -84,7 +84,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v65 · 22.12.2026',
+  SURUM: 'v66 · 22.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -565,7 +565,7 @@ tfoot td{position:sticky;bottom:0;background:#e9f3ec;font-weight:800}
 .sat-var{font-weight:700;color:#00573d}.sat-yok{font-weight:700;color:#8a3b00}
 @media(min-width:1000px){
   .sheet.liste-pencere{width:min(1700px,98vw);max-height:94dvh}
-  .liste-pencere .liste-tbl{max-height:66dvh;overflow-x:hidden}
+  .liste-pencere .liste-tbl{max-height:66dvh;overflow-x:auto}
   .liste-pencere .liste-tbl table{table-layout:auto}
   .liste-pencere .liste-tbl th,.liste-pencere .liste-tbl td{white-space:normal;word-break:break-word;font-size:.76rem;padding:6px 6px}
   .liste-pencere .liste-tbl th .srt{white-space:normal}
@@ -750,13 +750,15 @@ td .kopya,.kopya{cursor:copy;border-bottom:1px dotted currentColor}
   .liste-pencere .liste-filtre{display:flex;flex-wrap:wrap;gap:6px 22px}.liste-pencere .ozet-kutu,.liste-pencere .rapor{margin-bottom:8px}.liste-pencere .ozet-kutu>div{padding:5px 9px}
   .liste-pencere .secim{min-height:38px}
   .liste-pencere .liste-tbl :is(th,td){word-break:normal;overflow-wrap:break-word}
+  .liste-pencere .liste-tbl td.sut-alan{min-width:150px;overflow-wrap:anywhere}   /* boşluksuz uzun şirket adı tabloyu genişletmesin */
   #pencere .liste-tbl:has(tbody:empty){flex:0 0 auto;min-height:0}
 }
+@media(min-width:1000px) and (max-width:1150px){.liste-pencere .liste-tbl :is(th,td){padding:6px 4px}.liste-pencere .liste-tbl td.sut-alan{min-width:120px}}
 
 /* Menü */
 .menu-toplam{background:none!important}
 .sheet.menu-pencere{width:min(1020px,100%);display:flex;flex-direction:column}.sheet.menu-pencere>*{flex:none}
-@media(min-width:1000px){#pencere .sheet.menu-pencere{width:min(1020px,96vw);max-height:92dvh}}
+@media(min-width:1000px){#pencere .sheet.menu-pencere{width:100%;max-width:none;height:100dvh;max-height:100dvh;border-radius:0;padding:16px 24px 18px}}
 .menu-hizli{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:10px}
 .menu-ara{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--cizgi);background:var(--yuzey);padding:0 14px;font-size:16px;margin-bottom:10px;outline-color:var(--forest-3)}
 .menu-ipucu{display:none}
@@ -5405,7 +5407,7 @@ function menuOgeleri() {
     Y && { k: 'harayar', g: 'harita', i: 'yol', ad: 'Harita ayarları', alt: 'Yollar, parseller, plan', ne: 'Yolları, parselleri, giriş kapısını ve plan hizasını düzenletir.', is: () => yonetimAc('harita') },
     Y && { k: 'kullanici', g: 'yonetim', i: 'kisiler', ad: 'Kullanıcılar', alt: 'Kullanıcı, şirket ve misafir girişi', ne: 'Kullanıcı ekler, şifre değiştirir, misafir girişini açar ya da kapatır.', is: () => yonetimAc('kullanici') },
     Y && { k: 'telegram', g: 'yonetim', i: 'gonder', ad: 'Telegram', alt: 'Bot ve bildirimler', ne: 'Telegram botunu ve hangi olaylarda mesaj gideceğini ayarlar.', is: () => yonetimAc('telegram') },
-    Y && { k: 'yedek', g: 'yonetim', i: 'kaydet', ad: 'Yedek al', alt: 'Son yedek: ' + (yedek ? tarihGoster(yedek) : 'bilinmiyor'), ne: 'Bütün kayıtların yedeğini Google Drive\'a alır.', is: menuYedek },
+    Y && { k: 'yedek', g: 'yonetim', i: 'kaydet', ad: 'Yedek al', alt: yedek ? 'Son yedek: ' + tarihGoster(yedek) : 'Her gece kendiliğinden alınır', ne: 'Bütün kayıtların yedeğini Google Drive\'a alır.', is: menuYedek },
     Y && { k: 'geri', g: 'yonetim', kirmizi: true, i: 'arsiv', ad: 'Yedekten geri yükle', alt: 'Yönetici şifresi ister', ne: 'Kayıtları seçtiğiniz yedekteki duruma döndürür. Şifre ve onay ister.', is: () => yonetimAc('veri', 'yedek-karti') },
     Y && { k: 'devir', g: 'yonetim', i: 'yenile', ad: 'Devir', alt: 'Devir kuralı ve yıl düzeltme', ne: 'Devir kuralını gösterir ve yılı yanlış girilen pinleri düzeltir.', is: () => yonetimAc('veri', 'devir-karti') },
     Y && { k: 'cop', g: 'yonetim', i: 'cop', ad: 'Çöp kutusu', alt: 'Silinen istifleri geri alın', ne: 'Silinen istifleri gösterir; geri alabilir ya da kalıcı silebilirsiniz.', is: () => yonetimAc('veri', 'cop-karti') },
