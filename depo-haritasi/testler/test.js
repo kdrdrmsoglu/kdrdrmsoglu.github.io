@@ -20,7 +20,7 @@ let gecen = 0; const kalan = [], isler = [];
 const test = (ad, f) => isler.push([ad, f]);
 
 test('Sürüm numaraları birbirini tutuyor', () => {
-  const s = html.match(/SURUM: '[^']*· (\d+)'/)[1];
+  const s = html.match(/SURUM: 'v(\d+) · \d{2}\.\d{2}\.\d{4}'/)[1];
   assert.equal(sw.match(/ONBELLEK_SURUMU = 'depo-haritasi-(\d+)'/)[1], s);
   assert.equal(sw.match(/sef-plani\.json\?s=\d+/)[0], html.match(/sef-plani\.json\?s=\d+/)[0]);
 });
