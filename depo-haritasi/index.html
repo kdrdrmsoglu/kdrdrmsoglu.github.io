@@ -84,7 +84,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v71 · 22.12.2026',
+  SURUM: 'v72 · 22.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -781,6 +781,8 @@ td .kopya,.kopya{cursor:copy;border-bottom:1px dotted currentColor}
   .filtre-parsel .secim-grup{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}.filtre-parsel .secim{justify-content:center;padding:0 6px;white-space:nowrap}.filtre-parsel .secim:last-child{grid-column:span 2}
   .filtre-pencere>.btns{position:sticky;bottom:-18px;z-index:15;margin:0 -4px;padding:10px 4px 18px;background:var(--zemin);border-top:1px solid var(--cizgi)}
 }
+
+.ek-satir{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 8px}.ek-satir .note{margin:0;flex:1 1 220px}.ek-satir .btn{flex:none}
 
 /* Menü */
 .sheet.menu-pencere{width:min(1020px,100%);display:flex;flex-direction:column}.sheet.menu-pencere>*{flex:none}
@@ -3134,7 +3136,7 @@ const HK_BOLUMLER = [
   { k: 'kismen', guncel: true, baslik: 'Kısmen nakledildi', simge: '<svg class="smg" aria-hidden="true"><use href="#i-yarim"/></svg>', renk: '#009E73', zemin: '#D2F0E6', aciklama: 'Bir kısmı giden istifler. ETB yüklenince ya da istif bölününce kalan miktar kendiliğinden değişir; ORBİS listesi yüklenince ORBİS esas alınır.' },
   { k: 'sevkOnaysiz', guncel: true, baslik: 'Nakledilen görünüyor, ORBİS\'te depoda', simge: '<svg class="smg" aria-hidden="true"><use href="#i-kamyon"/></svg>', renk: '#882255', zemin: '#F2DCE6', aciklama: 'İstif Bölücü\'de bölünüp araca yüklenen ya da STOK TAKİP\'e ETB\'si yüklenen istifler haritada hemen kısmen nakledilen ya da nakledilen görünür. Bu bölümdekiler ORBİS listesinde hâlâ depoda (ya da daha fazla kalanla) görünüyor. "Yeni listede görünmesi beklenir" yazanlar son ORBİS listesi yüklendikten sonra nakledildi; "Kontrol edin" yazanlar ORBİS listesi yüklenmeden önce nakledildiği hâlde ORBİS\'te görünmüyor. Haritada sahadaki bilgi esas alınır; yanlışsa istifi Düzenle ile düzeltin.' },
   { k: 'bilgiEksik', baslik: 'ORBİS listesinde bulunamadı', simge: '?', renk: '#D55E00', zemin: '#F8DCCB', aciklama: 'Haritada var ama yüklenen ORBİS listelerinde yok. Numarayı ve barkod durumunu kontrol edin.' },
-  { k: 'ebatEksik', baslik: 'Ebatı eksik', simge: '<svg class="smg" aria-hidden="true"><use href="#i-dosya-soru"/></svg>', renk: '#CC79A7', zemin: '#F6E1EC', aciklama: 'ORBİS\'e göre depoda ama yıl klasöründe (örnek: 2026 BARKODLU EBATLAR) ya da DEPODA KALAN - EBATLAR klasöründe ebat dosyası bulunamayan istifler. "Kısmen nakledilen istif" yazanların bir kısmı gitmiş ama kalan ebatı (örnek: 959 KALAN.xlsx) DEPODA KALAN - EBATLAR klasöründe yok.' },
+  { k: 'ebatEksik', baslik: 'Ebatı eksik', simge: '<svg class="smg" aria-hidden="true"><use href="#i-dosya-soru"/></svg>', renk: '#CC79A7', zemin: '#F6E1EC', aciklama: 'ORBİS\'e göre depoda ama yıl klasöründe (örnek: 2026 BARKODLU EBATLAR) ya da DEPODA KALAN - EBATLAR klasöründe ebat dosyası bulunamayan istifler. "Kısmen nakledilen istif" yazanların bir kısmı gitmiş ama kalan ebatı (örnek: 959 KALAN.xlsx ya da 959.xlsx) DEPODA KALAN - EBATLAR klasöründe yok.' },
   { k: 'duzeltilen', baslik: 'Yılı ya da barkodu düzeltilen pinler', simge: '✓', renk: '#56B4E9', zemin: '#E1F1FB', aciklama: 'Haritaya yeni eklenen pinin yılı ya da barkodlu/barkodsuz bilgisi ORBİS listesine uymuyordu. Pin ORBİS\'teki tek eşine göre kendiliğinden düzeltildi; haritada yeni yılı ve bilgileriyle görünür.' },
   { k: 'belirsiz', baslik: 'Kontrol edilecek pinler', simge: '⚠', renk: '#B8A200', zemin: '#FBF8D0', aciklama: 'Bu pinler kendiliğinden düzeltilemedi ve "gitti" sayılmadı. Ya ORBİS\'te aynı numaralı birden fazla istif var, ya pinin yılına ait liste henüz yüklenmedi, ya da pinin yılı yanlış girilmiş olabilir. Haritada pinin yılını ve barkod durumunu kontrol edin.' },
   { k: 'fazlaEbat', baslik: 'Fazla ebat', simge: '<svg class="smg" aria-hidden="true"><use href="#i-dosya-uyari"/></svg>', renk: '#555555', zemin: '#E8E8E8', dosya: true, aciklama: 'Yıl klasöründe ya da DEPODA KALAN - EBATLAR klasöründe dosyası duran ama istifi depoda olmayan ebatlar. Tamamı nakledilen (ORBİS\'e göre) ya da Gidenler arşivindeki istiflerin ebatları kontrolden hemen sonra İstif Bölücü\'den kaldırılır ve GİDEN EBATLAR klasörüne taşınır. İstif Bölücü ya da ETB\'ye göre gitmiş ama ORBİS\'te henüz görünmeyen istiflerin kalan dosyaları kaldırılmaz; ORBİS doğrulayınca kaldırılır. ORBİS listesinde hiç bulunmayan istiflerin ebatları kendiliğinden kaldırılmaz, burada listelenir; çünkü tek dosya yüklendiğinde liste eksik olabilir. Birden fazla istif numarası taşıyan dosyalar da burada kalır.' }
@@ -3159,10 +3161,47 @@ function nakilBolumleri() {
     sevkOnaysiz: l.filter(s => s.saha && s.saha.orbisEski && kay(s, 3) && Number(s.kalanAdet) < Number(kay(s, 3).kalanAdet)).map(s => Object.assign(sat(s), { sahaKalanAdet: Number(s.kalanAdet) || 0, sahaKalanM3: Number(s.kalanHacim) || 0, kalanAdet: kay(s, 3).kalanAdet, kalanM3: kay(s, 3).kalanHacim, sonraSevk: true, durumNotu: 'Yeni ORBİS listesinde görünmesi beklenir' }))
   };
 }
-// Ebat dosyaları ORBİS yüklenirken aranır; o günden sonra tamamı giden ya da haritadan kalkan istif "Ebatı eksik" listesinden düşer
+/* Ebatı eksik: liste ORBİS yüklenirken çıkar. Sonradan eklenen ebatlar "Ebatı eksik" bölümü açılınca (en çok 2 dakikada bir) ya da
+   "Şimdi kontrol et" düğmesiyle aranır; dosyası bulunan istif listeden düşer. Kural sunucudaki ORBİS kontrolüyle aynıdır:
+   kısmen nakledilende dosya DEPODA KALAN klasöründe, ötekilerde orada ya da istifin yıl ve barkod klasöründe olmalıdır. */
+const EK = Object.assign({ rapor: '', zaman: 0, var: {} }, yerelOku('ebatVar', null) || {}, { calisiyor: false, yazi: '' });
+const ekAnahtar = x => yokAnahtar(x.yil, x.numara, x.barkod === 'Barkodlu') + (kismiMi(x) ? '|K' : '');
+function ebatUygun(x, d) {
+  const no = Number(noSade(x.numara)), sayi = (String(d.ad || '').replace(/\.(xlsx|xls)$/i, '').match(/\d+/g) || []).map(Number), k = String(d.klasor || '');
+  if (/DEPODA KALAN/i.test(k)) return sayi[0] === no;
+  if (kismiMi(x) || !k.startsWith(String(x.yil)) || /barkodlu/i.test(k) !== (x.barkod === 'Barkodlu')) return false;
+  return (sayi.length > 1 ? sayi.filter(n => n !== Number(x.yil)) : sayi).indexOf(no) >= 0;
+}
+function ekYaz(t) { EK.yazi = t; const e = $('ek-durum'); if (e) e.textContent = t; const b = $('ek-dugme'); if (b) b.disabled = EK.calisiyor; }
+const ekSonuc = () => EK.zaman ? 'Eklediğiniz ebatlar en son ' + new Date(EK.zaman).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) + ' saatinde arandı.' : 'Eklediğiniz ebatlar henüz aranmadı.';
+async function ebatKontrol(elle) {
+  if (EK.calisiyor || HK.calisiyor || !HK.rapor || !personel() || (!elle && Date.now() - EK.zaman < 120000 && EK.rapor === HK.rapor.tarih)) return;
+  if (EK.rapor !== HK.rapor.tarih) { EK.rapor = HK.rapor.tarih; EK.var = {}; EK.zaman = 0; }
+  const rapor = EK.rapor, l = ebatEksikGuncel().sort((a, b) => kismiMi(b) - kismiMi(a)); let i = 0, bakilan = 0, bulunan = 0, sorun = null;
+  if (!l.length) return;
+  EK.calisiyor = true; ekYaz('Eklenen ebatlar aranıyor… (0 / ' + l.length + ')');
+  const isci = async () => { while (i < l.length && !sorun) { const x = l[i++];
+    try { const d = (await api('ebatDosyalari', { numara: x.numara }, { sure: 130000 })).dosyalar || [], f = d.find(y => ebatUygun(x, y)); if (f && EK.rapor === rapor) { EK.var[ekAnahtar(x)] = f.klasor + ' / ' + f.ad; bulunan++; } }
+    catch (e) { sorun = e; break; }
+    ekYaz('Eklenen ebatlar aranıyor… (' + (++bakilan) + ' / ' + l.length + ')'); } };
+  try { await Promise.all([isci(), isci(), isci(), isci()]); } finally { EK.calisiyor = false; }
+  if (!sorun) EK.zaman = Date.now();
+  yerelYaz('ebatVar', { rapor: EK.rapor, zaman: EK.zaman, var: EK.var });
+  if (sorun && sorun.oturum) return;
+  ekYaz(sorun ? 'Ebat araması yarıda kaldı: ' + hata(sorun) : ekSonuc());
+  if (bulunan) { toast('✓ ' + bulunan + ' istifin ebatı bulundu, listeden düştü.'); ebatTazele(); } else if (elle && !sorun) toast('Yeni ebat dosyası bulunamadı.');
+}
+// Panel açıksa yeniden çizilir; yazılan arama ve listenin kaydığı yer korunur
+function ebatTazele() {
+  if ($('pencere').classList.contains('hidden') || !$('pencere-ic').querySelector('.hk-kartlar') || (HK.secili && HK.secili !== 'ebatEksik')) return;
+  const t = () => document.querySelector('#alt .tbl'), y = t() ? t().scrollTop : 0, e = document.activeElement, id = e && /^hk-(alt-)?ara$/.test(e.id) ? e.id : '', c = id ? e.selectionStart : 0;
+  hkGoster(); if (t()) t().scrollTop = y;
+  if (id && $(id)) { $(id).focus(); try { $(id).setSelectionRange(c, c); } catch (h) { /* desteklenmiyor */ } }
+}
+// O günden sonra tamamı giden, haritadan kalkan ya da ebatı bulunan istif "Ebatı eksik" listesinden düşer
 function ebatEksikGuncel() {
   const h = {}; (veri.istifler || []).forEach(s => { h[yokAnahtar(s.yil, noSade(s.numara), barkodluMu(s))] = s; });
-  return ((HK.rapor && HK.rapor.ebatEksik) || []).filter(x => { const s = h[yokAnahtar(x.yil, x.numara, x.barkod === 'Barkodlu')]; return x.grup === 'Haritada var' ? s && s.durum !== 'sevk' : !(s && s.durum === 'sevk'); }).map(x => ebatAlici(x, h));
+  return ((HK.rapor && HK.rapor.ebatEksik) || []).filter(x => !(EK.rapor === HK.rapor.tarih && EK.var[ekAnahtar(x)])).filter(x => { const s = h[yokAnahtar(x.yil, x.numara, x.barkod === 'Barkodlu')]; return x.grup === 'Haritada var' ? s && s.durum !== 'sevk' : !(s && s.durum === 'sevk'); }).map(x => ebatAlici(x, h));
 }
 // Ebatı eksik istifi alan şirket: pini varsa istif kartındaki ad, pini yoksa "Haritada kaydı olmayan istifler" listesindeki ad
 function ebatAlici(x, pinler) {
@@ -3525,7 +3564,7 @@ function hkGoster() {
     ((r.notlar || []).length ? '<div class="note" style="margin:0 0 6px">' + r.notlar.map(esc).join('<br>') + '</div>' : '') +
     '<div class="f"><label for="hk-ara">Ara (istif numarası, cins, şirket; örnek: 2026 701)</label><input id="hk-ara" type="search" autocomplete="off" value="' + esc(q) + '" oninput="hkAraYaz(this)"></div>' +
     '<div class="ozet-kutu"><div><div class="l">GENEL TOPLAM' + (q ? ' (ARAMAYA GÖRE)' : '') + '</div><div class="v">' + fmt0(hepsi.length) + ' istif</div></div><div><div class="l">' + (hepsi.some(kismiMi) ? 'DEPODA KALAN ' : '') + 'ADET</div><div class="v">' + fmt0(gt.adet) + ' adet</div></div><div><div class="l">' + (hepsi.some(kismiMi) ? 'DEPODA KALAN ' : '') + 'HACİM</div><div class="v">' + fmt3(gt.m3) + ' m³</div></div></div>' +
-    (r.ebatEksik ? '<div class="note" style="margin:0 0 8px">Ebat kontrolü: ' + fmt0((bol.ebatEksik || []).length) + ' istifin ebatı eksik, ' + fmt0((bol.fazlaEbat || []).length) + ' fazla ebat dosyası. Ebat dosyaları yalnız ORBİS listesi yüklenirken aranır; ETB yüklemek bu sayıyı değiştirmez.</div>' : '') +
+    (r.ebatEksik ? '<div class="note" style="margin:0 0 8px">Ebat kontrolü: ' + fmt0((bol.ebatEksik || []).length) + ' istifin ebatı eksik, ' + fmt0((bol.fazlaEbat || []).length) + ' fazla ebat dosyası. Sonradan eklediğiniz ebatlar "Ebatı eksik" bölümünü açınca aranır; fazla ebatlar ORBİS listesi yüklenirken aranır.</div>' : '') +
     '<div class="note" style="margin:0 0 8px">Bir bölüme dokununca listesi ayrı bir pencerede açılır; pencereyi kapatınca bu panel yerinde durur. Listede bir satıra dokununca istifin genel bilgileri ve "İstife git" düğmesi açılır.</div><div class="hk-kartlar">' + BOLUMLER.filter(b => !b.ayri && (HK.rapor || b.canli || b.guncel)).map(kart).join('') + esatisKarti() + '</div>';
   hkGoster._tablo = tablo; hkGoster._BOL = BOLUMLER;
   const acik = null;
@@ -3561,6 +3600,7 @@ function hkAltGoster() {
     '<div class="f"><label for="hk-alt-ara">Ara (istif numarası, cins, şirket; örnek: 2026 701)</label><input id="hk-alt-ara" type="search" autocomplete="off" value="' + esc(HK.ara) + '" oninput="hkAltAra(this)"></div>' +
     '<div class="ozet-kutu"><div><div class="l">GENEL TOPLAM' + (HK.ara ? ' (ARAMAYA GÖRE)' : '') + '</div><div class="v">' + fmt0(bol[k].length) + (acik.dosya ? ' dosya' : ' istif') + '</div></div>' +
     (acik.dosya ? '' : '<div><div class="l">ADET</div><div class="v">' + fmt0(t.adet) + ' adet</div></div><div><div class="l">HACİM</div><div class="v">' + fmt3(t.m3) + ' m³</div></div>') + '</div>' +
+    (k === 'ebatEksik' ? '<div class="ek-satir"><span class="note" id="ek-durum" role="status">' + esc(EK.calisiyor ? EK.yazi : ekSonuc()) + '</span><button type="button" class="btn s" id="ek-dugme"' + (EK.calisiyor ? ' disabled' : '') + ' onclick="ebatKontrol(true)"><svg class="smg" aria-hidden="true"><use href="#i-yenile"/></svg> Şimdi kontrol et</button></div>' : '') +
     hkGoster._tablo(acik) +
     (k === 'tamamiNakledildi' && bol[k].length ? '<div class="btns"><button type="button" class="btn p" onclick="hkOnayla()"><svg class="smg" aria-hidden="true"><use href="#i-arsiv"/></svg> Seçilenleri onayla ve Gidenler arşivine taşı</button></div>' : '') +
     '<div class="btns"><button type="button" class="btn s" onclick="altKapat()">← İstif kontrol paneline dön</button></div>');
@@ -3785,7 +3825,7 @@ async function esatisAnahtarKopyala() {
   catch (e) { toast('Kopyalanamadı. Sayfayı yenileyip yeniden deneyin.', true); }
 }
 // Üstteki bölüm düğmesi: o bölümün listesini açar ya da kapatır
-function hkBolumAc(k) { HK.secili = k; hkGoster(); }   // panel yerinde yenilenir (basılı düğme ✓), bölüm ayrı pencerede açılır
+function hkBolumAc(k) { HK.secili = k; hkGoster(); if (k === 'ebatEksik') ebatKontrol(); }   // panel yerinde yenilenir (basılı düğme ✓), bölüm ayrı pencerede açılır
 /* Rapordaki bir satıra dokununca: istifin haritadaki pini bulunursa genel bilgiler kartı (İstife git düğmesiyle) açılır;
    pini yoksa ORBİS bilgileriyle kısa bir kart açılır ("Haritada kaydı olmayan istifler" bölümünde "Haritaya ekle" düğmesiyle). */
 function hkPinBul(x) {

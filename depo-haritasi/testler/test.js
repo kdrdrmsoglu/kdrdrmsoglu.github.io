@@ -79,6 +79,12 @@ test('E-Satış: giden istif uyarı sayılmıyor', () => {
   assert.deepEqual(js('ES.veri.partiler.map(p=>esatisEsle(p).k)'), ['yeniden', 'tutuyor']);
   c('ES.veri=null; HK.rapor=null; veri.orbisOzet=null');
 });
+test('Ebatı eksik: sonradan eklenen dosya doğru klasör, yıl ve barkodla eşleşiyor', () => {
+  const u = (x, klasor, ad) => js('ebatUygun(' + JSON.stringify(Object.assign({ yil: '2026', numara: '430', barkod: 'Barkodlu', grup: 'Haritada yok' }, x)) + ',' + JSON.stringify({ klasor, ad }) + ')');
+  const y = { grup: 'Yarım istif · DEPODA KALAN - EBATLAR klasöründe kalan ebatı yok' }, K = 'DEPODA KALAN - EBATLAR', B = '2026 Yılı Barkodlu ( 1-500 )', S = '2026 Yılı ( 1-500 )';
+  assert.deepEqual([u(y, K, '430.xlsx'), u(y, K, '430 KALAN.xlsx'), u(y, B, '430.xlsx'), u(y, K, '1430.xlsx'), u(y, K, '431 430.xlsx')], [true, true, false, false, false]);
+  assert.deepEqual([u({}, B, '430.xlsx'), u({}, S, '430ebat.xlsx'), u({ barkod: 'Barkodsuz' }, S, '430ebat.xlsx'), u({ yil: '2027' }, B, '430.xlsx'), u({}, K, '430.xlsx')], [true, false, true, false, true]);
+});
 const api = f => { ortam.__api = f; c('api=(i,e)=>i==="istifKaydet"?__api(e):Promise.reject(Object.assign(new Error("ağ"),{baglanti:true}))'); };
 const red = y => Promise.reject(Object.assign(new Error('red'), { yanit: y }));
 test('Kuyruk başkasının değişikliğini sormadan ezmiyor', async () => {
