@@ -78,7 +78,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: '22 Aralık 2026 · 47',
+  SURUM: '22 Aralık 2026 · 48',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -2594,13 +2594,14 @@ const HK_BOLUMLER = [
 /* Canlı bölümler: ORBİS yüklemesini beklemeden haritadaki güncel bilgiden hesaplanır */
 const HK_CANLI = [
   { k: 'etbBekleniyor', baslik: 'ETB bekleniyor', simge: '⏳', renk: '#56B4E9', zemin: '#E1F1FB', canli: true, aciklama: 'İstif Bölücü\'de bölünen (ya da haritada elle kısmen nakledilen / nakledilen yapılan) ama bu bölmeden sonra STOK TAKİP\'e ETB\'si yüklenmeyen istifler (Aşama 1/3). Akşam ETB\'ler yüklenince kendiliğinden Aşama 2/3 olur ve bu listeden çıkar.' },
-  { k: 'asamaUyari', baslik: 'Kaynaklar uyuşmuyor', simge: '⚠', renk: '#D55E00', zemin: '#F8DCCB', canli: true, aciklama: 'Bölme planı, ETB\'ler ve ORBİS listesi bu istiflerde farklı kalan gösteriyor. Haritada en son aşamanın bilgisi görünür; diğerini kontrol edin.' }
+  { k: 'etbEksik', baslik: 'ETB\'si yüklenmemiş', simge: '📄⚠', renk: '#D55E00', zemin: '#F8DCCB', canli: true, aciklama: 'Bu istiflerin nakledilen adedinin tamamı ya da bir kısmı için STOK TAKİP\'e ETB yüklenmemiştir. ORBİS listesi yüklüyse kalan ORBİS\'ten gelir ve doğrudur. ETB\'ler STOK TAKİP\'e yüklendikçe istifler bu listeden kendiliğinden çıkar.' },
+  { k: 'asamaUyari', baslik: 'Kaynaklar uyuşmuyor', simge: '⚠', renk: '#B8A200', zemin: '#FBF8D0', canli: true, aciklama: 'Yüklü ETB\'ler, ORBİS\'in ya da bölme planının gösterdiğinden daha çok nakil gösteriyor. Esas olan ORBİS\'tir; ETB\'leri kontrol edin.' }
 ];
 function canliBolumler() {
   const sat = s => { const a = asamaBilgisi(s) || {}; return { haritaId: s.id, yil: s.yil || '', numara: noSade(s.numara), barkod: barkodluMu(s) ? 'Barkodlu' : 'Barkodsuz', cins: [s.agacTuru, s.urunCinsi].filter(Boolean).join(' '), adet: s.adet, m3: s.hacim,
     kalanAdet: depodakiAdet(s), kalanM3: depodakiHacim(s), parsel: s._parsel || '', grup: asamaYazisi(a), uyari: a.uyari || '' }; };
   const l = (veri.istifler || []).filter(s => s.saha);
-  return { etbBekleniyor: l.filter(s => s.saha.etbBekleniyor).map(sat), asamaUyari: l.filter(s => s.saha.uyari).map(sat) };
+  return { etbBekleniyor: l.filter(s => s.saha.etbBekleniyor).map(sat), etbEksik: l.filter(s => s.saha.etbEksik).map(sat), asamaUyari: l.filter(s => s.saha.uyari && !s.saha.etbEksik).map(sat) };
 }
 const hkNorm = s => String(s ?? '').toLocaleLowerCase('tr-TR').replace(/\s+/g, ' ').trim();
 /* Başlık eşleştirme: büyük/küçük harf, boşluk ve noktalama farkı gözetilmez ("İstif No", "istif no.", "İSTİF NO" aynı) */
@@ -2910,8 +2911,8 @@ function hkGoster() {
         l.map((x, i) => '<tr ' + sat(b.k, i) + '>' + td(no(x)) + td(bk(x)) + td(esc(sy(x.grup))) + td('<b>' + (Number(x.sahaKalanAdet) <= 0 ? 'Tamamı nakledildi' : fmt0(x.sahaKalanAdet) + ' adet · ' + fmt3(x.sahaKalanM3) + ' m³') + '</b>') +
           td(fmt0(x.kalanAdet) + ' adet · ' + fmt3(x.kalanM3) + ' m³') + td(x.sonraSevk ? '⏳ Yeni ORBİS listesinde görünmesi beklenir' : '<b>⚠ Kontrol edin</b>: ORBİS listesi bu sevkten sonra yüklendiği hâlde görünmüyor') + '</tr>').join('');
     } else if (b.canli) {
-      h += bas(['İstif', 'Barkod', 'Kalan bilgisi', 'Depoda kalan', b.k === 'asamaUyari' ? 'Uyuşmazlık' : 'Parsel']) + '<tbody>' +
-        l.map((x, i) => '<tr ' + sat(b.k, i) + '>' + td(no(x)) + td(bk(x)) + td(esc(sy(x.grup))) + td(Number(x.kalanAdet) <= 0 ? 'Tamamı nakledildi' : fmt0(x.kalanAdet) + ' adet · ' + fmt3(x.kalanM3) + ' m³') + td(esc(b.k === 'asamaUyari' ? '⚠ ' + x.uyari : x.parsel || '—')) + '</tr>').join('');
+      h += bas(['İstif', 'Barkod', 'Kalan bilgisi', 'Depoda kalan', b.k === 'asamaUyari' ? 'Uyuşmazlık' : b.k === 'etbEksik' ? 'Uyarı' : 'Parsel']) + '<tbody>' +
+        l.map((x, i) => '<tr ' + sat(b.k, i) + '>' + td(no(x)) + td(bk(x)) + td(esc(sy(x.grup))) + td(Number(x.kalanAdet) <= 0 ? 'Tamamı nakledildi' : fmt0(x.kalanAdet) + ' adet · ' + fmt3(x.kalanM3) + ' m³') + td(esc(b.k === 'asamaUyari' || b.k === 'etbEksik' ? '⚠ ' + x.uyari : x.parsel || '—')) + '</tr>').join('');
     } else if (b.k === 'ebatEksik') {
       h += bas(['İstif', 'Barkod', 'Durum', 'Cins ve nevi', 'Kalan adet', 'Kalan m³']) + '<tbody>' +
         l.map((x, i) => '<tr ' + sat(b.k, i) + '>' + td(no(x)) + td(bk(x)) + td(esc(sy(x.grup))) + td(esc(x.cins || '—')) + td(fmt0(x.kalanAdet), 's') + td(fmt3(x.kalanM3), 's') + '</tr>').join('');
@@ -3237,6 +3238,7 @@ function hkExcel() {
   const sayfalar = [];
   const sayfa = (ad, cols, l, f) => { sayfalar.push({ ad, satirlar: [cols].concat(l.map(f).map(r => r.map(v => v === undefined || v === null ? '' : v))) }); };
   sayfa('ETB bekleniyor', ['Yıl', 'İstif No', 'Barkod', 'Kalan bilgisi', 'Kalan adet', 'Kalan m³', 'Parsel'], canli.etbBekleniyor, x => [x.yil, x.numara, x.barkod, sy(x.grup), x.kalanAdet, x.kalanM3, x.parsel]);
+  sayfa('ETB yüklenmemiş', ['Yıl', 'İstif No', 'Barkod', 'Kalan bilgisi', 'Kalan adet', 'Kalan m³', 'Uyarı'], canli.etbEksik, x => [x.yil, x.numara, x.barkod, sy(x.grup), x.kalanAdet, x.kalanM3, x.uyari]);
   sayfa('Kaynaklar uyuşmuyor', ['Yıl', 'İstif No', 'Barkod', 'Kalan bilgisi', 'Kalan adet', 'Kalan m³', 'Uyuşmazlık'], canli.asamaUyari, x => [x.yil, x.numara, x.barkod, sy(x.grup), x.kalanAdet, x.kalanM3, x.uyari]);
   sayfa('Tamamı nakledildi', ['Yıl', 'İstif No', 'Barkod', 'Cins ve nevi', 'Adet', 'm³', 'Alan şirket', 'Satış tarihi'], r.tamamiNakledildi || [], x => [x.yil, x.numara, x.barkod, x.cins, x.adet, x.m3, x.alan, x.satisTarihi]);
   if (ES.veri && ES.veri.partiler.length) {
