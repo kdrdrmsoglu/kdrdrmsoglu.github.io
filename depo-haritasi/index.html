@@ -86,7 +86,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: '22 Aralık 2026 · 53',
+  SURUM: '22 Aralık 2026 · 54',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -558,6 +558,17 @@ tfoot td{position:sticky;bottom:0;background:#e9f3ec;font-weight:800}
   .liste-pencere .liste-tbl td.sut-alan{min-width:170px}
   .liste-pencere .liste-tbl td.sut-satis{min-width:120px}
   .liste-pencere .liste-tbl td.s{white-space:nowrap}
+}
+/* Bilgisayarda listeli ve geniş pencereler ekranın tamamını kaplar; sütunlar sığar, yana kaydırma gerekmez */
+@media(min-width:1000px){
+  #pencere .sheet.genis,#alt .sheet{width:100%;max-width:none;height:100dvh;max-height:100dvh;border-radius:0;padding:16px 24px 18px}
+  #pencere .sheet:has(.tbl){width:100%;max-width:none;height:100dvh;max-height:100dvh;border-radius:0;padding:16px 24px 18px}
+  #pencere .tbl:not(.ebat):not(.liste-tbl) :is(th,td),#alt .tbl:not(.ebat) :is(th,td){white-space:normal;overflow-wrap:break-word}
+  #pencere .tbl td.s,#alt .tbl td.s,.es-kaynak,.or-kaynak,.tbl .btn{white-space:nowrap}
+  #pencere .tbl,#alt .tbl{max-height:74dvh}
+  #pencere .sheet.tam-tablo{display:flex;flex-direction:column}
+  #pencere .sheet.tam-tablo>*{flex:none}
+  #pencere .sheet.tam-tablo>.tbl{flex:1 1 0;min-height:260px;max-height:none}
 }
 .bilgi.detay{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
 .bilgi.detay .l{font-size:.66rem;font-weight:800;color:var(--muted)}.bilgi.detay .v{font-weight:700;word-break:break-word}
@@ -2063,7 +2074,7 @@ function komsuIstif(d) {
 }
 
 /* ======================= PENCERE YARDIMCISI ======================= */
-function pencereAc(html, genis) { const p = $('pencere-ic'); p.className = 'sheet' + (genis ? ' genis' : '') + (genis === 'liste' ? ' liste-pencere' : ''); p.innerHTML = html; $('pencere').classList.remove('hidden'); }
+function pencereAc(html, genis) { const p = $('pencere-ic'); p.className = 'sheet' + (genis ? ' genis' : '') + (genis === 'liste' ? ' liste-pencere' : '') + (genis === 'tam' ? ' tam-tablo' : ''); p.innerHTML = html; $('pencere').classList.remove('hidden'); }
 function pencereKapat() { if (hizli.izle !== null) hizliKapat(); altKapat(); $('pencere').classList.add('hidden'); $('pencere-ic').innerHTML = ''; }
 function baslik(t) { return '<h3>' + t + '<button class="x" onclick="pencereKapat()" aria-label="Kapat">✕</button></h3>'; }
 /* İkinci pencere: İstif kontrol panelinin bölümleri panelin üstünde ayrı pencerede açılır; kapatınca panel yerinde durur (sayfa kaymaz) */
@@ -3357,7 +3368,7 @@ function haritadaYokAc() {
       (yetki('ekle') || (oturum.yetkiler && oturum.yetkiler.kilitli) ? '<td><button class="btn s" style="min-height:36px;padding:0 10px" onclick="haritayaEkle(' + i + ')">➕ Haritaya ekle</button></td>' : '') + '</tr>').join('') +
     '</tbody></table></div>' + (r.haritadaYokSayisi > l.length ? '<div class="note">İlk ' + l.length + ' istif gösteriliyor.</div>' : '');
   haritadaYokAc._l = l;
-  pencereAc(h, true);
+  pencereAc(h, 'tam');
 }
 function haritadaYokSuz() {
   const q = kucuk($('hy-ara').value).trim(), l = haritadaYokAc._l || []; let n = 0, hac = 0, adet = 0;
