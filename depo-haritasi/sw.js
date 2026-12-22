@@ -2,17 +2,18 @@
    DEPO HARİTASI — ÇEVRİMDIŞI ÖNBELLEK (Service Worker)
    ----------------------------------------------------------------------------
    Bu dosya, sahada internet zayıfken haritanın yine açılabilmesi içindir.
-   - Sayfanın kendisi (index.html): önce internetten alınır, alınamazsa
-     son kaydedilen kopya gösterilir.
+   - Sayfanın kendisi (index.html): önce internetten alınır; alınamazsa ya da
+     internet yavaşsa (1,5 saniye) son kaydedilen kopya gösterilir, yenisi
+     arkada indirilip bir sonraki açılışa hazırlanır.
    - Harita resmi, amblem ve kütüphaneler: önce önbellekten gelir (hızlı açılış).
    - Sunucuya giden istekler (Google Apps Script) hiçbir zaman önbelleğe alınmaz.
 
    DEĞİŞTİREBİLECEKLERİNİZ:
    ONBELLEK_SURUMU : Uygulama dosyalarını ya da amblemi değiştirdiğinizde
-                     bu yazıyı değiştirin (örneğin 'depo-haritasi-74'). Böylece
+                     bu yazıyı değiştirin (örneğin 'depo-haritasi-76'). Böylece
                      telefonlardaki eski dosyalar silinir, yenileri indirilir.
    ============================================================================ */
-const ONBELLEK_SURUMU = 'depo-haritasi-74';
+const ONBELLEK_SURUMU = 'depo-haritasi-75';
 
 const HAZIR_DOSYALAR = [
   './',
@@ -62,12 +63,11 @@ self.addEventListener('fetch', ev => {
   const sayfaMi = istek.mode === 'navigate' || (ayniSite && /\/(index\.html)?$/.test(url.pathname));
 
   if (sayfaMi) {                                             // Önce internet, olmazsa kayıtlı kopya
-    ev.respondWith(
-      fetch(istek).then(c => {
-        if (c && c.ok) { const k = c.clone(); caches.open(ONBELLEK_SURUMU).then(o => o.put('./index.html', k)); }
-        return c;
-      }).catch(() => caches.match('./index.html').then(c => c || caches.match('./')))
-    );
+    const kopya = () => caches.match('./index.html').then(c => c || caches.match('./'));
+    const ag = fetch(istek).then(c => c && c.ok ? c.clone().arrayBuffer().then(() => c) : c);   // sayfanın tamamı inince hazır sayılır
+    ev.waitUntil(ag.then(c => { if (c && c.ok) { const k = c.clone(); return caches.open(ONBELLEK_SURUMU).then(o => o.put('./index.html', k)); } }).catch(() => { }));
+    const bekle = new Promise(ok => setTimeout(ok, 1500)).then(kopya).then(c => c || ag);
+    ev.respondWith(Promise.race([ag, bekle]).catch(() => kopya()));
     return;
   }
 
