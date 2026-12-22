@@ -84,7 +84,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v72 · 22.12.2026',
+  SURUM: 'v73 · 22.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -3035,6 +3035,7 @@ function listeAc() {
     (yetki('topluYukle') ? '<label class="btn s" for="excel-yukle"><svg class="smg" aria-hidden="true"><use href="#i-yukle"/></svg> Excel\'den toplu yükle</label><input type="file" id="excel-yukle" class="hidden" accept=".xlsx,.xls,.csv" multiple onchange="excelSecildi(event)">' : '') + '</div></div><div class="cipler" id="liste-cip"></div>' +
     '<div class="tbl liste-tbl"><table><thead><tr>' + sutunlar.map(th).join('') + '</tr></thead><tbody id="liste-govde"></tbody><tfoot id="liste-alt"></tfoot></table></div><div id="liste-bos" class="hidden">' + bosSonuc('Bu aramaya ve filtreye uyan istif yok.', 'listeHepsiniTemizle()') + '</div>' +
     '<div class="note" id="liste-not"></div>' +
+    (r.kapatilan ? '<div class="note">Kapatılan ORBİS farkı: ' + r.kapatilan + ' istif. <button type="button" class="btn s" style="display:inline-flex;min-height:44px" onclick="farkGoster()">Yeniden göster</button></div>' : '') +
     (personel() ? '<div class="note"><svg class="smg" aria-hidden="true"><use href="#i-pin-soru"/></svg> işaretli istifler henüz haritaya yerleştirilmemiştir. Numaraya dokununca kopyalanır, satıra dokununca ayrıntılar açılır.</div>' : '');
   pencereAc(h, 'liste', 'liste', listeAc);
   listeYenile();
@@ -3074,11 +3075,19 @@ function listeSirala(a) { if (listeSira.alan === a) listeSira.yon *= -1; else li
    - ORBİS'e göre kendiliğinden düzeltilenler (barkodlu / barkodsuz ya da yıl yanlış girilmiş pinler) bilgi olarak gösterilir.
    - Haritada olup son ORBİS listesinde bulunamayan istifler ve haritada aynı istifin iki kez girilmesi FARK sayılır:
      menüdeki "İstif listesi" kırmızı ve ⚠ işaretli olur.
-   - ORBİS'e göre depoda olup haritada pini olmayanlar "Haritada yok" olarak üst panelde ve filtrede sayılır. */
+   - ORBİS'e göre depoda olup haritada pini olmayanlar "Haritada yok" olarak üst panelde ve filtrede sayılır.
+   - "Uyarıyı kapat" görülen farkları bu cihazda kapatır; yeni bir fark çıkarsa ya da istif ORBİS'te yeniden görünüp kaybolursa uyarı geri gelir. */
+const farkAnahtari = x => x.tur + '|' + x.s.id + '|' + (x.tur === 'yok' ? (x.s.orbis && x.s.orbis.sonKontrol) || '' : x.not);
+const farkYeni = l => { const g = yerelOku('farkGorulen', []) || []; return l.filter(x => g.indexOf(farkAnahtari(x)) < 0); };
+function farkKapat() { const r = orbisRaporu(); yerelYaz('farkGorulen', r.bulunamayan.concat(r.ikiKez).map(farkAnahtari)); raporAcik = false; farkGostergesi(); listeAc(); toast('ORBİS farkı uyarısı kapatıldı. Yeni bir fark çıkarsa yeniden görünür.'); }
+function farkGoster() { yerelYaz('farkGorulen', null); raporAcik = true; farkGostergesi(); listeAc(); }
 function orbisRaporu() {
   const oz = veri.orbisOzet || null, yok = haritadaYokGuncel(), r = { ozet: oz, duzeltilen: [], bulunamayan: [], bekleyen: [], ikiKez: [], haritadaYok: yok.liste, haritadaYokSayisi: yok.sayi };
   if (!oz || !oz.sonKontrolMs) return r;
   const yerli = veri.istifler.filter(s => konumluMu(s) && s.durum !== 'sevk' && !String(s.id).startsWith('YEREL'));
+  // Kontrol yıl yıl yapılır: içeriği değişmeyen dosya es geçilince o yıl yeniden denetlenmez. Bu yüzden istif, kendi yılının son kontrolüyle karşılaştırılır.
+  const yilSon = {}; veri.istifler.forEach(s => { const k = s.orbis && s.orbis.kontrolMs; if (k) yilSon[s.yil] = Math.max(yilSon[s.yil] || 0, k); });
+  const rp = personel() && HK.rapor || {}, rMs = rp.tarih ? new Date(String(rp.tarih).replace(' ', 'T')).getTime() : 0, eksik = new Set((rp.bilgiEksik || []).map(x => x.haritaId));   // kontrolün "listede yok" dedikleri
   yerli.forEach(s => {
     if (s.ham) {
       const hamBk = /^\..*\.$/.test(String(s.ham.numara || '').trim()), simdiBk = barkodluMu(s), not = [];
@@ -3088,15 +3097,16 @@ function orbisRaporu() {
       if (not.length) r.duzeltilen.push({ s, not: not.join(' · ') });
     }
     const kontrol = s.orbis && s.orbis.kontrolMs;
-    if (kontrol && kontrol >= oz.sonKontrolMs - 120000) return;   // son ORBİS yüklemesinde bulundu
+    if (kontrol && kontrol >= yilSon[s.yil] - 120000 && !(eksik.has(s.id) && rMs > kontrol + 120000)) return;   // yılının son kontrolünde bulundu
     const olusma = s.olusturma ? new Date(String(s.olusturma).replace(' ', 'T')).getTime() : 0;
     if (olusma && olusma > oz.sonKontrolMs) r.bekleyen.push({ s, not: 'Son ORBİS yüklemesinden sonra eklendi; bir sonraki yüklemede karşılaştırılacak' });
-    else r.bulunamayan.push({ s, not: s.orbis ? 'Son ORBİS listesinde bulunamadı (en son ' + (s.orbis.sonKontrol || '—') + ' tarihinde vardı)' : 'ORBİS listelerinde hiç bulunamadı' });
+    else r.bulunamayan.push({ s, tur: 'yok', not: s.orbis ? 'Son ORBİS listesinde bulunamadı (en son ' + (s.orbis.sonKontrol || '—') + ' tarihinde vardı)' : 'ORBİS listelerinde hiç bulunamadı' });
   });
   const say = {};
   yerli.forEach(s => { const k = (s.yil || '') + '|' + noSade(s.numara) + '|' + barkodluMu(s); (say[k] = say[k] || []).push(s); });
-  Object.keys(say).forEach(k => { if (say[k].length > 1) say[k].forEach(s => r.ikiKez.push({ s, not: 'Aynı istif haritada ' + say[k].length + ' kez girilmiş' })); });
-  r.farkSayisi = r.bulunamayan.length + r.ikiKez.length;
+  Object.keys(say).forEach(k => { if (say[k].length > 1) say[k].forEach(s => r.ikiKez.push({ s, tur: 'iki', not: 'Aynı istif haritada ' + say[k].length + ' kez girilmiş' })); });
+  r.farkSayisi = farkYeni(r.bulunamayan.concat(r.ikiKez)).length;
+  r.kapatilan = r.bulunamayan.length + r.ikiKez.length - r.farkSayisi;
   return r;
 }
 function raporKutusu(r) {
@@ -3104,13 +3114,15 @@ function raporKutusu(r) {
   if (r.ozet.hata) return '<div class="uyari">⚠ ' + esc(r.ozet.hata) + '</div>';
   if (!r.ozet.sonKontrolMs) return '<div class="bilgi-not">ORBİS listeleri henüz yüklenmemiş. Menü › İstif kontrol paneli › "ORBİS Excel yükle" ile yükleyince karşılaştırma burada görünür.</div>';
   const fark = r.farkSayisi || 0;
+  if (!fark && r.kapatilan) return '';   // kullanıcı gördüğü farkları kapattı
   const bolum = (bas, l, ac) => l.length ? '<div class="alt-baslik" style="margin-top:10px">' + bas + ' (' + l.length + ')</div><div class="tbl"><table><thead><tr><th>İstif</th><th>Yıl</th><th>Barkod</th><th>Açıklama</th></tr></thead><tbody>' +
     l.map(x => '<tr onclick="istifDetay(\'' + x.s.id + '\')"><td><b>' + esc(noSade(x.s.numara)) + '</b></td><td>' + esc(x.s.yil || '') + '</td><td>' + (barkodluMu(x.s) ? 'Barkodlu' : 'Barkodsuz') + '</td><td>' + esc(x.not) + '</td></tr>').join('') + '</tbody></table></div>' : '';
   return '<div class="rapor' + (fark ? ' kirmizi' : '') + '">' +
     '<div class="rapor-ust"><span>' + (fark ? '⚠ ORBİS ile ' + fark + ' fark var' : '✓ ORBİS ile fark yok') + '<small>Son ORBİS yüklemesi: ' + esc(r.ozet.sonKontrol) + (r.duzeltilen.length ? ' · ' + r.duzeltilen.length + ' istif kendiliğinden düzeltildi' : '') + (r.haritadaYokSayisi ? ' · haritada kaydı olmayan: ' + r.haritadaYokSayisi + ' istif' : '') + '</small></span>' +
     '<button type="button" class="btn s" onclick="raporAcik=!raporAcik;listeAc()">' + (raporAcik ? 'Raporu gizle' : 'Raporu göster') + '</button>' +
+    (fark ? '<button type="button" class="btn s" onclick="farkKapat()">✕ Uyarıyı kapat</button>' : '') +
     (personel() ? '<button type="button" class="btn s" onclick="hkGoster()"><svg class="smg" aria-hidden="true"><use href="#i-liste"/></svg> İstif kontrol paneli</button>' : '') + '</div>' +
-    (raporAcik ? bolum('⚠ Haritada var, son ORBİS listesinde yok', r.bulunamayan) + bolum('⚠ Haritada iki kez girilmiş', r.ikiKez) +
+    (raporAcik ? bolum('⚠ Haritada var, son ORBİS listesinde yok', farkYeni(r.bulunamayan)) + bolum('⚠ Haritada iki kez girilmiş', farkYeni(r.ikiKez)) +
       bolum('✓ ORBİS\'e göre kendiliğinden düzeltilenler', r.duzeltilen) + bolum('<svg class="smg" aria-hidden="true"><use href="#i-saat"/></svg> Karşılaştırma bekleyenler', r.bekleyen) +
       (r.haritadaYokSayisi ? '<div class="btns" style="margin-top:10px"><button class="btn s" onclick="haritadaYokAc()"><svg class="smg" aria-hidden="true"><use href="#i-pin-yok"/></svg> ' + HARITADA_YOK_ADI + ': ' + r.haritadaYokSayisi + ' istif · listeyi aç</button></div>' : '') +
       '<div class="note">Bir satıra dokununca istifin bütün bilgileri açılır; oradan düzenleyebilir, yerini değiştirebilir ya da silebilirsiniz.</div>' : '') +
@@ -4025,7 +4037,7 @@ function yapilacaklar() {
     { k: 'bekleyen', simge: '<svg class="smg" aria-hidden="true"><use href="#i-yukle"/></svg>', ad: 'Gönderilemeyen kayıtlar', ne: 'Kaydın yazılıp yazılmayacağına karar verin.', l: kuyruk().filter(x => x.sorun).map(x => ({ no: noSade(x.ek.istif.numara), yil: x.ek.istif.yil, bk: barkodluMu(x.ek.istif), not: x.sorun })), git: 'bekleyenAc()', gitAd: 'Bekleyen kayıtları aç' },
     { k: 'nakil', simge: '<svg class="smg" aria-hidden="true"><use href="#i-kamyon"/></svg>', ad: 'Nakli onay bekleyenler', ne: 'ORBİS\'e göre tamamı nakledildi. Onaylayınca haritadan kalkar.', l: veri.istifler.filter(s => s.orbis && s.orbis.onayBekliyor).map(s => sat(s, 'Tamamı nakledildi, onay bekliyor')), git: 'hkAc()', gitAd: 'İstif kontrol panelini aç' },
     { k: 'yok', simge: '<svg class="smg" aria-hidden="true"><use href="#i-pin"/></svg>', ad: HARITADA_YOK_ADI, ne: 'Yerini haritada gösterince listeden kalkar.', l: yokListesi().map(x => ({ no: x.numara, yil: x.yil, bk: x.barkod === 'Barkodlu', not: [x.aciklama, x.alan].filter(Boolean).join(' · ') })), git: 'haritadaYokAc()', gitAd: 'Listeyi aç ve haritaya ekle' },
-    { k: 'fark', simge: '⚠', ad: 'ORBİS ile uyuşmayan istifler', ne: 'Numarayı, yılı ve barkodu kontrol edin.', l: r.bulunamayan.concat(r.ikiKez).map(x => sat(x.s, x.not)) },
+    { k: 'fark', simge: '⚠', ad: 'ORBİS ile uyuşmayan istifler', ne: 'Numarayı, yılı ve barkodu kontrol edin.', l: farkYeni(r.bulunamayan.concat(r.ikiKez)).map(x => sat(x.s, x.not)) },
     { k: 'belirsiz', simge: '<svg class="smg" aria-hidden="true"><use href="#i-soru"/></svg>', ad: 'Kontrol edilecek pinler', ne: 'Yılını ve barkod durumunu kontrol edin.', l: (H.belirsiz || []).filter(x => !x.haritaId || varMi(x.haritaId)).map(x => ({ id: x.haritaId, no: x.numara, yil: x.yil, bk: x.barkod === 'Barkodlu', not: sy(x.grup) })) },
     { k: 'yersiz', simge: '<svg class="smg" aria-hidden="true"><use href="#i-pin-soru"/></svg>', ad: 'Haritada yeri seçilmemiş istifler', ne: 'Haritada yerine dokunun.', l: veri.istifler.filter(s => !konumluMu(s) && s.durum !== 'sevk').map(s => sat(s, 'Yeri seçilmemiş')) },
     { k: 'sayim', simge: '<svg class="smg" aria-hidden="true"><use href="#i-ara"/></svg>', ad: 'Sayımda sorun çıkanlar', ne: 'Yeri yanlışsa taşıyın, yoksa kaydını kontrol edin.', l: sayimSorunlari().map(x => sat(x.s, (x.sonuc === 'yok' ? 'Sayımda bulunamadı' : 'Sayımda yeri yanlış') + (x.kim ? ' · ' + x.kim : ''))) },

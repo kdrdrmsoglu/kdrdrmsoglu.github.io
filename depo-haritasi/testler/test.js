@@ -85,6 +85,21 @@ test('Ebatı eksik: sonradan eklenen dosya doğru klasör, yıl ve barkodla eşl
   assert.deepEqual([u(y, K, '430.xlsx'), u(y, K, '430 KALAN.xlsx'), u(y, B, '430.xlsx'), u(y, K, '1430.xlsx'), u(y, K, '431 430.xlsx')], [true, true, false, false, false]);
   assert.deepEqual([u({}, B, '430.xlsx'), u({}, S, '430ebat.xlsx'), u({ barkod: 'Barkodsuz' }, S, '430ebat.xlsx'), u({ yil: '2027' }, B, '430.xlsx'), u({}, K, '430.xlsx')], [true, false, true, false, true]);
 });
+test('ORBİS farkı: kapatılan uyarı kapalı kalıyor, yeni fark çıkınca geri geliyor', () => {
+  const ist = (id, no, son, ms) => ({ id, numara: no, yil: 2025, enlem: 42, boylam: 35, durum: 'aktif', olusturma: '2026-01-01 10:00', orbis: { sonKontrol: son, kontrolMs: ms } });
+  const kur = (l, ms) => c('veri.istifler=' + JSON.stringify(l) + ';veri.orbisOzet={sonKontrolMs:' + ms + ",sonKontrol:'x'}"), say = () => js('(r=>[r.farkSayisi,r.kapatilan,r.bulunamayan.length])(orbisRaporu())');
+  const C = ms => ist('C', '9', 'x', ms), eski = { v: js('veri.istifler'), o: js('veri.orbisOzet||null') }, T = Date.parse('2026-12-22T20:18:00Z'), A = ist('A', '2581', '22.12.2026 17:52', T - 2e7), B = ist('B', '7', '22.12.2026 17:52', T - 2e7);
+  c("yerelYaz('farkGorulen',null)"); kur([A, C(T)], T); assert.deepEqual(say(), [1, 0, 1]); assert.ok(c('raporKutusu(orbisRaporu())').includes('Uyarıyı kapat'));
+  c("yerelYaz('farkGorulen',orbisRaporu().bulunamayan.map(farkAnahtari))"); assert.deepEqual(say(), [0, 1, 1]); assert.equal(c('raporKutusu(orbisRaporu())'), '');
+  kur([A, C(T + 9e7)], T + 9e7); assert.deepEqual(say(), [0, 1, 1]);
+  kur([A, B, C(T + 9e7)], T + 9e7); assert.deepEqual(say(), [1, 1, 2]);
+  kur([ist('A', '2581', '24.12.2026 10:00', T + 1e8), C(T + 3e8)], T + 3e8); assert.deepEqual(say(), [1, 0, 1]);
+  // 2025 listesi değişmediği için es geçildi, yalnız 2026 yeniden denetlendi: 2025 istifi fark sayılmaz
+  const D = Object.assign(ist('D', '598', 'x', T), { yil: 2026 }); c("yerelYaz('farkGorulen',null)"); kur([A, D], T); assert.deepEqual(say(), [0, 0, 0]);
+  // 2025 denetlendi ve kontrol "listede yok" dedi: fark sayılır
+  c("personel=()=>true;HK.rapor={tarih:'2026-12-22 23:59:00',bilgiEksik:[{haritaId:'A'}]}"); assert.deepEqual(say(), [1, 0, 1]); c('HK.rapor=null');
+  c("yerelYaz('farkGorulen',null);veri.istifler=" + JSON.stringify(eski.v) + ';veri.orbisOzet=' + JSON.stringify(eski.o));
+});
 const api = f => { ortam.__api = f; c('api=(i,e)=>i==="istifKaydet"?__api(e):Promise.reject(Object.assign(new Error("ağ"),{baglanti:true}))'); };
 const red = y => Promise.reject(Object.assign(new Error('red'), { yanit: y }));
 test('Kuyruk başkasının değişikliğini sormadan ezmiyor', async () => {
