@@ -86,7 +86,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: '22 Aralık 2026 · 52',
+  SURUM: '22 Aralık 2026 · 53',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -1896,10 +1896,11 @@ function toplamCiz(gor) {
   // ORBİS'e göre depoda olup haritada pini olmayan istifler
   const oz = veri.orbisOzet;
   if (oz && oz.sonKontrolMs) {
+    const yok = haritadaYokGuncel();
     const c = document.createElement('button'); c.type = 'button'; c.className = 'tot-chip yok-chip';
-    const hac = (oz.haritadaYok || []).reduce((a, x) => a + (Number(x.hacim) || 0), 0);
-    c.setAttribute('aria-label', 'ORBİS\'e göre depoda olup haritada pini olmayan ' + oz.haritadaYokSayisi + ' istif. Listeyi açmak için dokunun.');
-    c.innerHTML = YOK_SIMGE + '<span>' + HARITADA_YOK_ADI + ': ' + fmt0(oz.haritadaYokSayisi) + '<small>ORBİS\'e göre · ' + fmt3(hac) + ' m³</small></span>';
+    const hac = yok.liste.reduce((a, x) => a + (Number(x.hacim) || 0), 0);
+    c.setAttribute('aria-label', 'ORBİS\'e göre depoda olup haritada pini olmayan ' + yok.sayi + ' istif. Listeyi açmak için dokunun.');
+    c.innerHTML = YOK_SIMGE + '<span>' + HARITADA_YOK_ADI + ': ' + fmt0(yok.sayi) + '<small>ORBİS\'e göre · ' + fmt3(hac) + ' m³</small></span>';
     c.onclick = () => { if (kutu.id === 'menu-toplam') pencereKapat(); toplamAcKapa(false); haritadaYokAc(); };
     kutu.appendChild(c);
   }
@@ -2460,7 +2461,7 @@ function filtreAc() {
     '<div class="ozet-kutu"><div><div class="l">SEÇİLENLERİN GENEL TOPLAMI</div><div class="v">' + fmt0(gor.length) + ' istif</div></div><div><div class="l">DEPODA KALAN HACİM</div><div class="v">' + fmt3(gor.reduce((a, s) => a + depodakiHacim(s), 0)) + ' m³</div></div><div><div class="l">DEPODA KALAN ADET</div><div class="v">' + fmt0(gor.reduce((a, s) => a + depodakiAdet(s), 0)) + ' adet</div></div></div>' +
     '<div class="alt-baslik">DURUM</div><div class="secim-grup"><button class="secim' + (filtre.durum.length ? '' : ' on') + '" aria-pressed="' + !filtre.durum.length + '" onclick="filtre.durum=[];haritaVerisiniUygula();filtreAc()">' + (filtre.durum.length ? '' : '✓ ') + 'Tümü <small>(' + say('durum', s => s.durum !== 'sevk') + ')</small></button></div>' +
     grup('', 'durum', Object.keys(AYARLAR.DURUM_GORUNUMU), s => s.durum, d => '<span style="width:20px;height:20px;display:inline-block">' + sekilSvg(d) + '</span>' + esc(AYARLAR.DURUM_GORUNUMU[d].cogul || AYARLAR.DURUM_GORUNUMU[d].ad)) +
-    (personel() && veri.orbisOzet && veri.orbisOzet.sonKontrolMs ? '<div class="alt-baslik">ORBİS</div><div class="secim-grup"><button class="secim" onclick="pencereKapat();haritadaYokAc()"><span style="width:20px;height:20px;display:inline-block">' + YOK_SIMGE + '</span>' + HARITADA_YOK_ADI + ' <small>(' + fmt0(veri.orbisOzet.haritadaYokSayisi) + ')</small></button></div>' +
+    (personel() && veri.orbisOzet && veri.orbisOzet.sonKontrolMs ? '<div class="alt-baslik">ORBİS</div><div class="secim-grup"><button class="secim" onclick="pencereKapat();haritadaYokAc()"><span style="width:20px;height:20px;display:inline-block">' + YOK_SIMGE + '</span>' + HARITADA_YOK_ADI + ' <small>(' + fmt0(haritadaYokGuncel().sayi) + ')</small></button></div>' +
       '<div class="note" style="margin:4px 0 0">ORBİS\'e göre depoda olan ama haritada pini olmayan istifler. Son ORBİS yüklemesi: ' + esc(veri.orbisOzet.sonKontrol) + '.</div>' : '') +
     grup('SATIŞ', 'satis', [SATIS_VAR, SATIS_YOK, SATIS_BILINMIYOR].filter(d => veri.istifler.some(s => satisDurumu(s) === d)), satisDurumu, d => (d === SATIS_VAR ? '✔ ' : d === SATIS_YOK ? '✕ ' : '? ') + esc(d)) +
     grup('YIL', 'yil', benzersiz(s => String(s.yil || '')).filter(Boolean), s => String(s.yil || '')) +
@@ -2571,7 +2572,7 @@ function listeSirala(a) { if (listeSira.alan === a) listeSira.yon *= -1; else li
      menüdeki "İstif listesi" kırmızı ve ⚠ işaretli olur.
    - ORBİS'e göre depoda olup haritada pini olmayanlar "Haritada yok" olarak üst panelde ve filtrede sayılır. */
 function orbisRaporu() {
-  const oz = veri.orbisOzet || null, r = { ozet: oz, duzeltilen: [], bulunamayan: [], bekleyen: [], ikiKez: [], haritadaYok: oz && oz.haritadaYok ? oz.haritadaYok : [], haritadaYokSayisi: oz ? (oz.haritadaYokSayisi || 0) : 0 };
+  const oz = veri.orbisOzet || null, yok = haritadaYokGuncel(), r = { ozet: oz, duzeltilen: [], bulunamayan: [], bekleyen: [], ikiKez: [], haritadaYok: yok.liste, haritadaYokSayisi: yok.sayi };
   if (!oz || !oz.sonKontrolMs) return r;
   const yerli = veri.istifler.filter(s => konumluMu(s) && s.durum !== 'sevk' && !String(s.id).startsWith('YEREL'));
   yerli.forEach(s => {
@@ -2945,7 +2946,7 @@ function hkGoster() {
       h += bas(['<input type="checkbox" id="hk-hepsi" checked aria-label="Hepsini seç" onchange="document.querySelectorAll(\'.hk-sec\').forEach(x=>{x.checked=this.checked})">', 'İstif', 'Barkod', 'Cins ve nevi', 'Adet', 'm³', 'Alan şirket', 'Satış tarihi']) + '<tbody>' +
         l.map((x, i) => '<tr ' + sat(b.k, i) + '>' + td('<input type="checkbox" class="hk-sec" value="' + esc(x.anahtar) + '" checked aria-label="İstif ' + esc(x.yil + ' ' + x.numara) + ' seç">') + td(no(x)) + td(bk(x)) + td(esc(x.cins)) + td(fmt0(x.adet), 's') + td(fmt3(x.m3), 's') + td(esc(x.alan || '—')) + td(esc(x.satisTarihi || '')) + '</tr>').join('');
     } else if (b.k === 'haritadaYok') {
-      h += bas(['İstif', 'Barkod', 'Durum', 'Cins ve nevi', 'Kalan adet', 'Kalan m³', 'Alan şirket', 'Kaynak']) + '<tbody>' +
+      h += bas(['İstif', 'Barkod', 'Durum', 'Cins ve nevi', 'Kalan adet', 'Kalan m³', 'Kaynak', 'Alan şirket']) + '<tbody>' +
         l.map((x, i) => '<tr ' + sat(b.k, i) + '>' + td(no(x)) + td(bk(x)) + td(esc(sy(x.grup))) + td(esc(x.cins)) + td(fmt0(x.kalanAdet), 's') + td(fmt3(x.kalanM3), 's') + td(kaynakRozet(x.kaynak || 'ORBİS')) + td(esc(x.alan || '—')) + '</tr>').join('');
     } else if (b.k === 'kismen') {
       h += bas(['İstif', 'Barkod', 'Cins ve nevi', 'Toplam adet', 'Kalan adet (ORBİS)', 'Kalan m³ (ORBİS)', 'Haritadaki eski kalan']) + '<tbody>' +
@@ -3078,15 +3079,46 @@ function esatisHaritasiz(sinirMs) {
     es: { ihaleNo: h.ihaleNo, ihaleTarihi: esTarihYaz(h.ihaleTarihi), onayTarihi: esTarihYaz(h.onayTarihi), partiNo: p.partiNo, tutar: p.tutar }, ms: g.ms }); });
   return o;
 }
+// ORBİS'e göre depoda olup haritada pini olmayanların güncel listesi. Aynı istif bir kez sayılır (iki dakika içinde iki ORBİS dosyası yüklenince
+// sunucu özetinde iki kez geçer; sonraki kayıt geçerlidir) ve son yüklemeden sonra haritaya eklenen istif listeden hemen düşer.
+const yokAnahtar = (yil, no, br) => (yil || '') + '|' + noSade(no) + '|' + (br ? 'BR' : 'BS');
+function haritadaYokTemizle(l) {
+  const pin = new Set((veri.istifler || []).filter(konumluMu).map(s => yokAnahtar(s.yil, s.numara, barkodluMu(s)))), tek = new Map();
+  l.forEach(x => { const k = yokAnahtar(x.yil, x.numara, x.barkod === 'Barkodlu'); if (!pin.has(k)) tek.set(k, x); });
+  return [...tek.values()];
+}
+function haritadaYokGuncel() {
+  const oz = veri.orbisOzet, ham = (oz && oz.haritadaYok) || [], liste = haritadaYokTemizle(ham);
+  return { liste, sayi: oz ? Math.max(0, (Number(oz.haritadaYokSayisi) || 0) - ham.length) + liste.length : 0 };
+}
+// Haritada pini olmayan istifi ihalede alan şirket: ORBİS'te yazıyorsa o; yoksa kazanılan E-Satış ihalesi (ihaleden sonra ORBİS yüklenmiş
+// olsa da ad gösterilir). ORBİS "ihale yok" diyorsa ya da ihale başka yılın istifine aitse ad yazılmaz.
+function haritasizAlici(x) {
+  if (x.alan) return { alan: x.alan, kaynak: 'ORBİS' };
+  const r = HK.rapor, son = veri.orbisOzet && veri.orbisOzet.sonKontrolMs, rMs = r && r.tarih ? new Date(String(r.tarih).replace(' ', 'T')).getTime() : 0;
+  if (rMs && son && Math.abs(rMs - son) < 600000) { const o = (r.haritadaYok || []).find(z => z.alan && yokAnahtar(z.yil, z.numara, z.barkod === 'Barkodlu') === yokAnahtar(x.yil, x.numara, x.barkod === 'Barkodlu')); if (o) return { alan: o.alan, kaynak: 'ORBİS' }; }
+  const d = ES.veri; if (!d || !d.partiler || !personel() || !ozellik('esatisKart') || /^Yeni istif/.test(String(x.grup || x.aciklama || ''))) return null;
+  let e = null;
+  d.partiler.forEach(p => {
+    if (!p.kazanan || String(p.istifNo) !== noSade(x.numara) || /\bBR\b/.test(p.satisYeri) !== (x.barkod === 'Barkodlu')) return;
+    const h = (d.ihaleler || []).find(z => z.ihaleId === p.ihaleId); if (!h) return;
+    const ms = esTarihMs(h.onayTarihi) || esTarihMs(h.ihaleTarihi); if (!ms || (e && e.ms >= ms)) return;
+    const ayniMiktar = Number(p.adet) === Number(x.adet) && Math.abs(Number(p.miktar) - Number(x.m3)) < 0.001;
+    if (new Date(ms).getFullYear() !== Number(x.yil) && !ayniMiktar) return;
+    e = { ms, alan: p.kazanan, kaynak: 'E-SATIŞ', es: { ihaleNo: h.ihaleNo, ihaleTarihi: esTarihYaz(h.ihaleTarihi), onayTarihi: esTarihYaz(h.onayTarihi), partiNo: p.partiNo, tutar: p.tutar } };
+  });
+  return e;
+}
 function hkEsatisEkle(liste, sinirMs) {
   const es = esatisHaritasiz(sinirMs), kul = {};
-  const l = liste.map(x => {
-    const y = Object.assign({}, x, { kaynak: 'ORBİS' });
+  const l = haritadaYokTemizle(liste).map(x => {
+    const y = Object.assign({}, x, { kaynak: 'ORBİS' }), a = haritasizAlici(x);
+    if (a) { y.alan = a.alan; y.alanKaynak = a.kaynak; if (a.es) y.es = a.es; }
     const m = es.find(z => z.numara === String(x.numara) && z.barkod === x.barkod);
-    if (m) { kul[m.numara + '|' + m.barkod] = 1; y.kaynak = 'E-SATIŞ'; y.alan = m.alan; y.es = m.es; }
+    if (m) { kul[m.numara + '|' + m.barkod] = 1; y.kaynak = 'E-SATIŞ'; y.alan = m.alan; y.alanKaynak = 'E-SATIŞ'; y.es = m.es; }
     return y;
   });
-  es.forEach(z => { if (kul[z.numara + '|' + z.barkod]) return; l.push({ yil: '—', numara: z.numara, barkod: z.barkod, grup: 'E-Satış ihalesi', cins: z.cins, adet: z.adet, m3: z.m3, kalanAdet: z.adet, kalanM3: z.m3, alan: z.alan, kaynak: 'E-SATIŞ', es: z.es }); });
+  es.forEach(z => { if (kul[z.numara + '|' + z.barkod]) return; l.push({ yil: '—', numara: z.numara, barkod: z.barkod, grup: 'E-Satış ihalesi', cins: z.cins, adet: z.adet, m3: z.m3, kalanAdet: z.adet, kalanM3: z.m3, alan: z.alan, alanKaynak: 'E-SATIŞ', kaynak: 'E-SATIŞ', es: z.es }); });
   return l;
 }
 // İstif kontrol panelindeki E-Satış düğmesi
@@ -3317,11 +3349,11 @@ function haritadaYokAc() {
   const r0 = orbisRaporu(), hyEs = hkEsatisEkle(r0.haritadaYok.map(x => Object.assign({}, x, { m3: x.hacim })), veri.orbisOzet && veri.orbisOzet.sonKontrolMs).map(x => Object.assign(x, { hacim: Number(x.m3) || 0, adet: Number(x.adet) || 0, aciklama: x.aciklama || (x.cins || '') }));
   const r = Object.assign({}, r0, { haritadaYok: hyEs, haritadaYokSayisi: r0.haritadaYokSayisi + hyEs.filter(x => x.grup === 'E-Satış ihalesi').length }), l = r.haritadaYok.slice().sort((a, b) => (Number(b.yil) || 0) - (Number(a.yil) || 0) || metin(a.numara).localeCompare(metin(b.numara), 'tr', { numeric: true }));
   let h = baslik('📍✕ ' + HARITADA_YOK_ADI + ' · ' + fmt0(r.haritadaYokSayisi) + ' istif') +
-    '<div class="note" style="margin:0 0 8px">ORBİS listelerine göre depoda olan ama haritada pini olmayan istifler. Son ORBİS yüklemesi: ' + esc(r.ozet && r.ozet.sonKontrol || '—') + '. "Kaynak: E-SATIŞ" yazan satırların bilgisi son ORBİS yüklemesinden sonraki E-Satış ihalesinden gelir; ORBİS listesi yüklenince ORBİS bilgisi geçerli olur.</div>' +
+    '<div class="note" style="margin:0 0 8px">ORBİS listelerine göre depoda olan ama haritada pini olmayan istifler. Son ORBİS yüklemesi: ' + esc(r.ozet && r.ozet.sonKontrol || '—') + '. "Kaynak: E-SATIŞ" yazan satırların bilgisi son ORBİS yüklemesinden sonraki E-Satış ihalesinden gelir; ORBİS listesi yüklenince ORBİS bilgisi geçerli olur. İhaleyi kazanan ORBİS\'ten, orada yoksa E-Satış\'tan yazılır.</div>' +
     '<div class="ozet-kutu"><div><div class="l">GENEL TOPLAM</div><div class="v" id="hy-say">' + fmt0(l.length) + ' istif</div></div><div><div class="l">HACİM</div><div class="v" id="hy-hac">' + fmt3(l.reduce((a, x) => a + x.hacim, 0)) + ' m³</div></div><div><div class="l">ADET</div><div class="v" id="hy-adet">' + fmt0(l.reduce((a, x) => a + x.adet, 0)) + ' adet</div></div></div>' +
     '<div class="f"><label for="hy-ara">Ara (istif numarası, yıl, açıklama)</label><input id="hy-ara" type="search" oninput="haritadaYokSuz()" autocomplete="off"></div>' +
     '<div class="tbl"><table><thead><tr><th>İstif</th><th>Yıl</th><th>Barkod</th><th>Açıklama</th><th>Adet</th><th>Hacim (m³)</th><th>Kaynak</th><th>İhaleyi kazanan</th>' + (yetki('ekle') || (oturum.yetkiler && oturum.yetkiler.kilitli) ? '<th></th>' : '') + '</tr></thead><tbody id="hy-govde">' +
-    l.map((x, i) => '<tr data-ara="' + esc(kucuk([x.numara, x.yil, x.barkod, x.aciklama, x.kaynak, x.alan].join(' '))) + '" data-i="' + i + '"><td><b>' + esc(x.numara) + '</b></td><td>' + esc(x.yil || '') + '</td><td>' + esc(x.barkod) + '</td><td>' + esc(x.aciklama) + '</td><td class="s">' + fmt0(x.adet) + '</td><td class="s">' + fmt3(x.hacim) + '</td><td>' + kaynakRozet(x.kaynak || 'ORBİS') + '</td><td>' + esc(x.alan || '—') + (x.es ? '<br><small>İhale ' + esc(x.es.ihaleNo) + ' · onay ' + esc(x.es.onayTarihi || x.es.ihaleTarihi) + '</small>' : '') + '</td>' +
+    l.map((x, i) => '<tr data-ara="' + esc(kucuk([x.numara, x.yil, x.barkod, x.aciklama, x.kaynak, x.alan].join(' '))) + '" data-i="' + i + '"><td><b>' + esc(x.numara) + '</b></td><td>' + esc(x.yil || '') + '</td><td>' + esc(x.barkod) + '</td><td>' + esc(x.aciklama) + '</td><td class="s">' + fmt0(x.adet) + '</td><td class="s">' + fmt3(x.hacim) + '</td><td>' + kaynakRozet(x.kaynak || 'ORBİS') + '</td><td>' + esc(x.alan || '—') + (x.alan && x.alanKaynak ? '<br>' + kaynakRozet(x.alanKaynak) : '') + (x.es ? '<br><small>İhale ' + esc(x.es.ihaleNo) + ' · onay ' + esc(x.es.onayTarihi || x.es.ihaleTarihi) + '</small>' : '') + '</td>' +
       (yetki('ekle') || (oturum.yetkiler && oturum.yetkiler.kilitli) ? '<td><button class="btn s" style="min-height:36px;padding:0 10px" onclick="haritayaEkle(' + i + ')">➕ Haritaya ekle</button></td>' : '') + '</tr>').join('') +
     '</tbody></table></div>' + (r.haritadaYokSayisi > l.length ? '<div class="note">İlk ' + l.length + ' istif gösteriliyor.</div>' : '');
   haritadaYokAc._l = l;
