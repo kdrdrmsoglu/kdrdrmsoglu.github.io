@@ -12,7 +12,7 @@
                      bu yazıyı değiştirin (örneğin 'depo-haritasi-58'). Böylece
                      telefonlardaki eski dosyalar silinir, yenileri indirilir.
    ============================================================================ */
-const ONBELLEK_SURUMU = 'depo-haritasi-57';
+const ONBELLEK_SURUMU = 'depo-haritasi-58';
 
 const HAZIR_DOSYALAR = [
   './',

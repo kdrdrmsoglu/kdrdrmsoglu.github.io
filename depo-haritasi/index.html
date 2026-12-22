@@ -84,7 +84,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: '22 Aralık 2026 · 57',
+  SURUM: '22 Aralık 2026 · 58',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -3701,7 +3701,7 @@ function sayimDur() { if (SAYIM.izle !== null) { navigator.geolocation.clearWatc
 function sayimCiz() {
   const y = sayimOku(); if (!y || !$('sayim-liste')) return; SAYIM.sonCizim = Date.now();
   const hepsi = sayilacaklar(), n = hepsi.filter(s => y.sonuc[s.id]).length, say = k => hepsi.filter(s => y.sonuc[s.id] && y.sonuc[s.id].s === k).length, q = noSade(SAYIM.ara), k = SAYIM.konum, yakin = k && depoyaUzaklik(k) <= AYARLAR.DEPO_DISI_METRE;
-  const l = hepsi.filter(s => q ? noSade(s.numara) === q : !y.sonuc[s.id]).map(s => ({ s, m: yakin ? mesafe(k, [Number(s.enlem), Number(s.boylam)]) : null })).sort((a, b) => yakin ? a.m - b.m : metin(a.s.numara).localeCompare(metin(b.s.numara), 'tr', { numeric: true })).slice(0, 8);
+  const l = hepsi.filter(s => q ? noSade(s.numara) === q : !y.sonuc[s.id]).map(s => ({ s, m: yakin ? mesafe(k, [Number(s.enlem), Number(s.boylam)]) : null })).sort((a, b) => yakin ? a.m - b.m : noSade(a.s.numara).localeCompare(noSade(b.s.numara), 'tr', { numeric: true })).slice(0, 8);
   $('sayim-ust').innerHTML = '<div class="ozet-kutu"><div><div class="l">SAYILAN</div><div class="v">' + fmt0(n) + ' / ' + fmt0(hepsi.length) + '</div></div><div><div class="l">YERİNDE</div><div class="v">' + fmt0(say('yerinde')) + '</div></div><div><div class="l">YOK</div><div class="v">' + fmt0(say('yok')) + '</div></div><div><div class="l">YERİ YANLIŞ</div><div class="v">' + fmt0(say('yanlis')) + '</div></div></div>' +
     '<div class="note" style="margin:0 0 8px">' + (yakin ? 'En yakın istifler üstte. Konum yaklaşık ' + fmt0(Math.round(SAYIM.dogruluk || 0)) + ' metre doğrulukta.' : k ? 'Depodan uzaktasınız, istifler numara sırasında.' : 'Konum bekleniyor, istifler numara sırasında.') + (y.bekleyen.length ? ' · ' + fmt0(y.bekleyen.length) + ' işaret gönderilmeyi bekliyor.' : '') + '</div>';
   $('sayim-liste').innerHTML = l.length ? l.map(({ s, m }) => { const o = y.sonuc[s.id], d = (kod, ad) => '<button type="button" class="btn ' + (o && o.s === kod ? 'p' : 's') + '" aria-pressed="' + !!(o && o.s === kod) + '" onclick="sayimIsaretle(\'' + esc(s.id) + '\',\'' + kod + '\')">' + (o && o.s === kod ? '● ' : '') + ad + '</button>';
@@ -3743,7 +3743,7 @@ async function qrListe() {
 }
 async function qrYazdir(idler) {
   try { await betikYukle('kutuphane/qrcode.js'); } catch (e) { toast(hata(e), true); return; }
-  const sec = new Set(idler); $('yazdir').innerHTML = veri.istifler.filter(s => sec.has(s.id)).sort((a, b) => metin(a.numara).localeCompare(metin(b.numara), 'tr', { numeric: true })).map(etiketHtml).join('');
+  const sec = new Set(idler); $('yazdir').innerHTML = veri.istifler.filter(s => sec.has(s.id)).sort((a, b) => noSade(a.numara).localeCompare(noSade(b.numara), 'tr', { numeric: true })).map(etiketHtml).join('');
   window.print();
 }
 
