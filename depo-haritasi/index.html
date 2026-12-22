@@ -78,7 +78,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: '22 Aralık 2026 · 49',
+  SURUM: '22 Aralık 2026 · 50',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -1782,7 +1782,8 @@ function sekilSvg(durum, buyuk) {
 
 /* İstif numarası işaretin içindedir. Durum; renk, biçim ve harfle birlikte gösterilir. */
 // Barkodlu mu? Ortak defterdeki barkod bilgisi; yoksa şefin haritasındaki yazım (".252." barkodlu, "252" barkodsuz)
-function barkodluMu(s) { const b = String(s.barkod || ''); if (b) return !/barkodsuz/i.test(b); return /^\..*\.$/.test(String(s.numara || '').trim()); }
+// s.esatis.barkod: ORBİS'le henüz eşleşmemiş pinin barkod türü ihaleye göre düzeltildi (ORBİS gelince ORBİS geçerli olur)
+function barkodluMu(s) { if (s.esatis && s.esatis.barkod) return s.esatis.barkod === 'Barkodlu'; const b = String(s.barkod || ''); if (b) return !/barkodsuz/i.test(b); return /^\..*\.$/.test(String(s.numara || '').trim()); }
 const BARKOD_SIMGE = '<svg class="pin-bk" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 1v8M3 1v8M4.5 1v8M7 1v8M8.5 1v8M11 1v8" stroke="#fff" stroke-width="1.2"/></svg>';
 // Sade işaret: yalnızca istif numarası. Barkodlu = dolu mavi kutu, barkodsuz = beyaz kutu, kalın yeşil çerçeve
 // (fark renkle birlikte biçimden de anlaşılır). Aktif istifte harf yok; yarım (Y), devir (D) ve sevk edilen (S)
@@ -1971,6 +1972,7 @@ function kartCiz(s) {
       '<div>Satış: <b>✔ ' + esc(satisYazisi(s)) + '</b></div>' +
       '<div>İhale ' + esc(s.esatis.ihaleNo) + ' · parti ' + esc(s.esatis.partiNo || '—') + ' · ' + esTL(s.esatis.tutar) + ' TL</div>' +
       '<div>İhaledeki miktar: <b>' + fmt3(s.esatis.miktar) + ' m³ · ' + fmt0(s.esatis.adet) + ' adet</b></div>' +
+      (s.esatis.barkod ? '<div>Haritada ' + (s.esatis.barkod === 'Barkodlu' ? 'barkodsuz' : 'barkodlu') + ' girilmiş; ihaleye göre <b>' + esc(s.esatis.barkod.toLocaleLowerCase('tr-TR')) + '</b> gösteriliyor.</div>' : '') +
       (dl._esDolu ? '<div>Kartta boş olan ' + esc(dl._esDolu) + ' bilgisi ihaleden gösteriliyor.</div>' : '') +
       (s.esatis.uyusmuyor ? '<div style="font-weight:700">⚠ İhaledeki adet ya da m³ haritadakiyle tutmuyor.</div>' : '') +
       '<div style="opacity:.75">ORBİS listesi yüklenince ORBİS bilgisi geçerli olur.</div></div>' : '') +
@@ -3017,7 +3019,7 @@ function esatisUygula() {
     if (!ms || (s.orbis && s.orbis.kontrolMs && s.orbis.kontrolMs >= ms)) return;   // ihaleden sonra ORBİS listesi geldi: ORBİS geçerli
     if (s.durum === 'sevk' || (s.esatis && s.esatis.ms >= ms)) return;
     s.esatis = { ms, ihaleNo: h.ihaleNo, ihaleTarihi: esTarihYaz(h.ihaleTarihi), onayTarihi: esTarihYaz(h.onayTarihi), partiNo: p.partiNo, kazanan: p.kazanan,
-      ihaleBedeli: p.ihaleBedeli, tutar: p.tutar, adet: p.adet, miktar: p.miktar, agac: p.agac || '', urun: p.urun || p.cins || '', uyusmuyor: e.k === 'fark' };
+      ihaleBedeli: p.ihaleBedeli, tutar: p.tutar, adet: p.adet, miktar: p.miktar, agac: p.agac || '', urun: p.urun || p.cins || '', uyusmuyor: e.k === 'fark', barkod: e.duz ? (/\bBR\b/.test(p.satisYeri) ? 'Barkodlu' : 'Barkodsuz') : '' };
   });
 }
 // Haritadaki bilgiler yenilenince E-Satış partileri de alınır (depo personeli; şirket kullanıcısı ve misafir görmez)
@@ -3075,11 +3077,21 @@ async function esatisYenile() {
   esatisIsle();
 }
 // Bir partinin haritadaki istifle durumu
+// Barkod türü yanlış girilen yeni pin: aynı numaralı tek pin ORBİS'le hiç eşleşmemişse ve kendi türüyle ne ORBİS'te ne ihalelerde
+// karşılığı varsa ihaledeki istif odur. ORBİS'le doğrulanmış pine dokunulmaz; birden fazla pin varsa tahmin yapılmaz.
+function esatisYanlisBarkod(x, br) {
+  const no = String(x.istifNo), l = (veri.istifler || []).filter(s => noSade(s.numara) === no && s.durum !== 'sevk');
+  if (l.length !== 1 || l[0].orbis || barkodluMu(l[0]) === br) return null;
+  if (((veri.orbisOzet && veri.orbisOzet.haritadaYok) || []).some(y => String(y.numara) === no && (y.barkod === 'Barkodlu') !== br)) return null;
+  if (((ES.veri && ES.veri.partiler) || []).some(p => String(p.istifNo) === no && /\bBR\b/.test(p.satisYeri) !== br)) return null;
+  return l[0];
+}
 function esatisEsle(x) {
   const br = /\bBR\b/.test(x.satisYeri);
   const l = (veri.istifler || []).filter(s => noSade(s.numara) === String(x.istifNo) && barkodluMu(s) === br)
     .sort((a, b) => (a.durum === 'sevk') - (b.durum === 'sevk') || Number(b.yil) - Number(a.yil));
-  const s = l[0];
+  let s = l[0], duz = '';
+  if (!s) { s = esatisYanlisBarkod(x, br); if (s) duz = ' · haritada ' + (br ? 'barkodsuz' : 'barkodlu') + ' girilmiş, ihaleye göre düzeltildi'; }
   if (!s) {
     const yok = ((veri.orbisOzet && veri.orbisOzet.haritadaYok) || []).some(y => String(y.numara) === String(x.istifNo) && (y.barkod === 'Barkodlu') === br);
     return yok ? { k: 'kayitsiz', yazi: '📍✕ Haritada kaydı yok (ORBİS\'e göre depoda)' } : { k: 'yok', yazi: '? Haritada bulunamadı' };
@@ -3087,7 +3099,7 @@ function esatisEsle(x) {
   const fark = [];
   if (Number(s.adet) && Number(s.adet) !== Number(x.adet)) fark.push('adet farklı: haritada ' + fmt0(s.adet) + ' adet');
   if (Number(s.hacim) && Math.abs(Number(s.hacim) - Number(x.miktar)) > 0.0015) fark.push('m³ farklı: haritada ' + fmt3(s.hacim) + ' m³');
-  return fark.length ? { k: 'fark', s: s, yazi: '⚠ ' + fark.join(', ') } : { k: 'tutuyor', s: s, yazi: Number(s.adet) && Number(s.hacim) ? '✓ Haritayla tutuyor' : '✓ Haritada adet ya da m³ boş' };
+  return fark.length ? { k: 'fark', s: s, duz: duz, yazi: '⚠ ' + fark.join(', ') + duz } : { k: 'tutuyor', s: s, duz: duz, yazi: (Number(s.adet) && Number(s.hacim) ? '✓ Haritayla tutuyor' : '✓ Haritada adet ya da m³ boş') + duz };
 }
 function esatisBolumu() {
   if (!ES.veri && !ES.yukleniyor && !ES.hata) setTimeout(esatisYenile, 0);
