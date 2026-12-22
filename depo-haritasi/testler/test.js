@@ -58,6 +58,12 @@ test('Kontrol paneli eski rapordan değil güncel istiflerden hesaplanıyor', ()
   const r = js('hkGuncelRapor()'); assert.deepEqual(r.kismen.map(x => [x.numara, x.kalanAdet]), [['6', 7]]); assert.deepEqual(r.tamamiNakledildi.map(x => x.anahtar), ['K7']);
   assert.deepEqual(r.sevkOnaysiz.map(x => [x.numara, x.kalanAdet, x.sahaKalanAdet]), [['5', 39, 0]]); assert.equal(r.ebatEksik.length, 0);
 });
+test('Ebatı eksik listesinde alan şirket yazıyor', () => {
+  c(`HK.rapor={tarih:'2026-12-22 17:51:00',ebatEksik:[{yil:'2026',numara:'5',barkod:'Barkodsuz',grup:'Haritada var',alan:''},{yil:'2026',numara:'6',barkod:'Barkodlu',grup:'Haritada yok',alan:''},{yil:'2026',numara:'7',barkod:'Barkodlu',grup:'Haritada yok',alan:''}]}; ES.veri=null;
+    veri.istifler=[{id:'A',numara:'5',yil:2026,durum:'yarim',orbis:{alan:'FİRMA A'}}]; veri.orbisOzet={sonKontrolMs:1,haritadaYok:[{yil:2026,numara:'6',barkod:'Barkodlu',adet:3,hacim:1,alan:'FİRMA B'}]}`);
+  assert.deepEqual(js('ebatEksikGuncel()').map(x => [x.alan, x.alanKaynak]), [['FİRMA A', 'ORBİS'], ['FİRMA B', 'ORBİS'], ['', '']]);
+  c('HK.rapor=null; veri.orbisOzet=null');
+});
 test('E-Satış: giden istif uyarı sayılmıyor', () => {
   c(`HK.rapor={arsivlenenler:[{numara:'784',barkod:'Barkodlu',dikkat:false}]}; ES.veri={ihaleler:[{ihaleId:'1',ihaleTarihi:'24/11/2026'},{ihaleId:'2',ihaleTarihi:'30/12/2026'}],partiler:[]};
     veri.istifler=[]; veri.orbisOzet={sonKontrolMs:new Date(2026,11,22).getTime(),haritadaYok:[{numara:'990',barkod:'Barkodlu'}]}`);

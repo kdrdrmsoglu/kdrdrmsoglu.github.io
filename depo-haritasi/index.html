@@ -84,7 +84,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: '22 Aralık 2026 · 61',
+  SURUM: '22 Aralık 2026 · 62',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -2854,7 +2854,13 @@ function nakilBolumleri() {
 // Ebat dosyaları ORBİS yüklenirken aranır; o günden sonra tamamı giden ya da haritadan kalkan istif "Ebatı eksik" listesinden düşer
 function ebatEksikGuncel() {
   const h = {}; (veri.istifler || []).forEach(s => { h[yokAnahtar(s.yil, noSade(s.numara), barkodluMu(s))] = s; });
-  return ((HK.rapor && HK.rapor.ebatEksik) || []).filter(x => { const s = h[yokAnahtar(x.yil, x.numara, x.barkod === 'Barkodlu')]; return x.grup === 'Haritada var' ? s && s.durum !== 'sevk' : !(s && s.durum === 'sevk'); });
+  return ((HK.rapor && HK.rapor.ebatEksik) || []).filter(x => { const s = h[yokAnahtar(x.yil, x.numara, x.barkod === 'Barkodlu')]; return x.grup === 'Haritada var' ? s && s.durum !== 'sevk' : !(s && s.durum === 'sevk'); }).map(x => ebatAlici(x, h));
+}
+// Ebatı eksik istifi alan şirket: pini varsa istif kartındaki ad, pini yoksa "Haritada kaydı olmayan istifler" listesindeki ad
+function ebatAlici(x, pinler) {
+  const k = y => yokAnahtar(y.yil, y.numara, y.barkod === 'Barkodlu'), s = pinler[k(x)], y = s ? null : yokListesi().find(z => k(z) === k(x));
+  const alan = (s ? alanSirket(s) : y && y.alan) || x.alan || '';
+  return Object.assign({}, x, { alan, alanKaynak: !alan ? '' : s && s.esatis || (y && y.alan && y.alanKaynak === 'E-SATIŞ') ? 'E-SATIŞ' : 'ORBİS' });
 }
 function hkGuncelRapor() { return Object.assign({}, HK.rapor || {}, nakilBolumleri(), { ebatEksik: ebatEksikGuncel() }); }
 // Açık panel yeni veri gelince yenilenir; kutuya yazılırken ya da bölüm listesi açıkken ekran değişmez
@@ -3181,8 +3187,8 @@ function hkGoster() {
       h += bas(['İstif', 'Barkod', 'Kalan bilgisi', 'Depoda kalan', b.k === 'asamaUyari' ? 'Uyuşmazlık' : b.k === 'etbEksik' ? 'Uyarı' : 'Parsel']) + '<tbody>' +
         l.map((x, i) => '<tr ' + sat(b.k, i) + '>' + td(no(x)) + td(bk(x)) + td(esc(sy(x.grup))) + td(Number(x.kalanAdet) <= 0 ? 'Tamamı nakledildi' : fmt0(x.kalanAdet) + ' adet · ' + fmt3(x.kalanM3) + ' m³') + td(esc(b.k === 'asamaUyari' || b.k === 'etbEksik' ? '⚠ ' + x.uyari : x.parsel || '—')) + '</tr>').join('');
     } else if (b.k === 'ebatEksik') {
-      h += bas(['İstif', 'Barkod', 'Durum', 'Cins ve nevi', 'Kalan adet', 'Kalan m³']) + '<tbody>' +
-        l.map((x, i) => '<tr ' + sat(b.k, i) + '>' + td(no(x)) + td(bk(x)) + td(esc(sy(x.grup))) + td(esc(x.cins || '—')) + td(fmt0(x.kalanAdet), 's') + td(fmt3(x.kalanM3), 's') + '</tr>').join('');
+      h += bas(['İstif', 'Barkod', 'Durum', 'Cins ve nevi', 'Kalan adet', 'Kalan m³', 'Alan şirket']) + '<tbody>' +
+        l.map((x, i) => '<tr ' + sat(b.k, i) + '>' + td(no(x)) + td(bk(x)) + td(esc(sy(x.grup))) + td(esc(x.cins || '—')) + td(fmt0(x.kalanAdet), 's') + td(fmt3(x.kalanM3), 's') + td('<div style="white-space:normal;min-width:180px">' + esc(x.alan || '—') + (x.alanKaynak === 'E-SATIŞ' ? '<br>' + kaynakRozet(x.alanKaynak) : '') + '</div>') + '</tr>').join('');
     } else if (b.k === 'arsivlenenler') {
       h += bas(['İstif', 'Barkod', 'ORBİS durumu', 'Cins ve nevi', 'Adet', 'm³', 'Ebat', 'Arşive giriş']) + '<tbody>' +
         l.map((x, i) => '<tr ' + sat(b.k, i) + '>' + td(no(x)) + td(bk(x)) + td((x.dikkat ? '<b>⚠ DİKKAT: ' : '') + esc(sy(x.grup)) + (x.dikkat ? '</b>' : '')) + td(esc(x.cins || '—')) + td(fmt0(x.adet), 's') + td(fmt3(x.m3), 's') + td(esc(x.ebat || '')) + td(esc(x.arsivTarihi || '')) + '</tr>').join('');
@@ -3578,7 +3584,7 @@ async function hkExcel() {
   sayfa('Kısmen nakledildi', ['Yıl', 'İstif No', 'Barkod', 'Cins ve nevi', 'Toplam adet', 'Kalan adet', 'Kalan m³', 'Eski kalan adet', 'Eski kalan m³'], r.kismen || [], x => [x.yil, x.numara, x.barkod, x.cins, x.adet, x.kalanAdet, x.kalanM3, x.eskiKalanAdet, x.eskiKalanM3]);
   sayfa('Bulunamadı', ['Yıl', 'İstif No', 'Barkod', 'Cins ve nevi', 'Adet', 'm³', 'Parsel'], r.bilgiEksik || [], x => [x.yil, x.numara, x.barkod, x.cins, x.adet, x.m3, x.parsel]);
   sayfa('Nakil ORBİSte görünmüyor', ['Yıl', 'İstif No', 'Barkod', 'Sahadaki bilgi', 'Sahaya göre kalan adet', 'Sahaya göre kalan m³', 'ORBİS kalan adet', 'ORBİS kalan m³', 'Not'], r.sevkOnaysiz || [], x => [x.yil, x.numara, x.barkod, sy(x.grup), x.sahaKalanAdet, x.sahaKalanM3, x.kalanAdet, x.kalanM3, x.durumNotu]);
-  sayfa('Ebatı eksik', ['Yıl', 'İstif No', 'Barkod', 'Durum', 'Cins ve nevi', 'Kalan adet', 'Kalan m³'], r.ebatEksik || [], x => [x.yil, x.numara, x.barkod, sy(x.grup), x.cins, x.kalanAdet, x.kalanM3]);
+  sayfa('Ebatı eksik', ['Yıl', 'İstif No', 'Barkod', 'Durum', 'Cins ve nevi', 'Kalan adet', 'Kalan m³', 'Alan şirket'], r.ebatEksik || [], x => [x.yil, x.numara, x.barkod, sy(x.grup), x.cins, x.kalanAdet, x.kalanM3, x.alan]);
   sayfa('Fazla ebat', ['Yıl', 'İstif No', 'Barkod', 'Neden', 'Ebat dosyası', 'Klasör'], r.fazlaEbat || [], x => [x.yil, x.numara, x.barkod, sy(x.grup), x.ad, x.klasor]);
   sayfa('Düzeltilen pinler', ['Yıl', 'İstif No', 'Barkod', 'Değişiklik', 'Cins ve nevi', 'Adet', 'm³', 'Parsel'], r.duzeltilen || [], x => [x.yil, x.numara, x.barkod, sy(x.grup), x.cins, x.adet, x.m3, x.parsel]);
   sayfa('Kontrol edilecek pinler', ['Yıl', 'İstif No', 'Barkod', 'Neden', 'Cins ve nevi', 'Adet', 'm³', 'Parsel'], r.belirsiz || [], x => [x.yil, x.numara, x.barkod, sy(x.grup), x.cins, x.adet, x.m3, x.parsel]);
