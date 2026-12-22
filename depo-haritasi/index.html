@@ -84,7 +84,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v69 · 22.12.2026',
+  SURUM: 'v70 · 22.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -769,6 +769,15 @@ td .kopya,.kopya{cursor:copy;border-bottom:1px dotted currentColor}
 .bolunmemis .sut-depoHacim{display:none!important}
 @media(max-width:700px){.liste-tbl tr.tam td.sut-depoHacim{display:none!important}}
 .kln::after{content:" kalan";font-size:.85em}
+
+/* Filtreler: bilgisayarda tam ekran ve iki sütun (parseller sağ üstte), düğmeler altta sabit; telefonda sıra değişmez */
+.filtre-govde{display:flex;flex-direction:column}.filtre-sutun{display:contents}.filtre-kaynak{order:1}
+@media(min-width:760px){
+  .filtre-govde{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:0 28px;align-items:start}.filtre-sutun{display:block;min-width:0}
+  .filtre-pencere .secim{min-height:40px}.filtre-pencere .secim-grup{margin-bottom:8px}
+  .filtre-parsel .secim-grup{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}.filtre-parsel .secim{justify-content:center;padding:0 6px;white-space:nowrap}.filtre-parsel .secim:last-child{grid-column:span 2}
+  .filtre-pencere>.btns{position:sticky;bottom:-18px;z-index:15;margin:0 -4px;padding:10px 4px 18px;background:var(--zemin);border-top:1px solid var(--cizgi)}
+}
 
 /* Menü */
 .sheet.menu-pencere{width:min(1020px,100%);display:flex;flex-direction:column}.sheet.menu-pencere>*{flex:none}
@@ -2470,7 +2479,7 @@ function komsuIstif(d) {
 // Pencerenin geldiği yol: "← Geri" bir önceki pencereyi yeniden açar, yol bitince haritaya döner. k ve ac verilmeyen pencere (form gibi) yola eklenmez.
 const pencereYolu = []; let yolDisi = false;
 function pencereAc(html, genis, k, ac) {
-  const p = $('pencere-ic'); p.className = 'sheet' + (genis === 'menu' ? ' menu-pencere' : genis ? ' genis' : '') + (genis === 'liste' ? ' liste-pencere' : '') + (genis === 'tam' ? ' tam-tablo' : '');
+  const p = $('pencere-ic'); p.className = 'sheet' + (genis === 'menu' ? ' menu-pencere' : genis ? ' genis' : '') + (genis === 'liste' ? ' liste-pencere' : '') + (genis === 'tam' ? ' tam-tablo' : '') + (genis === 'filtre' ? ' filtre-pencere' : '');
   if (k) { const i = pencereYolu.findIndex(x => x.k === k); if (i >= 0) pencereYolu.length = i; pencereYolu.push({ k, ac }); } yolDisi = !k;
   p.innerHTML = html; tabloKart(p); sifreGoz(p); $('pencere').classList.remove('hidden');
 }
@@ -2928,17 +2937,17 @@ function filtreAc() {
   pencereAc(baslik('<svg class="smg" aria-hidden="true"><use href="#i-ara"/></svg> Filtreler') +
     '<div class="ozet-kutu"><div><div class="l">SEÇİLENLERİN GENEL TOPLAMI</div><div class="v">' + fmt0(gor.length) + ' istif</div></div><div><div class="l">' + (kalanVar(gor) ? 'DEPODA KALAN ' : '') + 'HACİM</div><div class="v">' + fmt3(gor.reduce((a, s) => a + depodakiHacim(s), 0)) + ' m³</div></div><div><div class="l">' + (kalanVar(gor) ? 'DEPODA KALAN ' : '') + 'ADET</div><div class="v">' + fmt0(gor.reduce((a, s) => a + depodakiAdet(s), 0)) + ' adet</div></div></div>' +
     '<div class="cipler" id="filtre-cip">' + filtreCipleri() + '</div>' +
-    '<div class="alt-baslik">DURUM</div><div class="secim-grup"><button class="secim' + (filtre.durum.length ? '' : ' on') + '" aria-pressed="' + !filtre.durum.length + '" onclick="filtre.durum=[];haritaVerisiniUygula();filtreAc()">' + (filtre.durum.length ? '' : '✓ ') + 'Tümü <small>(' + say('durum', s => s.durum !== 'sevk') + ')</small></button></div>' +
+    '<div class="filtre-govde"><div class="filtre-sutun"><div class="alt-baslik">DURUM</div><div class="secim-grup"><button class="secim' + (filtre.durum.length ? '' : ' on') + '" aria-pressed="' + !filtre.durum.length + '" onclick="filtre.durum=[];haritaVerisiniUygula();filtreAc()">' + (filtre.durum.length ? '' : '✓ ') + 'Tümü <small>(' + say('durum', s => s.durum !== 'sevk') + ')</small></button></div>' +
     grup('', 'durum', Object.keys(AYARLAR.DURUM_GORUNUMU), s => s.durum, d => '<span style="width:20px;height:20px;display:inline-block">' + sekilSvg(d) + '</span>' + esc(AYARLAR.DURUM_GORUNUMU[d].cogul || AYARLAR.DURUM_GORUNUMU[d].ad)) +
     (personel() && veri.orbisOzet && veri.orbisOzet.sonKontrolMs ? '<div class="alt-baslik">ORBİS</div><div class="secim-grup"><button class="secim" onclick="pencereKapat();haritadaYokAc()"><span style="width:20px;height:20px;display:inline-block">' + YOK_SIMGE + '</span>' + HARITADA_YOK_ADI + ' <small>(' + fmt0(haritadaYokGuncel().sayi) + ')</small></button></div>' +
       '<div class="note" style="margin:4px 0 0">ORBİS\'e göre depoda olan ama haritada pini olmayan istifler. Son ORBİS yüklemesi: ' + esc(veri.orbisOzet.sonKontrol) + '.</div>' : '') +
     grup('SATIŞ', 'satis', [SATIS_VAR, SATIS_YOK, SATIS_BILINMIYOR].filter(d => veri.istifler.some(s => satisDurumu(s) === d)), satisDurumu, d => (d === SATIS_VAR ? '✔ ' : d === SATIS_YOK ? '✕ ' : '? ') + esc(d)) +
     grup('YIL', 'yil', benzersiz(s => String(s.yil || '')).filter(Boolean), s => String(s.yil || '')) +
-    grup('PARSEL', 'parsel', benzersiz(s => s._parsel || 'Parseli belirsiz'), s => s._parsel || 'Parseli belirsiz') +
+    (personel() ? '<div class="filtre-kaynak">' + grup('KAYNAK', 'kaynak', ['Sizin haritanız', 'Dış harita'], kaynakAdi) + '</div>' : '') + '</div><div class="filtre-sutun">' +
+    '<div class="filtre-parsel">' + grup('PARSEL', 'parsel', benzersiz(s => s._parsel || 'Parseli belirsiz'), s => s._parsel || 'Parseli belirsiz') + '</div>' +
     grup('AĞAÇ TÜRÜ', 'agac', benzersiz(s => s.agacTuru || 'Belirtilmemiş'), s => s.agacTuru || 'Belirtilmemiş') +
-    grup('ÜRÜN CİNSİ', 'urun', benzersiz(s => s.urunCinsi || 'Belirtilmemiş'), s => s.urunCinsi || 'Belirtilmemiş') +
-    (personel() ? grup('KAYNAK', 'kaynak', ['Sizin haritanız', 'Dış harita'], kaynakAdi) : '') +
-    '<div class="btns"><button class="btn s" onclick="filtreTemizle()">Filtreleri temizle</button><button class="btn p" onclick="pencereKapat()">Haritada göster</button></div>');
+    grup('ÜRÜN CİNSİ', 'urun', benzersiz(s => s.urunCinsi || 'Belirtilmemiş'), s => s.urunCinsi || 'Belirtilmemiş') + '</div></div>' +
+    '<div class="btns"><button class="btn s" onclick="filtreTemizle()">Filtreleri temizle</button><button class="btn p" onclick="pencereKapat()">Haritada göster</button></div>', 'filtre');
 }
 function filtreDegis(alan, d) { const i = filtre[alan].indexOf(d); if (i >= 0) filtre[alan].splice(i, 1); else filtre[alan].push(d); haritaVerisiniUygula(); filtreAc(); }
 function filtreleriBosalt() { filtre = { parsel: [], agac: [], urun: [], yil: [], durum: [], kaynak: [], satis: [], arama: '' }; $('ara').value = ''; haritaVerisiniUygula(); }
@@ -5425,7 +5434,6 @@ function menuOgeleri() {
     { k: 'liste', g: 'istif', p: 1, i: 'liste', ad: 'İstif listesi', alt: fark ? 'ORBİS ile ' + fark + ' fark var' : 'Arama, sıralama ve toplam', ne: 'Bütün istifleri tabloda gösterir; arar, sıralar, toplar ve Excel\'e aktarır.', kirmizi: !!fark, is: () => { if (fark) raporAcik = true; listeAc(); } },
     P && { k: 'is', g: 'istif', p: 1, i: 'takvim', ad: 'Bugün yapılacaklar', alt: is ? fmt0(is) + ' istif ilgilenmenizi bekliyor' : 'Bekleyen iş yok', ne: 'Elle bakılması gereken istifleri tek listede toplar.', is: yapilacaklarAc },
     P && { k: 'sayim', g: 'istif', p: 1, i: 'ara', ad: 'Sahada sayım', alt: 'Yakındaki istifleri işaretleyin', ne: 'Depoda gezerken istifleri yerinde, yok ya da yeri yanlış diye işaretletir.', is: sayimAc },
-    { k: 'filtre', g: 'istif', p: 1, i: 'suzgec', ad: 'Filtreler', alt: filtreSayisi() ? filtreSayisi() + ' filtre açık' : 'Durum, yıl, parsel, satış', ne: 'Haritada ve listede yalnız seçtiğiniz istifleri gösterir.', is: filtreAc },
     P && { k: 'panel', g: 'veri', p: 1, i: 'tablo', ad: 'İstif kontrol paneli', alt: etb ? etb + ' istif ETB bekliyor' : 'ORBİS, E-Satış ve ETB sonuçları', ne: 'ORBİS, E-Satış ve ETB bilgilerini karşılaştırıp bölüm bölüm gösterir.', is: hkAc },
     P && { k: 'orbis', g: 'veri', p: 1, i: 'yukle', ad: 'ORBİS Excel yükle', alt: 'Son yükleme: ' + (oz.sonKontrol || 'henüz yok'), ne: 'ORBİS\'ten indirdiğiniz listeleri yükler ve haritayı günceller.', is: orbisYukleAc },
     yetki('excelAktar') && { k: 'aktar', g: 'veri', i: 'indir', ad: 'Excel\'e aktar', alt: 'Bütün istifler', ne: 'Bütün istifleri toplamlarıyla Excel dosyası olarak indirir.', is: () => excelAktar(true) },
@@ -5449,7 +5457,7 @@ function menuOgeleri() {
   ].filter(Boolean);
 }
 function hizliSecili() {
-  const var_ = menuOgeleri().map(x => x.k), ilk = rolu() === 'yonetici' ? ['liste', 'orbis', 'yedek'] : personel() ? ['liste', 'orbis', 'sayim'] : ['liste', 'filtre'];
+  const var_ = menuOgeleri().map(x => x.k), ilk = rolu() === 'yonetici' ? ['liste', 'orbis', 'yedek'] : personel() ? ['liste', 'orbis', 'sayim'] : ['liste', 'parsel'];
   const s = (duzen().hizli || []).filter(k => var_.indexOf(k) >= 0).slice(0, 3); return s.length >= 2 ? s : ilk.filter(k => var_.indexOf(k) >= 0);
 }
 function menuAc() {
