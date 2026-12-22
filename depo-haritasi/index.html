@@ -84,7 +84,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v73 · 22.12.2026',
+  SURUM: 'v74 · 23.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -1212,14 +1212,6 @@ html.koyu{--zemin:#13231B;--yuzey:#1B3026;--tbas:#24402F;--satir1:#1A2E24;--sati
         </div>
         <div class="btns"><button class="btn s" onclick="planOnizle()">Önizle</button><button class="btn p" onclick="planKaydet()">Kaydet</button><button class="btn s" onclick="planVarsayilan()">Varsayılana dön</button></div>
       </div>
-      <div class="card">
-        <h2><svg class="smg" aria-hidden="true"><use href="#i-dunya"/></svg> Dış harita (Özkan Kanbur'un uygulaması)</h2>
-        <label class="sw"><input type="checkbox" id="dis-acik" onchange="disHaritaAyar(this.checked)"><span>Dış haritadaki istifleri otomatik al<small>Yalnızca okunur. Sizin eklediğiniz istifler oraya gönderilmez.</small></span></label>
-        <div class="btns"><button class="btn s" onclick="disEsitle()">Şimdi eşitle</button></div>
-        <div id="dis-durum" class="status">Yükleniyor…</div>
-        <div class="alt-baslik" style="margin-top:12px">ÇAKIŞANLAR (AYNI NUMARA İKİ YERDE)</div>
-        <div id="cakisma-listesi" class="note">Yok.</div>
-      </div>
       </div>
     </details>
 
@@ -1238,7 +1230,7 @@ html.koyu{--zemin:#13231B;--yuzey:#1B3026;--tbas:#24402F;--satir1:#1A2E24;--sati
         <div class="btns"><button class="btn p" onclick="zamanlayiciKaydet()">Zamanlayıcıları Kaydet</button></div>
         <div id="zaman-durum" class="status">Yükleniyor…</div>
         <div class="btns"><button class="btn s" onclick="zamanlayicilariKur()">Zamanlayıcıları kur</button></div>
-        <div class="note">Dış harita eşitleme, günlük özet ve çöp kutusu temizliği zamanlayıcılarla çalışır. Kod.gs'teki süreleri değiştirdiyseniz yeniden kurun.</div>
+        <div class="note">Günlük özet ve çöp kutusu temizliği zamanlayıcılarla çalışır. Kod.gs'teki süreleri değiştirdiyseniz yeniden kurun.</div>
       </div>
       </div>
     </details>
@@ -1673,7 +1665,6 @@ async function kilitGonder() {
 async function kilitKapat() { try { oturumKaydet(await api('duzenlemeKapat')); } catch (e) { if (!e.oturum) toast(hata(e), true); return; } kilitDurumu(); haritaVerisiniUygula(); toast('İstif ekleme ve silme kilitlendi.'); }
 
 /* ======================= VERİ ======================= */
-let tazeleme = false;
 async function veriYenile(gosterge) {
   if (!oturum) return;
   if (gosterge) yukleniyor(true, 'İstifler yükleniyor…');
@@ -1689,8 +1680,6 @@ async function veriYenile(gosterge) {
     if (personel() && veri.uyarilar.length && veriYenile._uyari !== veri.uyarilar[0]) { veriYenile._uyari = veri.uyarilar[0]; toast(veri.uyarilar[0], true); }
     kilitDurumu();
     esatisKartYenile();
-    // Dış haritaya yeni istif girildiyse hemen alınsın (sunucu dakikada en çok bir kez bakar)
-    if (!tazeleme && veri.disHarita && veri.disHarita.acik) { tazeleme = true; api('disTazele', {}, { sure: 60000 }).then(x => { if (x.degisti) return veriYenile(false); }).catch(() => { }).finally(() => { tazeleme = false; }); }
   } catch (e) {
     if (e.baglanti) durumSeridi(true);
     else if (!e.oturum) toast(hata(e), true);
@@ -5247,12 +5236,6 @@ async function yonetimYukle() {
       l.querySelector('span').textContent = y.bildirimAdlari[k] + (k === 'gunlukOzet' ? ' (her gün saat ' + y.ayarlar.ozetSaati + ':00)' : '');
       bl.appendChild(l);
     });
-    // Dış harita
-    $('dis-acik').checked = !!y.disHarita.acik;
-    $('dis-durum').textContent = (y.disHarita.acik ? '✓ Açık · her ' + y.ayarlar.esitlemeDakika + ' dakikada bir okunur' : '✕ Kapalı') +
-      '\nSon eşitleme: ' + (y.disHarita.sonEsitleme || 'henüz yok') + (y.disHarita.hata ? '\n⚠ Son hata: ' + y.disHarita.hata : '') +
-      '\nDış haritadan gelen istif: ' + veri.istifler.filter(disMi).length + ' (dış haritada artık olmayan: ' + veri.istifler.filter(s => s.disYok).length + ')';
-    cakismaCiz(y.cakismalar);
     // Çizim durumu
     $('cizim-durum').textContent = 'Yol ağı: ' + (veri.yolAgi || []).length + ' parça · Parsel: ' + (veri.parseller || []).length + ' · Giriş kapısı: ' + (veri.girisKapisi ? 'işaretli' : 'işaretli değil');
     const k = veri.planKoseleri || [AYARLAR.PLAN_KOSELERI.guneyBati, AYARLAR.PLAN_KOSELERI.kuzeyDogu];
@@ -5260,33 +5243,20 @@ async function yonetimYukle() {
     // Zamanlayıcılar
     const z = y.zamanlayicilar;
     const zl = $('zaman-listesi'); zl.innerHTML = '';
-    if (y.zamanlayiciAdlari) Object.keys(y.zamanlayiciAdlari).forEach(k => {
+    if (y.zamanlayiciAdlari) Object.keys(y.zamanlayiciAdlari).filter(k => k !== 'esitleme').forEach(k => {
       const d = y.zamanlayiciAdlari[k], l = document.createElement('label'); l.className = 'sw';
       l.innerHTML = '<input type="checkbox" data-zaman="' + k + '"' + (y.zamanlayiciAyar[k] !== false ? ' checked' : '') + '><span><b style="font-weight:700"></b><small></small></span>';
       l.querySelector('b').textContent = d.ad; l.querySelector('small').textContent = d.aciklama;
       zl.appendChild(l);
     });
     else zl.innerHTML = '<div class="note">Zamanlayıcıları açıp kapatmak sunucunun yeni sürümüyle çalışır.</div>';
-    $('zaman-durum').textContent = 'Kurulu zamanlayıcılar:\n' + (z.esitleme ? '✓' : '✕') + ' Dış harita eşitleme (her ' + y.ayarlar.esitlemeDakika + ' dakika)\n' + (z.ozet ? '✓' : '✕') + ' Günlük özet (saat ' + y.ayarlar.ozetSaati + ':00)\n' + (z.copTemizle ? '✓' : '✕') + ' Çöp kutusu temizliği (gece 03:00)';
+    $('zaman-durum').textContent = 'Kurulu zamanlayıcılar:\n' + (z.ozet ? '✓' : '✕') + ' Günlük özet (saat ' + y.ayarlar.ozetSaati + ':00)\n' + (z.copTemizle ? '✓' : '✕') + ' Çöp kutusu temizliği (gece 03:00)';
     $('son-yedek').textContent = y.sonYedek ? 'Son Drive yedeği: ' + tarihGoster(y.sonYedek.tarih) + ' · ' + fmt0(y.sonYedek.istif) + ' istif. Her gece kendiliğinden yenilenir.' : 'Drive\'a henüz yedek alınmadı.';
     $('veri-dosyasi').innerHTML = 'Veriler bu Google E-Tablolar dosyasında: <a target="_blank" rel="noopener"></a>';
     $('veri-dosyasi').querySelector('a').href = y.veriDosyasi; $('veri-dosyasi').querySelector('a').textContent = 'DEPO HARİTASI VERİ dosyasını aç';
     if (y.sonYedek) yerelYaz('sonYedek', y.sonYedek.tarih);
     copYukle();
   } catch (e) { if (!e.oturum) toast(hata(e), true); }
-}
-function cakismaCiz(liste) {
-  const c = $('cakisma-listesi');
-  if (!liste || !liste.length) { c.textContent = 'Çakışma yok.'; return; }
-  c.innerHTML = '<div style="font-weight:700;margin-bottom:6px">' + liste.length + ' istif numarası hem sizde hem dış haritada var. Hangisi geçerli olsun?</div>';
-  liste.forEach(x => {
-    const d = document.createElement('div'); d.style.cssText = 'border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:6px;background:#fff';
-    const o = s => [s.agacTuru, s.urunCinsi, s.yil, (s.hacim !== null && s.hacim !== '' && s.hacim !== undefined ? fmt3(s.hacim) + ' m³' : ''), s.adet ? s.adet + ' adet' : ''].filter(Boolean).join(' · ');
-    d.innerHTML = '<b>İstif ' + esc(noSade(x.numara)) + '</b> <small>(' + esc(x.tarih) + ')</small><div style="font-size:.8rem;margin:4px 0">Sizdeki: ' + esc(o(x.bizdeki)) + '<br>Dış haritadaki: ' + esc(o(x.distaki)) + '</div><div class="btns"></div>';
-    const b1 = document.createElement('button'); b1.className = 'btn s mini'; b1.textContent = 'Sizdeki kalsın'; b1.onclick = () => cakismaCoz(x.satir, 'bizdeki');
-    const b2 = document.createElement('button'); b2.className = 'btn s mini'; b2.textContent = 'Dış haritadakini al'; b2.onclick = () => cakismaCoz(x.satir, 'distaki');
-    d.querySelector('.btns').append(b1, b2); c.appendChild(d);
-  });
 }
 const SUREN = new Set(); let sonDugme = null;
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b && !b.closest('#soru')) sonDugme = b; }, true);
@@ -5359,6 +5329,7 @@ function bildirimKaydet() {
 function zamanlayiciKaydet() {
   const s = ySifre(); if (!s) return;
   const o = {}; document.querySelectorAll('[data-zaman]').forEach(x => { o[x.dataset.zaman] = x.checked; });
+  o.esitleme = false;   // dış harita eşitlemesi 23.12.2026'da kaldırıldı
   yIslem('zamanlayiciKaydet', { zamanlayicilar: o, yoneticiSifresi: s }, 'Zamanlayıcı ayarları kaydedildi.');
 }
 function ozellikKaydet() {
@@ -5366,19 +5337,6 @@ function ozellikKaydet() {
   const o = {}; document.querySelectorAll('[data-ozellik]').forEach(x => { o[x.dataset.ozellik] = x.checked; });
   yIslem('ozellikKaydet', { ozellikler: o, yoneticiSifresi: s }, 'Özellikler kaydedildi.').then(r => { if (r) veriYenile(false); });
 }
-
-async function disHaritaAyar(acik) {
-  if (acik && !await sor('Dış haritadaki istifler bu haritaya otomatik alınacak. Bu yalnızca okuma yapar; sizin istifleriniz dış haritaya gönderilmez. Açılsın mı?')) { $('dis-acik').checked = false; return; }
-  yIslem('disHaritaAyar', { acik }, 'Dış harita aktarımı ' + (acik ? 'açıldı.' : 'kapatıldı.'));
-}
-async function disEsitle() {
-  yukleniyor(true, 'Dış harita okunuyor…');
-  const r = await yIslem('disHaritaEsitle', {}, r => r.ok === false ? '' : 'Eşitleme bitti: ' + r.yeni + ' yeni, ' + r.guncel + ' güncellenen, ' + r.cakisma + ' çakışma, ' + r.kaybolan + ' dış haritada artık yok.');
-  yukleniyor(false);
-  if (r && r.ok === false) toast(r.hata, true);
-  veriYenile(false);
-}
-function cakismaCoz(satir, secim) { yIslem('cakismaCoz', { satir, secim }, secim === 'distaki' ? 'Dış haritadaki bilgiler alındı.' : 'Sizdeki istif korundu.').then(() => veriYenile(false)); }
 
 function koseOku(id) { const p = $(id).value.split(/[,;\s]+/).map(Number).filter(x => !isNaN(x)); return p.length === 2 ? p : null; }
 function planOnizle() {

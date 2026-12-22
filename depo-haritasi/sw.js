@@ -9,10 +9,10 @@
 
    DEĞİŞTİREBİLECEKLERİNİZ:
    ONBELLEK_SURUMU : Uygulama dosyalarını ya da amblemi değiştirdiğinizde
-                     bu yazıyı değiştirin (örneğin 'depo-haritasi-73'). Böylece
+                     bu yazıyı değiştirin (örneğin 'depo-haritasi-74'). Böylece
                      telefonlardaki eski dosyalar silinir, yenileri indirilir.
    ============================================================================ */
-const ONBELLEK_SURUMU = 'depo-haritasi-73';
+const ONBELLEK_SURUMU = 'depo-haritasi-74';
 
 const HAZIR_DOSYALAR = [
   './',
