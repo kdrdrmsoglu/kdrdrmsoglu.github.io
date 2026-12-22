@@ -84,7 +84,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v70 · 22.12.2026',
+  SURUM: 'v71 · 22.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -336,6 +336,8 @@ button.t-title[aria-expanded=true] .ok{transform:rotate(180deg)}
 .orta .pin-kap .parsel-ad small{display:none}.orta .pin-kap .parsel-ad{font-size:9.5px;padding:0 4px;line-height:1.25}
 .dp-t{pointer-events:none;white-space:nowrap;font-weight:700;letter-spacing:.4px;font-size:var(--dp-fs,12px);color:#2b3442;text-shadow:0 0 3px #fff,0 0 2px #fff;line-height:1}.dp-t.dp-buyuk{font-size:calc(var(--dp-fs,12px)*2.2);font-weight:800;color:#8a8270;text-shadow:none;letter-spacing:2px}.dp-t.dp-yapi{font-size:calc(var(--dp-fs,12px)*.72);font-weight:600;letter-spacing:.6px}.dp-t.dp-giris{font-size:max(12px,calc(var(--dp-fs,12px)*.85));font-weight:800;color:#1a1a1a;background:#fff;border:2px solid #1a1a1a;border-radius:999px;padding:4px 10px;text-shadow:none;box-shadow:0 2px 6px rgba(0,0,0,.25);letter-spacing:.3px}.dp-yapi-ad{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;background:#1f5c43;color:#fff;font:800 12px Inter,system-ui,sans-serif;padding:3px 9px;border-radius:999px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);pointer-events:none}.dp-uzak .dp-yapi-ad{display:none}
 .dp-bina{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;background:#0b4f7a;color:#fff;font:800 13px Inter,system-ui,sans-serif;padding:5px 11px 5px 8px;border-radius:999px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);pointer-events:none}.dp-bina svg{width:16px;height:16px}.dp-uzak .dp-bina{font-size:11px;padding:3px 8px 3px 6px}.dp-uzak .dp-t{display:none}.dp-orta .dp-t.dp-yapi{display:none}.dp-uzak .dp-t.dp-giris{display:none}
+/* Uzaktan bakışta kapı adları tek harfe iner, Ana Bina etiketi altlarına geçer ve bölge baloncukları küçülür: üst üste binmezler */
+.dp-uzak .dp-parsel-giris span{display:none}.dp-bina-alt .dp-bina{margin-top:24px}
 #map.plan-zemin{background:#f1f2ef}
 #map.uydu-zemin{background:#2f3a2c}
 .uydu-kaynak{position:absolute;right:6px;bottom:calc(var(--safe-b,0px) + 2px);z-index:450;background:rgba(255,255,255,.8);color:#222;font:600 10px Inter,system-ui,sans-serif;padding:1px 6px;border-radius:6px;pointer-events:none}
@@ -348,6 +350,7 @@ button.t-title[aria-expanded=true] .ok{transform:rotate(180deg)}
 .p-balon::before{content:'';position:absolute;inset:-5px;border-radius:24px;background:conic-gradient(#0072B2 0 var(--oran,0deg),#009E73 var(--oran,0deg) 360deg);z-index:-1}
 .p-balon b{font-size:12px;font-weight:800}.p-balon span{font-size:11px;font-weight:700;opacity:.9;white-space:nowrap}
 .p-balon.bolge{height:54px;border-radius:27px;padding:0 12px}.p-balon.bolge::before{border-radius:34px;inset:-6px}.p-balon.bolge b{font-size:13px;letter-spacing:.4px}
+.dp-uzak .p-balon.bolge{height:48px;padding:0 5px}.dp-uzak .p-balon.bolge::before{inset:-5px}.dp-uzak .p-balon.bolge b{font-size:11px;letter-spacing:0;text-align:center}
 #fab-arti{background:var(--forest);color:#fff;border-color:var(--forest)}
 .dp-parsel-giris{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:800 13px Inter,system-ui,sans-serif;letter-spacing:.6px;color:#1a1a1a;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff;pointer-events:none}
 .kume{position:relative}.kume::before{content:'';position:absolute;inset:-7px;border-radius:50%;background:conic-gradient(#0072B2 0 var(--oran,0deg),#009E73 var(--oran,0deg) 360deg);z-index:-1}
@@ -811,10 +814,16 @@ td .kopya,.kopya{cursor:copy;border-bottom:1px dotted currentColor}
 .duzen-alt #screen-map .topbar{order:2;padding:3px 6px calc(3px + var(--safe-b))}
 .duzen-alt .ara-kutu,.duzen-alt #screen-map .fab.ust{top:auto;bottom:10px}
 .duzen-alt .ara-sonuc{top:auto;bottom:64px}
-.duzen-alt .bottom{bottom:68px}.duzen-alt .fab-col{bottom:68px}
+.duzen-alt .bottom{bottom:68px;z-index:945}.duzen-alt .fab-col{bottom:68px}
 .duzen-alt .leaflet-bottom.leaflet-left{bottom:124px}
 .duzen-alt .yalniz-bant{top:calc(10px + var(--safe-t))}.duzen-alt .totals{top:auto;bottom:0}
-.duzen-alt #screen-map.tam .ara-kutu,.duzen-alt #screen-map.tam .fab.ust{top:auto}
+.duzen-alt #screen-map.tam :is(.ara-kutu,.ara-sonuc,.fab.ust){top:auto}
+.duzen-alt .gosterge{top:calc(10px + var(--safe-t))}
+@media(max-width:480px){.gosterge{gap:4px 5px;padding:5px 7px;max-width:calc(100% - 20px)}}
+/* Telefonda haritanın sağındaki düğmeler arama kutusunun üstünde yan yana durur; deponun üstüne binmez */
+@media(max-width:700px){.duzen-alt .fab-col{flex-direction:row}.duzen-alt .bottom{right:10px;bottom:124px}}
+/* Tam ekranda alt çubuk gizlenince alttaki düğmeler telefonun alt kenarına girmez */
+.duzen-alt #screen-map.tam :is(.ara-kutu,.fab.ust){bottom:calc(10px + var(--safe-b))}.duzen-alt #screen-map.tam .ara-sonuc{bottom:calc(64px + var(--safe-b))}.duzen-alt #screen-map.tam .fab-col{bottom:calc(68px + var(--safe-b))}
 .duzen-alt .menu-alt{order:9;position:sticky;bottom:calc(-16px - var(--safe-b));background:var(--zemin);padding:10px 0 12px;border-top:1px solid var(--cizgi);z-index:5}
 .duzen-alt .menu-alt .menu-hizli{order:2;margin:0}.duzen-alt .menu-alt{display:flex;flex-direction:column}
 
@@ -2084,7 +2093,7 @@ function sefPlaniCiz(pv) {
         planKatmani.addLayer(L.marker([uc[1], uc[0]], { pane: 'planYazi', interactive: false, keyboard: false, icon: L.divIcon({ className: '', iconSize: [26, 26], iconAnchor: [13, 0],
           html: '<svg width="26" height="26" viewBox="0 0 18 18" style="transform:rotate(-90deg);overflow:visible;display:block"><path d="M18 9 L3 2 L6 9 L3 16 Z" fill="#1a1a1a" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>' }) }));
         const harf = String(P.name).replace(/PARSEL/i, '').trim();
-        planKatmani.addLayer(L.marker(alt, { pane: 'planYazi', interactive: false, keyboard: false, icon: L.divIcon({ className: '', iconSize: [0, 0], html: '<div class="dp-parsel-giris" style="transform:translate(-50%,6px)">' + esc(harf) + ' PARSELİ</div>' }) }));
+        planKatmani.addLayer(L.marker(alt, { pane: 'planYazi', interactive: false, keyboard: false, icon: L.divIcon({ className: '', iconSize: [0, 0], html: '<div class="dp-parsel-giris" style="transform:translate(-50%,6px)">' + esc(harf) + '<span> PARSELİ</span></div>' }) }));
       }
     }
   });
@@ -2095,7 +2104,7 @@ function sefPlaniCiz(pv) {
   yapiResimleriniKoy();
   parselYazilari = L.layerGroup().addTo(planKatmani);
   parselleriCiz(true);
-  const yakinlik = () => { const z = harita.getZoom(), k = $('map'); k.style.setProperty('--dp-fs', '13.5px'); k.classList.toggle('dp-uzak', z < 16.4); };
+  const yakinlik = () => { const z = harita.getZoom(), k = $('map'); k.style.setProperty('--dp-fs', '13.5px'); k.classList.toggle('dp-uzak', z < 16.4); k.classList.toggle('dp-bina-alt', z < 17.5); };
   harita.on('zoomend', yakinlik); yakinlik();
 }
 
@@ -2156,6 +2165,9 @@ function haritaKur() {
     if (Math.abs(x - c.x) > 1 || Math.abs(y - c.y) > 1) { harita._sinirda = true; harita.panTo(harita.unproject(L.point(x, y), z), { duration: .3 }); setTimeout(() => { harita._sinirda = false; }, 400); } });
   // En uzak yakınlaştırma: dönük haritada deponun tamamı, üst çubuklar ve alt düğmeler dışında kalan alana tam sığar
   const kullanilan = () => { const b = harita.getSize(), mr = $('map').getBoundingClientRect();
+    if (document.documentElement.classList.contains('duzen-alt')) {   // arama altta: üstte yalnız işaret açıklaması, altta arama ve (telefonda) düğmeler durur
+      const g = document.querySelector('.gosterge'), a = [$('ara'), innerWidth <= 700 && $('fab-col')].filter(e => e && e.offsetParent).map(e => mr.bottom - e.getBoundingClientRect().top);
+      const u = Math.min(b.y / 3, (g && g.offsetParent ? g.getBoundingClientRect().bottom - mr.top : 0) + 8), al = Math.min(b.y / 3, Math.max(0, ...a) + 34); return { b, ust: u, alt: al, w: b.x - 16, h: b.y - u - al }; }
     let ust = 0; [$('ust-ozet'), $('ara'), document.querySelector('.gosterge')].forEach(e => { if (e && e.offsetParent) ust = Math.max(ust, e.getBoundingClientRect().bottom - mr.top); });
     ust = Math.min(b.y / 3, ust + 8); const alt = Math.min(b.y / 4, AYARLAR.EKRAN_ALT_BOSLUK); return { b, ust, alt, w: b.x - 16, h: b.y - ust - alt }; };
   const sigmaYakinligi = () => { const k = kullanilan(); if (k.b.x < 50 || k.b.y < 50 || k.h < 50) return null;
@@ -5400,10 +5412,10 @@ async function yoneticiSifreDegistir() {
 const duzen = () => yerelOku('duzen', {}) || {};
 function duzenYaz(x) { yerelYaz('duzen', x === null ? null : Object.assign({}, duzen(), x)); duzenUygula(); }
 function duzenUygula() {
-  const d = duzen(), koyu = d.tema === 'koyu', h = document.documentElement;
+  const d = duzen(), koyu = d.tema === 'koyu', h = document.documentElement, yer = h.classList.contains('duzen-alt') !== (d.konum === 'alt');
   h.classList.toggle('koyu', koyu); h.classList.toggle('duzen-alt', d.konum === 'alt');
   document.querySelectorAll('.tema-btn').forEach(b => { b.innerHTML = simge(koyu ? 'gunes' : 'ay'); b.setAttribute('aria-label', koyu ? 'Açık temaya geç' : 'Koyu temaya geç'); b.title = koyu ? 'Açık temaya geç' : 'Koyu temaya geç'; });
-  if (harita) setTimeout(() => harita.invalidateSize(), 60);
+  if (harita) setTimeout(() => { harita.invalidateSize(); if (yer && depoyaBakGenel) depoyaBakGenel(true); }, 60);   // düzen değişince depo yeni boş alana ortalanır
 }
 function temaDegis() { duzenYaz({ tema: duzen().tema === 'koyu' ? 'acik' : 'koyu' }); }
 function simge(ad) { return '<svg class="smg" aria-hidden="true"><use href="#i-' + ad + '"/></svg>'; }
