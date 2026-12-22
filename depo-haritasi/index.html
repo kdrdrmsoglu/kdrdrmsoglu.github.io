@@ -84,7 +84,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: '22 Aralık 2026 · 59',
+  SURUM: '22 Aralık 2026 · 60',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -3370,6 +3370,14 @@ function esatisYanlisBarkod(x, br) {
   if (((ES.veri && ES.veri.partiler) || []).some(p => String(p.istifNo) === no && /\bBR\b/.test(p.satisYeri) !== br)) return null;
   return l[0];
 }
+// Haritada pini olmayan ihale partisi: istif gitmişse bu bir uyarı değildir, bilgi olarak yazılır
+function esatisGitti(x, br) {
+  const a = ((HK.rapor && HK.rapor.arsivlenenler) || []).find(y => String(y.numara) === String(x.istifNo) && (y.barkod === 'Barkodlu') === br && !y.dikkat);
+  if (a) return '🚚 Nakledildi, Gidenler arşivinde';
+  const h = ((ES.veri && ES.veri.ihaleler) || []).find(z => z.ihaleId === x.ihaleId) || {}, ms = esTarihMs(h.onayTarihi) || esTarihMs(h.ihaleTarihi), son = veri.orbisOzet && veri.orbisOzet.sonKontrolMs;
+  return ms && son && son > ms ? '🚚 Depoda değil (ORBİS\'e göre)' : '';
+}
+const esTutuyor = e => e.k === 'tutuyor' || e.k === 'gitti';
 function esatisEsle(x) {
   const br = /\bBR\b/.test(x.satisYeri);
   const l = (veri.istifler || []).filter(s => noSade(s.numara) === String(x.istifNo) && barkodluMu(s) === br)
@@ -3378,7 +3386,9 @@ function esatisEsle(x) {
   if (!s) { s = esatisYanlisBarkod(x, br); if (s) duz = ' · haritada ' + (br ? 'barkodsuz' : 'barkodlu') + ' girilmiş, ihaleye göre düzeltildi'; }
   if (!s) {
     const yok = ((veri.orbisOzet && veri.orbisOzet.haritadaYok) || []).some(y => String(y.numara) === String(x.istifNo) && (y.barkod === 'Barkodlu') === br);
-    return yok ? { k: 'kayitsiz', yazi: '📍✕ Haritada kaydı yok (ORBİS\'e göre depoda)' } : { k: 'yok', yazi: '? Haritada bulunamadı' };
+    if (yok) return { k: 'kayitsiz', yazi: '📍✕ Haritada kaydı yok (ORBİS\'e göre depoda)' };
+    const gitti = esatisGitti(x, br);
+    return gitti ? { k: 'gitti', yazi: gitti } : { k: 'yok', yazi: '? Henüz haritaya eklenmemiş' };
   }
   const fark = [];
   if (Number(s.adet) && Number(s.adet) !== Number(x.adet)) fark.push('adet farklı: haritada ' + fmt0(s.adet) + ' adet');
@@ -3397,21 +3407,21 @@ function esatisBolumu() {
   const sec = ih.find(x => x.ihaleId === ES.secili) || ih[0];
   const tum = ES.veri.partiler.filter(x => x.ihaleId === sec.ihaleId).sort((a, b) => a.sira - b.sira).map(x => Object.assign({}, x, { e: esatisEsle(x) }));
   const eq = kucuk(ES.ara).trim(), araUy = x => !eq || kucuk([x.istifNo, x.partiNo, x.kazanan, x.cins, x.boy, /\bBR\b/.test(x.satisYeri) ? 'barkodlu' : 'barkodsuz', x.e.yazi].join(' ')).indexOf(eq) >= 0;
-  const tutmayan = tum.filter(x => x.e.k !== 'tutuyor' && araUy(x)), l = (ES.yalnizTutmayan ? tutmayan : tum).filter(araUy);
+  const tutmayan = tum.filter(x => !esTutuyor(x.e) && araUy(x)), l = (ES.yalnizTutmayan ? tutmayan : tum).filter(araUy);
   esatisBolumu._l = l;
-  const say = id => { const p = ES.veri.partiler.filter(x => x.ihaleId === id); return { n: p.length, t: p.filter(x => esatisEsle(x).k !== 'tutuyor').length }; };
+  const say = id => { const p = ES.veri.partiler.filter(x => x.ihaleId === id); return { n: p.length, t: p.filter(x => !esTutuyor(esatisEsle(x))).length }; };
   h += '<div class="f"><label for="es-ara">Ara (istif numarası, parti, kazanan şirket, cins)</label><input id="es-ara" type="search" autocomplete="off" value="' + esc(ES.ara) + '" oninput="esAraYaz(this)"></div>';
   h += '<div class="secim-grup" style="flex-wrap:wrap">' + ih.slice(0, 12).map(x => { const c = say(x.ihaleId), on = x.ihaleId === sec.ihaleId;
-    return '<button type="button" class="secim' + (on ? ' on' : '') + '" aria-pressed="' + on + '" onclick="esatisIhaleSec(\'' + esc(x.ihaleId) + '\')">' + (on ? '✓ ' : '') + esc(x.ihaleNo) + ' · ' + esc(x.ihaleTarihi.replace(/\//g, '.')) + ' <small>(' + fmt0(c.n) + ' parti' + (c.t ? ', ⚠ ' + fmt0(c.t) + ' tutmuyor' : '') + ')</small></button>'; }).join('') + '</div>' +
+    return '<button type="button" class="secim' + (on ? ' on' : '') + '" aria-pressed="' + on + '" onclick="esatisIhaleSec(\'' + esc(x.ihaleId) + '\')">' + (on ? '✓ ' : '') + esc(x.ihaleNo) + ' · ' + esc(x.ihaleTarihi.replace(/\//g, '.')) + ' <small>(' + fmt0(c.n) + ' parti' + (c.t ? ', ⚠ ' + fmt0(c.t) + ' kontrol edilecek' : '') + ')</small></button>'; }).join('') + '</div>' +
     '<div class="secim-grup"><button type="button" class="secim' + (ES.yalnizTutmayan ? '' : ' on') + '" aria-pressed="' + !ES.yalnizTutmayan + '" onclick="ES.yalnizTutmayan=false;hkGoster()">' + (ES.yalnizTutmayan ? '' : '✓ ') + 'Bütün partiler <small>(' + fmt0(tum.length) + ')</small></button>' +
-    '<button type="button" class="secim' + (ES.yalnizTutmayan ? ' on' : '') + '" aria-pressed="' + ES.yalnizTutmayan + '" onclick="ES.yalnizTutmayan=true;hkGoster()">' + (ES.yalnizTutmayan ? '✓ ' : '') + '⚠ Haritayla tutmayanlar <small>(' + fmt0(tutmayan.length) + ')</small></button></div>' +
+    '<button type="button" class="secim' + (ES.yalnizTutmayan ? ' on' : '') + '" aria-pressed="' + ES.yalnizTutmayan + '" onclick="ES.yalnizTutmayan=true;hkGoster()">' + (ES.yalnizTutmayan ? '✓ ' : '') + '⚠ Kontrol edilecekler <small>(' + fmt0(tutmayan.length) + ')</small></button></div>' +
     '<div class="ozet-kutu"><div><div class="l">GENEL TOPLAM</div><div class="v">' + fmt0(l.length) + ' parti</div></div><div><div class="l">ADET</div><div class="v">' + fmt0(l.reduce((a, x) => a + x.adet, 0)) + ' adet</div></div>' +
     '<div><div class="l">MİKTAR</div><div class="v">' + fmt3(l.reduce((a, x) => a + x.miktar, 0)) + ' m³</div></div><div><div class="l">İHALE TUTARI</div><div class="v">' + esTL(l.reduce((a, x) => a + x.tutar, 0)) + ' TL</div></div></div>' +
     '<div class="note" style="margin:0 0 6px">İhale ' + esc(sec.ihaleNo) + ' · ihale tarihi ' + esc(sec.ihaleTarihi.replace(/\//g, '.')) + (sec.onayTarihi ? ' · onay ' + esc(sec.onayTarihi.replace(/\//g, '.')) : '') + ' · ihaledeki ' + fmt0(sec.partiSayisi) + ' partinin ' + fmt0(sec.tarakciSayisi) + ' tanesi Tarakçı\'nın · alındı: ' + esc(sec.alinma) + '</div>';
-  if (!l.length) h += '<div class="note" style="margin:4px 2px">' + (ES.yalnizTutmayan ? '✓ Bu ihalenin bütün partileri haritayla tutuyor.' : 'Bu ihalede Tarakçı partisi yok.') + '</div>';
+  if (!l.length) h += '<div class="note" style="margin:4px 2px">' + (ES.yalnizTutmayan ? '✓ Bu ihalede kontrol edilecek parti yok.' : 'Bu ihalede Tarakçı partisi yok.') + '</div>';
   else h += '<div class="tbl"><table><thead><tr><th>İstif</th><th>Barkod</th><th>Parti</th><th>Cins ve nevi</th><th>Adet</th><th>m³</th><th>Kazanan</th><th>İhale bedeli (TL/m³)</th><th>Tutar (TL)</th><th>Haritaya göre</th></tr></thead><tbody>' +
     l.map((x, i) => '<tr onclick="esatisSatir(' + i + ')" title="' + (x.e.s ? 'İstifin bilgileri için dokunun' : '') + '"><td><b>' + esc(x.istifNo) + '</b></td><td>' + (/\bBR\b/.test(x.satisYeri) ? '■ Barkodlu' : '□ Barkodsuz') + '</td><td>' + esc(x.partiNo) + '</td><td>' + esc(x.cins) + '</td>' +
-      '<td class="s">' + fmt0(x.adet) + '</td><td class="s">' + fmt3(x.miktar) + '</td><td>' + esc(x.kazanan) + '</td><td class="s">' + esTL(x.ihaleBedeli) + '</td><td class="s">' + esTL(x.tutar) + '</td><td>' + (x.e.k === 'tutuyor' ? esc(x.e.yazi) : '<b>' + esc(x.e.yazi) + '</b>') + '</td></tr>').join('') + '</tbody></table></div>';
+      '<td class="s">' + fmt0(x.adet) + '</td><td class="s">' + fmt3(x.miktar) + '</td><td>' + esc(x.kazanan) + '</td><td class="s">' + esTL(x.ihaleBedeli) + '</td><td class="s">' + esTL(x.tutar) + '</td><td>' + (esTutuyor(x.e) ? esc(x.e.yazi) : '<b>' + esc(x.e.yazi) + '</b>') + '</td></tr>').join('') + '</tbody></table></div>';
   h += '<div class="btns"><button type="button" class="btn s" onclick="ES.veri=null;esatisYenile();hkGoster()">↻ Yenile</button>' + yer +
     (rolu() === 'yonetici' ? '<button type="button" class="btn s" onclick="esatisSil(\'' + esc(sec.ihaleId) + '\')">✕ Bu ihaleyi sil</button>' : '') + '</div>';
   return h + '</div></div>';

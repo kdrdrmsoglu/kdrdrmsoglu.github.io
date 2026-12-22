@@ -58,6 +58,13 @@ test('Kontrol paneli eski rapordan değil güncel istiflerden hesaplanıyor', ()
   const r = js('hkGuncelRapor()'); assert.deepEqual(r.kismen.map(x => [x.numara, x.kalanAdet]), [['6', 7]]); assert.deepEqual(r.tamamiNakledildi.map(x => x.anahtar), ['K7']);
   assert.deepEqual(r.sevkOnaysiz.map(x => [x.numara, x.kalanAdet, x.sahaKalanAdet]), [['5', 39, 0]]); assert.equal(r.ebatEksik.length, 0);
 });
+test('E-Satış: giden istif uyarı sayılmıyor', () => {
+  c(`HK.rapor={arsivlenenler:[{numara:'784',barkod:'Barkodlu',dikkat:false}]}; ES.veri={ihaleler:[{ihaleId:'1',ihaleTarihi:'24/11/2026'},{ihaleId:'2',ihaleTarihi:'30/12/2026'}],partiler:[]};
+    veri.istifler=[]; veri.orbisOzet={sonKontrolMs:new Date(2026,11,22).getTime(),haritadaYok:[{numara:'990',barkod:'Barkodlu'}]}`);
+  const e = (no, yer, ih) => js(`esatisEsle({istifNo:'${no}',satisYeri:'TARAKÇI ${yer}',ihaleId:'${ih}',adet:1,miktar:1})`).k;
+  assert.deepEqual([e('784', 'BR SD', 1), e('778', 'BR SD', 1), e('990', 'BR SD', 1), e('5', 'SD', 2)], ['gitti', 'gitti', 'kayitsiz', 'yok']);
+  c('ES.veri=null; HK.rapor=null; veri.orbisOzet=null');
+});
 const api = f => { ortam.__api = f; c('api=(i,e)=>i==="istifKaydet"?__api(e):Promise.reject(Object.assign(new Error("ağ"),{baglanti:true}))'); };
 const red = y => Promise.reject(Object.assign(new Error('red'), { yanit: y }));
 test('Kuyruk başkasının değişikliğini sormadan ezmiyor', async () => {
