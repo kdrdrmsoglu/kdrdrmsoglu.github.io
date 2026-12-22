@@ -86,7 +86,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: '22 Aralık 2026 · 55',
+  SURUM: '22 Aralık 2026 · 56',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -978,9 +978,11 @@ const normNo = v => metin(v).trim().toLocaleUpperCase('tr-TR');
 const noSade = v => normNo(v).replace(/^[.\s]+|[.\s]+$/g, '');
 function istifBul(no) {
   const a = veri.istifler.filter(x => noSade(x.numara) === noSade(no));
-  if (a.length > 1) toast('Bu numarada ' + a.length + ' istif var: ' + a.map(x => x.numara).join(' ve ') + '. Doğru istifi kontrol edin.', true);
+  if (a.length > 1) toast('Bu numarada ' + a.length + ' istif var: ' + a.map(x => noSade(x.numara) + (barkodluMu(x) ? ' (barkodlu)' : ' (barkodsuz)')).join(' ve ') + '. Doğru istifi kontrol edin.', true);
   return a.find(x => normNo(x.numara) === normNo(no)) || a[0];
 }
+// Sunucu mesajındaki ".1001. numaralı" yazısı noktasız gösterilir
+const noktasiz = t => String(t).replace(/(^|\s)\.([^\s.]+)\.(?=\s)/g, '$1$2');
 const hata = e => (e && e.message) ? e.message : String(e || 'Bilinmeyen hata');
 
 function toast(t, err) { const x = $('toast'); x.textContent = t; x.className = err ? 'err' : ''; x.style.display = 'block'; clearTimeout(toast._h); toast._h = setTimeout(() => x.style.display = 'none', err ? 6500 : 3600); }
@@ -1861,7 +1863,7 @@ function haritaVerisiniUygula() {
     const imza = [x.durum, x.enlem, x.boylam, x.numara, x.kaynak, x.disYok, x.id === secili, x._grup].join('|');
     if (m && m._imza === imza) { m._istif = x; return; }
     if (m) isaretKaldir(m);
-    m = L.marker([Number(x.enlem), Number(x.boylam)], { icon: isaretIkonu(x), keyboard: true, title: 'İstif ' + x.numara + ' · ' + (AYARLAR.DURUM_GORUNUMU[x.durum] || {}).ad, riseOnHover: true });
+    m = L.marker([Number(x.enlem), Number(x.boylam)], { icon: isaretIkonu(x), keyboard: true, title: 'İstif ' + noSade(x.numara) + ' · ' + (AYARLAR.DURUM_GORUNUMU[x.durum] || {}).ad, riseOnHover: true });
     m._istif = x; m._imza = imza;
     // "+3" rozetine dokununca harita oraya yakınlaşır (altında kalan istifler açılır); işaretin kendisine dokununca bilgi kartı açılır
     m.on('click', e => { const t = e.originalEvent && e.originalEvent.target; if (t && t.closest && t.closest('.pin-arti')) { harita.flyTo(m.getLatLng(), Math.min(harita.getMaxZoom(), harita.getZoom() + 1.5), { duration: .5 }); return; } istifSec(x.id); });
@@ -1994,11 +1996,12 @@ function kartCiz(s) {
   const sira = sirali.findIndex(x => x.id === s.id);
   k.innerHTML =
     '<div class="tutamak"></div>' +
-    '<div class="kart-ust"><div class="ik">' + sekilSvg(s.durum, true) + '</div><div style="min-width:0"><div class="kart-no">İstif ' + esc(s.numara) + '</div>' +
+    '<div class="kart-ust"><div class="ik">' + sekilSvg(s.durum, true) + '</div><div style="min-width:0"><div class="kart-no">İstif ' + esc(noSade(s.numara)) + '</div>' +
     '<div class="kart-alt">' + esc([dl.agacTuru, dl.urunCinsi].filter(Boolean).join(' · ') || 'Ürün bilgisi girilmemiş') + '</div></div>' +
     '<button class="kart-x" onclick="kartKapat()" aria-label="Kapat">✕</button></div>' +
     '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">' +
     '<span class="etiket" style="color:' + g.renk + '">' + esc(g.harf) + ' · ' + esc(g.ad) + '</span>' +
+    '<span class="etiket" style="color:#3d5a4a">' + (barkodluMu(s) ? '■ Barkodlu' : '□ Barkodsuz') + '</span>' +
     (personel() ? '<span class="etiket" style="color:#3d5a4a">' + esc(kaynakAdi(s)) + '</span>' : '') +
     (s._parsel ? '<span class="etiket" style="color:#3d5a4a">📍 ' + esc(s._parsel) + '</span>' : '') + '</div>' +
     (s.disYok ? '<div class="uyari">Bu istif dış haritada artık yok. Nakledilmiş ya da silinmiş olabilir; durumunu kontrol edin.</div>' : '') +
@@ -2186,7 +2189,35 @@ function parselKumesi() {
 }
 
 /* ======================= HIZLI İSTİF EKLEME (telefonun konumuyla) ======================= */
-const hizli = { izle: null, konum: null, dogruluk: null };
+const hizli = { izle: null, konum: null, dogruluk: null, okuma: null, bas: 0, saat: null };
+/* Telefon ilk anda eski bir yeri (örneğin en son ana binada alınan konumu) verebilir. Bu yüzden:
+   - istenmeden önce alınmış konum kullanılmaz,
+   - her yeni konum öncekinin yerine geçer; yalnız çok daha kaba olan yeni konum birkaç saniye bekletilir,
+   - ilk konum hemen kesin sayılmaz: ikinci bir konum gelene ya da 6 saniye geçene kadar "netleşiyor" denir. */
+const KONUM_EN_COK_METRE = 35;
+function konumTaze(p, bas) { const yas = bas - Number(p.timestamp || bas); return !(yas > 3000 && yas < 86400000); }
+function konumSec(eski, yeni) {
+  if (!eski) return yeni;
+  const a = eski.coords.accuracy, b = yeni.coords.accuracy;
+  return b <= 20 || b <= a * 1.5 || yeni._ms - eski._ms > 8000 ? yeni : eski;
+}
+function konumNetMi(okuma, bas) { return !!okuma && (okuma._ms - bas >= 2000 || Date.now() - bas >= 6000); }
+function anaBinadaMi(n) {
+  const f = sefPlaniVerisi && sefPlaniVerisi.features.find(x => x.properties.name === 'ANABİNA PARSELİ');
+  return !!f && noktaIcinde(n, f.geometry.coordinates[0].map(k => [k[1], k[0]]));
+}
+// Telefon konumuyla kaydetmeye engel olan durum (yoksa boş)
+function konumSorunu(n, dogruluk) {
+  if (dogruluk > 500) return 'Telefon yalnız yaklaşık konum veriyor (' + fmt0(Math.round(dogruluk)) + ' metre). iPhone\'da Ayarlar › Gizlilik ve Güvenlik › Konum Servisleri bölümünden bu uygulama ya da Safari için "Kesin Konum"u açın.';
+  if (dogruluk > KONUM_EN_COK_METRE) return 'Konum henüz net değil (yaklaşık ' + Math.round(dogruluk) + ' metre). Açık alanda birkaç saniye bekleyin ya da yerini haritada seçin.';
+  if (anaBinadaMi(n)) return 'Konum ana binayı gösteriyor. İstifin yanındaysanız birkaç saniye bekleyin ya da yerini haritada seçin.';
+  return '';
+}
+function hizliKonumYaz() {
+  const e = $('hz-konum'); if (!e || !hizli.konum || hizli.izle === null) return;
+  const m = Math.round(hizli.dogruluk), pr = parselBul({ enlem: hizli.konum[0], boylam: hizli.konum[1] }), so = konumSorunu(hizli.konum, hizli.dogruluk);
+  e.textContent = !konumNetMi(hizli.okuma, hizli.bas) ? '📍 Konum netleşiyor… (yaklaşık ' + m + ' metre)' : so ? '⚠ ' + so : '📍 Konum alındı (yaklaşık ' + m + ' metre doğrulukla)' + (pr ? ' · ' + pr + ' parseli' : '');
+}
 function hizliYilSecenekleri() { return [BUGUN_YIL, BUGUN_YIL + 1]; }
 function hizliYil(y) { hizli.yil = y; yerelYaz('sonYil', y); yerelYaz('sonYilZaman', Date.now()); const h = $('hz-yil-hata'); if (h) h.classList.remove('show'); document.querySelectorAll('#hz-yil .secim').forEach(b => { const on = Number(b.dataset.yil) === y; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.textContent = (on ? '✓ ' : '') + b.dataset.yil; }); }
 // on: { konum, no, yil } — haritadan yer seçilince form o yerle yeniden açılır (telefon konumu beklenmez)
@@ -2215,14 +2246,16 @@ function hizliEkle(on) {
   }
   if (!navigator.geolocation) { $('hz-konum').textContent = 'Bu cihaz konum vermiyor. "Yerini haritada seçeceğim" ile devam edin.'; return; }
   hizliKapat(true);
+  hizli.bas = Date.now(); hizli.okuma = null;
   hizli.izle = navigator.geolocation.watchPosition(p => {
-    if (hizli.dogruluk !== null && p.coords.accuracy > hizli.dogruluk && hizli.konum) return;   // daha iyi konum varsa onu tut
-    hizli.konum = [Number(p.coords.latitude.toFixed(7)), Number(p.coords.longitude.toFixed(7))]; hizli.dogruluk = p.coords.accuracy;
-    const pr = parselBul({ enlem: hizli.konum[0], boylam: hizli.konum[1] });
-    if ($('hz-konum')) $('hz-konum').textContent = '📍 Konum alındı (yaklaşık ' + Math.round(p.coords.accuracy) + ' metre doğrulukla)' + (pr ? ' · ' + pr + ' parseli' : '');
-    benIsaretiGoster(hizli.konum, null);
-  }, e => { if ($('hz-konum')) $('hz-konum').textContent = e.code === 1 ? 'Konum izni verilmedi. Telefon ayarlarından bu siteye konum izni verin ya da "Yerini haritada seçeceğim"e basın.' : 'Konum alınamadı. "Yerini haritada seçeceğim" ile devam edebilirsiniz.'; },
+    if (!konumTaze(p, hizli.bas)) return;
+    const y = { coords: p.coords, _ms: Date.now() }; if (konumSec(hizli.okuma, y) !== y) return;
+    hizli.okuma = y; hizli.dogruluk = p.coords.accuracy;
+    hizli.konum = [Number(p.coords.latitude.toFixed(7)), Number(p.coords.longitude.toFixed(7))];
+    hizliKonumYaz(); benIsaretiGoster(hizli.konum, null);
+  }, e => { if (hizli.konum && e.code !== 1) return; if ($('hz-konum')) $('hz-konum').textContent = e.code === 1 ? 'Konum izni verilmedi. Telefon ayarlarından bu siteye konum izni verin ya da "Yerini haritada seçeceğim"e basın.' : 'Konum alınamadı. "Yerini haritada seçeceğim" ile devam edebilirsiniz.'; },
     { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
+  hizli.saat = setInterval(hizliKonumYaz, 1000);
 }
 // "Yerini haritada seçeceğim": form kapanır, doğrudan yer seçmeye geçilir. Yazılan numara ve yıl saklanır.
 function hizliHaritadan() {
@@ -2283,7 +2316,8 @@ function surukleKaydet() {
 }
 function hizliKapat(sadeceIzleme) {
   if (hizli.izle !== null) { try { navigator.geolocation.clearWatch(hizli.izle); } catch (e) { /* yoksay */ } hizli.izle = null; }
-  hizli.dogruluk = null;
+  if (hizli.saat) { clearInterval(hizli.saat); hizli.saat = null; }
+  hizli.dogruluk = null; hizli.okuma = null;
   if (!sadeceIzleme && !nav.aktif && nav.ben) { harita.removeLayer(nav.ben); nav.ben = null; }
 }
 function hizliKaydet(barkodlu) {
@@ -2291,6 +2325,10 @@ function hizliKaydet(barkodlu) {
   if (!no) { toast('İstif numarasını yazın.', true); $('hz-no') && $('hz-no').focus(); return; }
   if (!hizli.konum) { toast('Konum henüz alınmadı. Birkaç saniye bekleyin ya da "Yerini haritada seçeceğim"e basın.', true); return; }
   if (!hizli.yil) { const h = $('hz-yil-hata'); if (h) { h.classList.add('show'); h.scrollIntoView({ behavior: 'smooth', block: 'center' }); } toast('Önce istifin yılını seçin: ' + BUGUN_YIL + ' ya da ' + (BUGUN_YIL + 1) + '.', true); return; }
+  if (hizli.izle !== null) {   // yer haritadan seçildiyse bakılmaz
+    if (!konumNetMi(hizli.okuma, hizli.bas)) { toast('Konum netleşiyor. Birkaç saniye sonra yeniden basın.', true); return; }
+    const so = konumSorunu(hizli.konum, hizli.dogruluk); if (so) { toast(so, true); return; }
+  }
   const numara = barkodlu ? '.' + no + '.' : no;
   const yil = hizli.yil;
   const ayni = veri.istifler.find(x => noSade(x.numara) === no && barkodluMu(x) === barkodlu && Number(x.yil || BUGUN_YIL) === yil);
@@ -2312,7 +2350,7 @@ async function hizliGonder(g, zorla) {
     const y = e.yanit || {};
     if (e.baglanti) { kuyrugaEkle('istifKaydet', { istif: g }); yerelYaz('veri', veri); toast('İnternet yok. İstif telefonda bekliyor, bağlantı gelince gönderilecek.', true); return; }
     veri.istifler = veri.istifler.filter(x => x.id !== gecici.id); if (secili === gecici.id) secili = null; haritaVerisiniUygula();
-    if (y.ayniNumara) { if (confirm(hata(e))) hizliGonder(g, true); }
+    if (y.ayniNumara) { if (confirm(noktasiz(hata(e)))) hizliGonder(g, true); }
     else if (e.kilitli) kilitAc(() => hizliGonder(g, zorla));
     else if (!e.oturum) toast('İstif kaydedilemedi: ' + hata(e), true);
   }
@@ -2321,8 +2359,9 @@ async function hizliGonder(g, zorla) {
 async function konumaTasi(id) {
   const s = veri.istifler.find(x => x.id === id); if (!s) return;
   yukleniyor(true, 'Konumunuz alınıyor…');
-  let p; try { p = await konumAl(12000); } catch (e) { yukleniyor(false); toast(hata(e), true); return; }
+  let p; try { p = await konumAlKesin(); } catch (e) { yukleniyor(false); toast(hata(e), true); return; }
   yukleniyor(false);
+  const so = konumSorunu([p.coords.latitude, p.coords.longitude], p.coords.accuracy); if (so) { toast(so, true); return; }
   hizliTasi(s, [Number(p.coords.latitude.toFixed(7)), Number(p.coords.longitude.toFixed(7))]);
 }
 async function hizliTasi(s, k) {
@@ -2365,7 +2404,7 @@ function yerlesmemisAc() {
   const yer = veri.istifler.filter(x => !konumluMu(x)).sort((a, b) => metin(a.numara).localeCompare(metin(b.numara), 'tr', { numeric: true }));
   let h = baslik('📍 Haritaya yerleştirilmemiş istifler (' + yer.length + ')') +
     '<div class="note" style="margin:0 0 8px">Excel\'den yüklenen ama konumu olmayan istifler. Birini seçip haritada yerine dokunun.</div><div class="tbl"><table><thead><tr><th>İstif</th><th>Ürün</th><th>Hacim</th></tr></thead><tbody>';
-  yer.forEach(s => { h += '<tr onclick="pencereKapat();konumDegistir(\'' + s.id + '\')"><td><b>' + esc(s.numara) + '</b></td><td>' + esc([s.agacTuru, s.urunCinsi].filter(Boolean).join(' · ')) + '</td><td class="s">' + fmt3(s.hacim) + ' m³</td></tr>'; });
+  yer.forEach(s => { h += '<tr onclick="pencereKapat();konumDegistir(\'' + s.id + '\')"><td><b>' + esc(noSade(s.numara)) + '</b> ' + (barkodluMu(s) ? '■ Barkodlu' : '□ Barkodsuz') + '</td><td>' + esc([s.agacTuru, s.urunCinsi].filter(Boolean).join(' · ')) + '</td><td class="s">' + fmt3(s.hacim) + ' m³</td></tr>'; });
   pencereAc(h + '</tbody></table></div>');
 }
 
@@ -2380,9 +2419,10 @@ function istifFormu(id, konum) {
   const parselAdlari = (veri.parseller || []).map(p => p.ad);
   const otoParsel = konumluMu(s) ? parselBul(s) : '';
   const durumSec = Object.keys(AYARLAR.DURUM_GORUNUMU).map(k => '<option value="' + k + '"' + (s.durum === k ? ' selected' : '') + '>' + esc(AYARLAR.DURUM_GORUNUMU[k].harf + ' · ' + AYARLAR.DURUM_GORUNUMU[k].ad) + '</option>').join('');
-  pencereAc(baslik(id ? '✏️ İstif ' + esc(s.numara) + ' — Düzenle' : '➕ Yeni istif') +
+  pencereAc(baslik(id ? '✏️ İstif ' + esc(noSade(s.numara)) + ' — Düzenle' : '➕ Yeni istif') +
     '<div id="if-hata" class="f-err"></div>' +
-    '<div class="f"><label for="if-no">İstif numarası</label><input id="if-no" value="' + esc(s.numara) + '" inputmode="text" autocomplete="off" maxlength="30"></div>' +
+    '<div class="f"><label for="if-no">İstif numarası</label><input id="if-no" value="' + esc(noSade(s.numara || '')) + '" inputmode="text" autocomplete="off" maxlength="30"></div>' +
+    '<div class="f"><label for="if-barkod">Barkod</label><select id="if-barkod" data-ilk="' + (barkodluMu(s) ? 1 : 0) + '"' + (s.barkod ? ' disabled' : '') + '><option value="1"' + (barkodluMu(s) ? ' selected' : '') + '>■ Barkodlu</option><option value="0"' + (barkodluMu(s) ? '' : ' selected') + '>□ Barkodsuz</option></select>' + (s.barkod ? '<div class="h">Barkod bilgisi ORBİS\'ten geliyor.</div>' : '') + '</div>' +
     '<div class="grid2">' +
     '<div class="f"><label for="if-agac">Ağaç türü</label><select id="if-agac">' + secenekler(L1.agacTurleri, s.agacTuru) + '</select></div>' +
     '<div class="f"><label for="if-urun">Ürün cinsi</label><select id="if-urun">' + secenekler(L1.urunCinsleri, s.urunCinsi) + '</select></div>' +
@@ -2402,10 +2442,16 @@ function istifFormu(id, konum) {
   setTimeout(() => { const x = $('if-no'); if (!id && x) x.focus(); }, 150);
 }
 function sayiOku(id) { const v = $(id).value.trim().replace(/\s/g, ''); if (!v) return ''; const n = Number(v.replace(/\./g, v.indexOf(',') >= 0 ? '' : '.').replace(',', '.')); return isFinite(n) ? n : NaN; }
+// Barkod bilgisi kayıtta numaranın iki ucundaki noktayla saklanır; formda ve ekranda gösterilmez, barkod seçimine göre burada eklenir
+function formNumarasi(s) {
+  const no = noSade($('if-no').value), b = $('if-barkod'); if (!no) return '';
+  const nokta = b.value === b.dataset.ilk && s.numara ? /^\..*\.$/.test(String(s.numara).trim()) : b.value === '1';
+  return nokta ? '.' + no + '.' : no;
+}
 function istifFormuKaydet(id, konum) {
   const s = id ? veri.istifler.find(x => x.id === id) : { enlem: konum[0], boylam: konum[1] };
   const g = Object.assign({}, s, {
-    numara: $('if-no').value.trim(), agacTuru: $('if-agac').value, urunCinsi: $('if-urun').value,
+    numara: formNumarasi(s), agacTuru: $('if-agac').value, urunCinsi: $('if-urun').value,
     hacim: sayiOku('if-hacim'), adet: sayiOku('if-adet'), yil: sayiOku('if-yil'), durum: $('if-durum').value,
     kalanHacim: $('if-durum').value === 'yarim' ? sayiOku('if-khacim') : '', kalanAdet: $('if-durum').value === 'yarim' ? sayiOku('if-kadet') : '',
     parsel: $('if-parsel').value.trim(), not: $('if-not').value.trim()
@@ -2416,7 +2462,7 @@ function istifFormuKaydet(id, konum) {
   if ([g.hacim, g.adet, g.yil, g.kalanHacim, g.kalanAdet].some(v => Number.isNaN(v))) return yaz('Hacim, adet ve yıl alanlarına yalnızca sayı yazın (örnek hacim: 12,345).');
   if (g.yil && (g.yil < 2000 || g.yil > 2100)) return yaz('Yıl 2000 ile 2100 arasında olmalı.');
   if (g.adet !== '' && (g.adet < 0 || g.adet % 1)) return yaz('Adet tam sayı olmalı.');
-  istifKaydet(g, id ? 'İstif ' + g.numara + ' kaydedildi.' : 'İstif ' + g.numara + ' eklendi.', true);
+  istifKaydet(g, 'İstif ' + noSade(g.numara) + (id ? ' kaydedildi.' : ' eklendi.'), true);
 }
 
 async function istifKaydet(g, mesaj, pencere, zorla) {
@@ -2431,7 +2477,7 @@ async function istifKaydet(g, mesaj, pencere, zorla) {
     secili = r.istif.id; haritaVerisiniUygula(); istifSec(r.istif.id);
   } catch (e) {
     const y = e.yanit || {};
-    if (y.ayniNumara || y.degismis) { if (confirm(hata(e) + (y.degismis ? '\n\nSizin değişikliğiniz yine de kaydedilsin mi?' : ''))) return istifKaydet(g, mesaj, pencere, true); }
+    if (y.ayniNumara || y.degismis) { if (confirm(noktasiz(hata(e)) + (y.degismis ? '\n\nSizin değişikliğiniz yine de kaydedilsin mi?' : ''))) return istifKaydet(g, mesaj, pencere, true); }
     else if (e.baglanti) {
       // İnternet yok: değişiklik telefonda bekler
       if (!g.id) g.id = 'YEREL' + Date.now();
@@ -2446,11 +2492,11 @@ async function istifKaydet(g, mesaj, pencere, zorla) {
 
 async function istifSil(id) {
   const s = veri.istifler.find(x => x.id === id); if (!s) return;
-  if (!confirm('İstif ' + s.numara + ' silinsin mi?\nSilinen istif çöp kutusuna gider; yönetici geri alabilir.')) return;
+  if (!confirm('İstif ' + noSade(s.numara) + ' silinsin mi?\nSilinen istif çöp kutusuna gider; yönetici geri alabilir.')) return;
   try {
     await api('istifSil', { id: id });
     veri.istifler = veri.istifler.filter(x => x.id !== id); yerelYaz('veri', veri);
-    kartKapat(); haritaVerisiniUygula(); toast('İstif ' + s.numara + ' silindi (çöp kutusunda).');
+    kartKapat(); haritaVerisiniUygula(); toast('İstif ' + noSade(s.numara) + ' silindi (çöp kutusunda).');
   } catch (e) { if (e.kilitli) kilitAc(() => istifSil(id)); else if (!e.oturum) toast(hata(e), true); }
 }
 
@@ -3638,12 +3684,12 @@ const ebat = { istif: null, dosyalar: [], dosya: null, satirlar: [], boy: null, 
 async function ebatAc(id) {
   const s = veri.istifler.find(x => x.id === id); if (!s) return;
   ebat.istif = s; ebat.boy = null;
-  yukleniyor(true, 'İstif ' + s.numara + ' ebat dosyası aranıyor…');
+  yukleniyor(true, 'İstif ' + noSade(s.numara) + ' ebat dosyası aranıyor…');
   let r; try { r = await api('ebatDosyalari', { numara: s.numara }, { sure: 60000 }); } catch (e) { yukleniyor(false); if (!e.oturum) toast(hata(e), true); return; }
   yukleniyor(false); ebat.dosyalar = r.dosyalar;
   if (r.dosyalar.length === 1) return ebatDosyaAc(0);
-  if (!r.dosyalar.length) return pencereAc(baslik('📏 İstif ' + esc(s.numara) + ' — Ebatlar') + '<div class="uyari">Bu istifin ebat dosyası bulunamadı. İSTİFLER klasöründe adında "' + esc(s.numara) + '" geçen bir Excel dosyası yok.</div><div class="btns"><button class="btn s" onclick="pencereKapat()">Kapat</button></div>');
-  pencereAc(baslik('📏 İstif ' + esc(s.numara) + ' — hangi dosya?') + '<div class="note" style="margin:0 0 8px">Adında bu numara geçen ' + r.dosyalar.length + ' dosya bulundu.</div><div style="display:grid;gap:8px">' +
+  if (!r.dosyalar.length) return pencereAc(baslik('📏 İstif ' + esc(noSade(s.numara)) + ' — Ebatlar') + '<div class="uyari">Bu istifin ebat dosyası bulunamadı. İSTİFLER klasöründe adında "' + esc(noSade(s.numara)) + '" geçen bir Excel dosyası yok.</div><div class="btns"><button class="btn s" onclick="pencereKapat()">Kapat</button></div>');
+  pencereAc(baslik('📏 İstif ' + esc(noSade(s.numara)) + ' — hangi dosya?') + '<div class="note" style="margin:0 0 8px">Adında bu numara geçen ' + r.dosyalar.length + ' dosya bulundu.</div><div style="display:grid;gap:8px">' +
     r.dosyalar.map((d, i) => '<button class="btn s" style="justify-content:flex-start;text-align:left;min-height:58px" onclick="ebatDosyaAc(' + i + ')">📊 <span><b>' + esc(d.ad) + '</b><br><small style="font-weight:500;color:var(--muted)">' + esc(d.klasor) + ' · ' + esc(d.tarih) + '</small></span></button>').join('') + '</div>');
 }
 async function ebatDosyaAc(i) {
@@ -3693,7 +3739,7 @@ function ebatCiz() {
   const caplar = [...new Set(sec.map(x => x.cap))].sort((a, b) => a - b), top = (l, k) => l.reduce((a, x) => a + x[k], 0);
   const boyYaz = b => b.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' m';
   const huc = l => l.length ? '<b>' + fmt0(top(l, 'adet')) + '</b><br><small>' + fmt3(top(l, 'm3')) + '</small>' : '<span style="color:#b6c6bc">—</span>';
-  pencereAc(baslik('📏 İstif ' + esc(s.numara) + ' — Ebatlar') +
+  pencereAc(baslik('📏 İstif ' + esc(noSade(s.numara)) + ' — Ebatlar') +
     '<div class="ozet-kutu"><div><div class="l">' + (ebat.boy === null ? 'GENEL TOPLAM' : boyYaz(ebat.boy) + ' TOPLAMI') + '</div><div class="v">' + fmt0(top(sec, 'adet')) + ' adet</div></div><div><div class="l">HACİM</div><div class="v">' + fmt3(top(sec, 'm3')) + ' m³</div></div><div><div class="l">ÇAP ARALIĞI</div><div class="v">' + caplar[0] + ' – ' + caplar[caplar.length - 1] + ' cm</div></div></div>' +
     '<div class="alt-baslik">BOY SEÇİN</div><div class="secim-grup"><button class="secim' + (ebat.boy === null ? ' on' : '') + '" aria-pressed="' + (ebat.boy === null) + '" onclick="ebat.boy=null;ebatCiz()">' + (ebat.boy === null ? '✓ ' : '') + 'Tümü</button>' +
     boylar.map(b => '<button class="secim' + (ebat.boy === b ? ' on' : '') + '" aria-pressed="' + (ebat.boy === b) + '" onclick="ebat.boy=' + b + ';ebatCiz()">' + (ebat.boy === b ? '✓ ' : '') + boyYaz(b) + '</button>').join('') + '</div>' +
@@ -3707,19 +3753,19 @@ function ebatCiz() {
 /* ======================= BÖL (İSTİF BÖLÜCÜ) ======================= */
 async function bol(id) {
   const s = veri.istifler.find(x => x.id === id); if (!s) return;
-  yukleniyor(true, 'İstif ' + s.numara + ' ebat dosyası aranıyor…');
+  yukleniyor(true, 'İstif ' + noSade(s.numara) + ' ebat dosyası aranıyor…');
   let r;
   try { r = await api('bolDosyalari', { numara: s.numara }, { sure: 60000 }); }
   catch (e) { yukleniyor(false); if (!e.oturum) toast(hata(e), true); return; }
   yukleniyor(false); bol._no = s.numara;
   if (r.dosyalar.length === 1) return bolucuyuAc(r, r.dosyalar[0], s.numara);
   if (!r.dosyalar.length) {
-    pencereAc(baslik('✂️ İstif ' + esc(s.numara) + ' — Böl') + '<div class="uyari">Bu istifin ebat dosyası bulunamadı. İSTİFLER klasöründe adında "' + esc(s.numara) + '" geçen bir Excel dosyası yok.</div>' +
+    pencereAc(baslik('✂️ İstif ' + esc(noSade(s.numara)) + ' — Böl') + '<div class="uyari">Bu istifin ebat dosyası bulunamadı. İSTİFLER klasöründe adında "' + esc(noSade(s.numara)) + '" geçen bir Excel dosyası yok.</div>' +
       '<div class="btns"><button class="btn s" onclick="pencereKapat()">Kapat</button><button class="btn tur" onclick="bolucuyuAc(bol._r,null,bol._no)">İstif Bölücü\'yü yine de aç</button></div>');
     bol._r = r; return;
   }
   bol._r = r;
-  pencereAc(baslik('✂️ İstif ' + esc(s.numara) + ' — hangi dosya?') + '<div class="note" style="margin:0 0 8px">Adında bu numara geçen ' + r.dosyalar.length + ' dosya bulundu. Bölmek istediğinizi seçin.</div><div style="display:grid;gap:8px">' +
+  pencereAc(baslik('✂️ İstif ' + esc(noSade(s.numara)) + ' — hangi dosya?') + '<div class="note" style="margin:0 0 8px">Adında bu numara geçen ' + r.dosyalar.length + ' dosya bulundu. Bölmek istediğinizi seçin.</div><div style="display:grid;gap:8px">' +
     r.dosyalar.map((d, i) => '<button class="btn s" style="justify-content:flex-start;text-align:left;min-height:58px" onclick="bolucuyuAc(bol._r,bol._r.dosyalar[' + i + '],bol._no)">📊 <span><b>' + esc(d.ad) + '</b><br><small style="font-weight:500;color:var(--muted)">' + esc(d.klasor) + ' · ' + esc(d.tarih) + '</small></span></button>').join('') + '</div>');
 }
 function bolucuyuAc(r, dosya, numara) {
@@ -3939,6 +3985,18 @@ function konumAl(zaman) {
     navigator.geolocation.getCurrentPosition(p => ok(p), e => red(new Error(e.code === 1 ? 'Konum izni verilmedi. Telefon ayarlarından bu siteye konum izni verin.' : 'Konum alınamadı.')), { enableHighAccuracy: true, timeout: zaman || 12000, maximumAge: 5000 });
   });
 }
+// Taze konum: ikinci konumu ya da birkaç saniyeyi bekler, 15 metreden iyisini bulunca döner; süre dolunca eldeki son konumu verir
+function konumAlKesin(zaman) {
+  return new Promise((ok, red) => {
+    if (!navigator.geolocation) return red(new Error('Bu cihaz konum vermiyor.'));
+    const bas = Date.now(), son = zaman || 15000; let o = null, w = null, saat = null, bitti = false;
+    const bitir = h => { if (bitti) return; bitti = true; clearInterval(saat); if (w !== null) navigator.geolocation.clearWatch(w); if (h) red(h); else ok(o); };
+    const bak = () => { const g = Date.now() - bas; if (konumNetMi(o, bas) && o.coords.accuracy <= 15) bitir(); else if (g >= son) bitir(o ? null : new Error('Konum alınamadı.')); };
+    w = navigator.geolocation.watchPosition(p => { if (!konumTaze(p, bas)) return; o = konumSec(o, { coords: p.coords, _ms: Date.now() }); bak(); },
+      e => { if (e.code === 1) bitir(new Error('Konum izni verilmedi. Telefon ayarlarından bu siteye konum izni verin.')); }, { enableHighAccuracy: true, timeout: son, maximumAge: 0 });
+    saat = setInterval(bak, 500); if (bitti) { clearInterval(saat); navigator.geolocation.clearWatch(w); }
+  });
+}
 function benIsaretiGoster(n, aci) {
   const html = '<div class="ben"><div class="yon" style="transform:rotate(calc(' + (aci === null || aci === undefined ? 0 : Math.round(aci)) + 'deg + var(--yon, 0deg)));' + (aci === null || aci === undefined ? 'display:none' : '') + '"></div><div class="nok"></div></div>';
   if (!nav.ben) nav.ben = L.marker(n, { icon: L.divIcon({ html, className: '', iconSize: [28, 28], iconAnchor: [14, 14] }), interactive: false, zIndexOffset: 2000 }).addTo(harita);
@@ -3948,11 +4006,11 @@ function benIsaretiGoster(n, aci) {
 async function konumumaGit() {
   yukleniyor(true, 'Konumunuz alınıyor…');
   try {
-    const p = await konumAl(); const n = [p.coords.latitude, p.coords.longitude];
+    const p = await konumAlKesin(); const n = [p.coords.latitude, p.coords.longitude];
     const u = depoyaUzaklik(n);
     // Depodan uzaktaysanız konumunuz giriş kapısı kabul edilir: işaret kapıda görünür, harita depodan ayrılmaz
     if (u > AYARLAR.DEPO_DISI_METRE) { const g = gecisNoktasi(); benIsaretiGoster(g, null); toast('Depoya ' + mesafeYaz(u) + ' uzaktasınız. Konumunuz giriş kapısı olarak gösteriliyor.'); harita.flyTo(g, Math.max(harita.getZoom(), 18.5), { duration: .9 }); }
-    else { benIsaretiGoster(n, p.coords.heading); harita.flyTo(n, Math.max(harita.getZoom(), 19.5), { duration: .9 }); }
+    else { if (p.coords.accuracy > KONUM_EN_COK_METRE) toast('Konum yaklaşık ' + fmt0(Math.round(p.coords.accuracy)) + ' metre doğrulukta; işaret tam yerinizi göstermeyebilir.', true); benIsaretiGoster(n, p.coords.heading); harita.flyTo(n, Math.max(harita.getZoom(), 19.5), { duration: .9 }); }
     if (!nav.aktif) setTimeout(() => { if (!nav.aktif && nav.ben) { harita.removeLayer(nav.ben); nav.ben = null; } }, 60000);
   } catch (e) { toast(hata(e), true); } finally { yukleniyor(false); }
 }
@@ -4368,7 +4426,7 @@ function cizimTik(e) {
 function cizimGeri() { cizim.mevcut.pop(); cizimArac(); cizimCiz(); }
 async function cizimKonumEkle() {
   try {
-    const p = await konumAl(); const n = [Number(p.coords.latitude.toFixed(7)), Number(p.coords.longitude.toFixed(7))];
+    const p = await konumAlKesin(); const n = [Number(p.coords.latitude.toFixed(7)), Number(p.coords.longitude.toFixed(7))];
     if (p.coords.accuracy > 15) toast('Konum doğruluğu ' + Math.round(p.coords.accuracy) + ' metre. Açık alanda biraz bekleyip tekrar deneyebilirsiniz.', true);
     if (cizim.tur === 'kapi') cizim.kapi = n; else cizim.mevcut.push(yakalanmisNokta(n));
     harita.panTo(n); cizimArac(); cizimCiz();
@@ -4515,7 +4573,7 @@ function cakismaCiz(liste) {
   liste.forEach(x => {
     const d = document.createElement('div'); d.style.cssText = 'border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:6px;background:#fff';
     const o = s => [s.agacTuru, s.urunCinsi, s.yil, (s.hacim !== null && s.hacim !== '' && s.hacim !== undefined ? fmt3(s.hacim) + ' m³' : ''), s.adet ? s.adet + ' adet' : ''].filter(Boolean).join(' · ');
-    d.innerHTML = '<b>İstif ' + esc(x.numara) + '</b> <small>(' + esc(x.tarih) + ')</small><div style="font-size:.8rem;margin:4px 0">Sizdeki: ' + esc(o(x.bizdeki)) + '<br>Dış haritadaki: ' + esc(o(x.distaki)) + '</div><div class="btns"></div>';
+    d.innerHTML = '<b>İstif ' + esc(noSade(x.numara)) + '</b> <small>(' + esc(x.tarih) + ')</small><div style="font-size:.8rem;margin:4px 0">Sizdeki: ' + esc(o(x.bizdeki)) + '<br>Dış haritadaki: ' + esc(o(x.distaki)) + '</div><div class="btns"></div>';
     const b1 = document.createElement('button'); b1.className = 'btn s mini'; b1.textContent = 'Sizdeki kalsın'; b1.onclick = () => cakismaCoz(x.satir, 'bizdeki');
     const b2 = document.createElement('button'); b2.className = 'btn s mini'; b2.textContent = 'Dış haritadakini al'; b2.onclick = () => cakismaCoz(x.satir, 'distaki');
     d.querySelector('.btns').append(b1, b2); c.appendChild(d);
@@ -4657,9 +4715,9 @@ async function copYukle() {
   const tb = c.querySelector('tbody');
   r.liste.forEach(x => {
     const tr = document.createElement('tr'); tr.innerHTML = '<td><b></b><br><small></small></td><td></td><td></td><td></td>';
-    tr.children[0].querySelector('b').textContent = x.numara; tr.children[0].querySelector('small').textContent = x.ozet;
+    tr.children[0].querySelector('b').textContent = noSade(x.numara); tr.children[0].querySelector('small').textContent = x.ozet;
     tr.children[1].textContent = x.silinme; tr.children[2].textContent = x.silen;
-    if (x.ozet) { const b = document.createElement('button'); b.className = 'btn s mini'; b.textContent = 'Geri al'; b.onclick = () => yIslem('copGeriAl', { satir: x.satir }, 'İstif ' + x.numara + ' geri alındı.').then(() => veriYenile(false)); tr.children[3].appendChild(b); }
+    if (x.ozet) { const b = document.createElement('button'); b.className = 'btn s mini'; b.textContent = 'Geri al'; b.onclick = () => yIslem('copGeriAl', { satir: x.satir }, 'İstif ' + noSade(x.numara) + ' geri alındı.').then(() => veriYenile(false)); tr.children[3].appendChild(b); }
     tb.appendChild(tr);
   });
 }
