@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v2 · 24.12.2026',
+  SURUM: 'v3 · 24.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -449,6 +449,14 @@ button.t-title[aria-expanded=true] .ok{transform:rotate(180deg)}
 .ara-kutu{position:absolute;left:10px;right:68px;top:10px;z-index:950;display:flex;gap:6px}
 .ara-kutu input{flex:1;min-width:0;min-height:46px;border-radius:13px;border:1px solid #b9ccbf;background:#fff;padding:0 14px;font-size:16px;box-shadow:0 4px 14px rgba(0,0,0,.14);outline:none}
 .ara-kutu input:focus{border-color:var(--forest-3)}
+.sesli .ara-kutu input{padding-right:50px}
+.ara-ses{position:absolute;right:1px;top:1px;width:46px;height:44px;display:none;align-items:center;justify-content:center;background:none;border:0;border-radius:12px;color:var(--forest)}.sesli .ara-ses{display:flex}.ara-ses svg{width:22px;height:22px}
+.koyu .ara-ses{color:var(--ink)}
+.ses-kutu{display:flex;flex-direction:column;align-items:center;gap:10px;margin:4px 0 12px;text-align:center}.ses-durum{font-size:.95rem;font-weight:700;color:var(--ink);min-height:2.6em;line-height:1.35}
+.ses-dugme{width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--forest);color:#fff;border:0}.ses-dugme svg{width:38px;height:38px}
+.ses-dugme.on,.ses-satir .btn.on{background:#b42318;color:#fff}.ses-dugme.on{animation:sesDalga 1.4s ease-out infinite}@keyframes sesDalga{0%{box-shadow:0 0 0 0 rgba(180,35,24,.45)}100%{box-shadow:0 0 0 20px rgba(180,35,24,0)}}
+@media(prefers-reduced-motion:reduce){.ses-dugme.on{animation:none;box-shadow:0 0 0 6px rgba(180,35,24,.3)}}
+.ses-satir{display:flex;align-items:center;gap:10px;margin-top:6px}.ses-satir .btn{flex:none;min-height:44px;padding:0 14px;font-size:.86rem}.ses-satir .ses-durum{font-size:.82rem;min-height:0;text-align:left}
 /* Arama kutusunun yanındaki "Sadece bu" düğmesi */
 .ara-yalniz{flex:none;min-height:46px;padding:0 12px;border-radius:13px;background:#0072B2;color:#fff;border:2px solid #fff;font-weight:800;font-size:.86rem;display:flex;align-items:center;gap:6px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.2)}
 .ara-yalniz svg,.ara-satir .tek svg{width:19px;height:19px;flex:none}
@@ -998,6 +1006,7 @@ html.koyu{--zemin:#13231B;--yuzey:#1B3026;--tbas:#24402F;--satir1:#1A2E24;--sati
   <symbol id="i-klasor" viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v11H3z"/></symbol>
   <symbol id="i-liste" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6"/></symbol>
   <symbol id="i-makas" viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.5"/><circle cx="6" cy="17" r="2.5"/><path d="M8.2 8.3L20 17M8.2 15.7L20 7"/></symbol>
+  <symbol id="i-mikrofon" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></symbol>
   <symbol id="i-not" viewBox="0 0 24 24"><path d="M5 4h14v11l-5 5H5zM14 20v-5h5M8 9h8M8 13h4"/></symbol>
   <symbol id="i-yildiz" viewBox="0 0 24 24"><path d="M12 3.200l2.700 5.600 6.100.800-4.500 4.200 1.100 6.100-5.400-3-5.400 3 1.100-6.100-4.500-4.200 6.100-.800z"/></symbol>
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
@@ -1131,6 +1140,7 @@ html.koyu{--zemin:#13231B;--yuzey:#1B3026;--tbas:#24402F;--satir1:#1A2E24;--sati
     <div id="map" aria-label="Depo haritası"></div>
     <div class="ara-kutu" id="ara-kutu">
       <input id="ara" type="search" inputmode="search" placeholder="İstif numarası ara… (örnek: 972)" autocomplete="off" oninput="araGirdi()" onkeydown="if(event.key==='Enter')araIlk()">
+      <button type="button" class="ara-ses" id="ara-ses" onclick="sesliAraAc()" aria-label="Sesli arama" title="Sesli arama"><svg class="smg" aria-hidden="true"><use href="#i-mikrofon"/></svg></button>
       <button type="button" class="ara-yalniz hidden" id="ara-yalniz" onclick="araYalniz()" aria-label="Haritada sadece yazdığım istifi göster"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Sadece bu</button>
     </div>
     <div class="yalniz-bant" id="yalniz-bant" role="status"><span id="yalniz-yazi"></span><span class="cipler" id="harita-cip"></span><button type="button" onclick="seridiKapat()">Tümünü göster</button></div>
@@ -1663,7 +1673,7 @@ async function girisSonrasi(yeniGiris) {
   // Misafir ekranı sadedir: genel toplam, liste, filtre ve görünüm ayarları görünmez
   const misafir = rolu() === 'misafir';
   $('screen-map').classList.toggle('rol-misafir', misafir); $('screen-map').classList.toggle('rol-firma', firmaMi());
-  $('ara').placeholder = misafir ? 'İstif numarası ara… (örnek: 972)' : 'İstif no ya da alıcı ara…';
+  $('ara').placeholder = misafir ? 'İstif numarası ara… (örnek: 972)' : 'No, alıcı ya da cins…';
   $('ust-ozet').disabled = misafir; $('ust-ad').textContent = 'DEPO HARİTASI';
   toplamAcKapa(false); yalniz = null; istifleriGoster(false); $('screen-map').classList.remove('yaziyor'); bantCiz(); $('ara').value = ''; $('ara-yalniz').classList.add('hidden');
   if (misafir || yeniGiris) filtre = { parsel: [], agac: [], urun: [], yil: [], durum: [], kaynak: [], satis: [], arama: '' };
@@ -2523,6 +2533,57 @@ function araAlici(q) {
   veri.istifler.forEach(s => { const ad = metin(alanSirket(s)).replace(/\s+/g, ' ').trim(), n = aliciSade(ad); if (!ad || s.durum === 'sevk' || !k.every(x => n.indexOf(x) >= 0)) return; if (!g.has(n)) g.set(n, { ad, l: [] }); g.get(n).l.push(s); });
   return [...g.values()].map(x => { x.l.sort((a, b) => trKiyas(noSade(a.numara), noSade(b.numara))); return x; }).sort((a, b) => trKiyas(a.ad, b.ad));
 }
+/* Söylenen ya da yazılan cümleyi çözer: "istif kırk iki" 42, "iki bin yirmi altı dokuz yüz yetmiş iki" 2026 yılının 972'si, "dokuz yedi iki" 972 olur. */
+const SOZ_SAYI = { sifir: 0, bir: 1, iki: 2, uc: 3, dort: 4, bes: 5, alti: 6, yedi: 7, sekiz: 8, dokuz: 9, on: 10, yirmi: 20, otuz: 30, kirk: 40, elli: 50, altmis: 60, yetmis: 70, seksen: 80, doksan: 90, yuz: 100, bin: 1000 };
+const SOZ_SIRA = { birinci: 1, ikinci: 2, ucuncu: 3, dorduncu: 4 };
+const SOZ_GEREKSIZ = new Set('numara numarali numarasi no nolu bul goster ara git nerede nerde haritada yil yili yilinin yilindaki lutfen'.split(' '));
+const SOZ_BITISIK = /^(?:sifir|bir|iki|uc|dort|bes|altmis|alti|yedi|sekiz|dokuz|on|yirmi|otuz|kirk|elli|yetmis|seksen|doksan|yuz|bin){2,}$/, SOZ_PARCA = /sifir|bir|iki|uc|dort|bes|altmis|alti|yedi|sekiz|dokuz|on|yirmi|otuz|kirk|elli|yetmis|seksen|doksan|yuz|bin/g;
+function sozCoz(yazi) {
+  const soz = aliciSade(metin(yazi).replace(/(\d)[.\s](?=\d{3}(?!\d))/g, (t, a, i, tum) => t[1] === '.' ? a : t).replace(/(\d)['’][^\s\d]+/g, '$1')).split(' ').filter(Boolean).flatMap(x => SOZ_BITISIK.test(x) ? x.match(SOZ_PARCA) : [x]);
+  const sayilar = [], kelimeler = [], parcalar = []; let acik = false, barkod = '', n = null;   // n: kurulmakta olan sayı
+  const bitir = () => { if (n) { sayilar.push(n.t + n.c); parcalar.push(String(n.t + n.c)); } n = null; };
+  soz.forEach(x => {
+    const rakam = /^\d+$/.test(x), v = rakam ? Number(x) : Object.prototype.hasOwnProperty.call(SOZ_SAYI, x) ? SOZ_SAYI[x] : null;
+    if (v === null) {
+      bitir();
+      if (/^istif/.test(x) || /^(numara|nolu$|no$)/.test(x)) { acik = true; return; }
+      if (SOZ_GEREKSIZ.has(x)) return;
+      if (/^barkod(lu|suz)/.test(x)) { barkod = /^barkodlu/.test(x) ? 'Barkodlu' : 'Barkodsuz'; return; }
+      const y = SOZ_SIRA[x] ? String(SOZ_SIRA[x]) : x; kelimeler.push(y); parcalar.push(y); return;
+    }
+    if (rakam && x.length > 1 && !(n && n.soz && v > 0 && (n.t + n.c) % Math.pow(10, x.length) === 0)) { bitir(); sayilar.push(x.replace(/^0+(?=\d)/, '')); parcalar.push(x); return; }
+    if (rakam && x.length > 1) { n.c += v; return; }
+    if (v === 1000 && !rakam) { if (n && !n.t && n.c > 0) { n.t = n.c * 1000; n.c = 0; } else { bitir(); n = { t: 1000, c: 0 }; } n.soz = true; return; }
+    if (v === 100 && !rakam) { const b = n ? n.c % 10 : 0; if (n && n.c < 10 && (n.c > 0 || n.t)) n.c = (b || 1) * 100; else { bitir(); n = { t: 0, c: 100 }; } n.soz = true; return; }
+    const kat = v >= 10 ? 100 : 10;
+    if (n && v > 0 && (n.c || n.t) && n.c % kat === 0) n.c += v; else { bitir(); n = { t: 0, c: v }; }
+  });
+  bitir();
+  let yil = null, no = sayilar.map(String);
+  if (no.length > 1) { const i = no.findIndex(x => /^20\d\d$/.test(x)); if (i >= 0) yil = Number(no.splice(i, 1)[0]); }
+  return { yil, no: no.join(''), kelimeler, parcalar, acik, barkod };
+}
+function araSozNo(q) {
+  const c = sozCoz(q); if (!c.no || (c.kelimeler.length && !c.acik)) return [];
+  return araEslesen((c.yil ? c.yil + ' ' : '') + c.no).filter(s => !c.barkod || barkodluMu(s) === (c.barkod === 'Barkodlu'));
+}
+/* Ağaç türü ve ürün cinsiyle arama ("göknar kağıtlık"): söylenen bütün sözcükler istifin cinsinde geçmelidir. Nakledilenler çıkmaz. */
+function araCins(q) {
+  const c = sozCoz(q), k = c.parcalar.map(x => x.replace(/^(.{4,}?)(lar|ler)[iı]?$/, '$1')); if (!/[a-z]{3}/.test(k.join(' '))) return [];
+  const g = new Map();
+  veri.istifler.forEach(s => {
+    if (s.durum === 'sevk' || (c.barkod && barkodluMu(s) !== (c.barkod === 'Barkodlu'))) return;
+    const e = esDolu(s), ad = [e.agacTuru, e.urunCinsi].map(metin).filter(Boolean).join(' · '), n = aliciSade(ad), soz = n.split(' '), bitisik = soz.join('');
+    if (!ad || !k.every(x => /^\d+$/.test(x) ? soz.indexOf(x) >= 0 : soz.some(y => y.indexOf(x) === 0) || (x.length > 5 && bitisik.indexOf(x) >= 0))) return;
+    if (!g.has(n)) g.set(n, { ad, cins: true, l: [] }); g.get(n).l.push(s);
+  });
+  return [...g.values()].map(x => { x.l.sort((a, b) => trKiyas(noSade(a.numara), noSade(b.numara))); return x; }).sort((a, b) => trKiyas(a.ad, b.ad));
+}
+// Sıra: yazılan numara, alıcı ve cins, en son sözle söylenen numara
+function araBul(q) {
+  const no = araEslesen(q); if (no.length) return { no, gruplar: [] };
+  const gruplar = araAlici(q).concat(araCins(q)); return gruplar.length ? { no: [], gruplar } : { no: araSozNo(q), gruplar };
+}
 let araZaman = null;
 function araGirdi() { const q = $('ara').value.trim(); if (!q) { araYaz(); return; } $('screen-map').classList.add('yaziyor'); clearTimeout(araZaman); sonra('ara', araYaz); }
 function araYaz() {
@@ -2530,16 +2591,16 @@ function araYaz() {
   const q = $('ara').value.trim(); const kutu = $('ara-sonuc');
   $('screen-map').classList.toggle('yaziyor', !!q); toplamAcKapa(false); clearTimeout(araZaman);
   if (!q) { const vardi = !!yalniz; yalnizKapat(vardi); kutu.classList.add('hidden'); if (filtre.arama) { filtre.arama = ''; haritaVerisiniUygula(); } return; }
-  const noBul = araEslesen(q), gruplar = noBul.length ? [] : araAlici(q), bul = noBul.length ? noBul : gruplar.flatMap(x => x.l);
+  const { no: noBul, gruplar } = araBul(q), bul = noBul.length ? noBul : [...new Set(gruplar.flatMap(x => x.l))], cinsSay = gruplar.filter(x => x.cins).length;
   kutu.innerHTML = '';
   const ust = document.createElement('div'); ust.style.cssText = 'padding:8px 12px;font-size:.76rem;font-weight:700;color:var(--muted);border-bottom:1px solid #eef2ef';
-  ust.textContent = 'Arama sonucu: ' + (gruplar.length ? fmt0(gruplar.length) + ' alıcı · ' : '') + bul.length + ' istif' + (rolu() === 'misafir' || !bul.length ? '' : ' · ' + fmt3(bul.reduce((a, s) => a + depodakiHacim(s), 0)) + ' m³ · ' + fmt0(bul.reduce((a, s) => a + depodakiAdet(s), 0)) + ' adet');
+  ust.textContent = 'Arama sonucu: ' + (gruplar.length > cinsSay ? fmt0(gruplar.length - cinsSay) + ' alıcı · ' : '') + (cinsSay ? fmt0(cinsSay) + ' cins · ' : '') + bul.length + ' istif' + (rolu() === 'misafir' || !bul.length ? '' : ' · ' + fmt3(bul.reduce((a, s) => a + depodakiHacim(s), 0)) + ' m³ · ' + fmt0(bul.reduce((a, s) => a + depodakiAdet(s), 0)) + ' adet');
   kutu.appendChild(ust);
-  if (!bul.length) { const d = document.createElement('div'); d.style.padding = '12px'; d.innerHTML = bosSonuc(rolu() === 'misafir' ? 'Bu numarayla istif bulunamadı.' : 'Bu numarayla ya da alıcı adıyla istif bulunamadı.', "$('ara').value='';araYaz()"); kutu.appendChild(d); }
-  const ilkler = new Map(gruplar.map((x, i) => [x.l[0], i])); araYaz._g = gruplar;
-  bul.slice(0, gruplar.length ? 200 : 30).forEach(s => {
-    if (ilkler.has(s)) {
-      const i = ilkler.get(s), x = gruplar[i], d = document.createElement('div'); d.className = 'ara-alici';
+  if (!bul.length) { const d = document.createElement('div'); d.style.padding = '12px'; d.innerHTML = bosSonuc(rolu() === 'misafir' ? 'Bu numarayla ya da cinsle istif bulunamadı.' : 'Bu numarayla, alıcı adıyla ya da cinsle istif bulunamadı.', "$('ara').value='';araYaz()"); kutu.appendChild(d); }
+  araYaz._g = gruplar;
+  (gruplar.length ? gruplar.flatMap((x, i) => x.l.map((s, j) => [s, j ? -1 : i])) : bul.map(s => [s, -1])).slice(0, gruplar.length ? 200 : 30).forEach(([s, i]) => {
+    if (i >= 0) {
+      const x = gruplar[i], d = document.createElement('div'); d.className = 'ara-alici';
       d.innerHTML = esc(x.ad) + '<small>' + fmt0(x.l.length) + ' istif · ' + fmt3(x.l.reduce((a, y) => a + depodakiHacim(y), 0)) + ' m³</small><div class="btns"><button type="button" class="btn p" onclick="yalnizGoster(araYaz._g[' + i + '].l)">Haritada göster</button>' + (personel() ? '<button type="button" class="btn s" onclick="favDegis(araYaz._g[' + i + '].l.map(y=>y.id),true);araYildiz()">Tümünü favoriye ekle</button>' : '') + '</div>';
       kutu.appendChild(d);
     }
@@ -2558,7 +2619,7 @@ function araYaz() {
   if (yalniz && yerli.length === 1 && yalniz[0] !== yerli[0].id) araZaman = setTimeout(() => { if ($('ara').value.trim() === q) yalnizGoster(yerli); }, 900);
 }
 function araYildiz() { document.querySelectorAll('#ara-sonuc .yildiz').forEach(y => { const v = favMi(y.dataset.id); y.setAttribute('aria-pressed', v); y.title = v ? 'Favoriden çıkar' : 'Favoriye ekle'; y.setAttribute('aria-label', y.title); }); }
-function araIlk() { hemen('ara'); const yerli = araEslesen($('ara').value.trim()).filter(konumluMu); if (yerli.length === 1) yalnizGoster(yerli); else { const b = document.querySelector('#ara-sonuc button'); if (b) b.click(); } }
+function araIlk() { hemen('ara'); const yerli = araBul($('ara').value.trim()).no.filter(konumluMu); if (yerli.length === 1) yalnizGoster(yerli); else { const b = document.querySelector('#ara-sonuc button'); if (b) b.click(); } }
 document.addEventListener('click', e => { if (!e.target.closest('#ara-kutu') && !e.target.closest('#ara-sonuc')) { vazgec('ara'); $('ara-sonuc').classList.add('hidden'); } });
 
 /* ======================= İSTİF KARTI ======================= */
@@ -2609,7 +2670,7 @@ function kartCiz(s) {
     '</div>' +
     (konumluMu(s) ? '<div class="btns">' + (yetki('yolTarifi') && ozellik('yolTarifi') ? '<button class="btn mavi" onclick="yolTarifiSec(\'' + s.id + '\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg>Depo içi yol tarifi</button><button class="btn s" onclick="bulBaslat(\'' + s.id + '\')">' + simge('pusula') + ' İstifi bul</button>' : '') +
       '<a class="btn s" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + Number(s.enlem) + ',' + Number(s.boylam) + '"><svg class="smg" aria-hidden="true"><use href="#i-araba"/></svg> Google Haritalar\'da aç</a></div>' : '') +
-    (yetki('duzenle') ? '<div class="btns"><button class="btn s" onclick="istifFormu(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-kalem"/></svg> Düzenle</button><button class="btn s" onclick="tasimaSec(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-pin"/></svg> Yerini değiştir</button><button class="btn s" onclick="konumaTasi(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-hedef"/></svg> Bulunduğum yere taşı</button>' +
+    (yetki('duzenle') ? '<div class="btns"><button class="btn s" onclick="istifFormu(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-kalem"/></svg> Düzenle</button>' + (SES_TANIMA || SES_TELEFON ? '<button class="btn s" onclick="sesliNotAc(\'' + s.id + '\')">' + simge('mikrofon') + ' Sesli not</button>' : '') + '<button class="btn s" onclick="tasimaSec(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-pin"/></svg> Yerini değiştir</button><button class="btn s" onclick="konumaTasi(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-hedef"/></svg> Bulunduğum yere taşı</button>' +
       (yetki('sil') ? '<button class="btn d" onclick="istifSil(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-cop"/></svg> Sil</button>' : '') + '</div>' : '') +
     (rolu() === 'kullanici' && oturum.yetkiler && oturum.yetkiler.kilitli ? '<div class="btns"><button class="btn s" onclick="kilitAc()"><svg class="smg" aria-hidden="true"><use href="#i-kilit"/></svg> Düzenlemek ya da silmek için şifre yazın</button></div>' : '') +
     (personel() ? '<div class="btns"><button class="btn s" onclick="gecmisAc(\'' + s.id + '\')">Geçmişi göster</button><button class="btn s" onclick="qrAc(\'' + s.id + '\')">QR etiketi</button></div>' : '') +
@@ -2656,11 +2717,12 @@ function komsuIstif(d) {
 // Pencerenin geldiği yol: "← Geri" bir önceki pencereyi yeniden açar, yol bitince haritaya döner. k ve ac verilmeyen pencere (form gibi) yola eklenmez.
 const pencereYolu = []; let yolDisi = false;
 function pencereAc(html, genis, k, ac) {
+  sesDur();
   const p = $('pencere-ic'); p.className = 'sheet' + (genis === 'menu' ? ' menu-pencere' : genis ? ' genis' : '') + (genis === 'liste' ? ' liste-pencere' : '') + (genis === 'tam' ? ' tam-tablo' : '') + (genis === 'filtre' ? ' filtre-pencere' : '');
   if (k) { const i = pencereYolu.findIndex(x => x.k === k); if (i >= 0) pencereYolu.length = i; pencereYolu.push({ k, ac }); } yolDisi = !k;
   p.innerHTML = html; tabloKart(p); sifreGoz(p); $('pencere').classList.remove('hidden');
 }
-function pencereKapat() { pencereYolu.length = 0; sayimDur(); if (hizli.izle !== null) hizliKapat(); altKapat(); $('pencere').classList.add('hidden'); $('pencere-ic').innerHTML = ''; }
+function pencereKapat() { sesDur(); pencereYolu.length = 0; sayimDur(); if (hizli.izle !== null) hizliKapat(); altKapat(); $('pencere').classList.add('hidden'); $('pencere-ic').innerHTML = ''; }
 function pencereGeri() {
   const h = pencereYolu[pencereYolu.length - (yolDisi ? 1 : 2)]; if (!h) { pencereKapat(); return; }
   sayimDur(); if (hizli.izle !== null) hizliKapat(); altGizle(); h.ac();
@@ -3038,7 +3100,7 @@ function istifFormu(id, konum) {
     '<div class="f"><label for="if-parsel">Parsel</label>' + (parselAdlari.length ?
       '<select id="if-parsel">' + secenekler(parselAdlari, s.parsel || otoParsel) + '</select><div class="h">' + (otoParsel ? 'Konuma göre parsel: ' + esc(otoParsel) + ' (kendiliğinden seçildi)' : 'Konum bir parselin içinde değil.') + '</div>' :
       '<input id="if-parsel" value="' + esc(s.parsel || '') + '" maxlength="40"><div class="h">Yönetici parselleri çizince bu alan kendiliğinden dolar.</div>') + '</div>' +
-    '<div class="f"><label for="if-not">Not (isteğe bağlı)</label><textarea id="if-not" maxlength="500">' + esc(s.not || '') + '</textarea></div>' +
+    '<div class="f"><label for="if-not">Not (isteğe bağlı)</label><textarea id="if-not" maxlength="500">' + esc(s.not || '') + '</textarea>' + (SES_TANIMA ? '<div class="ses-satir"><button type="button" class="btn s" id="if-ses" aria-pressed="false" onclick="formNotDinle()">' + simge('mikrofon') + ' Sesle yaz</button><span class="ses-durum" id="if-ses-durum" role="status"></span></div>' : '') + '</div>' +
     '<div class="btns"><button class="btn s" onclick="pencereKapat()">Vazgeç</button><button class="btn p" id="if-kaydet" onclick="istifFormuKaydet(\'' + (id || '') + '\',' + (konum ? '[' + konum[0] + ',' + konum[1] + ']' : 'null') + ')">Kaydet</button></div>');
   setTimeout(() => { const x = $('if-no'); if (!id && x) x.focus(); }, 150);
 }
@@ -3126,6 +3188,95 @@ async function istifSilGonder(s) {
     else if (!e.oturum) { toast('İstif ' + no + ' silinemedi, haritaya geri kondu: ' + hata(e), true); if (!e.baglanti) veriYenile(false); }
   }
 }
+
+/* ======================= SESLE ARAMA VE NOT =======================
+   Tarayıcının kendi ses tanıması kullanılır; ses kaydedilmez. iPhone'da tanıma bazen hiç yanıt vermez: süre dolunca düğme kapanır,
+   klavyedeki mikrofon önerilir. Klavyeden söylenen yazı da aynı yoldan çözülür. */
+const SES_TANIMA = window.SpeechRecognition || window.webkitSpeechRecognition;
+const SES_IPHONE = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1), SES_TELEFON = SES_IPHONE || /Android/.test(navigator.userAgent);
+let ses = null, sesOlu = 0;   // sesOlu: arka arkaya yanıtsız kalan deneme sayısı
+function sesDur() { const x = ses; if (!x) return; ses = null; clearTimeout(x.t); x.dugme(false); try { x.r.abort(); } catch (e) { } }
+function sesYedek(neden) {
+  return neden + (SES_TELEFON ? ' Yazı kutusuna dokunup klavyedeki mikrofonla söyleyin.' + (SES_IPHONE ? ' Klavyede mikrofon yoksa: Ayarlar › Genel › Klavye › Dikteyi Etkinleştir.' : '') : ' Yazarak devam edebilirsiniz.');
+}
+/* hedef: yazının yazılacağı kutu; ekle: kutudaki yazı korunur, sonuna eklenir; bitti(secenekler): duyulanlar, en olası önce */
+function sesDinle({ hedef, durum, dugme, ekle, bitti }) {
+  if (ses) { const x = ses; x.soyle('Yazıya çevriliyor…'); try { x.r.stop(); } catch (e) { sesDur(); } return; }
+  const h = $(hedef), soyle = t => { const e = $(durum); if (e) e.textContent = t; };
+  if (!SES_TANIMA) { soyle(sesYedek('Bu tarayıcı sesi kendisi tanımıyor.')); return; }
+  const r = new SES_TANIMA(), ilk = ekle ? h.value.replace(/\s+$/, '') : '', x = { r, soyle, t: 0, dugme: v => { const b = $(dugme); if (b) { b.classList.toggle('on', v); b.setAttribute('aria-pressed', v); } } };
+  let duyulan = [], sorun = '';
+  const olu = () => { sesOlu++; sesDur(); soyle(sesYedek('Telefon ya da tarayıcı sese yanıt vermedi.')); }, bekle = ms => { clearTimeout(x.t); x.t = setTimeout(() => { if (ses === x) { if (duyulan.length) son(); else olu(); } }, ms); };
+  const son = () => {
+    if (ses !== x) return; ses = null; clearTimeout(x.t); x.dugme(false); try { r.abort(); } catch (e) { }
+    if (duyulan.length) { sesOlu = 0; bitti(duyulan); return; }
+    if (sorun === 'not-allowed') soyle(sesYedek('Mikrofon izni verilmemiş.'));
+    else if (sorun === 'service-not-allowed' || sorun === 'language-not-supported') { sesOlu++; soyle(sesYedek('Bu cihazda ses tanıma kapalı ya da Türkçe desteklenmiyor.')); }
+    else if (sorun === 'network') soyle(sesYedek('Ses tanıma için internet gerekiyor.'));
+    else if (sorun === 'audio-capture') soyle(sesYedek('Mikrofon bulunamadı.'));
+    else soyle('Ses duyulmadı. Mikrofona dokunup yeniden söyleyin.');
+  };
+  r.lang = 'tr-TR'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 5;
+  r.onstart = () => { if (ses === x) { soyle('Dinliyor… konuşun'); bekle(9000); } };
+  r.onspeechstart = () => { if (ses === x) bekle(12000); };
+  r.onresult = o => {
+    if (ses !== x) return; const l = [...o.results], bas = l.slice(0, -1).map(y => y[0].transcript).join(' '), sonu = l[l.length - 1];
+    duyulan = [...sonu].map(y => (bas + ' ' + y.transcript).replace(/\s+/g, ' ').trim()).filter(Boolean); if (!duyulan.length) return;
+    h.value = ilk ? ilk + ' ' + duyulan[0] : ekle ? duyulan[0].charAt(0).toLocaleUpperCase('tr-TR') + duyulan[0].slice(1) : duyulan[0]; bekle(5000);
+  };
+  r.onerror = o => { sorun = o.error; }; r.onend = son;
+  h.oninput = sesDur;   // elle düzeltmeye başlayınca dinleme biter
+  ses = x; x.dugme(true); soyle('Mikrofon açılıyor… İzin sorulursa izin verin.'); bekle(12000);
+  try { r.start(); } catch (e) { sorun = 'service-not-allowed'; son(); }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && ses) { ses.soyle('Dinleme durdu. Mikrofona dokunup yeniden söyleyin.'); sesDur(); } });
+const sesKutusu = (is, yazi) => '<div class="ses-kutu"><button type="button" class="ses-dugme" id="ses-dugme" aria-pressed="false" aria-label="Dinlemeyi başlat ya da bitir" onclick="' + is + '"><svg class="smg" aria-hidden="true"><use href="#i-mikrofon"/></svg></button><div class="ses-durum" id="ses-durum" role="status">' + yazi + '</div></div>';
+// Tanıma yanıt vermiyorsa pencere dinlemeden, klavye önerisiyle açılır; düğmeyle yeniden denenebilir
+function sesBaslat(f) { if (SES_TANIMA && sesOlu < 2) f(); else $('ses-durum').textContent = sesYedek(SES_TANIMA ? 'Ses tanıma bu cihazda yanıt vermiyor.' : 'Bu tarayıcı sesi kendisi tanımıyor.'); }
+
+function sesliAraAc() {
+  vazgec('ara'); $('ara-sonuc').classList.add('hidden'); toplamAcKapa(false);
+  pencereAc(baslik(simge('mikrofon') + ' Sesli arama') + sesKutusu('sesliAraDinle()', '') +
+    '<div class="f"><label for="ses-yazi">Duyulan yazı</label><input id="ses-yazi" autocomplete="off" enterkeyhint="search" onkeydown="if(event.key===\'Enter\')sesliAra([this.value])"><div class="h">Örnek: istif 42 · 2026 yılı 972 · göknar kağıtlık' + (rolu() === 'misafir' ? '' : ' · alıcı adı') + '</div></div>' +
+    '<div class="btns"><button type="button" class="btn p" onclick="sesliAra([$(\'ses-yazi\').value])">' + simge('ara') + ' Ara</button></div>');
+  sesBaslat(sesliAraDinle);
+}
+function sesliAraDinle() { sesDinle({ hedef: 'ses-yazi', durum: 'ses-durum', dugme: 'ses-dugme', bitti: sesliAra }); }
+// Duyulanlardan istif bulduran ilki kullanılır: { q: arama kutusuna yazılacak yazı, no: bulunan istifler }
+function sesliBul(secenekler) {
+  for (const t of secenekler) {
+    const c = sozCoz(t), no = araSozNo(t); if (no.length) return { q: c.barkod ? c.no + ' ' + c.barkod.toLocaleLowerCase('tr-TR') + (c.yil ? ' ' + c.yil + ' yılı' : '') : (c.yil ? c.yil + ' ' : '') + c.no, no };
+    const q = metin(t).trim(), b = araBul(q); if (b.no.length || b.gruplar.length) return { q, no: b.no };
+  }
+  return null;
+}
+function sesliAra(secenekler) {
+  sesDur(); const l = secenekler.map(x => metin(x).trim()).filter(Boolean), d = $('ses-durum');
+  if (!l.length) { if (d) d.textContent = 'Önce söyleyin ya da yazın.'; return; }
+  const b = sesliBul(l); if (!b) { if (d) d.textContent = '“' + l[0] + '” ile istif bulunamadı. Yazıyı düzeltin ya da yeniden söyleyin.'; return; }
+  pencereKapat(); $('ara').value = b.q; const yerli = b.no.filter(konumluMu);
+  setTimeout(() => { araYaz(); if (yerli.length === 1 && b.no.length === 1) yalnizGoster(yerli); }, 0);   // dokunma bittikten sonra: yoksa sonuç listesi hemen kapanır
+}
+
+function sesliNotAc(id) {
+  const s = veri.istifler.find(x => x.id === id); if (!s) return;
+  pencereAc(baslik(simge('mikrofon') + ' İstif ' + esc(noSade(s.numara)) + ' · Sesli not') + '<div id="if-hata" class="f-err"></div>' + sesKutusu('sesliNotDinle()', '') +
+    '<div class="f"><label for="ses-not">Not</label><textarea id="ses-not" maxlength="500" rows="4">' + esc(s.not || '') + '</textarea><div class="h">Söyledikleriniz notun sonuna eklenir. Kaydetmeden önce düzeltebilirsiniz.</div></div>' +
+    '<div class="btns"><button type="button" class="btn s" onclick="pencereKapat()">Vazgeç</button><button type="button" class="btn p" id="if-kaydet" onclick="sesliNotKaydet(\'' + esc(s.id) + '\')">Kaydet</button></div>');
+  sesBaslat(sesliNotDinle);
+}
+function sesNotBitti(kutu, durum) {
+  const h = $(kutu), uzun = h.value.length > 500; if (uzun) h.value = h.value.slice(0, 500);
+  $(durum).textContent = uzun ? 'Not en çok 500 harf olabilir, sonu kesildi.' : 'Yazıyı kontrol edin. Devam etmek için mikrofona dokunun.';
+}
+function sesliNotDinle() { sesDinle({ hedef: 'ses-not', durum: 'ses-durum', dugme: 'ses-dugme', ekle: true, bitti: () => sesNotBitti('ses-not', 'ses-durum') }); }
+function sesliNotKaydet(id) {
+  const s = veri.istifler.find(x => x.id === id), yeni = $('ses-not').value.trim().slice(0, 500); sesDur();
+  if (!s) { const e = $('if-hata'); e.textContent = 'Bu istif artık haritada yok.'; e.className = 'f-err show'; return; }
+  if (yeni === metin(s.not).trim()) { $('ses-durum').textContent = 'Notta değişiklik yok.'; return; }
+  istifKaydet(Object.assign({}, s, { not: yeni }), 'İstif ' + noSade(s.numara) + ' notu kaydedildi.', true);
+}
+function formNotDinle() { sesDinle({ hedef: 'if-not', durum: 'if-ses-durum', dugme: 'if-ses', ekle: true, bitti: () => sesNotBitti('if-not', 'if-ses-durum') }); }
 
 /* ======================= FİLTRE ======================= */
 function filtreAc() {
@@ -6474,6 +6625,7 @@ document.addEventListener('keydown', e => {
   p.addEventListener('touchmove', e => { if (y0 === null) return; d = Math.max(0, e.touches[0].clientY - y0); p.style.transform = d ? 'translateY(' + d + 'px)' : ''; }, { passive: true });
   ['touchend', 'touchcancel'].forEach(o => p.addEventListener(o, () => { if (y0 === null) return; y0 = null; p.style.transform = ''; if (o === 'touchend' && d > 90) kapat(); }));
 });
+document.documentElement.classList.toggle('sesli', !!(SES_TANIMA || SES_TELEFON));
 sifreGoz(document.body); $('auth-surum').textContent = AYARLAR.SURUM; duzenUygula();
 
 /* ======================= KLAVYE VE BAŞLANGIÇ ======================= */

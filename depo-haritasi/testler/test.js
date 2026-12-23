@@ -196,6 +196,20 @@ test('İstifi bul: yalnız gidilen istifte, 30 metrede bir kez açılıyor', () 
 test('Pusula gerçek kuzeye göre okunuyor', () => {
   assert.equal(c('pusulaAcisi({webkitCompassHeading:90})'), 96.5); assert.equal(c('pusulaAcisi({webkitCompassHeading:-1})'), null); assert.equal(c('pusulaAcisi({alpha:10,absolute:false})'), null); assert.equal(c('pusulaAcisi({alpha:0,absolute:true})'), 6.5);
 });
+test('Söylenen sayılar rakama çevriliyor', () => {
+  const s = (t, no, yil) => { const x = js('sozCoz(' + JSON.stringify(t) + ')'); assert.deepEqual([t, x.no, x.yil], [t, no, yil || null]); };
+  s('istif kırk iki', '42'); s('İstif 42', '42'); s('dokuz yüz yetmiş iki', '972'); s('bin otuz iki', '1032'); s('dokuz yedi iki', '972'); s('9 7 2', '972'); s('bir sıfır üç iki', '1032'); s('10 32', '1032'); s('1.032', '1032');
+  s('iki bin yirmi altı dokuz yüz yetmiş iki', '972', 2026); s('2026 yılı 972', '972', 2026); s("972'yi göster", '972'); s('yüz', '100'); s('bin yüz on bir', '1111'); s('bin', '1000'); s('iki bin', '2000'); s('beş bin', '5000'); s('yüzkırkbeş', '145'); s('on', '10'); s('2 bin 26', '2026'); s('bin sekiz yüz doksan beş', '1895');
+});
+test('Sesle arama numarayı, cinsi ve alıcıyı buluyor', () => {
+  const eski = js('veri.istifler'); c("oturum={rol:'kullanici',yetkiler:{}};veri.istifler=[{id:'1',numara:'42',yil:2026,durum:'aktif',agacTuru:'Göknar',urunCinsi:'Kağıtlık Odun'},{id:'2',numara:'.972.',yil:2026,durum:'aktif',agacTuru:'Göknar',urunCinsi:'3. Sınıf Normal Boy Tomruk',orbis:{alan:'KIRK ORMAN'}},{id:'3',numara:'972',yil:2025,durum:'aktif',agacTuru:'Kayın',urunCinsi:'Kâğıtlık Odun'},{id:'4',numara:'7',yil:2026,durum:'sevk',agacTuru:'Göknar',urunCinsi:'Kağıtlık Odun'}]");
+  const g = (...t) => { const b = js('sesliBul(' + JSON.stringify(t) + ')'); return b && [b.q, b.no.map(x => x.id).join()]; }, k = q => js('araBul(' + JSON.stringify(q) + ').gruplar').map(x => x.l.map(s => s.id).join());
+  assert.deepEqual(g('istif kırk iki'), ['42', '1']); assert.deepEqual(g('istif kırk üç', 'istif kırk iki'), ['42', '1']); assert.deepEqual(g('dokuz yüz yetmiş iki'), ['972', '2,3']); assert.deepEqual(g('iki bin yirmi beş dokuz yüz yetmiş iki'), ['2025 972', '3']);
+  assert.deepEqual(g('972 barkodsuz')[1], '3'); assert.deepEqual(g('olmayan söz'), null);
+  assert.deepEqual(k('göknar kağıtlık'), ['1']); assert.deepEqual(k('kağıtlık'), ['1', '3']); assert.deepEqual(k('göknar üçüncü sınıf tomruk'), ['2']); assert.deepEqual(k('kırk orman'), ['2']); assert.deepEqual(js("araBul('istif 42').no").map(x => x.id), ['1']);
+  const q = g('972 barkodsuz 2025')[0]; assert.deepEqual(js('araBul(' + JSON.stringify(q) + ').no').map(x => x.id), ['3']);
+  c("oturum.rol='misafir'"); assert.deepEqual(k('kırk orman'), []); assert.deepEqual(k('göknar kağıtlık'), ['1']); c("oturum.rol='kullanici';veri.istifler=" + JSON.stringify(eski));
+});
 const api = f => { ortam.__api = f; c('api=(i,e)=>i==="istifKaydet"?__api(e):Promise.reject(Object.assign(new Error("ağ"),{baglanti:true}))'); };
 const red = y => Promise.reject(Object.assign(new Error('red'), { yanit: y }));
 test('Kuyruk başkasının değişikliğini sormadan ezmiyor', async () => {
