@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v3 · 24.12.2026',
+  SURUM: 'v4 · 24.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -506,7 +506,7 @@ details.is-kutu[open] summary{margin-bottom:8px}
 .qr-kare{width:130px;flex:none}.qr-kare svg{width:100%;height:auto;display:block}.qr-no{font-size:2.1rem;font-weight:800;line-height:1.1}
 #yazdir{display:none}
 @media print{body>*:not(#yazdir){display:none!important}html,body{height:auto!important;overflow:visible!important;background:#fff!important}
-#yazdir{display:grid!important;grid-template-columns:repeat(3,1fr);gap:3mm;padding:0}#yazdir .qr-etiket{margin:0;padding:2mm;gap:2mm;height:36mm;break-inside:avoid;border-color:#888}#yazdir .qr-kare{width:28mm}#yazdir .qr-no{font-size:20pt}#yazdir .qr-etiket div,#yazdir small{font-size:8pt}#yazdir .qr-etiket .qr-no{font-size:18pt}@page{size:A4;margin:8mm}}
+#yazdir{display:grid!important;grid-template-columns:repeat(3,1fr);gap:3mm;padding:0}#yazdir .qr-etiket{margin:0;padding:2mm;gap:2mm;height:36mm;break-inside:avoid;border-color:#888}#yazdir .qr-kare{width:26mm}#yazdir .qr-no{font-size:20pt}#yazdir .qr-etiket div,#yazdir small{font-size:7pt}#yazdir .qr-etiket .qr-no{font-size:16pt}#yazdir .qr-etiket>div{line-height:1.18;min-width:0}@page{size:A4;margin:8mm}}
 #alt{z-index:2200}
 #pdf-pencere{z-index:2400}.pdf-on{display:block;width:auto;max-width:100%;max-height:46dvh;margin:10px auto;border:1px solid var(--cizgi);background:#fff}
 .es-kaynak{display:inline-block;border:1.5px solid #E69F00;background:#FDF0D5;color:#5c3d00;border-radius:999px;padding:1px 8px;font-size:.72rem;font-weight:800}
@@ -4640,7 +4640,9 @@ async function sayimYeni() { if (!(await sor('Sayım baştan başlasın mı? Bu 
    Etiketi okutan telefon o istifin kartını açar (giriş yapılmış olmalıdır). */
 function etiketHtml(s) {
   const q = qrcode(0, 'M'); q.addData(location.origin + location.pathname + '?etiket=' + encodeURIComponent(s.id)); q.make();
-  return '<div class="qr-etiket"><div class="qr-kare">' + q.createSvgTag({ cellSize: 4, margin: 8, scalable: true }) + '</div><div><div class="qr-no">' + esc(noSade(s.numara)) + '</div><div>' + esc(s.yil || '') + ' · ' + (barkodluMu(s) ? '■ Barkodlu' : '□ Barkodsuz') + '</div><small>Tarakçı Satış Deposu</small></div></div>';
+  // Miktar depodaki son durumdur; bilgisi olmayan satır etikete yazılmaz
+  const e = esDolu(s), p = s._parsel || s.parsel || '', cins = [e.agacTuru, e.urunCinsi].map(metin).filter(Boolean).join(' · '), a = depodakiAdet(s), m = depodakiHacim(s), mik = [a ? fmt0(a) + '\u00a0adet' : '', m ? fmt3(m) + '\u00a0m³' : ''].filter(Boolean).join(' · ');
+  return '<div class="qr-etiket"><div class="qr-kare">' + q.createSvgTag({ cellSize: 4, margin: 8, scalable: true }) + '</div><div><div class="qr-no">' + esc(noSade(s.numara)) + '</div><div>' + esc(s.yil || '') + ' · ' + (barkodluMu(s) ? '■\u00a0Barkodlu' : '□\u00a0Barkodsuz') + '</div>' + (p ? '<div><b>Parsel ' + esc(p) + '</b></div>' : '') + (cins ? '<div>' + esc(cins) + '</div>' : '') + (mik ? '<div><b>' + (kalanVar([s]) ? 'Kalan\u00a0' : '') + mik + '</b></div>' : '') + '<small>Tarakçı Satış Deposu</small></div></div>';
 }
 async function qrAc(id) {
   const s = veri.istifler.find(x => x.id === id); if (!s) return;
@@ -6512,7 +6514,7 @@ const PDF_YAZI = 'Inter, -apple-system, "Helvetica Neue", Arial, sans-serif', pd
 // Sığmayan yazı kelimeden, tek kelime sığmıyorsa harften bölünür
 function pdfSatirla(c, t, en) {
   const l = []; let s = '';
-  String(t).split(/\s+/).filter(Boolean).forEach(k => {
+  String(t).split(/[ \n\t]+/).filter(Boolean).forEach(k => {
     if (s && c.measureText(s + ' ' + k).width <= en) { s += ' ' + k; return; }
     if (s) l.push(s); s = '';
     for (const h of k) { if (s && c.measureText(s + h).width > en) { l.push(s); s = ''; } s += h; }
@@ -6541,7 +6543,7 @@ function pdfTablo(y) {
 }
 // Etiketler bilgisayardaki düzenle aynı: A4 dikey, sayfada 3 × 7
 function pdfEtiket(y) {
-  const mm = 72 / 25.4, W = 595, H = 842, K = 8 * mm, A = 3 * mm, B = 36 * mm, E = (W - 2 * K - 2 * A) / 3, l = [...y.querySelectorAll('.qr-etiket')].map(e => { const v = e.querySelector('svg'), d = e.lastElementChild.children; return { boy: Number(v.getAttribute('viewBox').split(' ')[2]), yol: v.querySelector('path').getAttribute('d'), no: d[0].textContent, alt: d[1].textContent, son: d[2].textContent }; });
+  const mm = 72 / 25.4, W = 595, H = 842, K = 8 * mm, A = 3 * mm, B = 36 * mm, E = (W - 2 * K - 2 * A) / 3, l = [...y.querySelectorAll('.qr-etiket')].map(e => { const v = e.querySelector('svg'), d = e.lastElementChild.children; return { boy: Number(v.getAttribute('viewBox').split(' ')[2]), yol: v.querySelector('path').getAttribute('d'), no: d[0].textContent, bilgi: [...d].slice(1).map(x => ({ t: x.textContent, kalin: !!x.querySelector('b') })) }; });
   const sayfalar = []; for (let i = 0; i < l.length; i += 21) sayfalar.push(l.slice(i, i + 21));
   return sayfalar.map(p => ({ W, H, ciz(k, no, kac, olcek) {
     p.forEach((e, i) => {
@@ -6549,8 +6551,11 @@ function pdfEtiket(y) {
       // Kare kodun her gözü tam sayıda noktaya oturur; okuyucu bulanık kenar görmez
       const goz = Math.max(1, Math.floor(28 * mm * olcek * 4 / e.boy)), b = goz * e.boy / 4 / olcek; k.save(); k.setTransform(goz / 4, 0, 0, goz / 4, Math.round((x + 2 * mm) * olcek), Math.round((yy + (B - b) / 2) * olcek)); k.fillStyle = '#000'; k.fill(new Path2D(e.yol)); k.restore();
       const tx = x + 2 * mm + b + 2 * mm, te = x + E - mm - tx; k.fillStyle = '#000'; k.textAlign = 'left'; k.textBaseline = 'middle';
-      let n = 18; do { k.font = pdfYaziTipi(n, true); } while (k.measureText(e.no).width > te && --n > 8); k.fillText(e.no, tx, yy + B / 2 - 16);
-      k.font = pdfYaziTipi(8); pdfSatirla(k, e.alt, te).concat(pdfSatirla(k, e.son, te)).forEach((t, j) => k.fillText(t, tx, yy + B / 2 + 3 + j * 10));
+      let n = 18; do { k.font = pdfYaziTipi(n, true); } while (k.measureText(e.no).width > te && --n > 8); const nb = n;
+      // Uzun cins adında yazı, etikete sığana kadar küçülür
+      let f = 8.5, l; do { f -= .5; l = e.bilgi.flatMap(z => { k.font = pdfYaziTipi(f, z.kalin); return pdfSatirla(k, z.t, te).map(t => ({ t, kalin: z.kalin })); }); } while (nb + 3 + l.length * f * 1.22 > B - 3 * mm && f > 5);
+      const s = f * 1.22; let y1 = yy + (B - nb - 3 - l.length * s) / 2; k.font = pdfYaziTipi(nb, true); k.fillText(e.no, tx, y1 + nb / 2); y1 += nb + 3 + s / 2;
+      l.forEach((z, j) => { k.font = pdfYaziTipi(f, z.kalin); k.fillText(z.t, tx, y1 + j * s); });
     });
   } }));
 }
