@@ -42,7 +42,7 @@ const AYARLAR = {
   // Planı değiştirmek için yeni görseli aynı klasöre yükleyip adını buraya yazın.
   LOGO_DOSYASI: 'logo.webp',
   // Harita zemini: şefin (Özkan Kanbur) haritasındaki depo planı, kendi koordinatlarıyla birebir (vektör çizim). Uydu görüntüsü yok.
-  SEF_PLANI_DOSYASI: 'sef-plani.json?s=79',
+  SEF_PLANI_DOSYASI: 'sef-plani.json?s=86',
   // İstif işaretlerinin rengi barkoda göre (renk körlüğüne uygun mavi / yeşil; barkodlu işarette ayrıca barkod simgesi var)
   BARKOD_RENGI: { barkodlu: '#0072B2', barkodsuz: '#009E73' },
 
@@ -71,7 +71,9 @@ const AYARLAR = {
   YAPI_RESIMLERI: [
     { ad: 'ANABİNA PARSELİ', dosya: 'ana-bina.webp', solUst: [41.948581, 34.7615059], sagAlt: [41.9485758, 34.7621456] },
     { ad: 'ÇARDAK 1', dosya: 'cardak-1-dikey.webp', solUst: [41.9492146, 34.7601082], sagAlt: [41.9491893, 34.7602063] },
-    { ad: 'ÇARDAK 2', dosya: 'cardak-2.webp', solUst: [41.9495247, 34.7616547], sagAlt: [41.9494935, 34.7618053] }
+    { ad: 'ÇARDAK 2', dosya: 'cardak-2.webp', solUst: [41.9495247, 34.7616547], sagAlt: [41.9494935, 34.7618053] },
+    // Giriş kapısı: C1'in altındaki çitle aynı doğrultuda. etiket: adın yazıldığı yer (yazının sol üst köşesi)
+    { ad: 'GİRİŞ KAPISI', dosya: 'giris-kapisi.webp', solUst: [41.9487797, 34.7619471], sagAlt: [41.9488167, 34.7621784], etiket: [41.9487338, 34.7620603] }
   ],
 
   // Giriş kapısının resmi. Kapının yeri yönetici panelinden değiştirilirse resim de onunla taşınır.
@@ -84,7 +86,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v85 · 23.12.2026',
+  SURUM: 'v86 · 23.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -342,9 +344,10 @@ button.t-title[aria-expanded=true] .ok{transform:rotate(180deg)}
 .orta .pin-kap .parsel-ad small{display:none}.orta .pin-kap .parsel-ad{font-size:9.5px;padding:0 4px;line-height:1.25}
 .dp-t{pointer-events:none;white-space:nowrap;font-weight:700;letter-spacing:.4px;font-size:var(--dp-fs,12px);color:#2b3442;text-shadow:0 0 3px #fff,0 0 2px #fff;line-height:1}.dp-t.dp-buyuk{font-size:calc(var(--dp-fs,12px)*2.2);font-weight:800;color:#8a8270;text-shadow:none;letter-spacing:2px}.dp-t.dp-yapi{font-size:calc(var(--dp-fs,12px)*.72);font-weight:600;letter-spacing:.6px}.dp-t.dp-giris{font-size:max(12px,calc(var(--dp-fs,12px)*.85));font-weight:800;color:#1a1a1a;background:#fff;border:2px solid #1a1a1a;border-radius:999px;padding:4px 10px;text-shadow:none;box-shadow:0 2px 6px rgba(0,0,0,.25);letter-spacing:.3px}.dp-yapi-ad{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;background:#1f5c43;color:#fff;font:800 12px Inter,system-ui,sans-serif;padding:3px 9px;border-radius:999px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);pointer-events:none}.dp-uzak .dp-yapi-ad{display:none}
 .dp-yapi-ad.dp-konteyner{background:#d81b60;border-color:#fff}
+.dp-yapi-ad.dp-kapi{transform:none;background:#a4491f}.dp-bina-alt .dp-kapi{font-size:10.5px;line-height:1.1;padding:2px 7px;border-radius:10px;text-align:center}.dp-bina-alt .dp-kapi span{display:block}
 .dp-bina{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;background:#0b4f7a;color:#fff;font:800 13px Inter,system-ui,sans-serif;padding:5px 11px 5px 8px;border-radius:999px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);pointer-events:none}.dp-bina svg{width:16px;height:16px}.dp-uzak .dp-bina{font-size:11px;padding:3px 8px 3px 6px}.dp-uzak .dp-t{display:none}.dp-orta .dp-t.dp-yapi{display:none}.dp-uzak .dp-t.dp-giris{display:none}
 /* Uzaktan bakışta kapı adları tek harfe iner, Ana Bina etiketi altlarına geçer ve bölge baloncukları küçülür: üst üste binmezler */
-.dp-uzak .dp-parsel-giris span{display:none}.dp-bina-alt .dp-bina{margin-top:24px}
+.dp-uzak .dp-parsel-giris span{display:none}.dp-bina-alt .dp-bina{margin-top:52px}.dp-bina-yan .dp-bina{margin-left:14px}
 #map.plan-zemin{background:#f1f2ef}
 /* Koyu temada plan görünümünün arkası da koyudur; kapı adları açık renkle yazılır */
 .koyu #map.plan-zemin{background:#0F1C15}.koyu #map.plan-zemin .dp-parsel-giris{color:#E6F0EA;text-shadow:0 0 3px #0F1C15,0 0 2px #0F1C15}
@@ -2157,6 +2160,8 @@ function sefPlaniCiz(pv) {
       }
     }
   });
+  // Çizimde şekli olmayan yapının (giriş kapısı) adı resminin yanına yazılır
+  AYARLAR.YAPI_RESIMLERI.filter(y => y.etiket).forEach(y => planKatmani.addLayer(L.marker(y.etiket, { pane: 'planYazi', interactive: false, keyboard: false, icon: L.divIcon({ className: '', iconSize: [0, 0], html: '<div class="dp-yapi-ad dp-kapi">GİRİŞ <span>KAPISI</span></div>' }) })));
   // Parsel sayfası boşsa (ilk kurulum) şefin çizimindeki parseller kullanılır
   if (!(veri.parseller || []).length) veri.parseller = pv.features.filter(f => (f.properties.layer === 'istif' || f.properties.layer === 'parsel') && f.geometry.type === 'Polygon').map(f => ({ id: 'S' + f.properties.name, ad: f.properties.name, noktalar: ll(f.geometry.coordinates[0]) }));
   planIzgara = new PlanIzgara({ pane: 'plan', tileSize: 512, maxZoom: 22, maxNativeZoom: 22, keepBuffer: 4, updateWhenZooming: false, updateWhenIdle: false }).addTo(harita);
@@ -2164,7 +2169,7 @@ function sefPlaniCiz(pv) {
   yapiResimleriniKoy();
   parselYazilari = L.layerGroup().addTo(planKatmani);
   parselleriCiz(true);
-  const yakinlik = () => { const z = harita.getZoom(), k = $('map'); k.style.setProperty('--dp-fs', '13.5px'); k.classList.toggle('dp-uzak', z < 16.4); k.classList.toggle('dp-bina-alt', z < 17.5); };
+  const yakinlik = () => { const z = harita.getZoom(), k = $('map'); k.style.setProperty('--dp-fs', '13.5px'); k.classList.toggle('dp-uzak', z < 16.4); k.classList.toggle('dp-bina-alt', z < 17.5); k.classList.toggle('dp-bina-yan', z >= 17.5 && z < 18); };
   harita.on('zoomend', yakinlik); yakinlik();
 }
 
