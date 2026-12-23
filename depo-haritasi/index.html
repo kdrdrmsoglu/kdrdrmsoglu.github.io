@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v1 · 24.12.2026',
+  SURUM: 'v2 · 24.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -500,6 +500,7 @@ details.is-kutu[open] summary{margin-bottom:8px}
 @media print{body>*:not(#yazdir){display:none!important}html,body{height:auto!important;overflow:visible!important;background:#fff!important}
 #yazdir{display:grid!important;grid-template-columns:repeat(3,1fr);gap:3mm;padding:0}#yazdir .qr-etiket{margin:0;padding:2mm;gap:2mm;height:36mm;break-inside:avoid;border-color:#888}#yazdir .qr-kare{width:28mm}#yazdir .qr-no{font-size:20pt}#yazdir .qr-etiket div,#yazdir small{font-size:8pt}#yazdir .qr-etiket .qr-no{font-size:18pt}@page{size:A4;margin:8mm}}
 #alt{z-index:2200}
+#pdf-pencere{z-index:2400}.pdf-on{display:block;width:auto;max-width:100%;max-height:46dvh;margin:10px auto;border:1px solid var(--cizgi);background:#fff}
 .es-kaynak{display:inline-block;border:1.5px solid #E69F00;background:#FDF0D5;color:#5c3d00;border-radius:999px;padding:1px 8px;font-size:.72rem;font-weight:800}
 .or-kaynak{display:inline-block;border:1.5px solid #0072B2;background:#E1F1FB;color:#003a5c;border-radius:999px;padding:1px 8px;font-size:.72rem;font-weight:800}
 .sheet-bg.seffaf{background:transparent;pointer-events:none}
@@ -4249,7 +4250,7 @@ async function satilanExcel() {
   const t = satilanTablosu(); if (t.length < 2) { toast('Aktarılacak istif yok.', true); return; }
   try { await excelHazirla(); excelYaz(excelAdi(), [{ ad: SATILAN_ADI, satirlar: t }]); toast(fmt0(t.length - 1) + ' istif Excel\'e aktarıldı.'); } catch (e) { toast(hata(e), true); }
 }
-function satilanYazdir() { const t = satilanTablosu(); if (t.length < 2) { toast('Yazdırılacak istif yok.', true); return; } yazdirHazirla(SATILAN_ADI, t); window.print(); }
+function satilanYazdir() { const t = satilanTablosu(); if (t.length < 2) { toast('Yazdırılacak istif yok.', true); return; } yazdirHazirla(SATILAN_ADI, t); yazdirAc(SATILAN_ADI); }
 
 /* ======================= FAVORİ İSTİFLER =======================
    Depo kullanıcılarının ortak listesi: ofiste eklenen istif sahadaki telefonda da görünür. Haritada yalnız bu istifler kalır,
@@ -4503,8 +4504,8 @@ async function qrListe() {
 }
 async function qrYazdir(idler) {
   try { await betikYukle('kutuphane/qrcode.js'); } catch (e) { toast(hata(e), true); return; }
-  const sec = new Set(idler); $('yazdir').innerHTML = veri.istifler.filter(s => sec.has(s.id)).sort((a, b) => trKiyas(noSade(a.numara), noSade(b.numara))).map(etiketHtml).join('');
-  window.print();
+  const sec = new Set(idler); $('yazdir').className = ''; $('yazdir').innerHTML = veri.istifler.filter(s => sec.has(s.id)).sort((a, b) => trKiyas(noSade(a.numara), noSade(b.numara))).map(etiketHtml).join('');
+  yazdirAc('QR etiketleri');
 }
 
 /* Son ORBİS kontrol raporu bütün cihazlarda aynıdır: yükleyen cihaz sunucuya yazar, diğerleri paneli açınca alır */
@@ -6324,10 +6325,101 @@ function yazdirHazirla(ad, s) {
     '<table><thead><tr>' + s[0].map(b => '<th>' + esc(b) + '</th>').join('') + '</tr></thead><tbody>' + s.slice(1).map(r => '<tr>' + r.map((v, i) => '<td>' + yz(v, s[0][i]) + '</td>').join('') + '</tr>').join('') +
     (top.some(v => v !== null) ? '<tr class="yz-top">' + top.map((v, i) => '<td>' + (v === null ? (i ? '' : 'TOPLAM') : yz(v, s[0][i])) + '</td>').join('') + '</tr>' : '') + '</tbody></table>';
 }
-function tabloYazdir(t) { const s = tabloVerisi(t); if (s.length < 2) { toast('Yazdırılacak kayıt yok.', true); return; } yazdirHazirla(tabloBasligi(t), s); window.print(); }
-function listeYazdir() { const l = listeSatirlari(); if (!l.length) { toast('Yazdırılacak istif yok.', true); return; } const c = listeYazSutunlari(l); yazdirHazirla('İstif listesi', [c.map(x => x.ad)].concat(l.map(s => c.map(x => x.sayi ? x.sayi(s) : x.d(s))))); window.print(); }
+function tabloYazdir(t) { const s = tabloVerisi(t); if (s.length < 2) { toast('Yazdırılacak kayıt yok.', true); return; } yazdirHazirla(tabloBasligi(t), s); yazdirAc(tabloBasligi(t)); }
+function listeYazdir() { const l = listeSatirlari(); if (!l.length) { toast('Yazdırılacak istif yok.', true); return; } const c = listeYazSutunlari(l); yazdirHazirla('İstif listesi', [c.map(x => x.ad)].concat(l.map(s => c.map(x => x.sayi ? x.sayi(s) : x.d(s))))); yazdirAc('İstif listesi'); }
 window.addEventListener('beforeprint', () => { if ($('yazdir').innerHTML) return; if ($('liste-govde')) { const l = listeSatirlari(), c = listeYazSutunlari(l); yazdirHazirla('İstif listesi', [c.map(x => x.ad)].concat(l.map(s => c.map(x => x.sayi ? x.sayi(s) : x.d(s))))); return; } const t = [...document.querySelectorAll('#alt:not(.hidden) .tbl>table,#pencere:not(.hidden) .tbl>table')].find(x => x.dataset.donat && x.offsetParent); if (t) yazdirHazirla(tabloBasligi(t), tabloVerisi(t)); });
-window.addEventListener('afterprint', () => { const y = $('yazdir'); y.className = ''; y.innerHTML = ''; });
+// iPhone "yazdırma bitti" haberini kâğıt hazırlanmadan verir; orada sayfa hemen boşaltılırsa boş çıkar
+window.addEventListener('afterprint', () => { clearTimeout(yazdirAc._t); if (iphoneMu()) yazdirAc._t = setTimeout(yazdirTemizle, 60000); else yazdirTemizle(); });
+function yazdirTemizle() { const y = $('yazdir'); y.className = ''; y.innerHTML = ''; }
+
+/* ---- iPhone ve iPad'de yazdırma ----
+   Uygulama portalın içindeyken Safari'nin yazdırması güvenilir değildir. Orada sayfalar PDF yapılır, telefonun paylaşma penceresindeki "Yazdır" kullanılır. */
+const iphoneMu = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function yazdirAc(ad) { clearTimeout(yazdirAc._t); if (iphoneMu()) pdfPenceresi(ad); else window.print(); }
+const PDF = { sira: 0, dosya: null, adres: [] };
+function pdfKapat() { PDF.sira++; PDF.dosya = null; PDF.adres.forEach(a => URL.revokeObjectURL(a)); PDF.adres = []; const k = $('pdf-pencere'); if (k) k.remove(); }
+async function pdfPenceresi(ad) {
+  pdfKapat(); const no = PDF.sira, k = document.createElement('div'); k.id = 'pdf-pencere'; k.className = 'sheet-bg'; k.onclick = e => { if (e.target === k) pdfKapat(); };
+  k.innerHTML = '<div class="sheet" role="dialog" aria-modal="true" aria-label="Yazdır">' + pencereUst(simge('yazici') + ' Yazdır', 'pdfKapat()', 'pdfKapat()') + '<div id="pdf-ic"><div class="bilgi-not" role="status">Sayfalar hazırlanıyor…</div></div></div>';
+  document.body.append(k);
+  try {
+    const sayfalar = $('yazdir').querySelector('table') ? pdfTablo($('yazdir')) : pdfEtiket($('yazdir')); yazdirTemizle();
+    const resimler = [];
+    for (const s of sayfalar) { await new Promise(r => setTimeout(r)); if (no !== PDF.sira) return; resimler.push(await pdfResim(s, resimler.length + 1, sayfalar.length)); }
+    if (no !== PDF.sira) return;
+    PDF.dosya = new File([pdfYaz(resimler)], excelAdi().replace('.xlsx', '.pdf'), { type: 'application/pdf' });
+    const adres = b => { const a = URL.createObjectURL(b); PDF.adres.push(a); return a; }, paylas = !!(navigator.canShare && navigator.canShare({ files: [PDF.dosya] }));
+    $('pdf-ic').innerHTML = '<div><b>' + esc(ad) + '</b> · ' + fmt0(resimler.length) + ' sayfa</div><img class="pdf-on" alt="İlk sayfanın önizlemesi" src="' + adres(new Blob([resimler[0].veri], { type: 'image/jpeg' })) + '">' +
+      '<div class="note">' + (paylas ? 'Açılan pencerede aşağı kaydırıp "Yazdır"ı seçin. Aynı pencereden dosyayı kaydedebilir ya da gönderebilirsiniz.' : 'Dosya açılınca paylaşma simgesine dokunup "Yazdır"ı seçin.') + '</div><div class="btns"><button type="button" class="btn s" onclick="pdfKapat()">Kapat</button>' +
+      (paylas ? '<button type="button" class="btn p" onclick="pdfPaylas()">Yazdır</button>' : '<a class="btn p" target="_blank" rel="noopener" href="' + adres(PDF.dosya) + '">Dosyayı aç</a>') + '</div>';
+  } catch (e) {
+    if (no !== PDF.sira) return; yazdirTemizle(); pdfKapat(); toast('Sayfalar hazırlanamadı. Listede arama yaparak daha az kayıtla yeniden deneyin.', true);
+  }
+}
+async function pdfPaylas() { try { await navigator.share({ files: [PDF.dosya] }); } catch (e) { if (e.name !== 'AbortError') toast('Paylaşma penceresi açılamadı. Yeniden dokunun.', true); } }
+const PDF_YAZI = 'Inter, -apple-system, "Helvetica Neue", Arial, sans-serif', pdfYaziTipi = (b, kalin) => (kalin ? '700 ' : '400 ') + b + 'px ' + PDF_YAZI;
+// Sığmayan yazı kelimeden, tek kelime sığmıyorsa harften bölünür
+function pdfSatirla(c, t, en) {
+  const l = []; let s = '';
+  String(t).split(/\s+/).filter(Boolean).forEach(k => {
+    if (s && c.measureText(s + ' ' + k).width <= en) { s += ' ' + k; return; }
+    if (s) l.push(s); s = '';
+    for (const h of k) { if (s && c.measureText(s + h).width > en) { l.push(s); s = ''; } s += h; }
+  });
+  if (s || !l.length) l.push(s); return l;
+}
+// Ölçüler nokta (1/72 inç): A4 yatay 842 × 595
+function pdfTablo(y) {
+  const W = 842, H = 595, K = 28, AL = 7.5, SY = 9.6, IC = 3.4, c = document.createElement('canvas').getContext('2d'), yazi = e => e ? e.textContent.trim() : '';
+  const bas = [...y.querySelectorAll('thead th')].map(yazi), govde = [...y.querySelectorAll('tbody tr')].map(r => ({ top: r.classList.contains('yz-top'), h: [...r.cells].map(yazi) }));
+  // Sütun genişliği içeriğe göre: en uzun kelime sığar, kalan yer uzun yazılı sütunlara dağıtılır
+  c.font = pdfYaziTipi(AL, true); const olc = t => c.measureText(t).width + 2 * IC + 1, alan = W - 2 * K;
+  const az = bas.map((b, i) => Math.max(...[b].concat(govde.map(r => r.h[i] || '')).flatMap(t => t.split(/\s+/)).map(olc))), cok = bas.map((b, i) => Math.max(az[i], ...govde.map(r => olc(r.h[i] || ''))));
+  const top = l => l.reduce((a, b) => a + b, 0), ta = top(az), tc = top(cok), en = ta >= alan ? az.map(x => x * alan / ta) : tc <= alan ? cok.map(x => x * alan / tc) : az.map((x, i) => x + (cok[i] - x) * (alan - ta) / (tc - ta));
+  const satir = (h, kalin) => { c.font = pdfYaziTipi(AL, kalin); const l = en.map((e, i) => pdfSatirla(c, h[i] || '', e - 2 * IC)); return { l, kalin, b: Math.max(...l.map(x => x.length)) * SY + 2 * IC }; };
+  c.font = pdfYaziTipi(9); const ust = satir(bas, true), ad = yazi(y.querySelector('h1')), alt = (c.font = pdfYaziTipi(9), pdfSatirla(c, yazi(y.querySelector('.yz-alt')), alan)), sayfalar = []; let s = null, yer = 0;
+  const yeni = () => { const ilk = !sayfalar.length; s = { satirlar: [], ilk, y0: K + (ilk ? 22 + alt.length * 12 + 4 : 0) }; yer = H - K - 12 - s.y0 - ust.b; sayfalar.push(s); };
+  yeni(); govde.forEach(r => { const x = satir(r.h, r.top); if (x.b > yer && s.satirlar.length) yeni(); s.satirlar.push(x); yer -= x.b; });
+  return sayfalar.map(p => ({ W, H, ciz(k, no, kac) {
+    k.fillStyle = '#000'; k.textAlign = 'left'; k.textBaseline = 'middle';
+    if (p.ilk) { k.font = pdfYaziTipi(14, true); k.fillText(ad, K, K + 9); k.font = pdfYaziTipi(9); alt.forEach((t, i) => k.fillText(t, K, K + 27 + i * 12)); }
+    let yy = p.y0; k.textAlign = 'center'; k.lineWidth = .7; k.strokeStyle = '#777';
+    [ust].concat(p.satirlar).forEach((r, n) => { let x = K; k.font = pdfYaziTipi(AL, r.kalin); en.forEach((e, i) => { if (!n) { k.fillStyle = '#E8EFEA'; k.fillRect(x, yy, e, r.b); k.fillStyle = '#000'; } k.strokeRect(x, yy, e, r.b); const l = r.l[i], y1 = yy + r.b / 2 - (l.length - 1) * SY / 2; l.forEach((t, j) => k.fillText(t, x + e / 2, y1 + j * SY)); x += e; }); yy += r.b; });
+    k.font = pdfYaziTipi(7); k.textAlign = 'right'; k.fillText('Sayfa ' + no + ' / ' + kac, W - K, H - K + 4);
+  } }));
+}
+// Etiketler bilgisayardaki düzenle aynı: A4 dikey, sayfada 3 × 7
+function pdfEtiket(y) {
+  const mm = 72 / 25.4, W = 595, H = 842, K = 8 * mm, A = 3 * mm, B = 36 * mm, E = (W - 2 * K - 2 * A) / 3, l = [...y.querySelectorAll('.qr-etiket')].map(e => { const v = e.querySelector('svg'), d = e.lastElementChild.children; return { boy: Number(v.getAttribute('viewBox').split(' ')[2]), yol: v.querySelector('path').getAttribute('d'), no: d[0].textContent, alt: d[1].textContent, son: d[2].textContent }; });
+  const sayfalar = []; for (let i = 0; i < l.length; i += 21) sayfalar.push(l.slice(i, i + 21));
+  return sayfalar.map(p => ({ W, H, ciz(k, no, kac, olcek) {
+    p.forEach((e, i) => {
+      const x = K + (i % 3) * (E + A), yy = K + Math.floor(i / 3) * (B + A); k.strokeStyle = '#888'; k.lineWidth = .7; k.strokeRect(x, yy, E, B);
+      // Kare kodun her gözü tam sayıda noktaya oturur; okuyucu bulanık kenar görmez
+      const goz = Math.max(1, Math.floor(28 * mm * olcek * 4 / e.boy)), b = goz * e.boy / 4 / olcek; k.save(); k.setTransform(goz / 4, 0, 0, goz / 4, Math.round((x + 2 * mm) * olcek), Math.round((yy + (B - b) / 2) * olcek)); k.fillStyle = '#000'; k.fill(new Path2D(e.yol)); k.restore();
+      const tx = x + 2 * mm + b + 2 * mm, te = x + E - mm - tx; k.fillStyle = '#000'; k.textAlign = 'left'; k.textBaseline = 'middle';
+      let n = 18; do { k.font = pdfYaziTipi(n, true); } while (k.measureText(e.no).width > te && --n > 8); k.fillText(e.no, tx, yy + B / 2 - 16);
+      k.font = pdfYaziTipi(8); pdfSatirla(k, e.alt, te).concat(pdfSatirla(k, e.son, te)).forEach((t, j) => k.fillText(t, tx, yy + B / 2 + 3 + j * 10));
+    });
+  } }));
+}
+async function pdfResim(s, no, kac) {
+  const olcek = 3, t = document.createElement('canvas'); t.width = s.W * olcek; t.height = s.H * olcek; const k = t.getContext('2d'); k.fillStyle = '#fff'; k.fillRect(0, 0, t.width, t.height); k.scale(olcek, olcek); s.ciz(k, no, kac, olcek);
+  const b = await new Promise(r => t.toBlob(r, 'image/jpeg', .9)), g = t.width, y = t.height; t.width = t.height = 0; if (!b) throw new Error('Sayfa çizilemedi');   // iPhone'da çizim belleği hemen boşalsın
+  return { W: s.W, H: s.H, g, y, veri: new Uint8Array(await b.arrayBuffer()) };
+}
+// Her sayfası bir resim olan en yalın PDF
+function pdfYaz(l) {
+  const enc = new TextEncoder(), parca = [], yer = []; let boy = 0; const ekle = x => { const b = typeof x === 'string' ? enc.encode(x) : x; parca.push(b); boy += b.length; }, nesne = (n, x) => { yer[n] = boy; ekle(n + ' 0 obj\n'); [].concat(x).forEach(ekle); ekle('\nendobj\n'); };
+  ekle('%PDF-1.4\n'); nesne(1, '<</Type/Catalog/Pages 2 0 R>>'); nesne(2, '<</Type/Pages/Count ' + l.length + '/Kids[' + l.map((x, i) => (3 + i * 3) + ' 0 R').join(' ') + ']>>');
+  l.forEach((s, i) => {
+    const n = 3 + i * 3, c = 'q ' + s.W + ' 0 0 ' + s.H + ' 0 0 cm /R Do Q';
+    nesne(n, '<</Type/Page/Parent 2 0 R/MediaBox[0 0 ' + s.W + ' ' + s.H + ']/Resources<</XObject<</R ' + (n + 2) + ' 0 R>>>>/Contents ' + (n + 1) + ' 0 R>>'); nesne(n + 1, '<</Length ' + c.length + '>>stream\n' + c + '\nendstream');
+    nesne(n + 2, ['<</Type/XObject/Subtype/Image/Width ' + s.g + '/Height ' + s.y + '/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ' + s.veri.length + '>>stream\n', s.veri, '\nendstream']);
+  });
+  const x = boy; ekle('xref\n0 ' + yer.length + '\n0000000000 65535 f \n' + yer.slice(1).map(y => String(y).padStart(10, '0') + ' 00000 n \n').join('') + 'trailer\n<</Size ' + yer.length + '/Root 1 0 R>>\nstartxref\n' + x + '\n%%EOF');
+  const c = new Uint8Array(boy); let o = 0; parca.forEach(b => { c.set(b, o); o += b.length; }); return c;
+}
 
 /* ---- Boş arama sonucu ve aktif filtre etiketleri ---- */
 function bosSonuc(yazi, is) { return '<div class="bos-sonuc"><b>Sonuç bulunamadı</b>' + esc(yazi) + (is ? '<br><button type="button" class="btn p" onclick="' + esc(is) + '">Aramaları temizle</button>' : '') + '</div>'; }

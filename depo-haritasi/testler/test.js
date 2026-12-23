@@ -212,6 +212,12 @@ test('Bağlantı koparsa kuyruk olduğu gibi duruyor', async () => {
   assert.equal(js('kuyruk()').filter(x => !x.sorun).length, 2);
 });
 
+test('Yazdır düğmeleri tek yerden geçiyor; bilgisayarda tarayıcı, iPhone\'da PDF', () => {
+  assert.equal((html.match(/window\.print\(\)/g) || []).length, 1);
+  c("var __b=0,__p=0;window.print=()=>__b++;pdfPenceresi=()=>__p++"); const eski = ortam.navigator.userAgent;
+  c("yazdirAc('x')"); assert.deepEqual(js('[__b,__p]'), [1, 0]); ortam.navigator.userAgent = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)'; c("yazdirAc('x')"); ortam.navigator.userAgent = eski; assert.deepEqual(js('[__b,__p]'), [1, 1]);
+});
+
 (async () => {
   for (const [ad, f] of isler) { try { await f(); gecen++; console.log('✓ ' + ad); } catch (e) { kalan.push(ad); console.log('✕ ' + ad + '\n    ' + e.message); } }
   console.log('\n' + gecen + ' geçti, ' + kalan.length + ' kaldı'); process.exit(kalan.length ? 1 : 0);
