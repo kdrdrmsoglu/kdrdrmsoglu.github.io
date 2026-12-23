@@ -113,6 +113,8 @@ test('Depo dışında telefon konumuyla kayıt engelleniyor', () => {
   c('sefPlaniVerisi=null'); const k = (n, d) => c('konumSorunu(' + JSON.stringify(n) + ',' + d + ')');
   assert.equal(k([41.9505, 34.7605], 8), ''); assert.ok(/^Depoya .* uzaktasınız/.test(k([42.05, 34.85], 8))); assert.ok(/^Depoya/.test(k([42.05, 34.85], 100)));
   assert.ok(/net değil/.test(k([41.9505, 34.7605], 100)));
+  const g = Math.min(...js('AYARLAR.DEPO_CEVRESI').map(q => q[0])), b = js('AYARLAR.DEPO_CEVRESI').find(q => q[0] === g)[1], asagi = m => [g - m / 110540, b];
+  assert.equal(k(asagi(150), 8), ''); assert.ok(/^Depoya/.test(k(asagi(260), 8)));   // sınır 200 metre
 });
 test('Gidilen rota: kendine yakın geçen yolda ileri atlamıyor', () => {
   c('nav.rota=[[41.95,34.76],[41.95,34.762],[41.9501,34.762],[41.9501,34.76]];nav.kum=adimlariCikar(nav.rota).kum;nav.gidilen=20');
