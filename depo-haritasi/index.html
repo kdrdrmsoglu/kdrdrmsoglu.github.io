@@ -84,7 +84,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v84 · 23.12.2026',
+  SURUM: 'v85 · 23.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -346,6 +346,9 @@ button.t-title[aria-expanded=true] .ok{transform:rotate(180deg)}
 /* Uzaktan bakışta kapı adları tek harfe iner, Ana Bina etiketi altlarına geçer ve bölge baloncukları küçülür: üst üste binmezler */
 .dp-uzak .dp-parsel-giris span{display:none}.dp-bina-alt .dp-bina{margin-top:24px}
 #map.plan-zemin{background:#f1f2ef}
+/* Koyu temada plan görünümünün arkası da koyudur; kapı adları açık renkle yazılır */
+.koyu #map.plan-zemin{background:#0F1C15}.koyu #map.plan-zemin .dp-parsel-giris{color:#E6F0EA;text-shadow:0 0 3px #0F1C15,0 0 2px #0F1C15}
+.koyu .leaflet-bar a{background:var(--yuzey);color:var(--ink);border-color:var(--cizgi)}.koyu .leaflet-bar a.leaflet-disabled{background:#13231B;color:#7F9689}
 #map.uydu-zemin{background:#2f3a2c}
 .uydu-kaynak{position:absolute;right:6px;bottom:calc(var(--safe-b,0px) + 2px);z-index:450;background:rgba(255,255,255,.8);color:#222;font:600 10px Inter,system-ui,sans-serif;padding:1px 6px;border-radius:6px;pointer-events:none}
 .zemin-grup{display:grid;gap:8px}
@@ -2144,6 +2147,8 @@ function sefPlaniCiz(pv) {
       else if (P.layer === 'giris') {
         // Ok ucu çitte durur. Okun altından ekranda dümdüz aşağı inen çizgi, ucunda parselin adı ("A PARSELİ"); iki girişi olan parselde ikisinde de yazar
         const uc = girisUcu(c, pv), p = harita.project([uc[1], uc[0]], 18), alt = harita.unproject(p.add([0, 110]), 18);
+        // Alttaki açık renkli kalın çizgi, oku koyu temada ve uyduda da görünür tutar
+        ekle('pl', [[uc[1], uc[0]], [alt.lat, alt.lng]], { color: '#f1f2ef', weight: 5, opacity: 1, lineCap: 'round' }, s);
         ekle('pl', [[uc[1], uc[0]], [alt.lat, alt.lng]], { color: '#2b3442', weight: 2.5, opacity: 0.9, lineCap: 'round' }, s);
         planKatmani.addLayer(L.marker([uc[1], uc[0]], { pane: 'planYazi', interactive: false, keyboard: false, icon: L.divIcon({ className: '', iconSize: [26, 26], iconAnchor: [13, 0],
           html: '<svg width="26" height="26" viewBox="0 0 18 18" style="transform:rotate(-90deg);overflow:visible;display:block"><path d="M18 9 L3 2 L6 9 L3 16 Z" fill="#1a1a1a" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>' }) }));
