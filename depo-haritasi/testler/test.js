@@ -150,6 +150,29 @@ test('Boş yerler: iki sıralı parselde boşluk ve sığacak istif sayısı', (
   r = h(bas, alt.concat(ust)); assert.equal(r.durum, 'dolu'); assert.equal(r.yer, 0);
   assert.equal(h(dik(65, 60), alt).durum, 'buyuk');
 });
+test('Alıcı adıyla arama: Türkçe harf farkı yok, nakledilen ve misafir hariç', () => {
+  const eski = js('veri.istifler'), S = (id, alan, ek) => Object.assign({ id, numara: id, yil: 2026, durum: 'aktif', orbis: { alan } }, ek);
+  c("oturum={rol:'kullanici',yetkiler:{}};veri.istifler=" + JSON.stringify([S('1', 'IŞIK ORMAN ÜRÜNLERİ'), S('2', 'Işık  Orman Ürünleri'), S('3', 'ÇINAR İNŞAAT'), S('4', 'ÇINAR İNŞAAT', { durum: 'sevk' }), S('5', '')]));
+  const a = q => js('araAlici(' + JSON.stringify(q) + ')').map(x => [x.ad, x.l.map(s => s.id).join()]);
+  assert.deepEqual(a('isik orman'), [['IŞIK ORMAN ÜRÜNLERİ', '1,2']]); assert.deepEqual(a('İnşaat çın'), [['ÇINAR İNŞAAT', '3']]); assert.deepEqual(a('insaat'), a('İNŞAAT')); assert.deepEqual([a('1034'), a('o'), a('yok')], [[], [], []]);
+  c("oturum.rol='misafir'"); assert.deepEqual(a('orman'), []);
+  c("oturum.rol='kullanici';veri.istifler=" + JSON.stringify(eski));
+});
+test('Favoriler yakından uzağa sıralanıyor, yeri olmayan sonda', () => {
+  const eski = js('veri.istifler'); c("oturum={rol:'kullanici',yetkiler:{}};veri.istifler=[{id:'U',numara:'1',enlem:41.9512,boylam:34.7605},{id:'Y',numara:'2',enlem:41.9506,boylam:34.7605},{id:'N',numara:'3',enlem:null,boylam:null},{id:'X',numara:'4',enlem:41.9505,boylam:34.7605}]");
+  c("FAV.d={liste:['U','Y','N','SİLİNMİŞ'],bekleyen:{}};canli.okuma={_ms:Date.now(),coords:{latitude:41.9505,longitude:34.7605}}"); const l = () => js('favSirali().map(x=>x.s.id)');
+  assert.deepEqual(l(), ['Y', 'U', 'N']); c('canli.okuma.coords.latitude=41.9513'); assert.deepEqual(l(), ['U', 'Y', 'N']); assert.equal(c('favBaslangic().kapi'), false);
+  c('canli.okuma.coords.latitude=42.05'); assert.equal(c('favBaslangic().kapi'), true);
+  c("FAV.d.bekleyen={X:true,U:false}"); assert.deepEqual(l().sort(), ['N', 'X', 'Y']); c("__p=personel;personel=()=>false"); assert.deepEqual(l(), []); c('personel=__p');
+  c("canli.okuma=null;oturum.rol='kullanici';veri.istifler=" + JSON.stringify(eski));
+});
+test('Favori: gönderilirken yapılan değişiklik kaybolmuyor, bağlantı yoksa bekliyor', async () => {
+  hazirla(); c("FAV.d={liste:[],bekleyen:{}};FAV.gidiyor=false;__i=[];__eskiApi=api;api=(i,e)=>{__i.push(e);if(__i.length===1)FAV.d.bekleyen.A=false;return Promise.resolve({favoriler:__i.length===1?['A']:[]})};FAV.d.bekleyen={A:true}");
+  await c('favGonder()'); await new Promise(r => setImmediate(r)); assert.deepEqual(js('__i.map(x=>[x.ekle,x.cikar])'), [[['A'], []], [[], ['A']]]); assert.deepEqual(js('FAV.d'), { liste: [], bekleyen: {} });
+  c("api=()=>Promise.reject(Object.assign(new Error('ağ'),{baglanti:true}));FAV.d.bekleyen={B:true}"); await c('favGonder()'); assert.deepEqual(js('FAV.d.bekleyen'), { B: true });
+  c("favAl(['Z'],FAV.ms-1)"); assert.deepEqual(js('FAV.d.liste'), []); await new Promise(r => setImmediate(r)); c("favAl(['Z'],Date.now()+1)"); assert.deepEqual(js('FAV.d.liste'), ['Z']);
+  c("api=__eskiApi;FAV.d={liste:[],bekleyen:{}}");
+});
 const api = f => { ortam.__api = f; c('api=(i,e)=>i==="istifKaydet"?__api(e):Promise.reject(Object.assign(new Error("ağ"),{baglanti:true}))'); };
 const red = y => Promise.reject(Object.assign(new Error('red'), { yanit: y }));
 test('Kuyruk başkasının değişikliğini sormadan ezmiyor', async () => {
