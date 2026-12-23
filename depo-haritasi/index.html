@@ -84,7 +84,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v75 · 23.12.2026',
+  SURUM: 'v76 · 23.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -1181,6 +1181,12 @@ html.koyu{--zemin:#13231B;--yuzey:#1B3026;--tbas:#24402F;--satir1:#1A2E24;--sati
         <div class="btns"><button class="btn p" onclick="telegramKaydet()">Kaydet</button><button class="btn s" onclick="telegramTest(false)">Deneme mesajı</button><button class="btn s" onclick="telegramTest(true)">Özeti şimdi gönder</button></div>
         <div id="tg-durum" class="status">Yükleniyor…</div>
         <div class="note">DEPO HARİTASI, STOK TAKİP ve İSTİF BÖLÜCÜ aynı botu kullanabilir. Bu uygulama bot üzerinden giriş kodu ve bildirim gönderir. Grup kimliği için botu gruba ekleyip grupta bir mesaj yazın; kimliği öğrenme adımları kurulum notundadır.</div>
+      </div>
+      <div class="card">
+        <h2><svg class="smg" aria-hidden="true"><use href="#i-kisiler"/></svg> Giriş bildirimleri</h2>
+        <div class="note" style="margin:0 0 8px">Kimin ne zaman giriş yaptığı kanala ya da gruba gitmez, yalnızca sizin botla olan özel sohbetinize gelir.</div>
+        <div class="btns"><button class="btn s" onclick="girisSohbetiBagla()">Kendi sohbetimi bağla</button><a id="tg-yon-adres" class="btn p hidden" href="#" target="_blank" rel="noopener" style="text-decoration:none">Telegram'ı aç</a></div>
+        <div id="tg-yon-durum" class="status">Yükleniyor…</div>
       </div>
       <div class="card">
         <h2><svg class="smg" aria-hidden="true"><use href="#i-gonder"/></svg> Bildirimler</h2>
@@ -5251,6 +5257,7 @@ async function yonetimYukle() {
     $('tg-bot').value = ''; $('tg-bot').placeholder = y.telegram.botVar ? 'Kayıtlı (değiştirmek için yenisini yazın)' : '123456789:ABC…';
     $('tg-sohbet').value = y.telegram.sohbet || '';
     $('tg-durum').textContent = y.telegram.botVar && y.telegram.sohbet ? '✓ Telegram bağlı. "Deneme mesajı gönder" ile kontrol edebilirsiniz.' : '✕ Telegram bağlı değil. Bot anahtarını ve sohbet kimliğini yazıp kaydedin.';
+    if (!girisSohbetiBagla._z) $('tg-yon-durum').textContent = y.telegram.yoneticiBagli ? '✓ Özel sohbetiniz bağlı. Giriş bildirimleri yalnızca size gelir.' : '✕ Özel sohbetiniz bağlı değil. Bağlayana kadar giriş bildirimi gönderilmez; girişler Kayıtlar bölümünde görünür.';
     const ol = $('ozellik-listesi'); ol.innerHTML = '';
     Object.keys(y.ozellikTanimlari).forEach(k => {
       const d = y.ozellikTanimlari[k], l = document.createElement('label'); l.className = 'sw';
@@ -5349,6 +5356,22 @@ function kullaniciEtkin(ad, etkin) { yIslem('kullaniciEtkin', { ad, etkin }, ad 
 async function kullaniciSil(ad) { const s = ySifre(); if (!s) return; if (await sor(ad + ' silinsin mi?')) yIslem('kullaniciSil', { ad, yoneticiSifresi: s }, ad + ' silindi.'); }
 function misafirAyar(acik) { yIslem('misafirAyar', { acik }, 'Misafir girişi ' + (acik ? 'açıldı.' : 'kapatıldı.')); }
 function telegramKaydet() { const s = ySifre(); if (!s) return; yIslem('telegramKaydet', { botAnahtari: $('tg-bot').value.trim(), sohbetKimligi: $('tg-sohbet').value.trim(), yoneticiSifresi: s }, 'Telegram ayarları kaydedildi.'); }
+// Giriş bildirimleri için yöneticinin botla özel sohbeti: bağlantı alınır, Telegram'da "Başlat"a basılınca kendiliğinden görülür
+async function girisSohbetiBagla() {
+  const r = await yIslem('telegramYoneticiBagla', {}, '', false); if (!r || !r.adres) return;
+  const a = $('tg-yon-adres'), d = $('tg-yon-durum'), bas = Date.now(); let mesgul = false;
+  const bitir = m => { clearInterval(girisSohbetiBagla._z); girisSohbetiBagla._z = null; a.classList.add('hidden'); d.textContent = m; };
+  a.href = r.adres; a.classList.remove('hidden');
+  d.textContent = '"Telegram\'ı aç"a dokunun, açılan sohbette "Başlat"a basın ve buraya dönün. Bağlanması birkaç dakika sürebilir.';
+  clearInterval(girisSohbetiBagla._z);
+  girisSohbetiBagla._z = setInterval(async () => {
+    if (mesgul || document.hidden) return;
+    if (Date.now() - bas > 1500000 || !oturum) { bitir('Süre doldu. "Kendi sohbetimi bağla"ya yeniden basın.'); return; }
+    mesgul = true;
+    try { const y = await api('telegramYoneticiKontrol', { bekleyen: r.kod }); if (y.bagli) { bitir('✓ Özel sohbetiniz bağlı. Giriş bildirimleri yalnızca size gelir.'); yonetimYukle._ms = 0; toast('Giriş bildirimleri artık özel sohbetinize gelecek.'); } }
+    catch (h) { if (!h.baglanti) bitir(hata(h)); } finally { mesgul = false; }
+  }, 10000);
+}
 function telegramTest(ozet) { yIslem('telegramTest', { ozet: !!ozet }, ozet ? 'Günlük özet Telegram\'a gönderildi.' : 'Deneme mesajı gönderildi. Telegram\'ı kontrol edin.', false); }
 function bildirimKaydet() {
   const s = ySifre(); if (!s) return;
@@ -5678,7 +5701,7 @@ function sifreGoz(kok) {
 const sifreGizle = () => document.querySelectorAll('.sifre-kap').forEach(k => { const g = k.querySelector('input'); if (g.type === 'text') k.querySelector('.sifre-goz').click(); });
 
 /* ---- Sunucu 10 saniyede yanıt vermezse. Okuma isteği yeniden denenebilir; kayıt isteği iki kez yazılmasın diye yalnız beklenir. ---- */
-const OKUMA_ISLEMLERI = new Set(['durum', 'oturumKontrol', 'veriGetir', 'yonetimBilgisi', 'kayitlar', 'copKutusu', 'ebatDosyalari', 'bolDosyalari', 'esatisOzet', 'istifGecmisi', 'yanlisYilListe', 'hkRaporAl', 'sayimListe']);
+const OKUMA_ISLEMLERI = new Set(['durum', 'oturumKontrol', 'veriGetir', 'yonetimBilgisi', 'telegramYoneticiKontrol', 'kayitlar', 'copKutusu', 'ebatDosyalari', 'bolDosyalari', 'esatisOzet', 'istifGecmisi', 'yanlisYilListe', 'hkRaporAl', 'sayimListe']);
 function gecikmeAc(tekrar) {
   const bekliyor = $('loading').style.display === 'flex' || document.querySelector('button[data-mesgul]') || !$('screen-auth').classList.contains('hidden'); if (!bekliyor) return;   // arka plandaki yenilemede uyarı çıkmaz
   const g = $('gecikme'); g.innerHTML = '<span role="status">' + (tekrar ? 'Bağlantı gecikti. Sunucu henüz yanıt vermedi.' : 'Bağlantı gecikti. İşlem sunucuda sürüyor, lütfen bekleyin.') + '</span>';
