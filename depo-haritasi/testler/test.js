@@ -109,6 +109,11 @@ test('Silinen istif, silmeden önce istenmiş eski listeyle geri gelmiyor', () =
 test('Depo sınırına uzaklık: içeride 0, uzakta metre', () => {
   assert.equal(c('sinirdanUzaklik([41.9505,34.7605])'), 0); assert.ok(c('sinirdanUzaklik([41.96,34.78])') > 1000);
 });
+test('Depo dışında telefon konumuyla kayıt engelleniyor', () => {
+  c('sefPlaniVerisi=null'); const k = (n, d) => c('konumSorunu(' + JSON.stringify(n) + ',' + d + ')');
+  assert.equal(k([41.9505, 34.7605], 8), ''); assert.ok(/^Depoya .* uzaktasınız/.test(k([42.05, 34.85], 8))); assert.ok(/^Depoya/.test(k([42.05, 34.85], 100)));
+  assert.ok(/net değil/.test(k([41.9505, 34.7605], 100)));
+});
 test('Gidilen rota: kendine yakın geçen yolda ileri atlamıyor', () => {
   c('nav.rota=[[41.95,34.76],[41.95,34.762],[41.9501,34.762],[41.9501,34.76]];nav.kum=adimlariCikar(nav.rota).kum;nav.gidilen=20');
   const m = c('rotadakiYer([41.95006,34.7604]).m'); assert.ok(m > 20 && m < 60, 'bulunan: ' + m); c('nav.rota=[];nav.kum=[];nav.gidilen=0');
