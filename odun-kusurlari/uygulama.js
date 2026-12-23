@@ -21,48 +21,36 @@
   const parcaAd = (p, g) => p.ad || kusurAd(kusurBul(p.id), g);
   const sinifAd = s => s === 4 ? 'Sınıf dışı' : ROMA[s] + '. Sınıf';
 
-  /* ------------------------------ KÜBAJDA SEÇİLEN ÜRÜNLER ------------------------------
-     Ad ve birim, Standartlar bölümünden gelir. Buradaki çap (cm) ve boy (metre) yalnızca uyarı içindir. */
-  const S3 = ['I. Sınıf', 'II. Sınıf', 'III. Sınıf'];
-  const URUN_EK = {
-    'tomruk': { sinif: S3, cap: [21, 999], boy: [1.5, 99] }, 'maden': { sinif: S3.slice(0, 2), cap: [8, 20], boy: [1.5, 6] }, 'tel': { boy: [7, 99] },
-    'sanayi-kalin': { cap: [15, 999], boy: [1, 1.4] }, 'kagitlik': { boy: [1.5, 6] }, 'sanayi-ince': { boy: [1, 1] }, 'sanayi-yarma': { boy: [1, 1] },
-    'kagitlik-kabuklu': { boy: [1, 1] }, 'talas': { boy: [1, 2] }, 'lif-yonga': { boy: [1, 1] }, 'sirik': { boy: [2, 10] }, 'cubuk': { boy: [1, 6] }
-  };
-  const URUN = V.URUNLER.map(u => Object.assign({ id: u.id, ad: u.ad, ster: u.birim === 'ster', sinif: [] }, URUN_EK[u.id]));
-  const urunBul = ad => URUN.find(u => u.ad === ad) || { ad: '', ster: false, sinif: [] };
-  /** Eski sürümde sınıf ile ürün tek alandaydı; o kayıtlar bugünkü biçime çevrilir. */
-  function kayitCevir(x) {
-    let urun = x.urun || '', sinif = x.sinif || '';
-    if (S3.includes(urun)) { sinif = urun; urun = 'Tomruk'; }
-    if (urun === 'Sanayi Odunu') urun = 'Kalın Sanayi Odunu';
-    const u = urunBul(urun);
-    return Object.assign({}, x, { urun: u.ad, sinif: u.sinif.includes(sinif) ? sinif : '' });
-  }
-  const steri = x => urunBul(x.urun).ster;
-
   /* ------------------------------ HAFIZA (yalnızca bu cihazda) ------------------------------ */
   const depo = {
     al(k, y) { try { const s = localStorage.getItem('odk.' + k); return s ? JSON.parse(s) : y; } catch (e) { return y; } },
     koy(k, v) { try { localStorage.setItem('odk.' + k, JSON.stringify(v)); return true; } catch (e) { return false; } }
   };
   const yeniTomruk = g => ({ grup: g, tur: '', cap1: '', cap2: '', boy: '', kusurlar: {} });
-  const yeniKubaj = g => ({ grup: g, tur: '', cap1: '', cap2: '', boy: '', adet: '1', urun: 'Tomruk', sinif: '', en: '', yuk: '', kovuk: false, k1: '', iki: false, k2: '' });
+  const yeniKubaj = g => ({ grup: g, tur: '', cap1: '', cap2: '', boy: '', adet: '1', urun: '', kovuk: false, k1: '', iki: false, k2: '' });
   const duzgun = (o, ornek) => o && typeof o === 'object' && !Array.isArray(o) && GRUP[o.grup] ? Object.assign({}, ornek(o.grup), o) : ornek('ibreli');
   const S = {
     grup: depo.al('grup', 'ibreli') === 'yaprakli' ? 'yaprakli' : 'ibreli',
     tomruk: duzgun(depo.al('tomruk2', null), yeniTomruk),
-    kubaj: kayitCevir(duzgun(depo.al('kubaj', null), yeniKubaj)),
-    liste: [], arsiv: [], baslik: { ad: '', firma: '', aciklama: '' }, tekil: {}, agac: 'ibreli', kubSekme: 'hesap', suz: { q: '', urun: '', tur: '' }, sira: { k: '', yon: 1 }, duzelt: null, kesimCap: '', acik: {}
+    kubaj: duzgun(depo.al('kubaj', null), yeniKubaj),
+    liste: [], tekil: {}, agac: 'ibreli', kubSekme: 'hesap', suz: { q: '', urun: '', tur: '' }, sira: { k: '', yon: 1 }, duzelt: null, kesimCap: '', acik: {}
   };
   if (!S.tomruk.kusurlar || typeof S.tomruk.kusurlar !== 'object') S.tomruk.kusurlar = {};
   Object.keys(S.tomruk.kusurlar).forEach(id => { const k = kusurBul(id); if (!k || k.diger) delete S.tomruk.kusurlar[id]; });
-  const kimlik = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  const kayitlar = l => Array.isArray(l) ? l.filter(Boolean).map(kayitCevir).filter(x => x.boy > 0 && x.adet > 0 && (steri(x) ? x.en > 0 && x.yuk > 0 : x.cap > 0)) : [];
-  const basliklar = b => { const o = {}; ['ad', 'firma', 'aciklama'].forEach(k => { o[k] = String((b && b[k]) || '').slice(0, 60); }); return o; };
-  const listeOku = () => kayitlar(depo.al('liste', []));
-  const arsivOku = l => Array.isArray(l) ? l.filter(Boolean).map(a => Object.assign({ id: String(a.id || kimlik()), z: Number(a.z) || Date.now(), kayit: kayitlar(a.kayit) }, basliklar(a))).filter(a => a.kayit.length) : [];
-  S.liste = listeOku(); S.arsiv = arsivOku(depo.al('arsiv', [])); S.baslik = basliklar(depo.al('baslik', null));
+  const URUN = ['I. Sınıf', 'II. Sınıf', 'III. Sınıf', 'Maden Direği', 'Tel Direği', 'Sanayi Odunu', 'Kâğıtlık Odun'];
+  /** 7. sürümde ürün ile sınıf ayrı yazılıyor, ster ürünler de tutuluyordu. O kayıtların tam kopyası
+      bir kez "odk.liste7" içine alınır; metreküplü olanlar bu sürümün tek alanlı biçimine çevrilir. */
+  const eskiAd = x => x.urun === 'Tomruk' ? x.sinif : x.urun === 'Kalın Sanayi Odunu' ? 'Sanayi Odunu' : x.urun;
+  const surum7 = x => x && typeof x === 'object' && 'sinif' in x;
+  const cevir7 = x => { if (!surum7(x)) return x; const y = Object.assign({}, x, { urun: URUN.includes(eskiAd(x)) ? eskiAd(x) : '' }); delete y.sinif; return y; };
+  (function () {
+    const l = depo.al('liste', []); if (!Array.isArray(l) || !l.some(surum7)) return;
+    const k = depo.al('liste7', []), onceki = Array.isArray(k) ? k : [], var7 = new Set(onceki.map(x => x.id));
+    if (depo.koy('liste7', onceki.concat(l.filter(x => surum7(x) && !var7.has(x.id))))) depo.koy('liste', l.filter(x => x && x.cap > 0).map(cevir7));
+  })();
+  S.kubaj = cevir7(S.kubaj); if (!URUN.includes(S.kubaj.urun)) S.kubaj.urun = '';
+  const listeOku = () => { const l = depo.al('liste', []); return Array.isArray(l) ? l.filter(x => x && x.cap > 0 && x.boy > 0 && x.adet > 0) : []; };
+  S.liste = listeOku();
   let kayitUyarisi = false;
   function sakla(k) {
     if (!depo.koy(k === 'tomruk' ? 'tomruk2' : k, S[k]) && !kayitUyarisi) { kayitUyarisi = true; bildir('Bu tarayıcı kayıt tutmaya izin vermiyor. Sayfa kapanınca liste silinir.'); }
@@ -174,8 +162,8 @@
 
     kubaj() {
       const s = S.kubSekme;
-      return { ad: 'Kübaj', html: `<div class="yapiskan"><div class="sec" role="tablist">${[['hesap', 'Hesapla'], ['liste', 'Liste (' + S.liste.length + ')'], ['tablo', 'Tablo']].map(([v, y]) => `<button type="button" role="tab" data-e="kub-sekme" data-v="${v}" aria-selected="${s === v}">${y}</button>`).join('')}</div></div>${s === 'hesap' ? '<div class="sinif-duzen">' : ''}<div id="kub-ic">${s === 'hesap' ? kubajForm() : s === 'liste' ? kubajListe() : kubajTablo()}</div>${s === 'hesap' ? '<div id="kub-son"></div></div>' : ''}`,
-        sonra: () => s === 'hesap' ? (kubajHesapla(), sonEklenenler()) : s === 'liste' ? listeCiz() : 0 };
+      return { ad: 'Kübaj', html: `<div class="yapiskan"><div class="sec" role="tablist">${[['hesap', 'Hesapla'], ['liste', 'Liste (' + S.liste.length + ')'], ['tablo', 'Tablo']].map(([v, y]) => `<button type="button" role="tab" data-e="kub-sekme" data-v="${v}" aria-selected="${s === v}">${y}</button>`).join('')}</div></div><div id="kub-ic">${s === 'hesap' ? kubajForm() : s === 'liste' ? kubajListe() : kubajTablo()}</div>`,
+        sonra: () => s === 'hesap' ? kubajHesapla() : s === 'liste' ? listeCiz() : 0 };
     },
 
     standart(id) {
@@ -286,55 +274,21 @@
     seritYaz(r.sinif, sinifAd(r.sinif) + ' · ' + r.yazCap + ' / ' + boyYaz(r.boy) + ' · ' + m3(r.dm3) + ' m³', neden);
   }
   /* ------------------------------ KÜBAJ ------------------------------ */
-  const urunSecenek = ster => URUN.filter(u => u.ster === ster).map(u => `<option ${u.ad === S.kubaj.urun ? 'selected' : ''}>${esc(u.ad)}</option>`).join('');
   function kubajForm() {
-    const t = S.kubaj, u = urunBul(t.urun);
-    const adet = ad => sayiAlan('kubaj', 'adet', ad, 'adet', t.adet, { tam: true });
-    const tur = `<div class="alan"><label for="kubaj-tur">Ağaç türü <small>İsterseniz</small></label>${turSec(t.grup, t.tur, 'kubaj')}</div>`;
-    return `<section class="kart"><div class="alan" style="margin-top:0"><label for="kubaj-urun">Ürün</label><select class="sc" id="kubaj-urun" data-yol="kubaj" data-k="urun">${t.urun ? '' : '<option value="">Seçilmedi</option>'}<optgroup label="Metreküp (m³) ile ölçülenler">${urunSecenek(false)}</optgroup><optgroup label="Ster ile ölçülenler">${urunSecenek(true)}</optgroup></select></div>
-      <div style="margin-top:14px">${grupSec(t.grup, 'kubaj-grup')}</div>
-      ${u.ster ? `<div class="iki" style="margin-top:14px">${sayiAlan('kubaj', 'en', 'İstif uzunluğu', 'metre', t.en)}${sayiAlan('kubaj', 'yuk', 'İstif yüksekliği', 'metre', t.yuk)}</div>
-      <div class="iki">${sayiAlan('kubaj', 'boy', 'Odun boyu', 'metre', t.boy)}${adet('İstif sayısı')}</div>
-      <p class="soluk" style="margin-top:8px">Ster = uzunluk × yükseklik × odun boyu. Yükseklik payını ölçüye katmayın.</p>${tur}`
-      : `<div style="margin-top:14px">${olcuAlanlari('kubaj', t)}</div>
-      ${u.sinif.length ? `<div class="iki">${adet('Adet')}<div class="alan"><label for="kubaj-sinif">Sınıf</label><select class="sc" id="kubaj-sinif" data-yol="kubaj" data-k="sinif"><option value="">Seçilmedi</option>${u.sinif.map(x => `<option ${x === t.sinif ? 'selected' : ''}>${x}</option>`).join('')}</select></div></div>${tur}` : `<div class="iki">${adet('Adet')}${tur}</div>`}
+    const t = S.kubaj;
+    return `<section class="kart">${grupSec(t.grup, 'kubaj-grup')}
+      <div style="margin-top:14px">${olcuAlanlari('kubaj', t)}</div>
+      <div class="iki">${sayiAlan('kubaj', 'adet', 'Adet', 'adet', t.adet, { tam: true })}<div class="alan"><label for="kubaj-urun">Sınıf ya da ürün</label><select class="sc" id="kubaj-urun" data-yol="kubaj" data-k="urun"><option value="">Seçilmedi</option>${URUN.map(u => `<option ${u === t.urun ? 'selected' : ''}>${u}</option>`).join('')}</select></div></div>
+      <div class="alan"><label for="kubaj-tur">Ağaç türü <small>İsterseniz</small></label>${turSec(t.grup, t.tur, 'kubaj')}</div>
       <button type="button" class="kutucuk" data-e="kutu" data-yol="kubaj" data-k="kovuk" aria-pressed="${t.kovuk}"><i>✓</i><span>Kovuk ya da çürük düşülecek</span></button>
-      ${t.kovuk ? sayiAlan('kubaj', 'k1', 'Kovuk çapı', 'cm', t.k1) + `<button type="button" class="kutucuk" data-e="kutu" data-yol="kubaj" data-k="iki" aria-pressed="${t.iki}"><i>✓</i><span>Öbür başta da görünüyor</span></button>` + (t.iki ? sayiAlan('kubaj', 'k2', 'Öbür baştaki kovuk çapı', 'cm', t.k2) : '<p class="soluk" style="margin-top:8px">Yalnızca bir başta görünen kovuğun yarısı alınır.</p>') : ''}`}
+      ${t.kovuk ? sayiAlan('kubaj', 'k1', 'Kovuk çapı', 'cm', t.k1) + `<button type="button" class="kutucuk" data-e="kutu" data-yol="kubaj" data-k="iki" aria-pressed="${t.iki}"><i>✓</i><span>Öbür başta da görünüyor</span></button>` + (t.iki ? sayiAlan('kubaj', 'k2', 'Öbür baştaki kovuk çapı', 'cm', t.k2) : '<p class="soluk" style="margin-top:8px">Yalnızca bir başta görünen kovuğun yarısı alınır.</p>') : ''}
       <div id="kub-sonuc" aria-live="polite"></div></section>`;
-  }
-  /** Ürün değişince o ürünün alanları gelir; boyu tek olan üründe boy kendiliğinden yazılır. */
-  function urunSec(ad) {
-    const t = S.kubaj, u = urunBul(ad);
-    t.urun = u.ad; if (!u.sinif.includes(t.sinif)) t.sinif = '';
-    if (u.boy && u.boy[0] === u.boy[1]) t.boy = boyYaz(u.boy[0]);
-    formCiz('kubaj'); $('#kubaj-urun').focus({ preventScroll: true });
-  }
-  /** Ölçü, ürünün standardı dışındaysa uyarır; listeye eklemeye engel olmaz. */
-  function standartUyari(u, cap, boy) {
-    const dis = (n, s) => s && (n < s[0] - 1e-9 || n > s[1] + 1e-9), arasi = (s, b) => s[0] === s[1] ? boyYaz(s[0]) + b : s[1] >= 99 ? 'en az ' + H.yaz(s[0]) + b : H.yaz(s[0]) + ' – ' + H.yaz(s[1]) + b;
-    const l = []; if (cap != null && dis(cap, u.cap)) l.push('orta çap ' + arasi(u.cap, ' cm')); if (dis(boy, u.boy)) l.push('boy ' + arasi(u.boy, ' metre'));
-    return l.length ? not('dikkat', `${esc(u.ad)} standardında ${l.join(', ')} olmalı.`) : '';
-  }
-  const kubajDugme = () => `<div class="dgmler ikili"><button type="button" class="dgm dolu" data-e="listeye-kubaj">${ik(S.duzelt ? 'check' : 'plus')}${S.duzelt ? 'Değişikliği kaydet' : 'Listeye ekle'}</button>${S.duzelt ? '<button type="button" class="dgm" data-e="duzelt-vazgec">Vazgeç</button>' : `<button type="button" class="dgm" data-e="paylas-sonuc">${ik('share-2')}Sonucu paylaş</button>`}</div>`;
-  /** Hesap sayfasının altında listenin toplamı ve son eklenenler durur; art arda girişte sayfa değiştirmek gerekmez. */
-  function sonEklenenler() {
-    const yer = $('#kub-son'); if (!yer) return;
-    yer.innerHTML = S.liste.length ? toplamKart(S.liste, S.baslik.ad || 'Liste toplamı') + `<div class="dgmler ikili" style="margin:0 0 12px"><button type="button" class="dgm" data-e="paylas-liste">${ik('share-2')}Listeyi paylaş</button><button type="button" class="dgm" data-e="kub-sekme" data-v="liste">Bütün liste</button></div><p class="grup-b">Son eklenenler</p>` + S.liste.slice(-5).reverse().map(satirKart).join('') : '';
   }
   let sonKubaj = null;
   function kubajHesapla() {
     const yer = $('#kub-sonuc'); if (!yer) return;
     const t = S.kubaj, o = H.Okuyucu(t);
     sonKubaj = null;
-    const u = urunBul(t.urun);
-    if (u.ster) {
-      const en = o.sayi('en', 'istif uzunluğu', { enAz: 0.1, enCok: 200 }), yuk = o.sayi('yuk', 'istif yüksekliği', { enAz: 0.1, enCok: 10 }), sb = o.sayi('boy', 'odun boyu', H.BOY), n = o.sayi('adet', 'istif sayısı', { tam: true, enCok: 100000 });
-      if (!o.tamam()) { yer.innerHTML = !t.en && !t.yuk ? '' : eksikYazi({ durum: o.hata.length ? 'hata' : 'eksik', mesaj: o.hata.length ? o.hata : o.eksik }); return; }
-      sonKubaj = { grup: t.grup, tur: t.tur, urun: u.ad, sinif: '', cap: 0, en, yuk, boy: sb, adet: n };
-      const bir = Object.assign({}, sonKubaj, { adet: 1 });
-      yer.innerHTML = `<div class="olcu"><div><b>${m3(miktar(bir))} ster</b><span>Bir istif</span></div>${n > 1 ? `<div><b>${m3(miktar(sonKubaj))} ster</b><span>${sayi(n)} istif toplamı</span></div>` : ''}</div>${standartUyari(u, null, sb)}${kubajDugme()}`;
-      return;
-    }
     const [c1, c2] = H.capOku(o, { enAz: 1, enCok: 250 });
     const boy = o.sayi('boy', 'boy', H.BOY), ad = o.sayi('adet', 'adet', { tam: true, enCok: 100000 });
     const k1 = t.kovuk ? o.sayi('k1', 'kovuk çapı', { enCok: 250 }) : null, k2 = t.kovuk && t.iki ? o.sayi('k2', 'öbür baştaki kovuk çapı', { enCok: 250 }) : null;
@@ -342,74 +296,60 @@
     const cap = H.ortaCap(c1, c2); let kov = null;
     if (t.kovuk) { kov = H.kovukDus(cap, boy, k1, k2); if (kov.cap <= 0) { yer.innerHTML = not('hata', 'Kovuk, orta çaptan büyük olamaz.'); return; } }
     const yc = kov ? kov.cap : cap, dm = H.hacimDm3(yc, boy);
-    sonKubaj = { grup: t.grup, tur: t.tur, urun: u.ad, sinif: t.sinif, cap: yc, boy, adet: ad };
+    sonKubaj = { grup: t.grup, tur: t.tur, urun: t.urun, cap: yc, boy, adet: ad };
     yer.innerHTML = `<div class="olcu"><div><b>${yc} / ${boyYaz(boy)}</b><span>Yazılacak çap / boy</span></div><div><b>${m3(dm)} m³</b><span>Bir adet</span></div></div>
       ${ad > 1 ? `<div class="olcu"><div><b>${m3(dm * ad)} m³</b><span>${sayi(ad)} adet toplamı</span></div></div>` : ''}
       ${kov ? not('bilgi', `${m3(kov.brut)} − ${m3(kov.kovuk)} = ${m3(kov.gercek)} m³ gerçek hacim; kübaj tablosunda ${yc} / ${boyYaz(boy)} yazılır.`) : ''}
-      ${standartUyari(u, cap, boy)}${kubajDugme()}`;
+      <div class="dgmler"><button type="button" class="dgm dolu" data-e="listeye-kubaj">${ik(S.duzelt ? 'check' : 'plus')}${S.duzelt ? 'Değişikliği kaydet' : 'Listeye ekle'}</button>${S.duzelt ? '<button type="button" class="dgm" data-e="duzelt-vazgec">Vazgeç</button>' : ''}</div>`;
   }
   const turAd = x => x.tur || GRUP[x.grup] || '';
-  /** Miktar binde bir olarak tutulur: m³ ürünlerde desimetreküp, ster ürünlerde sterin binde biri. */
-  const miktar = x => (steri(x) ? Math.round(x.en * x.yuk * x.boy * 1000) : H.hacimDm3(x.cap, x.boy)) * x.adet;
-  const miktarYaz = x => m3(miktar(x)) + (steri(x) ? ' ster' : ' m³');
-  const adetYaz = x => sayi(x.adet) + (steri(x) ? ' istif' : ' adet');
-  const urunAd = x => x.urun ? x.urun + (x.sinif ? ' · ' + x.sinif : '') : 'Ürün seçilmedi';
-  const olcuAd = x => steri(x) ? `${boyYaz(x.en)} × ${boyYaz(x.yuk)} × ${boyYaz(x.boy)}` : `${x.cap} / ${boyYaz(x.boy)}`;
-  const listeCubuk = () => `<button type="button" class="satir" data-e="listeler"><span class="kutu-i">${ik('layers')}</span><span class="orta"><b>${esc(S.baslik.ad || 'Adsız liste')}</b><span>${esc([S.baslik.firma, S.baslik.aciklama].filter(Boolean).join(' · ') || 'Ad ve alıcı yazmak, yeni liste açmak için dokunun')}</span><span>${S.arsiv.length ? S.arsiv.length + ' kayıtlı liste daha var' : ''}</span></span>${ik('chevron-right')}</button>`;
+  const parcaDm = x => H.hacimDm3(x.cap, x.boy) * x.adet;
   function kubajListe() {
-    if (!S.liste.length) return `${listeCubuk()}<section class="kart" style="text-align:center"><h2 style="justify-content:center">Liste boş</h2><p class="soluk">Kübaj hesabında “Listeye ekle” düğmesine basınca ölçüler burada birikir.</p><div class="dgmler"><button type="button" class="dgm dolu" data-e="kub-sekme" data-v="hesap">${ik('calculator')}Hesaplamaya başla</button></div></section>`;
+    if (!S.liste.length) return `<section class="kart" style="text-align:center"><h2 style="justify-content:center">Liste boş</h2><p class="soluk">Kübaj hesabında “Listeye ekle” düğmesine basınca ölçüler burada birikir.</p><div class="dgmler"><button type="button" class="dgm dolu" data-e="kub-sekme" data-v="hesap">${ik('calculator')}Hesaplamaya başla</button></div></section>`;
     const tekil = f => [...new Set(S.liste.map(f).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'tr'));
     const ops = (l, d, bos) => `<option value="">${bos}</option>` + l.map(x => `<option ${x === d ? 'selected' : ''}>${esc(x)}</option>`).join('');
-    const urunler = tekil(urunAd), turler = tekil(turAd);
+    const urunler = tekil(x => x.urun), turler = tekil(turAd);
     if (S.suz.urun && !urunler.includes(S.suz.urun)) S.suz.urun = '';
     if (S.suz.tur && !turler.includes(S.suz.tur)) S.suz.tur = '';
-    return `${listeCubuk()}<div id="liste-toplam"></div><div class="ara-satir"><div class="ara-kutu">${ik('search')}<input id="liste-ara" type="search" autocomplete="off" placeholder="Ürün, çap, boy ya da tür" aria-label="Listede ara" value="${esc(S.suz.q)}"></div>
-      <div class="iki" style="margin-bottom:12px"><select class="sc" data-suz="urun" aria-label="Ürüne göre süz">${ops(urunler, S.suz.urun, 'Bütün ürünler')}</select><select class="sc" data-suz="tur" aria-label="Ağaç türüne göre süz">${ops(turler, S.suz.tur, 'Bütün türler')}</select></div></div>
+    return `<div id="liste-toplam"></div><div class="ara-satir"><div class="ara-kutu">${ik('search')}<input id="liste-ara" type="search" autocomplete="off" placeholder="Çap, boy, tür ya da sınıf" aria-label="Listede ara" value="${esc(S.suz.q)}"></div>
+      <div class="iki" style="margin-bottom:12px"><select class="sc" data-suz="urun" aria-label="Sınıf ya da ürüne göre süz">${ops(urunler, S.suz.urun, 'Bütün sınıflar')}</select><select class="sc" data-suz="tur" aria-label="Ağaç türüne göre süz">${ops(turler, S.suz.tur, 'Bütün türler')}</select></div></div>
       <div id="suzgecler" class="suzgecler"></div><div id="liste-satir"></div>
-      <div class="dgmler"><button type="button" class="dgm dolu" data-e="paylas-liste">${ik('share-2')}Paylaş</button><button type="button" class="dgm" data-e="excel">${ik('download')}Excel'e aktar</button><button type="button" class="dgm" data-e="yazdir">${ik('printer')}Yazdır</button><button type="button" class="dgm tehlike" data-e="liste-temizle">${ik('trash-2')}Listeyi temizle</button></div>
+      <div class="dgmler"><button type="button" class="dgm dolu" data-e="excel">${ik('download')}Excel'e aktar</button><button type="button" class="dgm" data-e="paylas-liste">${ik('share-2')}Listeyi paylaş</button><button type="button" class="dgm" data-e="yazdir">${ik('printer')}Yazdır</button><button type="button" class="dgm tehlike" data-e="liste-temizle">${ik('trash-2')}Listeyi temizle</button></div>
       <p class="soluk yazma" style="margin:12px 4px">Liste yalnızca bu cihazda durur. Kaybolmaması için Menü'den yedek alın.</p>`;
   }
   function suzulen() {
     const q = sade(S.suz.q).split(/\s+/).filter(Boolean);
     return S.liste.filter(x => {
-      if (S.suz.urun && urunAd(x) !== S.suz.urun) return false;
+      if (S.suz.urun && x.urun !== S.suz.urun) return false;
       if (S.suz.tur && turAd(x) !== S.suz.tur) return false;
-      const m = sade([x.cap || '', boyYaz(x.boy), x.cap + '/' + boyYaz(x.boy), steri(x) ? olcuAd(x) + ' ster' : '', turAd(x), GRUP[x.grup], urunAd(x)].join(' '));
+      const m = sade([x.cap, boyYaz(x.boy), x.cap + '/' + boyYaz(x.boy), turAd(x), GRUP[x.grup], x.urun].join(' '));
       return q.every(p => m.includes(p));
     });
   }
-  const SUTUN = [['cap', 'Çap (cm)', x => x.cap || 0], ['boy', 'Boy (metre)', x => x.boy], ['adet', 'Adet', x => x.adet], ['urun', 'Ürün', urunAd], ['tur', 'Ağaç türü', turAd], ['hacim', 'Miktar', miktar]];
+  const SUTUN = [['cap', 'Çap (cm)', x => x.cap], ['boy', 'Boy (metre)', x => x.boy], ['adet', 'Adet', x => x.adet], ['tur', 'Ağaç türü', turAd], ['urun', 'Sınıf ya da ürün', x => x.urun || 'Sınıf seçilmedi'], ['hacim', 'Hacim (m³)', x => parcaDm(x)]];
   /** Süzülmüş liste; sütun seçilmişse ona göre, seçilmemişse en son eklenen üstte. */
   function siralanan() {
     const l = suzulen().reverse(), c = SUTUN.find(x => x[0] === S.sira.k);
     return c ? l.sort((a, b) => { const p = c[2](a), q = c[2](b); return S.sira.yon * (typeof p === 'number' ? p - q : String(p).localeCompare(String(q), 'tr')); }) : l;
   }
-  /** Metreküp ile ster hiçbir yerde birbirine eklenmez. */
   const ozet = l => {
-    const g = {}, o = { adet: 0, dm: 0, istif: 0, ster: 0 };
-    l.forEach(x => { const a = urunAd(x), d = miktar(x), st = steri(x); g[a] = g[a] || { ad: a, urun: x.urun, sinif: x.sinif, st, adet: 0, mik: 0 }; g[a].adet += x.adet; g[a].mik += d; if (st) { o.istif += x.adet; o.ster += d; } else { o.adet += x.adet; o.dm += d; } });
-    const sira = a => { const i = URUN.findIndex(u => u.ad === a.urun); return (i < 0 ? 99 : i) * 10 + (S3.indexOf(a.sinif) + 1 || 9); };
-    o.g = Object.values(g).sort((a, b) => sira(a) - sira(b));
-    return o;
+    const g = {}; let adet = 0, dm = 0;
+    l.forEach(x => { const a = x.urun || 'Sınıf seçilmedi', d = parcaDm(x); g[a] = g[a] || [0, 0]; g[a][0] += x.adet; g[a][1] += d; adet += x.adet; dm += d; });
+    const sira = URUN.concat('Sınıf seçilmedi');
+    return { adet, dm, g: Object.keys(g).sort((a, b) => sira.indexOf(a) - sira.indexOf(b)).map(a => [a, g[a][0], g[a][1]]) };
   };
-  const grupYaz = g => `${g.ad}: ${sayi(g.adet)} ${g.st ? 'istif' : 'adet'}, ${m3(g.mik)} ${g.st ? 'ster' : 'm³'}`;
-  const toplamYaz = o => [[o.adet, o.dm, 'adet', 'm³'], [o.istif, o.ster, 'istif', 'ster']].filter(t => t[0]).map(t => [sayi(t[0]) + ' ' + t[2], m3(t[1]) + ' ' + t[3]]);
-  const islem = (x, yazi) => `<button type="button" class="dgm kucuk" data-e="liste-duzelt" data-v="${esc(x.id)}" title="Düzelt" aria-label="${yazi} satırını düzelt">${ik('pencil')}</button><button type="button" class="dgm kucuk tehlike" data-e="liste-sil" data-v="${esc(x.id)}" title="Sil" aria-label="${yazi} satırını sil">${ik('trash-2')}</button>`;
-  const satirKart = x => {
-    const s = S3.indexOf(x.sinif) + 1;
-    return `<div class="satir">${s ? rozet(s) : `<span class="kutu-i">${ik('cylinder')}</span>`}<span class="orta"><b>${olcuAd(x)} · ${adetYaz(x)}</b><span>${esc(urunAd(x))}</span><span>${esc(turAd(x))} · ${miktarYaz(x)}</span></span>${islem(x, olcuAd(x))}</div>`;
-  };
-  function toplamKart(l, ad) {
-    const o = ozet(l), mk = l.filter(x => !steri(x)), ort = o.adet ? H.yaz(mk.reduce((a, x) => a + x.cap * x.adet, 0) / o.adet, 1) : '';
-    return `<section class="toplam" aria-live="polite"><h2>${esc(ad)}</h2>${toplamYaz(o).map(([a, b]) => `<div class="b"><b>${a}</b><b>${b}</b></div>`).join('') || '<div class="b"><b>0 adet</b></div>'}${ort ? `<p class="soluk">Ortalama çap ${ort} cm</p>` : ''}${o.g.length ? `<ul>${o.g.map(g => `<li>${esc(grupYaz(g))}</li>`).join('')}</ul>` : ''}</section>`;
-  }
   function listeCiz() {
     const yer = $('#liste-satir'); if (!yer) return;
-    const l = siralanan(), suzuk = S.suz.q || S.suz.urun || S.suz.tur;
-    $('#liste-toplam').innerHTML = toplamKart(l, suzuk ? 'Seçilenlerin toplamı' : S.baslik.ad || 'Genel toplam');
-    $('#suzgecler').innerHTML = [['q', 'Arama', S.suz.q], ['urun', 'Ürün', S.suz.urun], ['tur', 'Tür', S.suz.tur]].filter(x => x[2]).map(([k, a, v]) => `<button type="button" class="pul" data-e="suz-kaldir" data-v="${k}" aria-label="${a} süzgecini kaldır">${a}: ${esc(v)}<i aria-hidden="true">✕</i></button>`).join('');
-    yer.innerHTML = l.length ? `<div class="lt"><table><thead><tr><th scope="col"><span>Sıra</span></th>${SUTUN.map(([k, a]) => `<th scope="col" aria-sort="${S.sira.k === k ? (S.sira.yon > 0 ? 'ascending' : 'descending') : 'none'}"><button type="button" data-e="sirala" data-v="${k}">${a}${S.sira.k === k ? ik(S.sira.yon > 0 ? 'arrow-up' : 'arrow-down') : ''}</button></th>`).join('')}<th scope="col" class="islem"><span>İşlem</span></th></tr></thead><tbody>${l.map((x, i) => `<tr><td>${i + 1}</td><td>${steri(x) ? `İstif ${boyYaz(x.en)} × ${boyYaz(x.yuk)} metre` : x.cap}</td><td>${boyYaz(x.boy)}</td><td>${steri(x) ? adetYaz(x) : sayi(x.adet)}</td><td>${esc(urunAd(x))}</td><td>${esc(turAd(x))}</td><td>${miktarYaz(x)}</td><td class="islem">${islem(x, olcuAd(x))}</td></tr>`).join('')}</tbody></table></div>
-      <div class="kartlar">${l.map(satirKart).join('')}</div>` : `<section class="kart" style="text-align:center"><p class="soluk">Aramaya uyan kayıt yok.</p><div class="dgmler"><button type="button" class="dgm" data-e="suz-temizle">Aramaları temizle</button></div></section>`;
+    const l = siralanan(), o = ozet(l), suzuk = S.suz.q || S.suz.urun || S.suz.tur;
+    $('#liste-toplam').innerHTML = `<section class="toplam" aria-live="polite"><h2>${suzuk ? 'Seçilenlerin toplamı' : 'Genel toplam'}</h2><div class="b"><b>${sayi(o.adet)} adet</b><b>${m3(o.dm)} m³</b></div>${o.g.length ? `<ul>${o.g.map(([a, n, d]) => `<li>${esc(a)}: ${sayi(n)} adet, ${m3(d)} m³</li>`).join('')}</ul>` : ''}</section>`;
+    $('#suzgecler').innerHTML = [['q', 'Arama', S.suz.q], ['urun', 'Sınıf', S.suz.urun], ['tur', 'Tür', S.suz.tur]].filter(x => x[2]).map(([k, a, v]) => `<button type="button" class="pul" data-e="suz-kaldir" data-v="${k}" aria-label="${a} süzgecini kaldır">${a}: ${esc(v)}<i aria-hidden="true">✕</i></button>`).join('');
+    const islem = (x, yazi) => `<button type="button" class="dgm kucuk" data-e="liste-duzelt" data-v="${esc(x.id)}" title="Düzelt" aria-label="${yazi} satırını düzelt">${ik('pencil')}</button><button type="button" class="dgm kucuk tehlike" data-e="liste-sil" data-v="${esc(x.id)}" title="Sil" aria-label="${yazi} satırını sil">${ik('trash-2')}</button>`;
+    const ad = x => `${x.cap} / ${boyYaz(x.boy)}`;
+    yer.innerHTML = l.length ? `<div class="lt"><table><thead><tr><th scope="col"><span>Sıra</span></th>${SUTUN.map(([k, a]) => `<th scope="col" aria-sort="${S.sira.k === k ? (S.sira.yon > 0 ? 'ascending' : 'descending') : 'none'}"><button type="button" data-e="sirala" data-v="${k}">${a}${S.sira.k === k ? ik(S.sira.yon > 0 ? 'arrow-up' : 'arrow-down') : ''}</button></th>`).join('')}<th scope="col" class="islem"><span>İşlem</span></th></tr></thead><tbody>${l.map((x, i) => `<tr><td>${i + 1}</td><td>${x.cap}</td><td>${boyYaz(x.boy)}</td><td>${sayi(x.adet)}</td><td>${esc(turAd(x))}</td><td>${esc(x.urun || 'Sınıf seçilmedi')}</td><td>${m3(parcaDm(x))}</td><td class="islem">${islem(x, ad(x))}</td></tr>`).join('')}</tbody></table></div>
+      <div class="kartlar">${l.map(x => {
+      const s = ['I. Sınıf', 'II. Sınıf', 'III. Sınıf'].indexOf(x.urun) + 1;
+      return `<div class="satir">${s ? rozet(s) : `<span class="kutu-i">${ik('cylinder')}</span>`}<span class="orta"><b>${ad(x)} · ${sayi(x.adet)} adet</b><span>${esc(turAd(x))} · ${esc(x.urun || 'Sınıf seçilmedi')}</span><span>${m3(parcaDm(x))} m³</span></span>${islem(x, ad(x))}</div>`;
+    }).join('')}</div>` : `<section class="kart" style="text-align:center"><p class="soluk">Aramaya uyan kayıt yok.</p><div class="dgmler"><button type="button" class="dgm" data-e="suz-temizle">Aramaları temizle</button></div></section>`;
   }
   function listeyeEkle(x) {
     if (S.duzelt) {
@@ -417,11 +357,8 @@
       if (e) { Object.assign(e, x); sakla('liste'); S.kubSekme = 'liste'; ciz(); bildir('Kayıt düzeltildi.'); return; }
     }
     S.liste = listeOku().length >= S.liste.length ? listeOku() : S.liste;   // başka sekmede eklenenler kaybolmasın
-    S.liste.push(Object.assign({ id: kimlik(), z: Date.now() }, x));
-    sakla('liste'); bildir(`${x.urun || 'Kayıt'} ${olcuAd(x)} listeye eklendi. Toplam ${S.liste.length} kayıt.`, 'Geri al', () => { S.liste.pop(); sakla('liste'); ciz(true); });
-    const t = S.kubaj, ilk = steri(x) ? 'en' : 'cap1';   // ürün, tür ve boy kalır; sıradaki ölçü hemen yazılır
-    (steri(x) ? ['en', 'yuk'] : ['cap1', 'cap2', 'k1', 'k2']).forEach(k => { t[k] = ''; }); t.adet = '1'; t.kovuk = t.iki = false;
-    formCiz('kubaj'); sonEklenenler(); const g = $('#kubaj-' + ilk); if (g) g.focus();
+    S.liste.push(Object.assign({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), z: Date.now() }, x));
+    sakla('liste'); bildir(`${x.cap} / ${boyYaz(x.boy)} listeye eklendi. Toplam ${S.liste.length} kayıt.`, 'Listeyi aç', () => { S.kubSekme = 'liste'; git('kubaj'); ciz(); });
   }
   const TBOY = [1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 7, 8];
   let tabloHtml = '';
@@ -433,10 +370,9 @@
     return tabloHtml;
   }
   const tarih = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return p(d.getDate()) + '.' + p(d.getMonth() + 1) + '.' + d.getFullYear(); };
-  const listeBasligi = () => S.baslik.ad || 'KÜBAJ LİSTESİ';
-  function listeMetni(l) {
-    const o = ozet(l), b = S.baslik;
-    return [listeBasligi() + ' · ' + tarih()].concat(b.firma ? 'Alıcı / firma: ' + b.firma : [], b.aciklama ? 'Not: ' + b.aciklama : [], '', l.map((x, i) => `${i + 1}) ${urunAd(x)} · ${olcuAd(x)} · ${adetYaz(x)} · ${turAd(x)} · ${miktarYaz(x)}`), '', o.g.map(grupYaz), toplamYaz(o).map(t => 'GENEL TOPLAM: ' + t.join(', '))).join('\n');
+  function listeMetni() {
+    const l = suzulen(), o = ozet(l);
+    return ['KÜBAJ LİSTESİ · ' + tarih(), ''].concat(l.map((x, i) => `${i + 1}) ${x.cap} / ${boyYaz(x.boy)} · ${sayi(x.adet)} adet · ${turAd(x)} · ${x.urun || 'sınıf seçilmedi'} · ${m3(parcaDm(x))} m³`), '', o.g.map(([a, n, d]) => `${a}: ${sayi(n)} adet, ${m3(d)} m³`), `GENEL TOPLAM: ${sayi(o.adet)} adet, ${m3(o.dm)} m³`).join('\n');
   }
   const saat = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return p(d.getHours()) + ':' + p(d.getMinutes()); };
   const dosyaAdi = ek => 'OdunKusurlari_' + (ek ? ek + '_' : '') + tarih().replace(/\./g, '-') + '_' + saat().replace(':', '-');
@@ -447,61 +383,9 @@
   function excelVer(sayfalar) { indir(window.Excel.olustur(sayfalar), dosyaAdi() + '.xlsx'); bildir('Excel dosyası indirildi.'); }
   const met = (ad, tip, topla) => ({ ad, tip: tip || 'metin', topla });
   const yalin = s => String(s).replace(/<[^>]+>/g, '');
-  /** m³ ve ster ürünler ayrı sayfadadır; son sayfa ürün ürün toplamdır. */
-  function listeSayfalari(l) {
-    const sayfa = [], ek = [S.baslik.firma, S.baslik.aciklama].filter(Boolean).map(x => ' · ' + x).join('');
-    const mk = l.filter(x => !steri(x)), st = l.filter(steri), ortak = x => [x.urun || 'Seçilmedi', x.sinif || '–', GRUP[x.grup], x.tur || '–'];
-    if (mk.length) sayfa.push({ ad: 'Metreküp ürünler', baslik: listeBasligi() + ek + ' · ' + tarih(), sutun: [met('Sıra', 'tam'), met('Ürün'), met('Sınıf'), met('Ağaç grubu'), met('Ağaç türü'), met('Çap (cm)', 'tam'), met('Boy (metre)', 'boy'), met('Adet', 'tam', true), met('Hacim (m³)', 'm3', true)],
-      satir: mk.map((x, i) => [i + 1].concat(ortak(x), x.cap, x.boy, x.adet, miktar(x) / 1000)) });
-    if (st.length) sayfa.push({ ad: 'Ster ürünler', baslik: listeBasligi() + ek + ' · ' + tarih(), sutun: [met('Sıra', 'tam'), met('Ürün'), met('Ağaç grubu'), met('Ağaç türü'), met('İstif uzunluğu (metre)', 'boy'), met('İstif yüksekliği (metre)', 'boy'), met('Odun boyu (metre)', 'boy'), met('İstif sayısı', 'tam', true), met('Miktar (ster)', 'm3', true)],
-      satir: st.map((x, i) => [i + 1, x.urun, GRUP[x.grup], x.tur || '–', x.en, x.yuk, x.boy, x.adet, miktar(x) / 1000]) });
-    sayfa.push({ ad: 'Ürün toplamları', baslik: 'ÜRÜN TOPLAMLARI · ' + listeBasligi() + ek + ' · ' + tarih(), sutun: [met('Ürün'), met('Sınıf'), met('Adet', 'tam', true), met('Hacim (m³)', 'm3', true), met('İstif sayısı', 'tam', true), met('Miktar (ster)', 'm3', true)],
-      satir: ozet(l).g.map(g => [g.urun || 'Seçilmedi', g.sinif || '–'].concat(g.st ? ['–', '–', g.adet, g.mik / 1000] : [g.adet, g.mik / 1000, '–', '–'])) });
-    return sayfa;
-  }
-  /** Telefonun paylaşma ekranını Excel dosyasıyla açar. Android'deki Chrome sitelerin Excel dosyası
-      paylaşmasına izin vermez; orada dosya indirilir ve nasıl gönderileceği yazılır. */
-  async function excelPaylas(l) {
-    const blob = window.Excel.olustur(listeSayfalari(l)), ad = dosyaAdi() + '.xlsx', f = new File([blob], ad, { type: blob.type });
-    if (navigator.share && navigator.canShare && navigator.canShare({ files: [f] })) {
-      try { await navigator.share({ files: [f], title: ad }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
-    }
-    indir(blob, ad);
-    const p = perde('Excel dosyası indirildi', `<div class="m-ust"><h2>Excel dosyası indirildi</h2><button type="button" data-x="0" aria-label="Kapat">${ik('x')}</button></div>
-      <p style="overflow-wrap:anywhere"><b>${esc(ad)}</b></p><p style="margin-top:8px">Bu tarayıcı Excel dosyasını doğrudan göndermeye izin vermiyor. Göndermek için WhatsApp ya da e-postada dosya ekleyin ve “İndirilenler” klasöründen bu dosyayı seçin.</p>
-      <div class="dgmler"><button type="button" class="dgm dolu" data-x="0">Tamam</button><button type="button" class="dgm" data-m="yazi">${ik('share-2')}Yazı olarak paylaş</button></div>`, b => { if (b.dataset.m === 'yazi') { p.kapat(); paylas(listeMetni(l)); } });
-  }
-  /** Listeyi ya da tek bir hesabın sonucunu paylaşma penceresi */
-  function paylasAc(l) {
-    if (!l.length) { bildir('Paylaşılacak kayıt yok.'); return; }
-    const o = toplamYaz(ozet(l)).map(t => t.join(' · ')).join('<br>'), b = (e, ikon, ad, alt) => `<button type="button" class="m-dugme" data-m="${e}"><span class="kutu-i">${ik(ikon)}</span><span>${ad}<small>${alt}</small></span></button>`;
-    const p = perde('Paylaş', `<div class="m-ust"><h2>Paylaş</h2><button type="button" data-x="0" aria-label="Kapat">${ik('x')}</button></div><p style="margin-bottom:12px">${o}</p>
-      <div class="m-izgara">${b('excel', 'download', 'Excel dosyası', 'Kenarlıklı, süzgeçli ve toplamlı liste')}${b('yazi', 'share-2', 'Yazı', 'WhatsApp ya da mesajda doğrudan okunur')}</div>`, d => { p.kapat(); if (d.dataset.m === 'excel') excelPaylas(l); else paylas(listeMetni(l)); });
-  }
-  /* ------------------------------ KAYITLI LİSTELER ------------------------------
-     Açık liste S.liste, adı ve alıcısı S.baslik içindedir. Öbür listeler S.arsiv içinde bekler. */
-  const bosBaslik = () => ({ ad: '', firma: '', aciklama: '' });
-  const baslikSakla = () => { sakla('baslik'); sakla('arsiv'); sakla('liste'); };
-  function arsiveKoy() { if (S.liste.length) S.arsiv.unshift(Object.assign({ id: kimlik(), z: Date.now(), kayit: S.liste }, S.baslik, { ad: S.baslik.ad || 'Liste ' + tarih() + ' ' + saat() })); }
-  function listeDegis(kayit, baslik) { S.duzelt = null; S.suz = { q: '', urun: '', tur: '' }; S.liste = kayit; S.baslik = baslik; baslikSakla(); ciz(); }
-  function listelerAc() {
-    const alan = (k, ad) => `<div class="alan"><label for="lb-${k}">${ad}</label><div class="gir"><input id="lb-${k}" type="text" maxlength="60" autocomplete="off" value="${esc(S.baslik[k])}"></div></div>`;
-    const satir = a => `<div class="satir"><span class="kutu-i">${ik('cylinder')}</span><span class="orta"><b>${esc(a.ad)}</b><span>${a.firma ? esc(a.firma) + ' · ' : ''}${a.kayit.length} kayıt</span><span>${toplamYaz(ozet(a.kayit)).map(t => t[1]).join(' · ')}</span></span><button type="button" class="dgm kucuk" data-m="ac" data-v="${esc(a.id)}">Aç</button><button type="button" class="dgm kucuk tehlike" data-m="sil" data-v="${esc(a.id)}" aria-label="${esc(a.ad)} listesini sil" title="Sil">${ik('trash-2')}</button></div>`;
-    const p = perde('Listeler', `<div class="m-ust"><h2>Listeler</h2><button type="button" data-x="0" aria-label="Kapat">${ik('x')}</button></div>
-      <h3>Açık liste (${S.liste.length} kayıt)</h3>${alan('ad', 'Liste adı')}${alan('firma', 'Alıcı ya da firma')}${alan('aciklama', 'Not')}
-      <div class="dgmler"><button type="button" class="dgm dolu" data-m="kaydet">${ik('check')}Kaydet</button><button type="button" class="dgm" data-m="yeni">${ik('plus')}Yeni liste aç</button></div>
-      <h3>Kayıtlı listeler</h3>${S.arsiv.map(satir).join('') || '<p class="soluk">Yeni liste açtığınızda şimdiki liste burada saklanır.</p>'}`, d => {
-      const v = S.arsiv.find(x => x.id === d.dataset.v);
-      ['ad', 'firma', 'aciklama'].forEach(k => { S.baslik[k] = $('#lb-' + k).value.trim(); });
-      baslikSakla(); p.kapat();
-      if (d.dataset.m === 'kaydet') { ciz(true); bildir('Liste bilgisi kaydedildi.'); }
-      if (d.dataset.m === 'yeni') { arsiveKoy(); S.kubSekme = 'hesap'; listeDegis([], bosBaslik()); bildir('Yeni liste açıldı. Önceki liste “Listeler” içinde duruyor.'); }
-      if (d.dataset.m === 'ac' && v) { S.arsiv = S.arsiv.filter(x => x !== v); arsiveKoy(); S.kubSekme = 'liste'; listeDegis(v.kayit, { ad: v.ad, firma: v.firma, aciklama: v.aciklama }); bildir(v.ad + ' açıldı.'); }
-      if (d.dataset.m === 'sil' && v) sor('Liste silinsin mi?', `Emin misiniz? “${v.ad}” listesindeki ${v.kayit.length} kayıt silinecek ve geri getirilemeyecek.`, 'Evet, listeyi sil', () => { S.arsiv = S.arsiv.filter(x => x !== v); baslikSakla(); listelerAc(); });
-    });
-  }
   const EXCEL = {
-    liste: () => { const l = siralanan(); if (l.length) excelVer(listeSayfalari(l)); else bildir('Excel\'e aktarılacak kayıt yok.'); },
+    liste: () => excelVer([{ ad: 'Kübaj listesi', baslik: 'KÜBAJ LİSTESİ · ' + tarih(), sutun: [met('Sıra', 'tam'), met('Ağaç grubu'), met('Ağaç türü'), met('Sınıf ya da ürün'), met('Çap (cm)', 'tam'), met('Boy (metre)', 'boy'), met('Adet', 'tam', true), met('Hacim (m³)', 'm3', true)],
+      satir: siralanan().map((x, i) => [i + 1, GRUP[x.grup], x.tur, x.urun || 'Sınıf seçilmedi', x.cap, x.boy, x.adet, parcaDm(x) / 1000]) }]),
     tablo: () => { const satir = []; for (let c = 8; c <= 100; c++) satir.push([c].concat(TBOY.map(b => H.hacimDm3(c, b)))); excelVer([{ ad: 'Kübaj tablosu', baslik: 'KÜBAJ TABLOSU · desimetreküp (1.000 desimetreküp = 1 m³)', sutun: [met('Çap (cm)', 'tam')].concat(TBOY.map(b => met(boyYaz(b) + ' metre', 'tam'))), satir }]); },
     kusur: () => excelVer(['ibreli', 'yaprakli'].map(g => ({ ad: GRUP[g], baslik: 'TOMRUK SINIF SINIRLARI · ' + GRUP[g].toLocaleUpperCase('tr'), sutun: [met('Kusur'), met('Ölçülen'), met('I. sınıf'), met('II. sınıf'), met('III. sınıf'), met('Açıklama')],
       satir: kusurlarG(g).filter(k => k.tablo[g]).flatMap(k => k.tablo[g].map(b => [kusurAd(k, g), b.b].concat(b.tek ? [b.tek, b.tek, b.tek] : b.s, [b.n || '']))) }))),
@@ -510,26 +394,24 @@
   };
   /* ------------------------------ YEDEK ------------------------------ */
   function yedekAl() {
-    indir(new Blob([JSON.stringify({ uygulama: 'odun-kusurlari', surum: self.SURUM.no, tarih: tarih() + ' ' + saat(), liste: S.liste, baslik: S.baslik, arsiv: S.arsiv }, null, 1)], { type: 'application/json' }), dosyaAdi('Yedek') + '.json');
-    depo.koy('yedek', tarih() + ' ' + saat()); bildir('Yedek dosyası indirildi: ' + S.liste.length + ' kayıt' + (S.arsiv.length ? ', ' + S.arsiv.length + ' kayıtlı liste' : '') + '.');
+    indir(new Blob([JSON.stringify({ uygulama: 'odun-kusurlari', surum: self.SURUM.no, tarih: tarih() + ' ' + saat(), liste: S.liste }, null, 1)], { type: 'application/json' }), dosyaAdi('Yedek') + '.json');
+    depo.koy('yedek', tarih() + ' ' + saat()); bildir('Yedek dosyası indirildi: ' + S.liste.length + ' kayıt.');
   }
   /** Yedekteki her satır yeniden denetlenir; bozuk ya da yabancı veri listeye alınmaz. */
   function yedekOku(metin) {
     const y = JSON.parse(metin); if (!y || y.uygulama !== 'odun-kusurlari' || !Array.isArray(y.liste)) throw new Error('yabancı dosya');
     const arasi = (n, a, b) => typeof n === 'number' && n >= a && n <= b, kisa = m => String(m == null ? '' : m).slice(0, 40);
-    
-    const temiz = l => (Array.isArray(l) ? l : []).filter(x => x && GRUP[x.grup]).map(kayitCevir).filter(x => arasi(x.boy, 0.5, 40) && arasi(x.adet, 1, 100000) && Number.isInteger(x.adet) && (steri(x) ? arasi(x.en, 0.1, 200) && arasi(x.yuk, 0.1, 10) : arasi(x.cap, 1, 250)))
-      .map(x => Object.assign({ id: kimlik(), z: Number(x.z) || Date.now(), grup: x.grup, tur: kisa(x.tur), urun: x.urun, sinif: x.sinif, boy: x.boy, adet: x.adet }, steri(x) ? { cap: 0, en: x.en, yuk: x.yuk } : { cap: x.cap }));
-    return { tarih: kisa(y.tarih), liste: temiz(y.liste), baslik: basliklar(y.baslik), arsiv: (Array.isArray(y.arsiv) ? y.arsiv : []).filter(Boolean).map(a => Object.assign({ id: kimlik(), z: Number(a.z) || Date.now(), kayit: temiz(a.kayit) }, basliklar(a))).filter(a => a.kayit.length) };
+    return { tarih: kisa(y.tarih), liste: y.liste.map(cevir7).filter(x => x && arasi(x.cap, 1, 250) && arasi(x.boy, 0.5, 40) && arasi(x.adet, 1, 100000) && Number.isInteger(x.adet) && GRUP[x.grup])
+      .map((x, i) => ({ id: Date.now().toString(36) + i.toString(36), z: Number(x.z) || Date.now(), grup: x.grup, tur: kisa(x.tur), urun: URUN.includes(x.urun) ? x.urun : '', cap: x.cap, boy: x.boy, adet: x.adet })) };
   }
   function yedekSec() {
     const g = document.createElement('input'); g.type = 'file'; g.accept = '.json,application/json';
     g.onchange = async () => {
       const f = g.files[0]; if (!f) return;
       let y; try { y = yedekOku(await f.text()); } catch (e) { bildir('Bu dosya bu uygulamanın yedeği değil ya da bozuk.', 'Tekrar Dene', yedekSec); return; }
-      sor('Yedek geri yüklensin mi?', `Emin misiniz? ${y.tarih} tarihli yedekteki ${y.liste.length} kayıt${y.arsiv.length ? ' ve ' + y.arsiv.length + ' kayıtlı liste' : ''} gelecek; şu anki ${S.liste.length} kayıt${S.arsiv.length ? ' ve ' + S.arsiv.length + ' kayıtlı liste' : ''} silinecek.`, 'Evet, geri yükle', () => {
-        const eski = [S.liste, S.baslik, S.arsiv]; S.liste = y.liste; S.baslik = y.baslik; S.arsiv = y.arsiv; S.duzelt = null; baslikSakla(); S.kubSekme = 'liste'; git('kubaj'); ciz();
-        setTimeout(() => bildir('Yedek geri yüklendi.', 'Geri al', () => { [S.liste, S.baslik, S.arsiv] = eski; baslikSakla(); ciz(); }), 50);
+      sor('Yedek geri yüklensin mi?', `Emin misiniz? ${y.tarih} tarihli yedekteki ${y.liste.length} kayıt gelecek, şu anki ${S.liste.length} kayıt silinecek.`, 'Evet, geri yükle', () => {
+        const eski = S.liste; S.liste = y.liste; S.duzelt = null; sakla('liste'); S.kubSekme = 'liste'; git('kubaj'); ciz();
+        setTimeout(() => bildir('Yedek geri yüklendi.', 'Geri al', () => { S.liste = eski; sakla('liste'); ciz(); }), 50);
       });
     };
     g.click();
@@ -603,7 +485,7 @@
   function dizinKur() {
     const d = [], ekle = (ad, alt, git, ikon, metin, anahtar, islem) => d.push({ ad, alt, git, ikon, a: sade(ad + ' ' + (anahtar || '')), m: sade(metin), islem });
     ekle('Tomruğun Sınıfını Bul', 'Hesap', 'sinif', 'badge-check', 'sınıflandırma', 'sınıf kalite birinci ikinci üçüncü');
-    ekle('Kübaj', 'Hesap', 'kubaj', 'cylinder', 'desimetreküp metreküp', 'hacim m3 küp hesap tablo liste ster istif ürün');
+    ekle('Kübaj', 'Hesap', 'kubaj', 'cylinder', 'desimetreküp metreküp', 'hacim m3 küp hesap tablo liste');
     V.KUSURLAR.forEach(k => ekle(k.ad, 'Kusur', 'kusurlar/' + k.id, k.ikon, [k.tanim, k.olcum].flat().join(' '), k.ara + ' ' + (k.adYap || '')));
     V.URUNLER.forEach(u => ekle(u.ad, 'Ürün standardı', 'standart/' + u.id, 'ruler', u.bilgi.flat().join(' ') + (u.not || '')));
     V.AGACLAR.forEach(a => ekle(a.ad, 'Ağaç türü · ' + GRUP[a.g], 'agac/' + a.id, a.g === 'ibreli' ? 'tree-pine' : 'tree-deciduous', a.dikili + a.tomruk));
@@ -750,13 +632,13 @@
     'listeye-kubaj': () => { if (sonKubaj) { listeyeEkle(sonKubaj); const s = document.querySelector('[data-e=kub-sekme][data-v=liste]'); if (s) s.textContent = 'Liste (' + S.liste.length + ')'; } },
     'liste-sil': v => { const i = S.liste.findIndex(x => x.id === v); if (i < 0) return; if (S.duzelt === v) S.duzelt = null; const [x] = S.liste.splice(i, 1); sakla('liste'); ciz(true); bildir('Satır silindi.', 'Geri al', () => { S.liste.splice(i, 0, x); sakla('liste'); ciz(true); }); },
     'liste-temizle': () => sor('Liste temizlensin mi?', 'Emin misiniz? ' + S.liste.length + ' kaydın tamamı silinecek ve geri getirilemeyecek. Gerekiyorsa önce Menü\'den yedek alın.', 'Evet, hepsini sil', () => { S.liste = []; S.duzelt = null; S.suz = { q: '', urun: '', tur: '' }; sakla('liste'); ciz(); }),
-    'paylas-liste': () => paylasAc(siralanan()), 'paylas-sonuc': () => sonKubaj && paylasAc([sonKubaj]), 'listeler': listelerAc,
+    'paylas-liste': () => paylas(listeMetni()),
     'excel': () => EXCEL.liste(), 'excel-tablo': () => EXCEL.tablo(), 'excel-kusur': () => EXCEL.kusur(), 'excel-standart': () => EXCEL.standart(),
     'yazdir': yazdir, 'menu': menuAc, 'yeni-tomruk': tomrukYenile,
     'sirala': k => { S.sira = S.sira.k !== k ? { k, yon: 1 } : S.sira.yon > 0 ? { k, yon: -1 } : { k: '', yon: 1 }; listeCiz(); const b = document.querySelector(`[data-e=sirala][data-v=${k}]`); if (b) b.focus({ preventScroll: true }); },
     'suz-kaldir': k => { S.suz[k] = ''; ciz(true); }, 'suz-temizle': suzTemizle,
     'ara-temizle': () => { S.q = ''; const i = $('#ara'); i.value = ''; i.focus(); araCiz(); },
-    'liste-duzelt': v => { const x = S.liste.find(y => y.id === v); if (!x) return; S.duzelt = v; S.kubaj = Object.assign(yeniKubaj(x.grup), { tur: x.tur, urun: x.urun, sinif: x.sinif, en: x.en ? boyYaz(x.en) : '', yuk: x.yuk ? boyYaz(x.yuk) : '', cap1: x.cap ? String(x.cap) : '', cap2: x.cap ? String(x.cap) : '', boy: boyYaz(x.boy), adet: String(x.adet) }); S.kubSekme = 'hesap'; ciz(); window.scrollTo(0, 0); bildir('Kaydı düzeltip “Değişikliği kaydet”e basın.'); },
+    'liste-duzelt': v => { const x = S.liste.find(y => y.id === v); if (!x) return; S.duzelt = v; S.kubaj = Object.assign(yeniKubaj(x.grup), { tur: x.tur, urun: x.urun, cap1: String(x.cap), cap2: String(x.cap), boy: boyYaz(x.boy), adet: String(x.adet) }); S.kubSekme = 'hesap'; ciz(); window.scrollTo(0, 0); bildir('Kaydı düzeltip “Değişikliği kaydet”e basın.'); },
     'duzelt-vazgec': () => { S.duzelt = null; S.kubSekme = 'liste'; ciz(); },
     'buyut': (v, b) => buyut(v, b.dataset.y),
     'sonuca-git': () => { const s = $('#sonuc-kart'); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
@@ -777,7 +659,6 @@
     if (e.id === 'liste-ara') { S.suz.q = e.value; listeCiz(); return; }
     if (e.dataset.suz) { S.suz[e.dataset.suz] = e.value; listeCiz(); return; }
     if (e.dataset.yol === 'kesim') { S.kesimCap = e.value; kesimCiz(); return; }
-    if (e.id === 'kubaj-urun') { urunSec(e.value); return; }
     if (e.dataset.yol) { const h = hedef(e.dataset.yol); if (h) { h[e.dataset.k] = e.value; hesapla(e.dataset.yol); } }
   });
   document.addEventListener('keydown', ev => {

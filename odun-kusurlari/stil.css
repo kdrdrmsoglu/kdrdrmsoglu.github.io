@@ -144,7 +144,7 @@ select.sc{width:100%;min-height:50px;border:1.5px solid var(--cizgi-form);border
 .dgm.tehlike.dolu{background:var(--status-err);color:#fff}
 :root[data-gorunum=koyu] .dgm.tehlike:not(.dolu){color:#FFB4AB;border-color:#FFB4AB}
 .dgm.kucuk{width:auto;min-width:44px;min-height:44px;font-size:14px;padding:8px 12px}
-.dgmler{display:grid;gap:8px;margin-top:14px}.dgmler.ikili{grid-template-columns:1fr 1fr}.dgmler.ikili .dgm{padding-left:8px;padding-right:8px}
+.dgmler{display:grid;gap:8px;margin-top:14px}
 .k-ust{display:flex;align-items:center;gap:8px;margin-bottom:10px}.k-ust h2{flex:1;margin:0;font-size:17px;color:var(--baslik);display:flex;align-items:center;gap:8px}
 
 /* kusur seçimi */
