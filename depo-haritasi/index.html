@@ -76,6 +76,9 @@ const AYARLAR = {
     { ad: 'GİRİŞ KAPISI', dosya: 'giris-kapisi.webp', solUst: [41.9487797, 34.7619471], sagAlt: [41.9488167, 34.7621784], etiket: [41.9487338, 34.7620603] }
   ],
 
+  // Haritada Ana Bina'nın altında duran depo adı
+  DEPO_ADI: 'TARAKÇI ORMAN DEPOSU',
+
   // Giriş kapısının resmi. Kapının yeri yönetici panelinden değiştirilirse resim de onunla taşınır.
   KAPI_DOSYASI: 'kapi-3.png',
 
@@ -86,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v88 · 23.12.2026',
+  SURUM: 'v89 · 23.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -105,7 +108,7 @@ const AYARLAR = {
 
   // Harita en fazla, deponun tamamı ekrana sığacak kadar uzaklaşır. Ekranın altında düğmelerin kapladığı yükseklik
   // (piksel); depo bu alanın üstüne sığdırılır. Üstteki başlık ve arama çubuğu kendiliğinden ölçülür.
-  EKRAN_ALT_BOSLUK: 80,
+  EKRAN_ALT_BOSLUK: 130,
   // Deponun dış çevresi (şefin çiziminden: çit, zemin ve parsel girişleri). En uzak görünüm ve açılış bu çevreye göre ayarlanır.
   DEPO_CEVRESI: [[41.94852, 34.762205], [41.9483, 34.761744], [41.947547, 34.759897], [41.947538, 34.759832], [41.947571, 34.759735], [41.950319, 34.756873], [41.950376, 34.756841], [41.950494, 34.756861], [41.952382, 34.759746], [41.952422, 34.759903], [41.951174, 34.763628], [41.951023, 34.763956], [41.95064, 34.764277], [41.950197, 34.764519], [41.950067, 34.764506]],
   // Harita açılınca "tamamı sığar" seviyesinden ne kadar yakın gelsin (0 = tamamı görünür, 0.5 = yarım kademe yakın).
@@ -343,6 +346,10 @@ button.t-title[aria-expanded=true] .ok{transform:rotate(180deg)}
 .pin-kap .parsel-ad{position:absolute;transform:translate(-50%,-50%)}.pin-kap .parsel-ad.bos{display:none}.yakin .pin-kap .parsel-ad.bos{display:block}
 .orta .pin-kap .parsel-ad small{display:none}.orta .pin-kap .parsel-ad{font-size:9.5px;padding:0 4px;line-height:1.25}
 .dp-t{pointer-events:none;white-space:nowrap;font-weight:700;letter-spacing:.4px;font-size:var(--dp-fs,12px);color:#2b3442;text-shadow:0 0 3px #fff,0 0 2px #fff;line-height:1}.dp-t.dp-buyuk{font-size:calc(var(--dp-fs,12px)*2.2);font-weight:800;color:#8a8270;text-shadow:none;letter-spacing:2px}.dp-t.dp-yapi{font-size:calc(var(--dp-fs,12px)*.72);font-weight:600;letter-spacing:.6px}.dp-t.dp-giris{font-size:max(12px,calc(var(--dp-fs,12px)*.85));font-weight:800;color:#1a1a1a;background:#fff;border:2px solid #1a1a1a;border-radius:999px;padding:4px 10px;text-shadow:none;box-shadow:0 2px 6px rgba(0,0,0,.25);letter-spacing:.3px}.dp-yapi-ad{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;background:#1f5c43;color:#fff;font:800 12px Inter,system-ui,sans-serif;padding:3px 9px;border-radius:999px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);pointer-events:none}.dp-uzak .dp-yapi-ad{display:none}
+.dp-depo{position:absolute;transform:translate(-50%,var(--depo-ust,44px));display:flex;flex-direction:column;align-items:center;gap:5px;white-space:nowrap;pointer-events:none;font:800 var(--depo-fs,18px)/1.1 Inter,system-ui,sans-serif;letter-spacing:.09em;text-indent:.09em;color:#1B4332;text-shadow:0 0 4px #fff,0 0 2px #fff}
+.dp-depo::after{content:"";width:46%;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#C98A00 25%,#C98A00 75%,transparent)}
+.koyu .plan-zemin .dp-depo{color:#E3F3EA;text-shadow:none}.koyu .plan-zemin .dp-depo::after{background:linear-gradient(90deg,transparent,#E9B949 25%,#E9B949 75%,transparent)}
+.uydu-zemin .dp-depo{color:#fff;text-shadow:0 1px 4px #000,0 0 3px #000}
 .dp-yapi-ad.dp-konteyner{background:#d81b60;border-color:#fff}
 .dp-yapi-ad.dp-kapi{transform:none;background:#a4491f}.dp-bina-alt .dp-kapi{font-size:10.5px;line-height:1.1;padding:2px 7px;border-radius:10px;text-align:center}.dp-bina-alt .dp-kapi span{display:block}
 .dp-bina{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;background:#0b4f7a;color:#fff;font:800 13px Inter,system-ui,sans-serif;padding:5px 11px 5px 8px;border-radius:999px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);pointer-events:none}.dp-bina svg{width:16px;height:16px}.dp-uzak .dp-bina{font-size:11px;padding:3px 8px 3px 6px}.dp-uzak .dp-t{display:none}.dp-orta .dp-t.dp-yapi{display:none}.dp-uzak .dp-t.dp-giris{display:none}
@@ -2164,6 +2171,9 @@ function sefPlaniCiz(pv) {
       }
     }
   });
+  // Deponun adı: Ana Bina'nın altında, bina etiketinin ve kapı adlarının altında kalacak uzaklıkta (yakinlik)
+  const bina = AYARLAR.YAPI_RESIMLERI.find(y => y.ad === 'ANABİNA PARSELİ');
+  if (bina && AYARLAR.DEPO_ADI) planKatmani.addLayer(L.marker(yaziYeri(bina.ad), { pane: 'planYazi', interactive: false, keyboard: false, icon: L.divIcon({ className: '', iconSize: [0, 0], html: '<div class="dp-depo">' + esc(AYARLAR.DEPO_ADI) + '</div>' }) }));
   // Çizimde şekli olmayan yapının (giriş kapısı) adı resminin yanına yazılır
   AYARLAR.YAPI_RESIMLERI.filter(y => y.etiket).forEach(y => planKatmani.addLayer(L.marker(y.etiket, { pane: 'planYazi', interactive: false, keyboard: false, icon: L.divIcon({ className: '', iconSize: [0, 0], html: '<div class="dp-yapi-ad dp-kapi">GİRİŞ <span>KAPISI</span></div>' }) })));
   // Parsel sayfası boşsa (ilk kurulum) şefin çizimindeki parseller kullanılır
@@ -2173,7 +2183,9 @@ function sefPlaniCiz(pv) {
   yapiResimleriniKoy();
   parselYazilari = L.layerGroup().addTo(planKatmani);
   parselleriCiz(true);
-  const yakinlik = () => { const z = harita.getZoom(), k = $('map'); k.style.setProperty('--dp-fs', '13.5px'); k.classList.toggle('dp-uzak', z < 16.4); k.classList.toggle('dp-bina-alt', z < 17.5); k.classList.toggle('dp-bina-yan', z >= 17.5 && z < 18); };
+  const yakinlik = () => { const z = harita.getZoom(), k = $('map'); k.style.setProperty('--dp-fs', '13.5px'); k.classList.toggle('dp-uzak', z < 16.4); k.classList.toggle('dp-bina-alt', z < 17.5); k.classList.toggle('dp-bina-yan', z >= 17.5 && z < 18);
+    // Yakında binanın hemen altında; uzaklaştıkça B PARSELİ yazısının da altına iner. Yazı boyu 14 ile 24 piksel arasında kalır
+    k.style.setProperty('--depo-ust', (z >= 19.25 ? Math.max(44, 8 * Math.pow(2, z - 18) + 10) : z >= 17.5 ? Math.max(44, 40 * Math.pow(2, z - 18) + 36) : z < 16.4 ? 82 : 90).toFixed(0) + 'px'); k.style.setProperty('--depo-fs', Math.min(24, Math.max(14, 18 + (z - 18) * 2.7)).toFixed(1) + 'px'); };
   harita.on('zoomend', yakinlik); yakinlik();
 }
 
