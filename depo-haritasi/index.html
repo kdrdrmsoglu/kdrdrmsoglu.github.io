@@ -84,7 +84,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v81 · 23.12.2026',
+  SURUM: 'v82 · 23.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -3713,7 +3713,14 @@ function hkAltAra(el) { HK.ara = el.value; kutudaAra(el, () => { const p = el.se
    "DEPO HARİTASI · E-Satış takibi" Chrome eklentisi (eklenti klasörü) e-Satış sitesindeki Satış Sonucu PDF'lerinden Tarakçı partilerini sunucuya kaydeder.
    Burada her parti istif numarası ve barkod türüyle haritadaki istifle eşleştirilir; adet ya da m³ tutmayanlar ayrıca gösterilir.
    Bu bilgi ihaleyi kazananı gösterir. Kazanan vazgeçebildiği için istiflerin satış durumu buradan değişmez, yalnız ORBİS'ten gelir. */
-const ES = { veri: yerelOku('esatis', null), yukleniyor: false, hata: '', secili: null, yalnizTutmayan: false, ara: '' };
+const ES = { veri: yerelOku('esatis', null), yukleniyor: false, hata: '', secili: null, yalnizTutmayan: false, ara: '', acik: new Set(), eski: false };
+/* Alınmış ihale tekrar tekrar öne çıkmaz: yalnız bu cihazda ilk kez görülen (esGorulen) ve kontrol edilecek partisi olan ihaleler
+   gösterilir; kalanı "Eski ihaleler" düğmesinde ve aramada durur, silinmez.
+   ES.acik: bölüm açıkken ilk kez gösterilen ihaleler; bölüm yeniden açılınca boşalır. */
+const esGorulen = () => yerelOku('esGorulen', null) || [];
+const esYeniler = () => { const g = esGorulen(); return ((ES.veri && ES.veri.ihaleler) || []).filter(x => g.indexOf(x.ihaleId) < 0 || ES.acik.has(x.ihaleId)); };
+const esKontrolSay = id => ES.veri.partiler.filter(x => x.ihaleId === id && !esTutuyor(esatisEsle(x))).length;
+function esGorulduYaz(l) { const g = esGorulen(), y = l.map(x => x.ihaleId).filter(id => g.indexOf(id) < 0); if (y.length || !yerelOku('esGorulen', null)) yerelYaz('esGorulen', y.concat(g).slice(0, 500)); }
 const esTL = n => (Number(n) || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 function esTarihMs(t) { const m = String(t || '').match(/(\d{2})[\/.](\d{2})[\/.](\d{4})/); return m ? new Date(+m[3], +m[2] - 1, +m[1]).getTime() : 0; }
 function esTarihYaz(t) { return String(t || '').replace(/\//g, '.'); }
@@ -3806,14 +3813,14 @@ function hkEsatisEkle(liste, sinirMs) {
 function esatisKarti() {
   if (!personel()) return '';
   if (!ES.veri && !ES.yukleniyor && !ES.hata) setTimeout(esatisYenile, 0);
-  const on = HK.secili === 'esatis', d = ES.veri, n = d ? d.ihaleler.length : 0, p = d ? d.partiler.length : 0;
+  const on = HK.secili === 'esatis', d = ES.veri, n = d ? d.ihaleler.length : 0, yeni = d ? esYeniler().length : 0, kont = d ? d.ihaleler.reduce((a, x) => a + esKontrolSay(x.ihaleId), 0) : 0;
   return '<button type="button" class="hk-kart' + (on ? ' on' : '') + '" aria-haspopup="dialog" style="border-color:#0072B2;background:#E1F1FB" onclick="hkBolumAc(\'esatis\')"><span class="l">' + (on ? '✓ ' : '▶ ') + '<svg class="smg" aria-hidden="true"><use href="#i-etiket"/></svg> E-Satış ihaleleri</span>' +
-    '<span class="v">' + (d ? fmt0(n) + ' ihale' : (ES.hata ? '✕ alınamadı' : '<svg class="smg" aria-hidden="true"><use href="#i-saat"/></svg>')) + '</span><span class="a">' + (d ? fmt0(p) + ' Tarakçı partisi' : 'yükleniyor') + '</span></button>';
+    '<span class="v">' + (d ? (yeni ? fmt0(yeni) + ' yeni ihale' : 'Yeni ihale yok') : (ES.hata ? '✕ alınamadı' : '<svg class="smg" aria-hidden="true"><use href="#i-saat"/></svg>')) + '</span><span class="a">' + (d ? (kont ? '⚠ ' + fmt0(kont) + ' parti kontrol edilecek' : fmt0(n) + ' ihale alındı') : 'yükleniyor') + '</span></button>';
 }
-function esAraYaz(el) { ES.ara = el.value; kutudaAra(el, () => { const p = el.selectionStart, o = document.activeElement === el; hkAltGoster(); const b = $('es-ara'); if (b && o) { b.focus(); try { b.setSelectionRange(p, p); } catch (e) { /* desteklenmiyor */ } } }); }
+function esAraYaz(el) { ES.ara = el.value; if (ES.ara.trim()) ES.yalnizTutmayan = false; kutudaAra(el, () => { const p = el.selectionStart, o = document.activeElement === el; hkAltGoster(); const b = $('es-ara'); if (b && o) { b.focus(); try { b.setSelectionRange(p, p); } catch (e) { /* desteklenmiyor */ } } }); }
 async function esatisYenile() {
   if (ES.yukleniyor) return; ES.yukleniyor = true; ES.hata = '';
-  try { const y = await api('esatisOzet', ES.veri && ES.veri.imza ? { imza: ES.veri.imza } : {}); if (!y.degismedi) ES.veri = y; if (!ES.secili || !ES.veri.ihaleler.some(x => x.ihaleId === ES.secili)) ES.secili = ES.veri.ihaleler[0] ? ES.veri.ihaleler[0].ihaleId : null; }
+  try { const y = await api('esatisOzet', ES.veri && ES.veri.imza ? { imza: ES.veri.imza } : {}); if (!y.degismedi) ES.veri = y; if (!yerelOku('esGorulen', null)) esGorulduYaz(ES.veri.ihaleler); }
   catch (e) { if (e.oturum) { ES.yukleniyor = false; return; } ES.hata = hata(e); }
   ES.yukleniyor = false;
   panelTazele(true);
@@ -3872,14 +3879,22 @@ function esatisBolumu() {
   if (!ES.veri) return h + '<div class="note"><svg class="smg" aria-hidden="true"><use href="#i-saat"/></svg> Yükleniyor…</div></div></div>';
   const ih = ES.veri.ihaleler;
   if (!ih.length) return h + '<div class="bilgi-not">Henüz ihale alınmadı.' + (rolu() === 'yonetici' ? ' Önce "Chrome eklentisi" düğmesindeki adımlarla eklentiyi bilgisayarınızdaki Chrome\'a kurun.' : ' Yönetici E-Satış takibi eklentisini kurunca burada görünür.') + '</div>' + (yer ? '<div class="btns">' + yer + '</div>' : '') + '</div></div>';
-  const sec = ih.find(x => x.ihaleId === ES.secili) || ih[0];
-  const tum = ES.veri.partiler.filter(x => x.ihaleId === sec.ihaleId).sort((a, b) => a.sira - b.sira).map(x => Object.assign({}, x, { e: esatisEsle(x) }));
   const eq = kucuk(ES.ara).trim(), araUy = x => !eq || kucuk([x.istifNo, x.partiNo, x.kazanan, x.cins, x.boy, /\bBR\b/.test(x.satisYeri) ? 'barkodlu' : 'barkodsuz', x.e.yazi].join(' ')).indexOf(eq) >= 0;
+  const say = {}; ih.forEach(x => { say[x.ihaleId] = { n: 0, t: 0, ara: 0 }; });
+  ES.veri.partiler.forEach(x => { const c = say[x.ihaleId]; if (!c) return; const e = esatisEsle(x); c.n++; if (!esTutuyor(e)) c.t++; if (eq && araUy(Object.assign({}, x, { e }))) c.ara++; });
+  const yeni = esYeniler(), one = ih.filter(x => yeni.indexOf(x) >= 0 || say[x.ihaleId].t), eski = ih.length - one.length;
+  yeni.forEach(x => ES.acik.add(x.ihaleId)); esGorulduYaz(yeni);
+  // Aramada bütün ihalelere bakılır; arama yokken eskiler yalnız düğmesine basılınca gelir
+  const gorunen = eq ? ih.filter(x => say[x.ihaleId].ara) : ES.eski ? ih : one;
+  h += (yeni.length ? '' : '<div class="bilgi-not">✓ Yeni ihale yok. Son alınan: <b>' + esc(ih[0].ihaleNo) + '</b> (' + esc(ih[0].ihaleTarihi.replace(/\//g, '.')) + ').' + (one.length ? ' Aşağıda yalnız kontrol edilecek partisi olan ihaleler var.' : '') + '</div>') +
+    '<div class="f"><label for="es-ara">Ara (bütün ihalelerde: istif numarası, parti, kazanan şirket, cins)</label><input id="es-ara" type="search" autocomplete="off" value="' + esc(ES.ara) + '" oninput="esAraYaz(this)"></div>' +
+    (eski && !eq ? '<div class="btns" style="margin:0 0 10px"><button type="button" class="btn s" aria-expanded="' + ES.eski + '" onclick="ES.eski=!ES.eski;if(ES.eski)ES.yalnizTutmayan=false;hkGoster()">' + (ES.eski ? '▼ Eski ihaleleri gizle' : '▶ Eski ihaleler (' + fmt0(eski) + ')') + '</button></div>' : '');
+  if (!gorunen.length) return h + (eq ? bosSonuc('Bu aramaya uyan parti yok.', "ES.ara='';hkGoster()") : '') + '<div class="btns"><button type="button" class="btn s" onclick="ES.veri=null;esatisYenile();hkGoster()">↻ Yenile</button>' + yer + '</div></div></div>';
+  const sec = gorunen.find(x => x.ihaleId === ES.secili) || gorunen.find(x => yeni.indexOf(x) >= 0) || gorunen[0];
+  const tum = ES.veri.partiler.filter(x => x.ihaleId === sec.ihaleId).sort((a, b) => a.sira - b.sira).map(x => Object.assign({}, x, { e: esatisEsle(x) }));
   const tutmayan = tum.filter(x => !esTutuyor(x.e) && araUy(x)), l = (ES.yalnizTutmayan ? tutmayan : tum).filter(araUy);
   esatisBolumu._l = l;
-  const say = id => { const p = ES.veri.partiler.filter(x => x.ihaleId === id); return { n: p.length, t: p.filter(x => !esTutuyor(esatisEsle(x))).length }; };
-  h += '<div class="f"><label for="es-ara">Ara (istif numarası, parti, kazanan şirket, cins)</label><input id="es-ara" type="search" autocomplete="off" value="' + esc(ES.ara) + '" oninput="esAraYaz(this)"></div>';
-  h += '<div class="secim-grup" style="flex-wrap:wrap">' + ih.slice(0, 12).map(x => { const c = say(x.ihaleId), on = x.ihaleId === sec.ihaleId;
+  h += '<div class="secim-grup" style="flex-wrap:wrap">' + (eq || ES.eski ? gorunen : gorunen.slice(0, 12)).map(x => { const c = say[x.ihaleId], on = x.ihaleId === sec.ihaleId;
     return '<button type="button" class="secim' + (on ? ' on' : '') + '" aria-pressed="' + on + '" onclick="esatisIhaleSec(\'' + esc(x.ihaleId) + '\')">' + (on ? '✓ ' : '') + esc(x.ihaleNo) + ' · ' + esc(x.ihaleTarihi.replace(/\//g, '.')) + ' <small>(' + fmt0(c.n) + ' parti' + (c.t ? ', ⚠ ' + fmt0(c.t) + ' kontrol edilecek' : '') + ')</small></button>'; }).join('') + '</div>' +
     '<div class="secim-grup"><button type="button" class="secim' + (ES.yalnizTutmayan ? '' : ' on') + '" aria-pressed="' + !ES.yalnizTutmayan + '" onclick="ES.yalnizTutmayan=false;hkGoster()">' + (ES.yalnizTutmayan ? '' : '✓ ') + 'Bütün partiler <small>(' + fmt0(tum.length) + ')</small></button>' +
     '<button type="button" class="secim' + (ES.yalnizTutmayan ? ' on' : '') + '" aria-pressed="' + ES.yalnizTutmayan + '" onclick="ES.yalnizTutmayan=true;hkGoster()">' + (ES.yalnizTutmayan ? '✓ ' : '') + '⚠ Kontrol edilecekler <small>(' + fmt0(tutmayan.length) + ')</small></button></div>' +
@@ -3928,7 +3943,7 @@ async function esatisAnahtarKopyala() {
   catch (e) { toast('Kopyalanamadı. Sayfayı yenileyip yeniden deneyin.', true); }
 }
 // Üstteki bölüm düğmesi: o bölümün listesini açar ya da kapatır
-function hkBolumAc(k) { HK.secili = k; hkGoster(); if (k === 'ebatEksik') ebatKontrol(); }   // panel yerinde yenilenir (basılı düğme ✓), bölüm ayrı pencerede açılır
+function hkBolumAc(k) { HK.secili = k; if (k === 'esatis') { ES.acik.clear(); ES.eski = false; ES.ara = ''; ES.secili = null; ES.yalnizTutmayan = !esYeniler().length; } hkGoster(); if (k === 'ebatEksik') ebatKontrol(); }   // panel yerinde yenilenir (basılı düğme ✓), bölüm ayrı pencerede açılır
 /* Rapordaki bir satıra dokununca: istifin haritadaki pini bulunursa genel bilgiler kartı (İstife git düğmesiyle) açılır;
    pini yoksa ORBİS bilgileriyle kısa bir kart açılır ("Haritada kaydı olmayan istifler" bölümünde "Haritaya ekle" düğmesiyle). */
 function hkPinBul(x) {
