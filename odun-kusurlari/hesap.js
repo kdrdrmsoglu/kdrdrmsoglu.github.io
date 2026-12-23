@@ -2,7 +2,7 @@
    ODUN KUSURLARI VE STANDARDİZASYON — HESAP MOTORU
    Ekranla ilgisi yoktur; yalnızca ölçüleri alır, sınıfı ve hacmi hesaplar.
 
-   DAYANAK: Önce 310 sayılı Tebliğ ve ekleri. Tebliğde olmayan sınırlar, TS standartlarıyla
+   DAYANAK: Önce 310 sayılı Tebliğ ve ekleri. Tebliğde kusur sınırı yoktur; sınırlar, TS standartlarıyla
    uyumlu olan "Kerestelik Tomruk Görünüş Özellikleri" kartlarından alınmıştır.
 
      Tebliğ eki şartname madde 6 : dışında en az 12 cm sağlam halka kalan gövde tomruktur
@@ -209,22 +209,19 @@
       if (atilan) notlar.push(atilan + ' budak küçük olduğu için dikkate alınmadı (sağlam ' + esS + ', çürük ve özürlü ' + esC + ' cm\'den küçükler).');
       const tS = topla(S), tC = topla(C), bS = S.length ? Math.max.apply(null, S) : 0;
       const cm = n => yaz(n) + ' cm';
-      let sS = 1, sC = 1;
       if (S.length) {
         if (g === 'ibreli') {
           const s1 = basamak(bS, [10, 15, Infinity]), s2 = basamak(tS, [15, 30, 60]);
           satir.push({ ad: 'En büyük sağlam budak', deger: cm(bS), sinif: s1, sinir: 'Sınır: I 10 · II 15 · III sınırsız' });
           satir.push({ ad: 'Sağlam budak toplamı', deger: cm(tS), sinif: s2, sinir: 'Sınır: I 15 · II 30 · III 60' });
-          sS = Math.max(s1, s2);
         } else {
           const s1 = basamak(bS, [15, 20, 25]), s2 = S.length > 1 ? basamak(tS, [15, 20, 30]) : 1;
           satir.push({ ad: 'En büyük sağlam budak', deger: cm(bS), sinif: s1, sinir: 'Sınır: I 15 · II 20 · III 25' });
           if (S.length > 1) satir.push({ ad: 'Sağlam budak toplamı', deger: cm(tS), sinif: s2, sinir: 'Sınır: I 15 · II 20 · III 30' });
-          sS = Math.max(s1, s2);
         }
       }
       if (C.length) {
-        sC = g === 'ibreli' ? basamak(tC, [-1, 10, 20]) : basamak(tC, [-1, 10, 15]);
+        const sC = g === 'ibreli' ? basamak(tC, [-1, 10, 20]) : basamak(tC, [-1, 10, 15]);
         satir.push({ ad: 'Çürük ve özürlü budak toplamı', deger: cm(tC), sinif: sC, sinir: g === 'ibreli' ? 'Sınır: I bulunmaz · II 10 · III 20' : 'Sınır: I bulunmaz · II 10 · III 15' });
       }
       if (S.length && C.length) {

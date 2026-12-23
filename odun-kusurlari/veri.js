@@ -324,29 +324,34 @@ window.Veri = (function () {
   /* ---------------------------------------------------------------- ÖLÇME KURALLARI VE TERİMLER */
   const OLCME = [
     { b: 'Orta çap nasıl ölçülür?', m: ['Boyun tam orta yerinden dikey ve yatay iki ölçü alınır; ortalaması bulunur.', 'Kabuklu ölçüldüyse önce kabuk payı düşülür (Standartlar bölümünde).', 'Küsurat, yarım cm\'den büyük olsa bile dikkate alınmaz.', 'Orta yerde budak, ur ya da yara varsa bu yere en yakın, iki yanındaki kusursuz yerlerden ölçülüp ortalaması alınır.', 'Ölçülen yer işaretlenir.'] },
-    { b: 'Boy nasıl ölçülür?', m: ['İki baş arasındaki en kısa uzaklık ölçülür.', 'Baş kesme payı (3 – 5 cm) boy ölçüsüne ve hacme katılmaz. Bu payın dışında kalan uzunluğa anma boyu denir.', 'Bölme sırasında kesim, gövdeye dik yapılır; diklikten sapma baştaki çapın %10\'unu geçmez.'] },
+    { b: 'Boy nasıl ölçülür?', m: ['İki baş arasındaki en kısa uzaklık ölçülür.', 'Baş kesme payı (3 – 5 cm) boy ölçüsüne ve hacme katılmaz. Bu payın dışında kalan uzunluğa anma boyu denir.', 'Bölme sırasında kesim, gövdeye dik yapılır; diklikten sapma baştaki çapın %10\'unu geçmez.', 'Çevreleme yalnızca bir başta yapılır; 5 cm\'yi ve kalın baş çapının %10\'unu geçmez.'] },
     { b: 'Hacim ve alan hesabı', m: ['<b>Hacim</b> = 0,785 × çap × çap × boy (çap ve boy metre, sonuç m³).', '<b>Baş alanı</b> = 0,785 × çap × çap.', 'Örnek: 40 cm çap, 3 metre boy → 0,377 m³ (377 desimetreküp).'] },
     { b: 'Kovuk nasıl düşülür?', m: ['Kovuk iki başta aynı çaptaysa o çap, farklıysa ortalaması alınır.', 'Kovuk yalnızca bir başta görünüyorsa görünen çapın yarısı alınır.', 'Tomruk hacminden kovuk hacmi çıkarılır; kalan hacme kübaj tablosunda denk gelen çap tomruğa yazılır.', 'Örnek: 40/3 tomrukta 14 cm kovuk → 377 − 46 = 331 desimetreküp → tomruğa 37/3 yazılır.'] },
     { b: 'Tomruğun başına ne yazılır?', foto: 'isaretleme', m: ['Kalın başa sırayla: Devlet orman damgası, memurun harf çekici, sınıfı, çapı, boyu, TS numarası ve barkod.', 'Sınıf boyası: I. sınıf mavi, II. sınıf kırmızı, III. sınıf siyah.', 'Ürünlere sıra numarası yazılmaz.'] }
   ];
   const TERIMLER = [
     ['Yuvarlak odun', 'Kesiti, boyunca yaklaşık daire olan odundur.'], ['Öz', 'Kesitin ortasında, ilk yıllık halkanın merkezindeki yumuşak kısımdır.'], ['Öz odun', 'Kesitte görünen, doğal olarak renkli kısımdır.'], ['Diri odun', 'Öz odunu çevreleyen açık renkli kısımdır.'],
-    ['Kusur', 'Odunun, kullanılacağı yer için uygun olan kaliteden ayrılmasıdır.'], ['Anma boyu', 'Baş kesme payı dışında, kayda geçen boydur.'], ['Baş kesme payı (uç payı)', 'Taşıma ve depolamada başlarda oluşacak zarara karşı bırakılan fazlalıktır.'], ['Ardaklanma', 'Kayında önce renk değişimi ve boğulma, sonra şeritler halinde beyaz çürüklük oluşmasıdır.'], ['Mamul damga', 'Emval istif yerine taşınmadan önce vurulan damgadır.']
+    ['Kusur', 'Odunun, kullanılacağı yer için uygun olan kaliteden ayrılmasıdır.'], ['Anma boyu', 'Baş kesme payı dışında, kayda geçen boydur.'], ['Baş kesme payı (uç payı)', 'Taşıma ve depolamada başlarda oluşacak zarara karşı bırakılan fazlalıktır.'], ['Ardaklanma', 'Kayında önce renk değişimi ve boğulma, sonra şeritler halinde beyaz çürüklük oluşmasıdır.'], ['Mamul damga', 'Emval istif yerine taşınmadan önce vurulan damgadır. Yapacak vasfında olmayan, orta çapı 20 cm ve altındaki, sterle üretilen ve yonga yapılmak üzere fabrikaya giden emvalde aranmaz (16.12.2026 tarihli yönetmelik değişikliği).']
   ];
   const ARDAK = ['Kesim, ısının düşük olduğu kış aylarında yapılır.', 'Kesimden sonra hemen (1 – 2 gün içinde) iki başa, budak ve çatlak yerlerine ardak önleyici madde sürülür.', 'Sürütme ve taşımada kabuğu zedelenen yerlere de sürülür.', 'Ürün bozulmadan satılmaya çalışılır. Doğrudan güneş ardaklanmayı hızlandırır.'];
 
   /* ---------------------------------------------------------------- KESİM TEKNİĞİ VE İŞ GÜVENLİĞİ */
   const KESIM = {
-    yapma: ['Çok rüzgârlı havada', 'Görüş mesafesi iki ağaç boyundan az olduğunda: sis, kar, tipi', 'Karanlıkta', 'Şiddetli donda'],
+    yapma: ['Kuvvetli rüzgârda, fırtınada ve yağmurda', 'Görüş mesafesi iki ağaç boyundan az olduğunda: sis, kar, tipi', 'Karanlıkta', '−10 °C\'den soğuk, şiddetli donda', 'Kar kalınlığı yüksek olduğunda'],
+    /* TS 1214, madde 1.2.1 – 1.2.3 (310 sayılı Tebliğ, Ek-16) */
+    durus: [
+      ['Yana eğik', 'Oyuk derinliği çapın dörtte biri. Devirme kesişi 3 – 5 cm yüksekten başlar; kopma şeridi çap 20 – 30 cm ise 5, 31 – 40 ise 10, 41 – 50 ise 15, 51 ve üstü ise 20 cm kalınca durulur. Sonra kama ve kesişle tamamlanır.'],
+      ['Devirme yönüne eğik', 'Oyuk derinliği çapın üçte biri. Devirme kesişi 7 – 10 cm yüksekten yapılır. Önce iki yandan kesilir, son kesiş hızlı yapılır.'],
+      ['Ters yöne eğik', 'Oyuk derinliği çapın altıda biri. Devirme kesişi 6 – 8 cm yüksekten yapılır, kopma şeridi 5 – 8 cm bırakılır. Ağaç önce kamalarla dik duruma getirilir.']],
     once: ['Kesim TS 1214 standardına göre, mesleki yeterlilik belgesi olan kişilerce yapılır.', 'Şartname imzalanmadan ve saha teslimi yapılmadan işe başlanmaz.', 'Sahadan enerji ya da telefon hattı geçiyorsa ilgili kuruma haber verilir, önlem aldırılır. Bölme kenarındaki yolda trafik güvenliği sağlanır.', 'Kesim alanına giden yollara, kesim yerinden 50 – 100 metre uzağa, kenarı 50 cm, sarı üzerine siyah “KESİM ALANIDIR” yazılı üçgen levha konur. Levhalar tutanağa bağlanır, koordinatıyla fotoğraflanır.', 'Kesim alanına girilmemesi için çevre köylere ilanen duyuru yazısı yazılır.', 'Uyarı ve kontrol listeleri yükleniciye imzalatılır, iş başı eğitimi yapılır.', 'Budanması gereken azman ağaçlar kesimden önce budanır.'],
-    sirada: ['Kaçış yönü önceden belirlenir, kaçış yolu ve çalışma alanı temizlenir.', 'Ağacın dibi iyice temizlenir; böylece kütük yüksek kalmaz.', 'Çalışanlar arasındaki güvenli mesafe korunur, kişisel koruyucu donanım kullanılır.', 'Doruksayan (asılı kalan) ağaç kurtarılmadan başka ağaç kesilmez.'],
+    sirada: ['Kaçış yönü önceden belirlenir, kaçış yolu ve çalışma alanı temizlenir.', 'Ağacın dibi iyice temizlenir; böylece kütük yüksek kalmaz.', 'Çalışanlar arasındaki güvenli mesafe korunur, kişisel koruyucu donanım kullanılır.', 'Çalışan ekipler arasında en az iki ağaç boyu uzaklık bırakılır. Eğimli arazide ekipler alt alta gelmez.', 'Ağaç devrilirken yüksek sesle “DİKKAT AĞAÇ GELİYOR” diye bağırılır.', 'Doruksayan (asılı kalan) ağaç kurtarılmadan başka ağaç kesilmez. Üzerine başka ağaç devrilmez, dayandığı ağaç kesilmez, dalını kesmek için tırmanılmaz.'],
     yon: ['Önce insan: kimseye tehlike oluşturmayacak yön seçilir.', 'Gençliğe, kesilen gövdeye, enerji ve telefon hattına, yola zarar vermemelidir.', 'Tepe yapısına, gövde eğimine, rüzgâra, sürütme yoluna ve araziye uygun olmalıdır.', 'Zorunluluk yoksa doğal devirme yönü seçilir. Başka yöne devrilecekse mutlaka kama kullanılır. Mümkün olmayan yön zorlanmaz.', 'Damgada devirme yönü belirlenmişse ona uyulur.'],
     adim: [
       ['Devirme oyuğu tabanı', 'Devirme yönünde, çapın dörtte biri kadar kesilir. Damga dip kütükte kalır.'],
       ['Devirme oyuğu yüksekliği', 'Taban derinliği kadar olur. Böylece oyuk açısı 45 derece çıkar.'],
       ['Yan kesişler', 'Bırakılacak kopma şeridinin iki yanında 3 cm\'lik diri odun kesişi yapılır.'],
       ['Devirme kesişi', 'Tam ters taraftan, oyuk tabanından 3 – 5 cm yüksekten ve tabana paralel yapılır.'],
-      ['Kopma şeridi', 'Kesiş, devirme oyuğuna çapın onda biri kalınca durdurulur. Bu şerit kesilmez.'],
+      ['Kopma şeridi', 'Kesiş, devirme oyuğuna çapın onda biri kalınca durdurulur. Bu şerit kesilmez. TS 1214, dik ağaçta 3 – 5 cm der.'],
       ['Kama', 'Ağaç kamalar yardımıyla devrilir.']]
   };
 
