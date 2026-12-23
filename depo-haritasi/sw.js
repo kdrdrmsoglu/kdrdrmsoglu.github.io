@@ -13,7 +13,7 @@
                      bu yazıyı değiştirin (örneğin 'depo-haritasi-80'). Böylece
                      telefonlardaki eski dosyalar silinir, yenileri indirilir.
    ============================================================================ */
-const ONBELLEK_SURUMU = 'depo-haritasi-87';
+const ONBELLEK_SURUMU = 'depo-haritasi-88';
 
 const HAZIR_DOSYALAR = [
   './',
@@ -22,7 +22,7 @@ const HAZIR_DOSYALAR = [
   './kutuphane/leaflet.css',
   './kutuphane/xlsx.full.min.js',
   './kutuphane/qrcode.js',
-  './sef-plani.json?s=87',
+  './sef-plani.json?s=88',
   './ana-bina.webp',
   './cardak-1-dikey.webp',
   './cardak-2.webp',
