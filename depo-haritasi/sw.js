@@ -10,10 +10,12 @@
 
    DEĞİŞTİREBİLECEKLERİNİZ:
    ONBELLEK_SURUMU : Uygulama dosyalarını ya da amblemi değiştirdiğinizde
-                     bu yazıyı değiştirin (örneğin 'depo-haritasi-80'). Böylece
+                     bu yazıyı değiştirin (örneğin 'depo-haritasi-v2'). Böylece
                      telefonlardaki eski dosyalar silinir, yenileri indirilir.
+                     Sürümler 24.12.2026'da v1'den yeniden başladı; 'v' harfi eski
+                     adlarla (depo-haritasi-1 ... 94) karışmasın diyedir, silmeyin.
    ============================================================================ */
-const ONBELLEK_SURUMU = 'depo-haritasi-94';
+const ONBELLEK_SURUMU = 'depo-haritasi-v1';
 
 const HAZIR_DOSYALAR = [
   './',

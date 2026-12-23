@@ -21,7 +21,7 @@ const test = (ad, f) => isler.push([ad, f]);
 
 test('Sürüm numaraları birbirini tutuyor', () => {
   const s = html.match(/SURUM: 'v(\d+) · \d{2}\.\d{2}\.\d{4}'/)[1];
-  assert.equal(sw.match(/ONBELLEK_SURUMU = 'depo-haritasi-(\d+)'/)[1], s);
+  assert.equal(sw.match(/ONBELLEK_SURUMU = 'depo-haritasi-v(\d+)'/)[1], s);
   assert.equal(sw.match(/sef-plani\.json\?s=\d+/)[0], html.match(/sef-plani\.json\?s=\d+/)[0]);
 });
 test('Önbellek listesindeki bütün dosyalar klasörde var', () => {
@@ -173,6 +173,28 @@ test('Favori: gönderilirken yapılan değişiklik kaybolmuyor, bağlantı yoksa
   c("api=()=>Promise.reject(Object.assign(new Error('ağ'),{baglanti:true}));FAV.d.bekleyen={B:true}"); await c('favGonder()'); assert.deepEqual(js('FAV.d.bekleyen'), { B: true });
   c("favAl(['Z'],FAV.ms-1)"); assert.deepEqual(js('FAV.d.liste'), []); await new Promise(r => setImmediate(r)); c("favAl(['Z'],Date.now()+1)"); assert.deepEqual(js('FAV.d.liste'), ['Z']);
   c("api=__eskiApi;FAV.d={liste:[],bekleyen:{}}");
+});
+test('İstifi bul: yön yazısı ve yakınlık durumu', () => {
+  assert.deepEqual([0, 350, 45, -45, 90, 270, 140, 220, 180].map(a => c('bulYonYazi(' + a + ')')), ['önünüzde', 'önünüzde', 'sağ önünüzde', 'sol önünüzde', 'sağınızda', 'solunuzda', 'sağ arkanızda', 'sol arkanızda', 'arkanızda']);
+  const h = (m, d, e) => c('bulHali(' + m + ',' + d + ',' + JSON.stringify(e || '') + ')');
+  assert.deepEqual([h(42, 4), h(14, 4), h(6, 4), h(5, 4), h(9, 10), h(12, 10)], ['uzak', 'yakin', 'yakin', 'vardi', 'vardi', 'yakin']);
+  assert.equal(h(12, 4, 'vardi'), 'vardi'); assert.equal(h(14, 4, 'vardi'), 'yakin'); assert.equal(h(18, 4, 'yakin'), 'yakin'); assert.equal(h(18, 4, 'uzak'), 'uzak');
+});
+test('İstifi bul: yalnız gidilen istifte, 30 metrede bir kez açılıyor', () => {
+  const eski = js('veri.istifler'); c("oturum={rol:'kullanici',yetkiler:{}};__e=bulEngel;__a=bulAc;__u=bulUyar;bulUyar=()=>{};__ac=[];bulAc=id=>{__ac.push(id)};bulEngel=()=>false;yalniz=null;bul.id=null;bul.kapali.clear();bul.gezilen.clear();yerelYaz('duzen',null)");
+  c("veri.istifler=[{id:'H',numara:'1',yil:2026,durum:'aktif',enlem:41.95,boylam:34.76},{id:'F',numara:'2',yil:2026,durum:'aktif',enlem:41.95,boylam:34.76}]");
+  const git = (m, d) => js('(bul.okuma=null,canli.okuma={_ms:Date.now(),coords:{latitude:' + (41.95 + m / 111195) + ',longitude:34.76,accuracy:' + (d || 5) + '}},__ac.length=0,bulKonum(canli.okuma),__ac)');
+  assert.deepEqual(git(10), []);   // seçilmemiş istifin yanından geçiliyor
+  c("nav.aktif=true;nav.hedefId='H';nav.depoDisi=false;nav.ciziliyor=false");
+  assert.deepEqual(git(32), []); assert.deepEqual(git(28), ['H']); assert.deepEqual(git(28, 60), []);
+  c("bul.kapali.add('H')"); assert.deepEqual(git(20), []); assert.deepEqual(git(50), []); assert.deepEqual(git(20), ['H']);
+  c('duzenYaz({bul:false})'); assert.deepEqual(git(20), []); c("yerelYaz('duzen',null)");
+  c("nav.aktif=false;FAV.d={liste:['F'],bekleyen:{}};yalniz=null"); assert.deepEqual(git(20), []);
+  c("yalniz=['F'];yalniz.fav=new Map([['F',1]])"); assert.deepEqual(git(20), ['F']); c("bul.gezilen.add('F')"); assert.deepEqual(git(20), []);
+  c("bulEngel=__e;bulAc=__a;bulUyar=__u;yalniz=null;nav.hedefId=null;canli.okuma=null;bul.okuma=null;bul.gezilen.clear();bul.kapali.clear();FAV.d={liste:[],bekleyen:{}};veri.istifler=" + JSON.stringify(eski));
+});
+test('Pusula gerçek kuzeye göre okunuyor', () => {
+  assert.equal(c('pusulaAcisi({webkitCompassHeading:90})'), 96.5); assert.equal(c('pusulaAcisi({webkitCompassHeading:-1})'), null); assert.equal(c('pusulaAcisi({alpha:10,absolute:false})'), null); assert.equal(c('pusulaAcisi({alpha:0,absolute:true})'), 6.5);
 });
 const api = f => { ortam.__api = f; c('api=(i,e)=>i==="istifKaydet"?__api(e):Promise.reject(Object.assign(new Error("ağ"),{baglanti:true}))'); };
 const red = y => Promise.reject(Object.assign(new Error('red'), { yanit: y }));

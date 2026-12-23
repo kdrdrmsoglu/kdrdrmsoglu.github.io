@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v94 · 24.12.2026',
+  SURUM: 'v1 · 24.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -155,6 +155,14 @@ const AYARLAR = {
 
   // İstife bu kadar metre yaklaşınca "Vardınız" yazar ve telefon titrer.
   VARDINIZ_MESAFESI_METRE: 10,
+
+  // "İstifi bul" ekranı: gidilen istife bu kadar metre kalınca açılır, bu kadar yaklaşınca sararır, bu kadar kalınca "Buradasınız" yazar.
+  BUL_ACILMA_METRE: 30,
+  BUL_YAKIN_METRE: 15,
+  BUL_VARIS_METRE: 5,
+
+  // Pusulanın gösterdiği kuzey, depoda gerçek kuzeyden bu kadar derece doğudadır.
+  PUSULA_SAPMASI_DERECE: 6.5,
 
   // Kalan süre hesabı için yürüme hızı (kilometre / saat).
   YURUME_HIZI_KM_SAAT: 4.5,
@@ -657,6 +665,25 @@ tfoot td{position:sticky;bottom:0;background:#e9f3ec;font-weight:800}
 .vardiniz .ik{font-size:3.2rem}
 .vardiniz h2{font-size:1.6rem;font-weight:800;margin:6px 0}
 .ortala{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(150px + var(--safe-b));z-index:975;background:#0072B2;color:#fff;border-radius:999px;padding:10px 18px;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+
+/* İstifi bul: tam ekran ok. Uzakta temanın rengi, yaklaşınca sarı, varınca yeşil; durum her zaman yazıyla da söylenir */
+.bul{--b-z:var(--zemin);--b-y:var(--ink);--b-s:var(--muted);--b-d:#D6EAF7;--b-k:#0072B2;--b-ok:#D55E00;position:fixed;inset:0;z-index:2600;display:flex;flex-direction:column;background:var(--b-z);color:var(--b-y);padding:calc(12px + var(--safe-t)) 16px calc(12px + var(--safe-b));transition:background .25s}
+.bul[data-hal=yakin]{--b-z:#FFDF7E;--b-y:#10241a;--b-s:#3F3A1C;--b-d:#FFF6D6;--b-k:#8A5B00;--b-ok:#14633F}
+.bul[data-hal=vardi]{--b-z:#14633F;--b-y:#fff;--b-s:#DDF3E7;--b-d:#fff;--b-k:#A9E5C6;--b-ok:#14633F}
+.bul-ust{display:flex;align-items:flex-start;gap:10px;flex:none}.bul-ust>div{flex:1;min-width:0}
+.bul-ust h2{font-size:1.7rem;font-weight:800;line-height:1.15}.bul-ust p{color:var(--b-s);font-weight:600;overflow-wrap:anywhere}
+.bul-ust .kart-x{color:#1B4332;background:#fff;border:1px solid #9DB5A7}
+.bul-orta{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px}
+.bul-daire{width:min(66vw,36dvh,320px);aspect-ratio:1;border-radius:50%;background:var(--b-d);border:5px solid var(--b-k);display:grid;place-items:center;margin-bottom:10px;flex:none}
+.bul-daire svg{width:74%;height:74%}.bul-ok{transition:transform .18s linear}.bul-ok path{fill:var(--b-ok)}
+.bul-daire .cizgi{fill:none;stroke:var(--b-ok);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.bul-m{font-size:clamp(2.3rem,13vw,3.8rem);font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
+.bul-yon{font-size:1.35rem;font-weight:700;color:var(--b-s);line-height:1.25}
+.bul-alt{flex:none}.bul-alt .btn{border:1px solid #9DB5A7}.bul-alt .btn.genis{flex-basis:100%;min-height:56px;font-size:1.05rem}
+.bul:not([data-hal=uzak]) .btn.s{background:#fff;color:#10241a}.bul[data-hal=vardi] .btn.p{background:#FFDF7E;color:#10241a;border-color:#FFDF7E}
+.bul-not{text-align:center;color:var(--b-s);font-size:.88rem;font-weight:600;margin-top:8px;min-height:1.4em}
+@media(max-height:560px){.bul-daire{width:min(40vw,30dvh)}.bul-m{font-size:2.1rem}.bul-yon{font-size:1.1rem}}
+@media(prefers-reduced-motion:reduce){.bul,.bul-ok{transition:none}}
 
 /* Düzenleme araç çubuğu */
 .cizim{position:absolute;left:8px;right:8px;top:8px;z-index:970;background:#fff;border:2px solid #D55E00;border-radius:16px;padding:8px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
@@ -2579,7 +2606,7 @@ function kartCiz(s) {
     (yetki('ebat') && ozellik('ebat') ? '<button class="btn p" onclick="ebatAc(\'' + s.id + '\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 4h18v16H3zM3 9h18M3 14.5h18M9 4v16M15 4v16"/></svg>Ebatlar</button>' : '') +
     (yetki('bol') && ozellik('bol') ? '<button class="btn tur" onclick="bol(\'' + s.id + '\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg>Böl</button>' : '') +
     '</div>' +
-    (konumluMu(s) ? '<div class="btns">' + (yetki('yolTarifi') && ozellik('yolTarifi') ? '<button class="btn mavi" onclick="yolTarifiSec(\'' + s.id + '\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg>Depo içi yol tarifi</button>' : '') +
+    (konumluMu(s) ? '<div class="btns">' + (yetki('yolTarifi') && ozellik('yolTarifi') ? '<button class="btn mavi" onclick="yolTarifiSec(\'' + s.id + '\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg>Depo içi yol tarifi</button><button class="btn s" onclick="bulBaslat(\'' + s.id + '\')">' + simge('pusula') + ' İstifi bul</button>' : '') +
       '<a class="btn s" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + Number(s.enlem) + ',' + Number(s.boylam) + '"><svg class="smg" aria-hidden="true"><use href="#i-araba"/></svg> Google Haritalar\'da aç</a></div>' : '') +
     (yetki('duzenle') ? '<div class="btns"><button class="btn s" onclick="istifFormu(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-kalem"/></svg> Düzenle</button><button class="btn s" onclick="tasimaSec(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-pin"/></svg> Yerini değiştir</button><button class="btn s" onclick="konumaTasi(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-hedef"/></svg> Bulunduğum yere taşı</button>' +
       (yetki('sil') ? '<button class="btn d" onclick="istifSil(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-cop"/></svg> Sil</button>' : '') + '</div>' : '') +
@@ -4250,6 +4277,7 @@ function favKur() {
 }
 function favHarita() {
   const l = favSirali().filter(x => x.m !== null); if (!l.length) { toast('Haritada yeri olan favori istif yok.', true); return; }
+  bulHazirla(); bul.kapali.clear(); bul.gezilen.clear(); bul.kapandi = null;
   canliOtomatik(); pencereKapat(); yalnizGoster(l.map(x => x.s)); favKur(); bantCiz(); haritaVerisiniUygula();
 }
 function favSakla() { yerelYaz('favori', FAV.d); }
@@ -5040,7 +5068,7 @@ function canliBasla() {
   canli.izle = navigator.geolocation.watchPosition(p => {
     const y = { coords: p.coords, _ms: Date.now() }; canli.bas = y._ms;
     if (konumSec(canli.okuma, y) !== y) return;
-    canli.okuma = y; canliCiz(); favKonum();
+    canli.okuma = y; canliCiz(); favKonum(); if (!nav.aktif) bulKonum(y);
   }, e => { if (e.code === 1) { canli.izinYok = true; canliDur(); } }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
 }
 // Telefonda harita açılınca kendiliğinden başlar; bilgisayarda yalnız konum izni önceden verildiyse
@@ -5125,7 +5153,8 @@ async function yolTarifiSureleri(s) {
 }
 async function yolTarifiBaslat(id, mod) {
   const s = veri.istifler.find(x => x.id === id); if (!s || !konumluMu(s)) return;
-  navDurdur(true); bosYerAc(false);
+  bulHazirla();   // iPhone pusula izni dokunma sırasında, konum beklenmeden istenmeli
+  bul.kapali.delete(id); navDurdur(true); bosYerAc(false);
   kartKapat();
   nav.mod = mod === 'kamyon' ? 'kamyon' : 'yuru';
   yukleniyor(true, 'Konumunuz alınıyor…');
@@ -5133,8 +5162,6 @@ async function yolTarifiBaslat(id, mod) {
   try { const p = await konumAl(10000); bas = [p.coords.latitude, p.coords.longitude]; aci = p.coords.heading; }
   catch (e) { uyari = hata(e) + ' Rota depo girişinden gösteriliyor.'; }
   yukleniyor(false);
-  // iPhone pusula izni (dokunma sırasında istenmeli)
-  try { if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') DeviceOrientationEvent.requestPermission().catch(() => { }); } catch (e) { /* yoksay */ }
   nav.depoDisi = false;
   // Haritanın 50 metre dışındaysanız rota depo girişinden başlar; depoya yaklaşınca bulunduğunuz yerden yeniden çizilir
   if (bas && depoyaUzaklik(bas) > AYARLAR.DEPO_DISI_METRE) {
@@ -5298,7 +5325,8 @@ function konumGeldi(p) {
     nav.depoDisi = false; toast('Depoya geldiniz. Rota bulunduğunuz yerden çiziliyor.'); $('nav-izle') && $('nav-izle').remove();
     nav.sonYeniden = Date.now(); rotaKur(n, s, false); if (nav.takip) harita.panTo(n, { animate: true, duration: .5 }); return;
   }
-  if (nav.ciziliyor) return;   // rota ilk kez çizilirken görünüm bozulmaz
+  bulKonum({ coords: p.coords, _ms: Date.now() });
+  if (!nav.aktif || nav.ciziliyor) return;   // rota ilk kez çizilirken görünüm bozulmaz
   if (nav.takip) harita.panTo(n, { animate: true, duration: .5 });
   // Yürüyerek: yürüdükçe rota bulunduğunuz yerden sürekli yeniden çizilir
   if (nav.mod !== 'kamyon' && Date.now() - (nav.sonYeniden || 0) > AYARLAR.YURUYUS_YENIDEN_CIZME_SANIYE * 1000 && mesafe(n, [Number(s.enlem), Number(s.boylam)]) > AYARLAR.VARDINIZ_MESAFESI_METRE) {
@@ -5307,9 +5335,7 @@ function konumGeldi(p) {
   navGuncelle(n);
 }
 function pusula(e) {
-  let a = null;
-  if (typeof e.webkitCompassHeading === 'number') a = e.webkitCompassHeading;
-  else if (e.absolute && typeof e.alpha === 'number') a = (360 - e.alpha) % 360;
+  const a = pusulaAcisi(e);
   if (a === null || !nav.aktif || nav.sim) return;
   nav.yonAci = a; if (nav.ben) benIsaretiGoster(nav.ben.getLatLng() ? [nav.ben.getLatLng().lat, nav.ben.getLatLng().lng] : nav.rota[0], a);
 }
@@ -5336,7 +5362,8 @@ function rotayiIzle() {
 }
 
 function vardiniz() {
-  if ($('vardiniz')) return;
+  if ($('vardiniz') || bul.id) return;
+  if (!nav.depoDisi && !nav.sim && bulAcikMi() && !bul.kapali.has(nav.hedefId) && !bulEngel()) { bulAc(nav.hedefId); return; }
   if (nav.sim) { cancelAnimationFrame(nav.sim); nav.sim = null; }
   try { navigator.vibrate && navigator.vibrate([220, 120, 220]); } catch (e) { /* yoksay */ }
   const s = veri.istifler.find(x => x.id === nav.hedefId);
@@ -5366,6 +5393,157 @@ function navDurdur(sessiz) {
 }
 async function ekranAcikTut() { try { if ('wakeLock' in navigator) nav.wake = await navigator.wakeLock.request('screen'); } catch (e) { /* desteklenmiyor */ } }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && nav.aktif && !nav.wake) ekranAcikTut(); if (document.visibilityState === 'hidden') nav.wake = null; });
+
+/* ======================= İSTİFİ BUL =======================
+   Büyük ok, telefon çevrildikçe istifi gösterir. Gidilen istife (yol tarifinin istifi ya da "Haritada yalnız bunları göster"
+   açıkken sıradaki favori) 30 metre kalınca kendiliğinden açılır; Görünüm ve Düzen'den kapatılır, istif kartından elle de açılır.
+   Hiçbir şey sunucudan istenmez: yalnız konum ve pusula kullanılır, internetsiz çalışır.
+   kapali: ekranı kapatılan istifler (45 metre uzaklaşınca yeniden açılabilir) · gezilen: bu turda bakılan favoriler */
+const bul = { id: null, hal: '', okuma: null, yon: null, yonMs: 0, pusula: false, ok: 0, bas: 0, saat: null, wake: null, ses: null, kapandi: null, kapali: new Set(), gezilen: new Set() };
+const bulAcikMi = () => duzen().bul !== false;
+const bulIstif = id => veri.istifler.find(x => x.id === id && konumluMu(x));
+const bulMetre = (s, o) => mesafe([o.coords.latitude, o.coords.longitude], [Number(s.enlem), Number(s.boylam)]);
+// Telefonun üst kenarının baktığı yön (0 = gerçek kuzey); pusula yoksa null
+function pusulaAcisi(e) {
+  let a = null;
+  if (typeof e.webkitCompassHeading === 'number') a = e.webkitCompassHeading < 0 ? null : e.webkitCompassHeading;
+  else if (e.absolute && typeof e.alpha === 'number') a = 360 - e.alpha;
+  return a === null ? null : (a + AYARLAR.PUSULA_SAPMASI_DERECE + 360) % 360;
+}
+const ekranAcisi = () => (window.screen && screen.orientation && typeof screen.orientation.angle === 'number' ? screen.orientation.angle : Number(window.orientation) || 0);
+function bulYonYazi(a) {   // a: istifin, telefonun baktığı yöne göre açısı
+  a = ((a % 360) + 540) % 360 - 180; const m = Math.abs(a), y = a > 0 ? 'sağ' : 'sol';
+  return m <= 20 ? 'önünüzde' : m <= 60 ? y + ' önünüzde' : m <= 120 ? (a > 0 ? 'sağınızda' : 'solunuzda') : m <= 160 ? y + ' arkanızda' : 'arkanızda';
+}
+// Pusula izni ve ses, telefon kuralı gereği yalnız ekrana dokunulurken istenebilir
+function bulHazirla() {
+  try { if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') DeviceOrientationEvent.requestPermission().then(r => { bul.red = r !== 'granted'; bulCiz(); }).catch(() => { }); } catch (e) { /* yoksay */ }
+  if ('vibrate' in navigator) return;   // titreyebilen telefonda sese gerek yok
+  try { bul.ses = bul.ses || new (window.AudioContext || window.webkitAudioContext)(); if (bul.ses.state !== 'running') bul.ses.resume().catch(() => { }); } catch (e) { /* ses yok */ }
+}
+function bulUyar(kez) {
+  if ('vibrate' in navigator) { try { navigator.vibrate(kez > 1 ? [220, 120, 220] : 160); } catch (e) { /* yoksay */ } return; }
+  const c = bul.ses; if (!c || c.state !== 'running') return;
+  for (let i = 0; i < kez; i++) {
+    const t = c.currentTime + i * .28, o = c.createOscillator(), g = c.createGain(); o.frequency.value = kez > 1 ? 1175 : 880;
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.5, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .2);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + .22);
+  }
+}
+function bulSiradaki() { return favSirali().find(x => x.m !== null && x.s.id !== bul.id && x.s.durum !== 'sevk' && !bul.gezilen.has(x.s.id)) || null; }
+// Kendiliğinden açılacak istif: yalnız gitmek için seçilen, yanından geçilen değil
+function bulHedef() {
+  if (nav.aktif) return nav.depoDisi || nav.sim || nav.ciziliyor ? null : bulIstif(nav.hedefId);
+  // Favoride ekran kapatılınca, birkaç adım atılmadan yandaki favori açılmaz
+  const x = yalniz && yalniz.fav && !(bul.kapandi && bul.okuma && mesafe(bul.kapandi, [bul.okuma.coords.latitude, bul.okuma.coords.longitude]) < AYARLAR.BUL_YAKIN_METRE) ? bulSiradaki() : null; return x && x.s;
+}
+function bulEngel() { return ekleme || cizim.aktif || sur.m || hizli.izle !== null || soruBitir || $('vardiniz') || document.visibilityState === 'hidden' || $('screen-map').classList.contains('hidden') || ['pencere', 'alt', 'kart'].some(x => !$(x).classList.contains('hidden')); }
+// Her yeni konumda çağrılır
+function bulKonum(o) {
+  if (konumSec(bul.okuma, o) !== o) return;
+  const eski = bul.okuma; bul.okuma = o;
+  if (!bul.pusula && eski) {   // pusula yoksa yürünen yön
+    const h = o.coords.heading, a = [eski.coords.latitude, eski.coords.longitude], b = [o.coords.latitude, o.coords.longitude];
+    if (typeof h === 'number' && !isNaN(h)) { bul.yon = h; bul.yonMs = Date.now(); } else if (mesafe(a, b) > 2) { bul.yon = yon(a, b); bul.yonMs = Date.now(); }
+  }
+  if (bul.id) { bulCiz(); return; }
+  if (!bulAcikMi() || o.coords.accuracy > KONUM_EN_COK_METRE) return;
+  const s = bulHedef(); if (!s) return;
+  const m = bulMetre(s, o); if (m > AYARLAR.BUL_ACILMA_METRE * 1.5) bul.kapali.delete(s.id);
+  if (m <= AYARLAR.BUL_ACILMA_METRE && !bul.kapali.has(s.id) && !bulEngel()) { bulAc(s.id); if (bul.hal !== 'vardi') bulUyar(1); }
+}
+function bulBaslat(id) { bulHazirla(); kartKapat(); canli.izinYok = false; canliBasla(); bulAc(id); }   // istif kartındaki düğme
+function bulAc(id) {
+  const s = bulIstif(id); if (!s) return;
+  if (!bul.id) {
+    const d = document.createElement('div'); d.className = 'bul'; d.id = 'bul'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'İstifi bul');
+    d.innerHTML = '<div class="bul-ust"><div><h2 id="bul-ad"></h2><p id="bul-bilgi"></p></div><button type="button" class="kart-x" onclick="bulKapat()" aria-label="Kapat">✕</button></div>' +
+      '<div class="bul-orta"><div class="bul-daire" id="bul-daire" aria-hidden="true"></div><div class="bul-m" id="bul-m"></div><div class="bul-yon" id="bul-yon" role="status" aria-live="polite"></div></div><div class="bul-alt"><div class="btns" id="bul-dugme"></div><div class="bul-not" id="bul-not"></div></div>';
+    document.body.appendChild(d);
+    if (Date.now() - bul.yonMs > 15000) bul.yon = null;   // az önce yürünen yön geçerlidir
+    bul.pusula = false; bul.bas = Date.now();
+    window.addEventListener('deviceorientationabsolute', bulPusula, true); window.addEventListener('deviceorientation', bulPusula, true);
+    bul.saat = setInterval(bulCiz, 1000); bulUyanik();
+  }
+  bul.id = id; bul.hal = ''; bul.dugme = null;
+  if (!bul.okuma || Date.now() - bul.okuma._ms > 60000) bul.okuma = canli.okuma && Date.now() - canli.okuma._ms < 60000 ? canli.okuma : null;
+  const d = esDolu(s); $('bul-ad').textContent = 'İstif ' + noSade(s.numara);
+  $('bul-bilgi').textContent = [s._parsel, d.urunCinsi || d.agacTuru, depodakiAdet(s) ? fmt0(depodakiAdet(s)) + ' adet' : ''].filter(Boolean).join(' · ');
+  bulCiz();
+}
+async function bulUyanik() { try { if ('wakeLock' in navigator && !nav.wake) { const w = await navigator.wakeLock.request('screen'); if (bul.id) bul.wake = w; else w.release(); } } catch (e) { /* desteklenmiyor */ } }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && bul.id) bulUyanik(); });
+function bulPusula(e) {
+  const a = pusulaAcisi(e); if (a === null) return;
+  const y = (a + ekranAcisi()) % 360, ilk = !bul.pusula; bul.pusula = true;
+  // Titreyen pusula yumuşatılır: yeni yönün bir kısmı eklenir
+  bul.yon = ilk || bul.yon === null ? y : (bul.yon + (((y - bul.yon) % 360 + 540) % 360 - 180) * .35 + 360) % 360;
+  if (ilk) bulCiz(); else if (Date.now() - bul.yonMs > 80) { bul.yonMs = Date.now(); bulOk(); }
+}
+const BUL_OK = '<svg class="bul-ok" id="bul-ok" viewBox="0 0 40 40"><path d="M20 2 34 20H26V38H14V20H6Z"/></svg>';
+// Yalnız ok ve yön yazısı (pusula saniyede birçok kez değişir)
+function bulOk() {
+  const s = bulIstif(bul.id), o = bul.okuma, e = $('bul-ok'); if (!s || !o || !e || bul.hal === 'vardi') return;
+  const a = yon([o.coords.latitude, o.coords.longitude], [Number(s.enlem), Number(s.boylam)]) - bul.yon;
+  bul.ok += ((a - bul.ok) % 360 + 540) % 360 - 180;   // en kısa yoldan döner
+  e.style.transform = 'rotate(' + Math.round(bul.ok) + 'deg)';
+  bulYaz('bul-yon', bulYonYazi(a) + (bul.hal === 'yakin' ? ', yaklaştınız' : ''));
+}
+function bulYaz(id, t) { const e = $(id); if (e && e.textContent !== t) e.textContent = t; }
+// Varış uzaklığı konumun doğruluğuna göre 5-10 metredir; varınca konum biraz oynasa da ekran geri dönmez
+function bulHali(m, dogruluk, eski) {
+  const v = Math.max(AYARLAR.BUL_VARIS_METRE, Math.min(10, dogruluk || 0));
+  return m <= v + (eski === 'vardi' ? 8 : 0) ? 'vardi' : m <= AYARLAR.BUL_YAKIN_METRE + (eski && eski !== 'uzak' ? 4 : 0) ? 'yakin' : 'uzak';
+}
+function bulCiz() {
+  if (!bul.id || !$('bul')) return;
+  const s = bulIstif(bul.id); if (!s) { bulKapat(); toast('Bu istif artık haritada yok.', true); return; }
+  const o = bul.okuma, k = $('bul'), izinIste = !bul.pusula && Date.now() - bul.bas > 1200 && !!window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function';
+  let hal = 'uzak', sekil = 'bekle', m = null;
+  if (o) {
+    m = bulMetre(s, o); hal = bulHali(m, o.coords.accuracy, bul.hal);
+    if (hal !== bul.hal) { if (bul.hal && hal !== 'uzak' && bul.hal !== 'vardi') bulUyar(hal === 'vardi' ? 2 : 1); else if (hal === 'vardi') bulUyar(2); bul.hal = hal; if (hal === 'vardi' && favMi(bul.id)) bul.gezilen.add(bul.id); }
+    sekil = hal === 'vardi' ? 'vardi' : bul.yon === null ? 'bekle' : 'ok';
+  }
+  k.dataset.hal = hal;
+  if (k.dataset.sekil !== sekil) {
+    k.dataset.sekil = sekil;
+    $('bul-daire').innerHTML = sekil === 'ok' ? BUL_OK : sekil === 'vardi' ? '<svg class="cizgi" viewBox="0 0 24 24"><path d="M4.500 12.500l5 5 10-11"/></svg>' : '<svg class="cizgi" viewBox="0 0 24 24" style="stroke-width:1.5"><use href="#i-hedef"/></svg>';
+  }
+  bulYaz('bul-m', m === null ? (canli.izinYok ? 'Konum kapalı' : 'Konum alınıyor…') : hal === 'vardi' ? 'Buradasınız' : mesafeYaz(m));
+  if (sekil === 'ok') bulOk();
+  else bulYaz('bul-yon', m === null ? (canli.izinYok ? 'Telefon ayarlarından bu siteye konum izni verin.' : 'Açık alanda birkaç saniye bekleyin.') : hal === 'vardi' ? 'numarayı kontrol edin' : izinIste ? (bul.red ? 'Pusula izni verilmedi. Yürüyünce ok yönü gösterir.' : 'Ok için pusulayı açın.') : 'Birkaç adım yürüyün, ok yönü gösterecek.');
+  // Alttaki düğmeler yalnız değişince yeniden çizilir (dokunurken yer değiştirmez)
+  const fav = personel() && favMi(bul.id), x = personel() && (fav || bul.gezilen.size) ? bulSiradaki() : null, id = esc(bul.id);
+  const dug = (sinif, is, ad) => '<button type="button" class="btn ' + sinif + '" onclick="' + is + '">' + ad + '</button>';
+  const siradaki = x ? dug('p genis', 'bulSirayaGec(\'' + esc(x.s.id) + '\')', '<span id="bul-sm"></span>') : '';
+  const h = hal === 'vardi' ? siradaki + (fav ? dug('s genis', 'bulBitti()', '✓ Bitti, favoriden çıkar') : '') + dug('s', 'bulKarta()', 'İstif kartı') + (yetki('bol') && ozellik('bol') ? dug('s', 'bulKapat(true);bol(\'' + id + '\')', simge('makas') + ' Böl') : '') + (!siradaki && !fav ? dug('s', 'bulKapat(true)', 'Kapat') : '')
+    : (izinIste && !bul.red ? dug('mavi genis', 'bulHazirla()', simge('pusula') + ' Pusulayı aç') : '') + dug('s genis', 'bulHaritada()', simge('harita') + ' Haritada göster');
+  if (h !== bul.dugme) { bul.dugme = h; $('bul-dugme').innerHTML = h; }
+  if (x) bulYaz('bul-sm', 'Sıradaki: ' + noSade(x.s.numara) + (o ? ', ' + mesafeYaz(bulMetre(x.s, o)) : ''));
+  const g = new Set(bul.gezilen), t = new Set(g); if (fav) g.add(bul.id); if (g.has(bul.id)) favSirali().forEach(y => { if (y.m !== null) t.add(y.s.id); });
+  const yas = o ? Math.round((Date.now() - o._ms) / 1000) : 0;
+  bulYaz('bul-not', [g.has(bul.id) && t.size > 1 ? 'Favori ' + g.size + ' / ' + t.size : '', o ? 'GPS ±' + Math.round(o.coords.accuracy) + ' m' + (yas > 20 ? ', ' + yas + ' saniye önce' : '') : ''].filter(Boolean).join(' · '));
+}
+// varis: istife varıldı, yol tarifi de biter. Yoksa ekran kapanır, yol tarifi haritada sürer
+function bulKapat(varis) {
+  if (!bul.id) return;
+  const hedef = nav.aktif && nav.hedefId === bul.id;
+  bul.kapali.add(bul.id); if (bul.hal === 'vardi') varis = true;
+  bul.kapandi = bul.okuma && [bul.okuma.coords.latitude, bul.okuma.coords.longitude];
+  bul.id = null; bul.hal = ''; clearInterval(bul.saat); $('bul') && $('bul').remove();
+  window.removeEventListener('deviceorientationabsolute', bulPusula, true); window.removeEventListener('deviceorientation', bulPusula, true);
+  if (bul.wake) { bul.wake.release().catch(() => { }); bul.wake = null; }
+  if (varis && hedef) navDurdur(true);
+}
+function bulHaritada() { const id = bul.id; bulKapat(); if (!nav.aktif) istifeOdaklan(id, !(yalniz && yalniz.fav)); }
+function bulKarta() { const id = bul.id; bulKapat(true); istifeOdaklan(id, true); }
+function bulSirayaGec(id) { bulHazirla(); if (nav.aktif) { navDurdur(true); canliBasla(); } bul.kapali.add(bul.id); if (favMi(bul.id)) bul.gezilen.add(bul.id); bulAc(id); }
+function bulBitti() {
+  const id = bul.id, x = bulSiradaki();
+  if (x) bulSirayaGec(x.s.id); else bulKapat(true);
+  favDegis([id], false);
+}
 
 /* ======================= PARSEL GÖRÜNÜMÜ VE GİRİŞ KAPISI ======================= */
 function parselGorunumu() {
@@ -5963,6 +6141,7 @@ function gorunumAc() {
   pencereAc(baslik(simge('duzen') + ' Görünüm ve Düzen') +
     '<div class="alt-baslik">ARAMA VE HIZLI DÜĞMELERİN YERİ</div><div class="secim-grup">' + dug(d.konum !== 'alt', 'Üstte', "duzenYaz({konum:'ust'});gorunumAc()") + dug(d.konum === 'alt', 'Altta (tek elle kullanım)', "duzenYaz({konum:'alt'});gorunumAc()") + '</div>' +
     '<div class="alt-baslik">TEMA</div><div class="secim-grup">' + dug(d.tema !== 'koyu', 'Açık', "duzenYaz({tema:'acik'});gorunumAc()") + dug(d.tema === 'koyu', 'Koyu', "duzenYaz({tema:'koyu'});gorunumAc()") + '</div>' +
+    '<div class="alt-baslik">GİTTİĞİNİZ İSTİFE ' + AYARLAR.BUL_ACILMA_METRE + ' METRE KALINCA</div><div class="secim-grup">' + dug(bulAcikMi(), '"İstifi bul" açılsın', 'bulHazirla();duzenYaz({bul:true});gorunumAc()') + dug(!bulAcikMi(), 'Açılmasın', 'duzenYaz({bul:false});gorunumAc()') + '</div>' +
     '<div class="alt-baslik">HIZLI İŞLEMLER (EN ÇOK 3)</div><div class="secim-grup">' + l.map(x => dug(sec.indexOf(x.k) >= 0, esc(x.ad), "hizliDegis('" + x.k + "')")).join('') + '</div>' +
     '<div class="note" style="margin:0 0 10px">Seçimler yalnız bu cihazda saklanır.</div><div class="btns"><button type="button" class="btn s" onclick="duzenYaz(null);gorunumAc();toast(\'İlk düzene dönüldü.\')">' + simge('yenile') + ' Varsayılana Dön</button></div>', false, 'gorunum', gorunumAc);
 }
@@ -6004,7 +6183,7 @@ function menuOgeleri() {
     Y && { k: 'sistem', g: 'yonetim', ic: 1, i: 'ayar', ad: 'Sistem ayarları', alt: 'Özellikler ve zamanlayıcılar', ne: 'Uygulamanın özelliklerini ve zamanlayıcılarını açıp kapatır.', is: () => yonetimAc('sistem') },
     Y && { k: 'yonetim', g: 'uygulama', i: 'ayar', ad: 'Yönetim', alt: 'Kullanıcılar, yedek ve kayıtlar, Telegram, ayarlar', ne: 'Kullanıcılar, Telegram, harita ve sistem ayarları, geri yükleme, devir, çöp kutusu ve kayıtlar buradadır.', is: () => yonetimAc(yerelOku('admSekme', 'kullanici')) },
     { k: 'esitle', g: 'uygulama', i: 'yenile', ad: 'Eşitle', alt: 'Son: ' + (veri.zaman ? tarihGoster(veri.zaman) : 'henüz yok'), ne: 'İstifleri sunucudan yeniden okur.', is: () => veriYenile(true) },
-    { k: 'gorunum', g: 'harita', p: 1, i: 'duzen', ad: 'Görünüm ve Düzen', alt: 'Tema, arama yeri, hızlı işlemler', ne: 'Aramanın yerini, hızlı işlemleri ve temayı bu cihaz için seçtirir.', is: gorunumAc },
+    { k: 'gorunum', g: 'harita', p: 1, i: 'duzen', ad: 'Görünüm ve Düzen', alt: 'Tema, arama yeri, İstifi bul, hızlı işlemler', ne: 'Aramanın yerini, hızlı işlemleri, temayı ve İstifi bul ekranının kendiliğinden açılmasını bu cihaz için seçtirir.', is: gorunumAc },
     { k: 'tema', g: 'yonetim', ic: 1, i: koyu ? 'gunes' : 'ay', ad: koyu ? 'Açık tema' : 'Koyu tema', alt: koyu ? 'Güneş altında okunaklı' : 'Akşam ve ofiste göz yormaz', ne: 'Açık ve koyu tema arasında geçiş yapar.', is: temaDegis },
     { k: 'cikis', g: 'uygulama', kirmizi: true, i: 'kapi', ad: 'Çıkış', alt: (oturum && oturum.ad) || '', ne: 'Bu cihazdaki oturumu kapatır.', is: cikis }
   ].filter(Boolean);
@@ -6209,7 +6388,8 @@ sifreGoz(document.body); $('auth-surum').textContent = AYARLAR.SURUM; duzenUygul
 $('u-name').addEventListener('keydown', e => { if (e.key === 'Enter') $('u-pass').focus(); });
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
-  if (!$('alt').classList.contains('hidden')) altKapat();
+  if (bul.id) bulKapat();
+  else if (!$('alt').classList.contains('hidden')) altKapat();
   else if (!$('pencere').classList.contains('hidden')) pencereGeri();
   else if (!$('screen-admin').classList.contains('hidden')) yonetimGeri();
   else if ($('totals').classList.contains('ac')) toplamAcKapa(false);
