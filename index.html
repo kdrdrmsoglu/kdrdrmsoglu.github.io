@@ -437,8 +437,39 @@ const APPS = [
      Her uygulama kendi çerçevesinde (iframe) açılır. Başka uygulamaya geçince ya da ana ekrana
      basınca çerçeve silinmez, yalnızca gizlenir; böylece uygulama kaldığı yerde bekler. */
   const bar = $('#appBar'), frames = $('#appFrames'), panel = $('#tabsPanel'), shade = $('#tabsShade');
-  const open = [];          // açık uygulamalar (açılış sırasıyla): { app, frame }
+  const open = [];          // açık uygulamalar (açılış sırasıyla): { app, frame }; frame null ise henüz yüklenmedi
   let current = null;       // şu an ekranda olan uygulamanın id'si (null = ana ekran)
+
+  /* ---- Açık uygulamaları hatırlama ----
+     Telefon ya da tarayıcı arka plandaki sayfayı bellekten atınca portal baştan yüklenir. Açık uygulamaların
+     listesi her değişiklikte saklanır; dönüşte son uygulama yeniden açılır, diğerleri Sekmeler'de bekler ve
+     dokununca yüklenir. Kayıt sekmeye özeldir. Ana ekrana eklenmiş portalda sistem uygulamayı tümüyle
+     kapatabildiği için kayıt ayrıca cihazda en çok 12 saat tutulur. */
+  const ACIK_KAYDI = 'portal.acik', ACIK_SURE = 12 * 3600000;
+  const kurulu = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  let hatirlamaHazir = false;   // eski kayıt okunmadan üzerine yazılmasın
+  function acikKaydet() {
+    if (!hatirlamaHazir) return;
+    const k = JSON.stringify({ at: Date.now(), acik: open.map(o => o.app.id), ekranda: current });
+    try { sessionStorage.setItem(ACIK_KAYDI, k); } catch (e) { /* yoksay */ }
+    if (kurulu) { try { localStorage.setItem(ACIK_KAYDI, k); } catch (e) { /* yoksay */ } }
+  }
+  function acikOku() {
+    try { const k = JSON.parse(sessionStorage.getItem(ACIK_KAYDI) || 'null'); if (k) return k; } catch (e) { /* yoksay */ }
+    if (!kurulu) return null;
+    try { const k = JSON.parse(localStorage.getItem(ACIK_KAYDI) || 'null'); return k && Date.now() - Number(k.at) < ACIK_SURE ? k : null; } catch (e) { return null; }
+  }
+  function acikGeriYukle() {
+    const k = acikOku();
+    hatirlamaHazir = true;
+    if (!k || !Array.isArray(k.acik)) return;
+    APPS.filter(a => k.acik.includes(a.id) && /^https:\/\//.test(a.url || ''))
+      .sort((a, b) => k.acik.indexOf(a.id) - k.acik.indexOf(b.id))
+      .forEach(a => open.push({ app: a, frame: null }));
+    // Geri tuşu ana ekrana dönsün diye geçmişte uygulama adımı yoksa eklenir
+    if (open.some(o => o.app.id === k.ekranda)) show(k.ekranda, !(history.state && history.state.app));
+    else refreshChrome();
+  }
 
   function setBarHeight() { document.documentElement.style.setProperty('--abh', (bar.offsetHeight || 52) + 'px'); }
   window.addEventListener('resize', setBarHeight);
@@ -453,14 +484,28 @@ const APPS = [
     $('#abTitle').textContent = cur ? cur.app.ad : 'Ana ekran';
     $('#abCount').textContent = open.length;
     $('#abTabs').setAttribute('aria-label', 'Sekmeler: ' + open.length + ' açık uygulama');
-    open.forEach(o => o.frame.classList.toggle('on', o.app.id === current));
+    open.forEach(o => o.frame && o.frame.classList.toggle('on', o.app.id === current));
     document.querySelectorAll('[data-open-tag]').forEach(t => { t.hidden = !open.some(o => o.app.id === t.getAttribute('data-open-tag')); });
     document.title = cur ? cur.app.ad + ' — Kadir DURMUŞOĞLU' : 'Kadir DURMUŞOĞLU — Uygulamalar';
     setBarHeight();
     if (panel.classList.contains('show')) renderTabs();
+    acikKaydet();
+  }
+
+  function cerceveAc(o) {
+    const f = document.createElement('iframe');
+    f.title = o.app.ad;
+    f.src = buildTargetUrl(o.app);
+    // İndirme, paylaşma, pano, kamera, konum gibi izinler uygulamaya aktarılır
+    f.setAttribute('allow', 'clipboard-read; clipboard-write; web-share; fullscreen; camera; microphone; geolocation');
+    f.setAttribute('allowfullscreen', '');
+    frames.appendChild(f);
+    o.frame = f;
   }
 
   function show(id, push) {
+    const o = open.find(x => x.app.id === id);
+    if (o && !o.frame) cerceveAc(o);
     current = id;
     if (id === 'istif') istifeGirisGonder();
     closeTabs();
@@ -474,18 +519,7 @@ const APPS = [
       toast(a.ad + ' henüz kurulmadı.');
       return;
     }
-    let o = open.find(x => x.app.id === a.id);
-    if (!o) {
-      const f = document.createElement('iframe');
-      f.title = a.ad;
-      f.src = buildTargetUrl(a);
-      // İndirme, paylaşma, pano, kamera, konum gibi izinler uygulamaya aktarılır
-      f.setAttribute('allow', 'clipboard-read; clipboard-write; web-share; fullscreen; camera; microphone; geolocation');
-      f.setAttribute('allowfullscreen', '');
-      frames.appendChild(f);
-      o = { app: a, frame: f };
-      open.push(o);
-    }
+    if (!open.some(x => x.app.id === a.id)) open.push({ app: a, frame: null });
     show(a.id, current === null);
   }
 
@@ -496,7 +530,7 @@ const APPS = [
     if (i < 0) return;
     const o = open[i];
     if (!confirm(o.app.ad + ' kapatılsın mı?\nKaydedilmemiş işler kaybolabilir.')) return;
-    o.frame.remove();
+    if (o.frame) o.frame.remove();
     open.splice(i, 1);
     if (current === id) current = null;
     refreshChrome();
@@ -620,6 +654,7 @@ const APPS = [
 
   renderButtons();
   refreshChrome();
+  acikGeriYukle();
 })();
 </script>
 </body>
