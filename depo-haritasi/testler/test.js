@@ -118,6 +118,14 @@ test('Gidilen rota: kendine yakın geçen yolda ileri atlamıyor', () => {
   c('nav.rota=[[41.95,34.76],[41.95,34.762],[41.9501,34.762],[41.9501,34.76]];nav.kum=adimlariCikar(nav.rota).kum;nav.gidilen=20');
   const m = c('rotadakiYer([41.95006,34.7604]).m'); assert.ok(m > 20 && m < 60, 'bulunan: ' + m); c('nav.rota=[];nav.kum=[];nav.gidilen=0');
 });
+test('Satış durumu ORBİS\'in yedi durumunu aynen gösteriyor', () => {
+  const g = (durum, ek) => c('satisYazisi(' + JSON.stringify(Object.assign({ orbis: { durum, satisTarihi: '' } }, ek)) + ')');
+  assert.deepEqual(['Yeni İstif', 'İhaleye Eklendi', 'İhalesi Yapıldı - Satışı Gerçekleşti', 'İhalesi Yapıldı - Satışı Gerçekleşmedi', 'Nakledildi', 'Kısmen Nakledildi', 'İhaleden Çıkarıldı'].map(x => g(x)),
+    ['Yeni istif', 'İhaleye eklendi', 'İhalesi yapıldı, satışı gerçekleşti', 'İhalesi yapıldı, satışı gerçekleşmedi', 'Nakledildi', 'Kısmen nakledildi', 'İhaleden çıkarıldı']);
+  assert.equal(c("satisYazisi({orbis:{durum:'Kısmen Nakledildi',satisTarihi:'01.12.2026'}})"), 'Kısmen nakledildi · 01.12.2026');
+  assert.equal(g('Yeni İstif', { esatis: { ihaleTarihi: '23.12.2026' } }), 'İhalesi yapıldı, satışı gerçekleşti · 23.12.2026 (kaynak: E-SATIŞ)');
+  assert.equal(c('satisYazisi({})'), 'ORBİS bilgisi yok'); assert.equal(g('Başka Durum'), 'Başka Durum');
+});
 const api = f => { ortam.__api = f; c('api=(i,e)=>i==="istifKaydet"?__api(e):Promise.reject(Object.assign(new Error("ağ"),{baglanti:true}))'); };
 const red = y => Promise.reject(Object.assign(new Error('red'), { yanit: y }));
 test('Kuyruk başkasının değişikliğini sormadan ezmiyor', async () => {

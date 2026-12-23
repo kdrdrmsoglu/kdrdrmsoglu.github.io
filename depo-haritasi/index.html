@@ -84,7 +84,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v80 · 23.12.2026',
+  SURUM: 'v81 · 23.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -587,7 +587,7 @@ tfoot td{position:sticky;bottom:0;background:#e9f3ec;font-weight:800}
 .kalan-kutu .asama-uyari{font-size:.78rem;font-weight:800;color:#8a2b00;margin-top:4px}
 .kalan-kutu.uyarili{border:2px solid #D55E00}
 .kalan-kaynak{margin-top:4px;font-size:.76rem}.kalan-kaynak summary{cursor:pointer;font-weight:700;color:#5a4b3a}
-.sat-var{font-weight:700;color:#00573d}.sat-yok{font-weight:700;color:#8a3b00}
+.sat-var{font-weight:700;color:#00573d}.sat-yok{font-weight:700;color:#8a3b00}.sat-yeni{font-weight:700;color:#005a8c}
 @media(min-width:1000px){
   .sheet.liste-pencere{width:min(1700px,98vw);max-height:94dvh}
   .liste-pencere .liste-tbl{max-height:66dvh;overflow-x:auto}
@@ -881,7 +881,7 @@ html.koyu{--zemin:#13231B;--yuzey:#1B3026;--tbas:#24402F;--satir1:#1A2E24;--sati
 .koyu .hk-bolum-ust span{color:#10241a}.koyu .tot-chip.yok-chip small{color:#3f5548}
 .koyu :is(.uyari,.rapor,.bilgi-not,.hk-adim,.kalan-kutu,.hk-bolum-ust) .btn.s{background:#EEF3F0;color:#10241a;border-color:#CDDBD2}
 .koyu .rapor .tbl{--yuzey:#FBFDFC;--satir1:#FBFDFC;--satir2:#F0F5F2;--tbas:#E8EFEA;--satir-ust:#DCEBE2;--cizgi:#D3DFD7}
-.koyu .etiket{background:#F4F8F5}.koyu .sat-var{color:#7BE0B0}.koyu .sat-yok{color:#FFB98A}.koyu .ebat td small{color:var(--muted)}
+.koyu .etiket{background:#F4F8F5}.koyu .sat-var{color:#7BE0B0}.koyu .sat-yok{color:#FFB98A}.koyu .sat-yeni{color:#8CCBF5}.koyu .ebat td small{color:var(--muted)}
 .koyu :is(.ozet-kutu>div,.bilgi>div,.secim,.is-kutu,.zemin-sec){border-color:var(--cizgi)}
 .koyu .menu-satir svg{background:color-mix(in srgb,var(--g) 45%,#13231B);color:color-mix(in srgb,var(--g) 30%,#fff)}.koyu .menu-satir.kirmizi:not([data-k=cikis]):not(:hover) small{color:#FFC9C9}
 .koyu .note a{color:#9BD0F2}.koyu .kalan-kaynak summary{color:#5a4b3a}
@@ -1773,16 +1773,36 @@ function noktaIcinde(n, cokgen) {
   }
   return ic;
 }
-/* Satış durumu (ORBİS'e göre): "İhalesi Yapıldı - Satışı Gerçekleşti" ya da satış tarihi varsa satış gerçekleşmiştir */
-const SATIS_VAR = 'Satışı gerçekleşti', SATIS_YOK = 'Satışı gerçekleşmemiştir', SATIS_BILINMIYOR = 'ORBİS bilgisi yok';
+/* Satış durumu: ORBİS "İstif Durumu" ekranındaki "Durum" sütununun aynısıdır (7 çeşit).
+   Kazanılan ihale (E-SATIŞ), yeni ORBİS listesi yüklenene kadar "satışı gerçekleşti" sayılır. */
+const SATIS_VAR = 'İhalesi yapıldı, satışı gerçekleşti', SATIS_YOK = 'İhalesi yapıldı, satışı gerçekleşmedi', SATIS_YENI = 'Yeni istif', SATIS_IHALEDE = 'İhaleye eklendi',
+  SATIS_NAKIL = 'Nakledildi', SATIS_KISMEN = 'Kısmen nakledildi', SATIS_CIKAN = 'İhaleden çıkarıldı', SATIS_BILINMIYOR = 'ORBİS bilgisi yok';
+const satisIkon = i => '<svg class="smg" aria-hidden="true"><use href="#i-' + i + '"/></svg>';
+const SATIS_GORUNUMU = {
+  [SATIS_YENI]: { simge: satisIkon('arti'), sinif: 'sat-yeni' }, [SATIS_IHALEDE]: { simge: satisIkon('etiket'), sinif: 'sat-yeni' },
+  [SATIS_VAR]: { simge: '✔', sinif: 'sat-var' }, [SATIS_YOK]: { simge: '✕', sinif: 'sat-yok' },
+  [SATIS_KISMEN]: { simge: satisIkon('yarim'), sinif: 'sat-var' }, [SATIS_NAKIL]: { simge: satisIkon('kamyon'), sinif: 'sat-var' },
+  [SATIS_CIKAN]: { simge: '✕', sinif: 'sat-yok' }, [SATIS_BILINMIYOR]: { simge: '?', sinif: '' }
+};
+const SATIS_SIRASI = Object.keys(SATIS_GORUNUMU);
+const satisSimge = d => (SATIS_GORUNUMU[d] || SATIS_GORUNUMU[SATIS_BILINMIYOR]).simge;
+const satisSira = d => { const i = SATIS_SIRASI.indexOf(d); return i < 0 ? SATIS_SIRASI.length : i; };
+// Listede ve filtrede yalnız istifi olan durumlar çıkar; ORBİS'te yeni bir durum adı görülürse o da kendi adıyla eklenir
+const satisDurumlari = () => [...new Set((veri.istifler || []).map(satisDurumu))].sort((a, b) => satisSira(a) - satisSira(b) || trKiyas(a, b));
 function satisDurumu(s) { return s && s.esatis ? SATIS_VAR : satisDurumuOrbis(s); }
 function satisDurumuOrbis(s) {
   const o = s && s.orbis; if (!o) return SATIS_BILINMIYOR;
-  const d = metin(o.durum).toLocaleLowerCase('tr-TR');
-  if (/gerçekleşmedi/.test(d) && !o.satisTarihi) return SATIS_YOK;
-  return o.satisTarihi || /gerçekleşti|nakledil/.test(d) ? SATIS_VAR : SATIS_YOK;
+  const ham = metin(o.durum).trim(), d = ham.toLocaleLowerCase('tr-TR');
+  if (/çıkarıl/.test(d)) return SATIS_CIKAN;
+  if (/kısmen/.test(d)) return SATIS_KISMEN;
+  if (/nakledil/.test(d)) return SATIS_NAKIL;
+  if (/gerçekleşmedi|gerçekleşmemiş/.test(d)) return o.satisTarihi ? SATIS_VAR : SATIS_YOK;
+  if (/gerçekleşti|gerçekleşmiş/.test(d)) return SATIS_VAR;
+  if (/yeni istif/.test(d)) return SATIS_YENI;
+  if (/ihaleye/.test(d)) return SATIS_IHALEDE;
+  return ham || (o.satisTarihi ? SATIS_VAR : SATIS_BILINMIYOR);
 }
-function satisYazisiOrbis(s) { const d = satisDurumuOrbis(s); return d === SATIS_VAR ? d + (s.orbis.satisTarihi ? ' · ' + s.orbis.satisTarihi : '') : d; }
+function satisYazisiOrbis(s) { const d = satisDurumuOrbis(s), t = s && s.orbis && s.orbis.satisTarihi; return d + (t ? ' · ' + t : ''); }
 function satisYazisi(s) { return s && s.esatis ? SATIS_VAR + ' · ' + (s.esatis.onayTarihi || s.esatis.ihaleTarihi) + ' (kaynak: E-SATIŞ)' : satisYazisiOrbis(s); }
 // Satış bilgisinin kaynağı: ORBİS listesi gelene kadar E-SATIŞ, sonra ORBİS
 function satisKaynagi(s) { return s && s.esatis ? 'E-SATIŞ' : (s && s.orbis ? 'ORBİS' : ''); }
@@ -2473,7 +2493,7 @@ function kartCiz(s) {
     (s.orbis ? '<div class="bilgi-not" style="background:#eef5fb;border-color:#b9d6ee">' +
       '<div style="font-weight:700;margin-bottom:2px">ORBİS bilgisi ' + kaynakRozet('ORBİS') + (s.barkod ? ' · ' + (s.barkod === 'Barkodsuz' ? '◇ Barkodsuz' : '▮ Barkodlu') : '') + '</div>' +
       (s.orbis.alan ? '<div>Alan şirket: <b>' + esc(s.orbis.alan) + '</b></div>' : '') +
-      '<div>Satış: <b>' + (satisDurumuOrbis(s) === SATIS_VAR ? '✔ ' : '✕ ') + esc(satisYazisiOrbis(s)) + '</b></div>' +
+      '<div>Satış: <b>' + satisSimge(satisDurumuOrbis(s)) + ' ' + esc(satisYazisiOrbis(s)) + '</b></div>' +
       (s.orbis.onayBekliyor ? '<div style="font-weight:700">⚠ ORBİS\'e göre tamamı nakledildi; İstif kontrol panelinde onay bekliyor.</div>' : '') +
       '<div style="opacity:.75">Son ORBİS kontrolü: ' + esc(s.orbis.sonKontrol) + '</div></div>' : '') +
     (s.not ? '<div class="bilgi-not"><svg class="smg" aria-hidden="true"><use href="#i-not"/></svg> ' + esc(s.not) + '</div>' : '') +
@@ -3022,7 +3042,7 @@ function filtreAc() {
     grup('', 'durum', Object.keys(AYARLAR.DURUM_GORUNUMU), s => s.durum, d => '<span style="width:20px;height:20px;display:inline-block">' + sekilSvg(d) + '</span>' + esc(AYARLAR.DURUM_GORUNUMU[d].cogul || AYARLAR.DURUM_GORUNUMU[d].ad)) +
     (personel() && veri.orbisOzet && veri.orbisOzet.sonKontrolMs ? '<div class="alt-baslik">ORBİS</div><div class="secim-grup"><button class="secim" onclick="pencereKapat();haritadaYokAc()"><span style="width:20px;height:20px;display:inline-block">' + YOK_SIMGE + '</span>' + HARITADA_YOK_ADI + ' <small>(' + fmt0(haritadaYokGuncel().sayi) + ')</small></button></div>' +
       '<div class="note" style="margin:4px 0 0">ORBİS\'e göre depoda olan ama haritada pini olmayan istifler. Son ORBİS yüklemesi: ' + esc(veri.orbisOzet.sonKontrol) + '.</div>' : '') +
-    grup('SATIŞ', 'satis', [SATIS_VAR, SATIS_YOK, SATIS_BILINMIYOR].filter(d => veri.istifler.some(s => satisDurumu(s) === d)), satisDurumu, d => (d === SATIS_VAR ? '✔ ' : d === SATIS_YOK ? '✕ ' : '? ') + esc(d)) +
+    grup('SATIŞ', 'satis', satisDurumlari(), satisDurumu, d => satisSimge(d) + ' ' + esc(d)) +
     grup('YIL', 'yil', benzersiz(s => String(s.yil || '')).filter(Boolean), s => String(s.yil || '')) +
     (personel() ? '<div class="filtre-kaynak">' + grup('KAYNAK', 'kaynak', ['Sizin haritanız', 'Dış harita'], kaynakAdi) + '</div>' : '') + '</div><div class="filtre-sutun">' +
     '<div class="filtre-parsel">' + grup('PARSEL', 'parsel', benzersiz(s => s._parsel || 'Parseli belirsiz'), s => s._parsel || 'Parseli belirsiz') + '</div>' +
@@ -3054,7 +3074,7 @@ const LISTE_SUTUNLARI = [
   { k: 'parti', ad: 'Parti numarası', d: s => s.esatis ? s.esatis.partiNo || '' : s.orbis && s.orbis.partiNo || '' },
   { k: 'ihale', ad: 'İhale numarası', d: s => s.esatis ? s.esatis.ihaleNo + ' (E-SATIŞ)' : s.orbis && s.orbis.ihaleNo || '' },
   { k: 'alan', ad: 'Alan şirket', d: s => alanSirket(s) + (s.esatis ? ' (E-SATIŞ)' : '') },
-  { k: 'satis', ad: 'Satış', d: satisYazisi, siraDeger: s => (satisDurumu(s) === SATIS_VAR ? '1' : '2') + (s.orbis && s.orbis.satisTarihi ? String(s.orbis.satisTarihi).split('.').reverse().join('') : '') }
+  { k: 'satis', ad: 'Satış', d: satisYazisi, siraDeger: s => satisSira(satisDurumu(s)) + (s.orbis && s.orbis.satisTarihi ? String(s.orbis.satisTarihi).split('.').reverse().join('') : '') }
 ];
 const kucuk = v => metin(v).toLocaleLowerCase('tr-TR');
 function listeSatirlari() {
@@ -3070,14 +3090,14 @@ function listeSatirlari() {
 // Listenin üstündeki hızlı filtreler (haritadaki filtreyle aynıdır): satış durumu ve istif durumu
 function listeHizliFiltre() {
   const tum = veri.istifler.filter(x => filtreUyar(x, 'satis'));
-  const sat = (d, ikon) => { const n = tum.filter(x => satisDurumu(x) === d).length, on = filtre.satis.indexOf(d) >= 0;
-    return n || on ? '<button type="button" class="secim' + (on ? ' on' : '') + '" aria-pressed="' + on + '" onclick="listeFiltre(\'satis\',' + esc(JSON.stringify(d)) + ')">' + (on ? '✓ ' : '') + ikon + ' ' + esc(d) + ' <small>(' + fmt0(n) + ')</small></button>' : ''; };
+  const sat = d => { const n = tum.filter(x => satisDurumu(x) === d).length, on = filtre.satis.indexOf(d) >= 0;
+    return n || on ? '<button type="button" class="secim' + (on ? ' on' : '') + '" aria-pressed="' + on + '" onclick="listeFiltre(\'satis\',' + esc(JSON.stringify(d)) + ')">' + (on ? '✓ ' : '') + satisSimge(d) + ' ' + esc(d) + ' <small>(' + fmt0(n) + ')</small></button>' : ''; };
   const dt = veri.istifler.filter(x => filtreUyar(x, 'durum'));
   const dur = (k, ad) => { const n = dt.filter(x => x.durum === k).length, on = filtre.durum.indexOf(k) >= 0;
     return n || on ? '<button type="button" class="secim' + (on ? ' on' : '') + '" aria-pressed="' + on + '" onclick="listeFiltre(\'durum\',\'' + k + '\')">' + (on ? '✓ ' : '') + '<span style="width:18px;height:18px;display:inline-block">' + sekilSvg(k) + '</span>' + esc(ad) + ' <small>(' + fmt0(n) + ')</small></button>' : ''; };
   return '<div class="liste-filtre">' +
     '<div class="secim-grup"><span class="lf-ad">Satış:</span><button type="button" class="secim' + (filtre.satis.length ? '' : ' on') + '" aria-pressed="' + !filtre.satis.length + '" onclick="listeFiltre(\'satis\',null)">' + (filtre.satis.length ? '' : '✓ ') + 'Tümü <small>(' + fmt0(tum.length) + ')</small></button>' +
-      sat(SATIS_VAR, '✔') + sat(SATIS_YOK, '✕') + sat(SATIS_BILINMIYOR, '?') + '</div>' +
+      [...new Set(satisDurumlari().concat(filtre.satis))].map(sat).join('') + '</div>' +
     '<div class="secim-grup"><span class="lf-ad">Durum:</span><button type="button" class="secim' + (filtre.durum.length ? '' : ' on') + '" aria-pressed="' + !filtre.durum.length + '" onclick="listeFiltre(\'durum\',null)">' + (filtre.durum.length ? '' : '✓ ') + 'Tümü <small>(' + fmt0(dt.filter(x => x.durum !== 'sevk').length) + ')</small></button>' +
       dur('aktif', AYARLAR.DURUM_GORUNUMU.aktif.cogul) + dur('yarim', AYARLAR.DURUM_GORUNUMU.yarim.cogul) + dur('devir', AYARLAR.DURUM_GORUNUMU.devir.cogul) + dur('sevk', AYARLAR.DURUM_GORUNUMU.sevk.cogul) + '</div></div>';
 }
@@ -3128,7 +3148,7 @@ function listeYenile(devam) {
     (kln ? '<div><div class="l">İLK HACİM TOPLAMI</div><div class="v">' + fmt3(hac) + ' m³</div></div>' : '') + '</div>';
   document.querySelector('.liste-tbl').classList.toggle('bolunmemis', !listeKalanli(l));
   $('liste-sira').querySelectorAll('option[value^="depoHacim:"]').forEach(o => { o.hidden = o.disabled = !listeKalanli(l); });
-  const hucre = (c, s, i) => i === 0 ? '<b>' + kopyaSpan(c.d(s)) + '</b>' + (konumluMu(s) ? '' : ' <svg class="smg" aria-hidden="true"><use href="#i-pin-soru"/></svg>') : c.k === 'satis' ? (satisDurumu(s) === SATIS_VAR ? '<span class="sat-var">✔ ' + esc(c.d(s)) + '</span>' : satisDurumu(s) === SATIS_YOK ? '<span class="sat-yok">✕ ' + esc(c.d(s)) + '</span>' : esc(c.d(s))) : c.k === 'parti' || c.k === 'ihale' ? kopyaSpan(c.d(s)) : esc(c.d(s));
+  const hucre = (c, s, i) => i === 0 ? '<b>' + kopyaSpan(c.d(s)) + '</b>' + (konumluMu(s) ? '' : ' <svg class="smg" aria-hidden="true"><use href="#i-pin-soru"/></svg>') : c.k === 'satis' ? '<span class="' + (SATIS_GORUNUMU[satisDurumu(s)] || { sinif: '' }).sinif + '">' + satisSimge(satisDurumu(s)) + ' ' + esc(c.d(s)) + '</span>' : c.k === 'parti' || c.k === 'ihale' ? kopyaSpan(c.d(s)) : esc(c.d(s));
   // İlk ekran hemen çizilir, kalan satırlar ekranı dondurmadan arkadan eklenir
   const satir = s => '<tr' + (kalanVar([s]) ? '' : ' class="tam"') + ' onclick="istifDetay(\'' + s.id + '\')">' + sutunlar.map((c, i) => '<td data-b="' + c.ad + '" class="sut-' + c.k + (c.sayi ? ' s' : '') + '">' + hucre(c, s, i) + '</td>').join('') + '</tr>', govde = $('liste-govde'), PARCA = 120, sira = listeYenile._sira = (listeYenile._sira || 0) + 1;
   govde.innerHTML = sinirli.slice(0, PARCA).map(satir).join('');
