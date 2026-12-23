@@ -69,7 +69,7 @@
     document.body.classList.toggle('adet-var', A.adet);
     $('#liste-ad').textContent = l.ad;
     $('#toplam').innerHTML = `Toplam: ${H.m3(t.dm3)} m³${t.adet ? `<small>${H.sayi(t.adet, 0, 0)} adet</small>` : ''}`;
-    $('#bos').hidden = !!l.satir.length; $('#tablo').hidden = !l.satir.length;
+    $('#bos').hidden = !!l.satir.length; $('#tablo').hidden = $('#tumunu-sil').hidden = !l.satir.length;
     $('#tablo thead').innerHTML = `<tr>${st.map(([k, ad]) => `<th scope="col" aria-sort="${sirala.k === k ? (sirala.yon > 0 ? 'ascending' : 'descending') : 'none'}"><button type="button" data-e="sirala" data-v="${k}">${ad}${sirala.k === k ? `<span aria-hidden="true">${sirala.yon > 0 ? '↑' : '↓'}</span>` : ''}</button></th>`).join('')}</tr>`;
     const satir = l.satir.map((s, i) => ({ id: s.id, no: i + 1, boy: s.boy, cap: s.cap, adet: s.adet, dm3: H.satirDm3(s) }))
       .sort((a, b) => (a[sirala.k] - b[sirala.k] || a.no - b.no) * sirala.yon);
@@ -145,11 +145,12 @@
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = ad;
     document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   }
+  /** Excel'de satırlar her zaman küçükten büyüğe dizilir: önce uzunluk, aynı uzunlukta çap. */
   function listeExcel() {
-    const l = L(), kusurat = l.satir.some(s => s.cap % 1);
+    const l = L(), dizili = l.satir.slice().sort((a, b) => a.boy - b.boy || a.cap - b.cap), kusurat = l.satir.some(s => s.cap % 1);
     return window.Excel.olustur([{ ad: 'Kübaj', baslik: `${l.ad.toLocaleUpperCase('tr')} · ${tarih()}`,
       sutun: [{ ad: 'Sıra', tip: 'tam' }, { ad: 'Uzunluk (m)', tip: 'boy' }, { ad: 'Çap (cm)', tip: kusurat ? 'boy' : 'tam' }, { ad: 'Adet', tip: 'tam', topla: true }, { ad: 'Hacim (m³)', tip: 'm3', topla: true }],
-      satir: l.satir.map((s, i) => [i + 1, s.boy, s.cap, s.adet, H.satirDm3(s) / 1000]) }]);
+      satir: dizili.map((s, i) => [i + 1, s.boy, s.cap, s.adet, H.satirDm3(s) / 1000]) }]);
   }
   function listeYazi() {
     const l = L(), t = H.toplam(l.satir);
@@ -264,6 +265,14 @@
       const l = L(), i = l.satir.findIndex(x => x.id === id); if (i < 0) return;
       const [s] = l.satir.splice(i, 1); sakla(); ciz(); pencereKapat();
       bildir('Satır silindi.', 'Geri al', () => { l.satir.splice(i, 0, s); sakla(); ciz(); });
+    },
+
+    'tumunu-sil': () => {
+      const l = L(); if (!l.satir.length) return;
+      onayla('Tümünü sil', `“${l.ad}” listesindeki ${H.sayi(l.satir.length, 0, 0)} satırın hepsi silinecek. Emin misiniz?`, 'Tümünü sil', () => {
+        const eski = l.satir; l.satir = []; sakla(); ciz();
+        bildir('Bütün satırlar silindi.', 'Geri al', () => { l.satir = eski.concat(l.satir); sakla(); ciz(); });
+      });
     },
 
     ayarlar: ayarlariAc,
