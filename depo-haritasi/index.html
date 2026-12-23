@@ -84,7 +84,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v83 · 23.12.2026',
+  SURUM: 'v84 · 23.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -4095,6 +4095,57 @@ function haritayaEkle(i) {
   modBant('İstif ' + x.numara + ' (' + (x.yil || '') + ', ' + x.barkod.toLocaleLowerCase('tr-TR') + ') için haritada yerine dokunun', [{ ad: 'Vazgeç', is: 'modIptal()' }]);
 }
 
+/* ---- Satılıp bekleyen istifler: satılmış ama depodan henüz çıkmamış istifler, alıcıya göre ----
+   ORBİS'te "satışı gerçekleşti" ya da "kısmen nakledildi" olan ve haritada kaydı bulunan istifler (yeni kazanılan ihaleler dahil).
+   En uzun bekleyen alıcı ve istif üsttedir. Yalnız gösterir, hiçbir kaydı değiştirmez. */
+const SATILAN_ADI = 'Satılıp bekleyen istifler', SB = { ara: '', acik: new Set(), yer: 0 };
+const satisTarihi = s => s.esatis ? s.esatis.onayTarihi || s.esatis.ihaleTarihi || '' : (s.orbis && s.orbis.satisTarihi) || '';
+function satilanSatirlari() {
+  const b = new Date(), bugun = new Date(b.getFullYear(), b.getMonth(), b.getDate()).getTime();
+  return veri.istifler.filter(s => s.durum !== 'sevk' && [SATIS_VAR, SATIS_KISMEN].indexOf(satisDurumu(s)) >= 0).map(s => {
+    const d = esDolu(s), t = String(satisTarihi(s)).slice(0, 10), ms = zamanOku(t);
+    return { s, id: s.id, no: noSade(s.numara), yil: s.yil || '', bk: barkodluMu(s) ? 'Barkodlu' : 'Barkodsuz', parsel: s._parsel || s.parsel || '', cins: [d.agacTuru, d.urunCinsi].filter(Boolean).join(' '),
+      adet: depodakiAdet(s), m3: depodakiHacim(s), tarih: t.replace(/\//g, '.'), gun: ms ? Math.max(0, Math.round((bugun - ms) / 864e5)) : null, alan: metin(alanSirket(s)).replace(/\s+/g, ' ').trim() || 'Alıcısı yazılmamış', kismi: s.durum === 'yarim' || satisDurumu(s) === SATIS_KISMEN };
+  });
+}
+const sbGun = x => x.gun === null ? -1 : x.gun;
+function satilanGruplari(ara) {
+  const q = kucuk(ara).trim(), g = {};
+  satilanSatirlari().filter(x => !q || kucuk([x.alan, x.no, x.yil, x.bk, x.parsel, x.cins, x.tarih].join(' ')).indexOf(q) >= 0).forEach(x => { const k = kucuk(x.alan); (g[k] = g[k] || { k, ad: x.alan, l: [] }).l.push(x); });
+  return Object.values(g).map(x => { x.l.sort((a, b) => sbGun(b) - sbGun(a) || trKiyas(a.no, b.no)); return Object.assign(x, { gun: x.l[0].gun, m3: x.l.reduce((a, y) => a + y.m3, 0), adet: x.l.reduce((a, y) => a + y.adet, 0) }); })
+    .sort((a, b) => sbGun(b) - sbGun(a) || b.m3 - a.m3 || trKiyas(a.ad, b.ad));
+}
+const sbGunYazi = n => n === null ? 'satış tarihi yok' : n ? fmt0(n) + ' gündür bekliyor' : 'bugün satıldı';
+function satilanAc() {
+  pencereAc(baslik(simge('kamyon') + ' ' + SATILAN_ADI) + '<div class="note" style="margin:0 0 8px">Satılmış, depodan henüz çıkmamış istifler. En uzun bekleyen alıcı üstte; alıcıya dokununca istifleri açılır. Son ORBİS yüklemesi: ' + esc(veri.orbisOzet && veri.orbisOzet.sonKontrol || '—') + '</div>' +
+    '<div class="ozet-kutu" id="sb-ozet"></div><div class="f"><label for="sb-ara">Ara (alıcı, istif numarası, parsel, cins)</label><input id="sb-ara" type="search" autocomplete="off" value="' + esc(SB.ara) + '" oninput="SB.ara=this.value;kutudaAra(this,satilanCiz)"></div>' +
+    '<div class="tbl-arac">' + (yetki('excelAktar') ? '<button type="button" class="btn s" onclick="satilanExcel()">' + simge('indir') + ' Tümünü Excel\'e aktar</button>' : '') + '<button type="button" class="btn s" onclick="satilanYazdir()">' + simge('yazici') + ' Tümünü yazdır</button></div><div id="sb-liste"></div>', true, 'satilan', satilanAc);
+  satilanCiz(); $('pencere-ic').scrollTop = SB.yer; SB.yer = 0;
+}
+function satilanCiz() {
+  const k = $('sb-liste'); if (!k) return;
+  const g = satilanGruplari(SB.ara), l = g.flatMap(x => x.l), kl = kalanVar(l.map(x => x.s)) ? 'DEPODA KALAN ' : '', kutu = (a, v) => '<div><div class="l">' + a + '</div><div class="v">' + v + '</div></div>';
+  $('sb-ozet').innerHTML = kutu('İSTİF', fmt0(l.length) + ' istif') + kutu('ALICI', fmt0(g.length)) + kutu(kl + 'HACİM', fmt3(l.reduce((a, x) => a + x.m3, 0)) + ' m³') + kutu(kl + 'ADET', fmt0(l.reduce((a, x) => a + x.adet, 0)) + ' adet') + kutu('EN UZUN BEKLEYEN', g.length && g[0].gun !== null ? fmt0(g[0].gun) + ' gün' : '—');
+  k.innerHTML = g.map(x => {
+    const kal = kalanVar(x.l.map(y => y.s)) ? 1 : 0, kis = x.l.some(y => y.kismi);
+    return '<details class="is-kutu" data-k="' + esc(x.k) + '"' + (SB.acik.has(x.k) || (SB.ara.trim() && g.length <= 3) ? ' open' : '') + ' ontoggle="SB.acik[this.open?\'add\':\'delete\'](this.dataset.k)"><summary><span class="is-ad">' + esc(x.ad) + '<small>' + sbGunYazi(x.gun) + ' · ' + fmt3(x.m3) + ' m³ · ' + fmt0(x.adet) + ' adet</small></span><b class="is-say" title="İstif sayısı">' + fmt0(x.l.length) + '</b></summary>' +
+      '<div class="tbl"><table><thead><tr><th>İstif</th><th>Yıl</th><th>Barkod</th><th>Parsel</th><th>Cins</th><th>' + (kal ? 'Kalan adet' : 'Adet') + '</th><th>' + (kal ? 'Kalan hacim (m³)' : 'Hacim (m³)') + '</th><th>Satış tarihi</th><th>Bekleme (gün)</th>' + (kis ? '<th>Durum</th>' : '') + '</tr></thead><tbody>' +
+      x.l.map(y => '<tr onclick="SB.yer=$(\'pencere-ic\').scrollTop;istifDetay(\'' + esc(y.id) + '\',\'satilan\')"><td><b>' + esc(y.no) + '</b></td><td>' + esc(y.yil) + '</td><td>' + y.bk + '</td><td>' + esc(y.parsel || '—') + '</td><td>' + esc(y.cins || '—') + '</td><td class="s">' + fmt0(y.adet) + '</td><td class="s">' + fmt3(y.m3) + '</td><td>' + esc(y.tarih || '—') + '</td><td class="s">' + (y.gun === null ? '—' : fmt0(y.gun)) + '</td>' + (kis ? '<td>' + (y.kismi ? 'Kısmen nakledildi' : 'Tamamı depoda') + '</td>' : '') + '</tr>').join('') + '</tbody></table></div></details>'; }).join('') ||
+    (SB.ara.trim() ? bosSonuc('Bu aramaya uyan istif yok.', "SB.ara='';$('sb-ara').value='';satilanCiz()") : '<div class="bilgi-not">✓ Satılıp depoda bekleyen istif yok.</div>');
+  tabloKart(k);
+}
+// Excel ve yazdırma: aramada kalan bütün alıcılar tek tabloda
+function satilanTablosu() {
+  const l = satilanGruplari(SB.ara).flatMap(x => x.l), kal = kalanVar(l.map(x => x.s));
+  return [['Alan şirket', 'İstif numarası', 'Yıl', 'Barkod', 'Parsel', 'Cins', kal ? 'Kalan adet' : 'Adet', kal ? 'Kalan hacim (m³)' : 'Hacim (m³)', 'Satış tarihi', 'Bekleme (gün)', 'Durum']]
+    .concat(l.map(x => [x.alan, x.no, x.yil, x.bk, x.parsel, x.cins, x.adet, x.m3, x.tarih, x.gun === null ? '' : x.gun, x.kismi ? 'Kısmen nakledildi' : 'Tamamı depoda']));
+}
+async function satilanExcel() {
+  const t = satilanTablosu(); if (t.length < 2) { toast('Aktarılacak istif yok.', true); return; }
+  try { await excelHazirla(); excelYaz(excelAdi(), [{ ad: SATILAN_ADI, satirlar: t }]); toast(fmt0(t.length - 1) + ' istif Excel\'e aktarıldı.'); } catch (e) { toast(hata(e), true); }
+}
+function satilanYazdir() { const t = satilanTablosu(); if (t.length < 2) { toast('Yazdırılacak istif yok.', true); return; } yazdirHazirla(SATILAN_ADI, t); window.print(); }
+
 /* ---- İstif ayrıntı penceresi (listeden ve rapordan açılır; haritadaki bilgi kartı açılmaz) ---- */
 function istifDetay(id, geri) {
   const s = veri.istifler.find(x => x.id === id); if (!s) return;
@@ -4130,7 +4181,7 @@ function istifDetay(id, geri) {
       (yetki('sil') ? '<button class="btn sil" onclick="pencereKapat();istifSil(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-cop"/></svg> Sil</button>' : '') + '</div>' : '') +
     (rolu() === 'kullanici' && oturum.yetkiler && oturum.yetkiler.kilitli ? '<div class="btns"><button class="btn s" onclick="kilitAc()"><svg class="smg" aria-hidden="true"><use href="#i-kilit"/></svg> Düzenlemek ya da silmek için şifre yazın</button></div>' : '') +
     (personel() ? '<div class="btns"><button class="btn s" onclick="gecmisAc(\'' + s.id + '\')">Geçmişi göster</button><button class="btn s" onclick="qrAc(\'' + s.id + '\')">QR etiketi</button></div>' : '') +
-    '<div class="btns">' + (geri === 'is' ? '<button class="btn s" onclick="yapilacaklarAc()">← Bugün yapılacaklara dön</button>' : geri === 'hk' ? '<button class="btn s" onclick="hkGoster()">← İstif kontrol paneline dön</button>' : '<button class="btn s" onclick="listeAc()">← İstif listesine dön</button>') + '</div>';
+    '<div class="btns">' + (geri === 'is' ? '<button class="btn s" onclick="yapilacaklarAc()">← Bugün yapılacaklara dön</button>' : geri === 'satilan' ? '<button class="btn s" onclick="satilanAc()">← Satılıp bekleyen istiflere dön</button>' : geri === 'hk' ? '<button class="btn s" onclick="hkGoster()">← İstif kontrol paneline dön</button>' : '<button class="btn s" onclick="listeAc()">← İstif listesine dön</button>') + '</div>';
   pencereAc(h, true, 'detay', () => istifDetay(id, geri));
 }
 
@@ -5679,6 +5730,7 @@ function menuOgeleri() {
   return [
     { k: 'liste', g: 'istif', p: 1, i: 'liste', ad: 'İstif listesi', alt: fark ? 'ORBİS ile ' + fark + ' fark var' : 'Arama, sıralama ve toplam', ne: 'Bütün istifleri tabloda gösterir; arar, sıralar, toplar ve Excel\'e aktarır.', kirmizi: !!fark, is: () => { if (fark) raporAcik = true; listeAc(); } },
     P && { k: 'is', g: 'istif', p: 1, i: 'takvim', ad: 'Bugün yapılacaklar', alt: is ? fmt0(is) + ' istif ilgilenmenizi bekliyor' : 'Bekleyen iş yok', ne: 'Elle bakılması gereken istifleri tek listede toplar.', is: yapilacaklarAc },
+    P && { k: 'satilan', g: 'istif', p: 1, i: 'kamyon', ad: SATILAN_ADI, alt: (n => n ? fmt0(n) + ' istif nakliye bekliyor' : 'Bekleyen istif yok')(satilanSatirlari().length), ne: 'Satılmış ama depodan çıkmamış istifleri alıcıya göre gösterir; en uzun bekleyen üsttedir.', is: () => { SB.ara = ''; SB.acik.clear(); SB.yer = 0; satilanAc(); } },
     P && { k: 'sayim', g: 'istif', p: 1, i: 'ara', ad: 'Sahada sayım', alt: 'Yakındaki istifleri işaretleyin', ne: 'Depoda gezerken istifleri yerinde, yok ya da yeri yanlış diye işaretletir.', is: sayimAc },
     P && { k: 'panel', g: 'veri', p: 1, i: 'tablo', ad: 'İstif kontrol paneli', alt: etb ? etb + ' istif ETB bekliyor' : 'ORBİS, E-Satış ve ETB sonuçları', ne: 'ORBİS, E-Satış ve ETB bilgilerini karşılaştırıp bölüm bölüm gösterir.', is: hkAc },
     P && { k: 'orbis', g: 'veri', p: 1, i: 'yukle', ad: 'ORBİS Excel yükle', alt: 'Son yükleme: ' + (oz.sonKontrol || 'henüz yok'), ne: 'ORBİS\'ten indirdiğiniz listeleri yükler ve haritayı günceller.', is: orbisYukleAc },

@@ -128,6 +128,15 @@ test('Satış durumu ORBİS\'in yedi durumunu aynen gösteriyor', () => {
   assert.equal(g('Yeni İstif', { esatis: { ihaleTarihi: '23.12.2026' } }), 'İhalesi yapıldı, satışı gerçekleşti · 23.12.2026 (kaynak: E-SATIŞ)');
   assert.equal(c('satisYazisi({})'), 'ORBİS bilgisi yok'); assert.equal(g('Başka Durum'), 'Başka Durum');
 });
+test('Satılıp bekleyen istifler alıcıya göre, en uzun bekleyen üstte', () => {
+  const eski = js('veri.istifler'), g = n => { const t = new Date(Date.now() - n * 864e5); return [t.getDate(), t.getMonth() + 1, t.getFullYear()].map(x => String(x).padStart(2, '0')).join('.'); };
+  const S = (id, durum, alan, gun, ek) => Object.assign({ id, numara: '.' + id + '.', yil: 2026, durum: 'aktif', adet: 10, hacim: 5, orbis: { durum, alan, satisTarihi: gun === null ? '' : g(gun) } }, ek), VAR = 'İhalesi Yapıldı - Satışı Gerçekleşti';
+  c('veri.istifler=' + JSON.stringify([S('1', VAR, 'A LTD', 3), S('2', VAR, 'B  LTD', 90), S('3', VAR, 'b ltd', 10), S('4', 'Kısmen Nakledildi', 'A LTD', 40, { durum: 'yarim', kalanAdet: 4, kalanHacim: 2 }),
+    S('5', 'Yeni İstif', '', null), S('6', 'İhalesi Yapıldı - Satışı Gerçekleşmedi', '', null), S('7', VAR, 'A LTD', 99, { durum: 'sevk' }), S('8', 'Yeni İstif', '', null, { esatis: { kazanan: 'C LTD', onayTarihi: g(0) } })]));
+  const l = js('satilanGruplari("")'); assert.deepEqual(l.map(x => [x.ad, x.gun, x.l.map(y => y.no).join()]), [['B LTD', 90, '2,3'], ['A LTD', 40, '4,1'], ['C LTD', 0, '8']]);
+  assert.equal(l[1].adet, 14); assert.equal(l[1].m3, 7); assert.equal(js('satilanGruplari("c ltd")').length, 1); assert.equal(js('satilanTablosu()').length, 6);
+  c('veri.istifler=' + JSON.stringify(eski));
+});
 const api = f => { ortam.__api = f; c('api=(i,e)=>i==="istifKaydet"?__api(e):Promise.reject(Object.assign(new Error("ağ"),{baglanti:true}))'); };
 const red = y => Promise.reject(Object.assign(new Error('red'), { yanit: y }));
 test('Kuyruk başkasının değişikliğini sormadan ezmiyor', async () => {
