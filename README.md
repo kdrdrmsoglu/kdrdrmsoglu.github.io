@@ -11,6 +11,7 @@ Adres: https://kdrdrmsoglu.github.io
 - **İSTİF BÖLME** (İstif Bölme): İstif Excel'indeki ebatları araçlara bölme, araç bazında rapor
 - **DEPO HARİTASI**: Uydu haritasında istifler, ebatlar ve yol tarifi; İSTİF BÖLÜCÜ ile şifresiz geçiş (bu depodaki `depo-haritasi` klasörü; sunucusu Apps Script)
 - **ODUN KUSURLARI VE STANDARDİZASYON**: Tomruk sınıfı, kusur ölçümü, kübaj ve ürün standartları (bu depodaki `odun-kusurlari` klasörü; Apps Script kullanmaz, internet yokken de çalışır)
+- **KÜBAJ CETVELİ**: Uzunluk ve çaptan tomruk hacmi, listeler, Excel ve fotoğraftan ölçme (bu depodaki `kubaj-cetveli` klasörü; Apps Script kullanmaz, internet yokken de çalışır)
 
 Bir uygulama seçilince Kullanıcı, Misafir ve Yönetici girişi seçenekleri çıkar. Seçilen giriş, uygulamada doğrudan açılır (`?giris=user|guest|admin`).
 

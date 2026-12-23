@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<!--
+  KÜBAJ CETVELİ
+  Kadir DURMUŞOĞLU · Orman Muhafaza Memuru
+
+  Dosyalar:
+    index.html   : Sayfanın iskeleti (bu dosya)
+    hesap.js     : Hacim hesabı ve sayı yazımı
+    uygulama.js  : Ekranlar, listeler ve düğmeler
+    foto.js      : Fotoğraftan çap ölçme
+    excel.js     : Excel dosyası oluşturma
+    stil.css     : Görünüm; renkler en üsttedir
+    surum.js     : Sürüm sayısı ve tarihi
+    sw.js        : İnternet yokken çalışma ve hızlı açılış
+
+  DOSYALARDA DEĞİŞİKLİK YAPINCA yalnızca surum.js içindeki sayıyı bir artırın.
+-->
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kübaj Cetveli</title>
+<meta name="description" content="Uzunluk ve çaptan tomruk hacmi, listeler ve toplam metreküp">
+<meta name="theme-color" content="#1B4332">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kübaj Cetveli">
+<link rel="icon" type="image/png" href="ikon/ikon-192.png">
+<link rel="apple-touch-icon" href="ikon/ikon-180.png">
+<link rel="manifest" href="uygulama.webmanifest">
+<link rel="stylesheet" href="stil.css">
+<script>try{if(JSON.parse(localStorage.getItem("kbc.ayar")).koyu)document.documentElement.dataset.gorunum="koyu"}catch(e){}</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-paylas" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></symbol>
+  <symbol id="i-belge" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M8 13h8M8 17h8"/></symbol>
+  <symbol id="i-kaydet" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7M7 3v4a1 1 0 0 0 1 1h7"/></symbol>
+  <symbol id="i-ayar" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-nokta" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+  <symbol id="i-asagi" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-geri" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-arti" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="i-kamera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+  <symbol id="i-carpi" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-sil" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-tablo" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></symbol>
+  <symbol id="i-yazdir" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></symbol>
+  <symbol id="i-indir" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+  <symbol id="i-yukle" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
+  <symbol id="i-yazi" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-geral" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+</svg>
+
+<div id="ana">
+  <header id="ust">
+    <div class="u-sira">
+      <h1>Kübaj Cetveli</h1>
+      <button type="button" class="u-d" data-e="paylas" title="Paylaş" aria-label="Paylaş"><svg class="i"><use href="#i-paylas"/></svg></button>
+      <button type="button" class="u-d" data-e="belge" title="Excel ve yazdırma" aria-label="Excel ve yazdırma"><svg class="i"><use href="#i-belge"/></svg></button>
+      <button type="button" class="u-d" data-e="kaydet" title="Listeyi kaydet" aria-label="Listeyi kaydet"><svg class="i"><use href="#i-kaydet"/></svg></button>
+      <button type="button" class="u-d" data-e="ayarlar" title="Ayarlar" aria-label="Ayarlar"><svg class="i"><use href="#i-ayar"/></svg></button>
+      <button type="button" class="u-d" data-e="menu" title="Menü" aria-label="Menü"><svg class="i"><use href="#i-nokta"/></svg></button>
+    </div>
+    <button type="button" id="liste-sec" data-e="listeler" aria-haspopup="dialog"><svg class="i"><use href="#i-belge"/></svg><span id="liste-ad"></span><svg class="i"><use href="#i-asagi"/></svg></button>
+  </header>
+
+  <form id="giris" autocomplete="off" novalidate>
+    <div class="olcu">
+      <input id="g-boy" name="boy" inputmode="decimal" enterkeyhint="next" maxlength="6" placeholder="L" aria-label="Uzunluk, metre"><label for="g-boy">m</label>
+      <span class="carpim" aria-hidden="true">×</span>
+      <input id="g-cap" name="cap" inputmode="decimal" enterkeyhint="done" maxlength="6" placeholder="Φ" aria-label="Çap, santimetre"><label for="g-cap">cm</label>
+      <span class="carpim adetli" aria-hidden="true">×</span>
+      <input id="g-adet" class="adetli" name="adet" inputmode="numeric" enterkeyhint="done" maxlength="4" placeholder="1" aria-label="Adet"><label class="adetli" for="g-adet">ad.</label>
+    </div>
+    <div class="sonuc"><span>Hacim</span><output id="hacim" for="g-boy g-cap g-adet"></output></div>
+    <p id="uyari" role="status"></p>
+  </form>
+
+  <main id="govde">
+    <div id="liste">
+      <p id="toplam" aria-live="polite"></p>
+      <table id="tablo"><thead></thead><tbody></tbody></table>
+      <p id="bos">Uzunluk ve çapı yazıp <b>+</b> düğmesine basın.</p>
+      <p id="surum"></p>
+    </div>
+    <div id="yan">
+      <button type="submit" form="giris" id="ekle" title="Listeye ekle" aria-label="Listeye ekle"><svg class="i"><use href="#i-arti"/></svg></button>
+      <button type="button" id="kamera" data-e="foto" title="Fotoğraftan ölç" aria-label="Fotoğraftan ölç"><svg class="i"><use href="#i-kamera"/></svg></button>
+    </div>
+  </main>
+</div>
+
+<dialog id="pencere" aria-labelledby="p-baslik"></dialog>
+<dialog id="sayfa" aria-labelledby="s-baslik"></dialog>
+<div id="bildir" role="status" popover="manual"></div>
+<div id="baski"></div>
+<input type="file" id="d-foto" accept="image/*" hidden>
+<input type="file" id="d-yedek" accept=".json,application/json" hidden>
+<noscript><p style="padding:24px">Bu uygulama için tarayıcınızda JavaScript açık olmalıdır.</p></noscript>
+<script src="surum.js"></script>
+<script src="hesap.js"></script>
+<script src="excel.js"></script>
+<script src="foto.js"></script>
+<script src="uygulama.js"></script>
+</body>
+</html>
