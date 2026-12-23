@@ -100,6 +100,19 @@ test('ORBİS farkı: kapatılan uyarı kapalı kalıyor, yeni fark çıkınca ge
   c("personel=()=>true;HK.rapor={tarih:'2026-12-22 23:59:00',bilgiEksik:[{haritaId:'A'}]}"); assert.deepEqual(say(), [1, 0, 1]); c('HK.rapor=null');
   c("yerelYaz('farkGorulen',null);veri.istifler=" + JSON.stringify(eski.v) + ';veri.orbisOzet=' + JSON.stringify(eski.o));
 });
+test('Silinen istif, silmeden önce istenmiş eski listeyle geri gelmiyor', () => {
+  c("silinenler.clear();silinenler.set('S1',0);silinenler.set('S2',1000)");
+  const say = an => js("silinenleriAyikla([{id:'S1'},{id:'S2'},{id:'S3'}]," + an + ").map(x=>x.id)");
+  assert.deepEqual(say(900), ['S3']); assert.deepEqual(say(1100), ['S2', 'S3']);   // sonradan istenen liste geçerlidir (çöp kutusundan geri alma)
+  c('silinenler.clear()');
+});
+test('Depo sınırına uzaklık: içeride 0, uzakta metre', () => {
+  assert.equal(c('sinirdanUzaklik([41.9505,34.7605])'), 0); assert.ok(c('sinirdanUzaklik([41.96,34.78])') > 1000);
+});
+test('Gidilen rota: kendine yakın geçen yolda ileri atlamıyor', () => {
+  c('nav.rota=[[41.95,34.76],[41.95,34.762],[41.9501,34.762],[41.9501,34.76]];nav.kum=adimlariCikar(nav.rota).kum;nav.gidilen=20');
+  const m = c('rotadakiYer([41.95006,34.7604]).m'); assert.ok(m > 20 && m < 60, 'bulunan: ' + m); c('nav.rota=[];nav.kum=[];nav.gidilen=0');
+});
 const api = f => { ortam.__api = f; c('api=(i,e)=>i==="istifKaydet"?__api(e):Promise.reject(Object.assign(new Error("ağ"),{baglanti:true}))'); };
 const red = y => Promise.reject(Object.assign(new Error('red'), { yanit: y }));
 test('Kuyruk başkasının değişikliğini sormadan ezmiyor', async () => {
