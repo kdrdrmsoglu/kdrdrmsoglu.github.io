@@ -535,6 +535,7 @@ const APPS = [
     if (o.frame) o.frame.remove();
     open.splice(i, 1);
     if (current === id) current = null;
+    if (!open.length) closeTabs();   // son uygulama kapandı: boş liste yerine doğrudan ana ekran
     refreshChrome();
     if (panel.classList.contains('show')) renderTabs();
   }
