@@ -3,7 +3,7 @@
    yeni kopya arkada indirilir ve ekranda "Yenile" bildirimi çıkar. */
 importScripts('surum.js');
 const DEPO = 'kubaj-cetveli-' + self.SURUM.no;
-const DOSYALAR = ['./', 'index.html', 'stil.css', 'surum.js', 'hesap.js', 'excel.js', 'foto.js', 'uygulama.js', 'uygulama.webmanifest',
+const DOSYALAR = ['./', 'index.html', 'stil.css', 'surum.js', 'hesap.js', 'excel.js', 'pdf.js', 'foto.js', 'uygulama.js', 'uygulama.webmanifest',
   'font/inter-latin-400-normal.woff2', 'font/inter-latin-600-normal.woff2', 'font/inter-latin-700-normal.woff2',
   'font/inter-latin-ext-400-normal.woff2', 'font/inter-latin-ext-600-normal.woff2', 'font/inter-latin-ext-700-normal.woff2',
   'font/plus-jakarta-sans-latin-800-normal.woff2', 'font/plus-jakarta-sans-latin-ext-800-normal.woff2',

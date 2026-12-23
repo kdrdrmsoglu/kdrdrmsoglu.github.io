@@ -162,6 +162,20 @@
     $('#baski').innerHTML = `<h1>${X(l.ad)}</h1><p>Kübaj Cetveli · ${tarih()} · Toplam ${H.sayi(t.adet, 0, 0)} adet, ${H.m3(t.dm3)} m³</p><table><thead><tr><th>Sıra</th><th>Uzunluk (m)</th><th>Çap (cm)</th><th>Adet</th><th>Hacim (m³)</th></tr></thead><tbody>${l.satir.map((s, i) => `<tr><td>${i + 1}</td><td>${H.boyYaz(s.boy)}</td><td>${H.capYaz(s.cap)}</td><td>${s.adet}</td><td>${H.m3(H.satirDm3(s))}</td></tr>`).join('')}${top}</tbody></table>`;
     window.print();
   }
+  function listePdf() {
+    const l = L(), t = H.toplam(l.satir);
+    return window.Pdf.olustur({ baslik: l.ad, alt: `Kübaj Cetveli · ${tarih()} · Toplam ${H.sayi(t.adet, 0, 0)} adet, ${H.m3(t.dm3)} m³`,
+      sutun: ['Sıra', 'Uzunluk (m)', 'Çap (cm)', 'Adet', 'Hacim (m³)'],
+      satir: l.satir.map((s, i) => [String(i + 1), H.boyYaz(s.boy), H.capYaz(s.cap), H.sayi(s.adet, 0, 0), H.m3(H.satirDm3(s))]),
+      toplam: ['TOPLAM', '', '', H.sayi(t.adet, 0, 0), H.m3(t.dm3)] });
+  }
+  // iPhone ve iPad (yeni iPad kendini Mac olarak tanıtır): tarayıcının yazdırma komutuna güvenilmez
+  const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  function pdfVer() {
+    const b = listePdf(), ad = damga() + '.pdf', d = { files: [new File([b], ad, { type: b.type })] };
+    const ver = () => paylas(d, () => { indir(b, ad); bildir('PDF dosyası indirildi.'); }, () => bildir('PDF hazır.', 'Aç', ver));
+    if (iphone || matchMedia('(pointer:coarse)').matches) ver(); else { indir(b, ad); bildir('PDF dosyası indirildi.'); }
+  }
   async function kopyala(yazi) {
     try { await navigator.clipboard.writeText(yazi); }
     catch (e) {
@@ -171,9 +185,9 @@
     }
     bildir('Liste kopyalandı; mesaja yapıştırabilirsiniz.');
   }
-  async function paylas(veri, yedekYol) {
+  async function paylas(veri, yedekYol, izinYok) {
     if (!navigator.share || (veri.files && !(navigator.canShare && navigator.canShare(veri)))) { yedekYol(); return; }
-    try { await navigator.share(veri); } catch (e) { if (e.name !== 'AbortError') yedekYol(); }
+    try { await navigator.share(veri); } catch (e) { if (e.name === 'NotAllowedError' && izinYok) izinYok(); else if (e.name !== 'AbortError') yedekYol(); }
   }
   const doluMu = () => { if (L().satir.length) return true; bildir('Liste boş. Önce ölçü ekleyin.'); return false; };
 
@@ -296,9 +310,14 @@
     },
     'geri-yukle': () => { pencereKapat(); $('#d-yedek').click(); },
 
-    belge: () => doluMu() && pencereAc('Excel ve yazdırma', sec('excel', 'indir', "Excel'e aktar", ozet(L())) + sec('yazdir', 'yazdir', 'Yazdır ya da PDF yap', 'A4 sayfaya düzenli tablo')),
+    belge: () => {
+      if (!doluMu()) return;
+      if (document.fonts) ['400', '700'].forEach(k => document.fonts.load(k + ' 24px Inter', 'Toplam ğşİı m³').catch(() => {}));   // PDF çizimi için hazır olsun
+      pencereAc('Excel ve yazdırma', sec('excel', 'indir', "Excel'e aktar", ozet(L())) + sec('yazdir', 'yazdir', 'Yazdır', iphone ? 'Açılan ekranda aşağı kaydırıp Yazdır’a dokunun' : 'A4 sayfaya düzenli tablo') + sec('pdf', 'belge', 'PDF dosyası', 'Kaydetmek ya da göndermek için'));
+    },
     excel: () => { indir(listeExcel(), damga() + '.xlsx'); pencereKapat(); bildir('Excel dosyası indirildi.'); },
-    yazdir: () => { pencereKapat(); yazdir(); },
+    yazdir: () => { pencereKapat(); if (iphone) pdfVer(); else yazdir(); },
+    pdf: () => { pencereKapat(); pdfVer(); },
     paylas: () => doluMu() && pencereAc('Paylaş', sec('paylas-yazi', 'yazi', 'Yazı olarak', 'WhatsApp ya da mesaj için') + sec('paylas-excel', 'belge', 'Excel dosyası olarak', 'Listeyi dosya halinde gönderir')),
     'paylas-yazi': () => { const y = listeYazi(); pencereKapat(); paylas({ text: y }, () => kopyala(y)); },
     'paylas-excel': () => {
