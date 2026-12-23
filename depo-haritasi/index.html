@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v93 · 23.12.2026',
+  SURUM: 'v94 · 24.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -858,9 +858,10 @@ td .kopya,.kopya{cursor:copy;border-bottom:1px dotted currentColor}
 @media(max-width:700px){.yalniz-bant.bos-bant{right:10px}}
 .bos-bant>div{font-weight:600;font-size:.76rem;line-height:1.35}.bos-bant b{font-size:.88rem;font-weight:800}
 .bos-renk{display:flex;flex-wrap:wrap;gap:2px 10px;margin:3px 0}.bos-renk span{display:inline-flex;align-items:center;gap:4px;flex:none;white-space:nowrap}
-.bos-renk i{width:14px;height:12px;border-radius:3px;border:1px solid rgba(0,0,0,.45)}
-.by-ad{position:absolute;transform:translate(-50%,-50%);display:flex;gap:4px;align-items:baseline;white-space:nowrap;background:#fff;color:#10241a;border:1px solid rgba(16,36,26,.65);border-radius:7px;padding:1px 5px;font-size:12px;font-weight:700;line-height:1.3;cursor:pointer;font-variant-numeric:tabular-nums}
-.by-ad b{font-weight:800}.dp-uzak .by-ad{font-size:10px;padding:0 3px;gap:3px;line-height:1.25}
+.bos-renk i{width:18px;height:13px;border-radius:3px;border:1px solid rgba(0,0,0,.45)}.koyu .bos-renk i{border-color:rgba(255,255,255,.75)}
+#screen-map:not(.bos-yakin) .bos-ist{display:none}
+.by-ad{position:absolute;transform:translate(-50%,-50%);display:flex;gap:4px;align-items:baseline;white-space:nowrap;background:#fff;color:#10241a;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(16,36,26,.7);border-radius:7px;padding:1px 5px;font-size:12px;font-weight:700;line-height:1.3;cursor:pointer;font-variant-numeric:tabular-nums}
+.by-ad b{font-weight:800}.dp-uzak .by-ad{font-size:10px;padding:0 3px;border-width:1px;gap:3px;line-height:1.25}
 /* Telefonda haritanın sağındaki düğmeler arama kutusunun üstünde yan yana durur; deponun üstüne binmez */
 @media(max-width:700px){.duzen-alt .fab-col{flex-direction:row}.duzen-alt .bottom{right:10px;bottom:124px}}
 /* Tam ekranda alt çubuk gizlenince alttaki düğmeler telefonun alt kenarına girmez */
@@ -5397,7 +5398,9 @@ function parselCiz() {
    istifin gerçek boyu bilinmez, haritada işareti olmayan istif sayılmaz. A14, B14, C1 ve D1 gibi büyük ve düzensiz
    alanlarda sıra belli olmadığı için yer hesaplanmaz, yalnız istif sayısı yazılır. */
 const bosYer = { acik: false, katman: null, cizgi: null, liste: [], secili: '' };
-const BOS_RENK = { bos: ['#3DB37C', 'Boş'], cok: ['#B5DE82', 'Çok yer'], az: ['#F2C14E', 'Az yer'], dolu: ['#E58368', 'Dolu'], buyuk: ['#C3C8CC', 'Hesaplanmaz'] };
+// Dört durum hem renk hem açıklık bakımından ayrıdır (mavi, yeşil, sarı, koyu kırmızı); renk körlüğünde de karışmaz. Üçüncü değer yazı rengidir
+const BOS_RENK = { bos: ['#1565C0', 'Boş', '#fff'], cok: ['#4CBB5A', 'Çok yer', '#10241a'], az: ['#FFD43B', 'Az yer', '#10241a'], dolu: ['#A61B1B', 'Dolu', '#fff'], buyuk: ['#C3C8CC', 'Hesaplanmaz', '#10241a'] };
+const BOS_ISTIFLI = '#3A444B';   // yakından bakınca istif duran yer; parselin kendi rengi kalan yer boştur
 function bosYerHesapla(parseller, istifler) {
   const P = (parseller || []).filter(p => p.noktalar && p.noktalar.length > 2); if (!P.length) return [];
   const aralik = Number(AYARLAR.ISTIF_ARALIGI_METRE) || 6.5, e0 = Number(P[0].noktalar[0][0]), b0 = Number(P[0].noktalar[0][1]), kx = 111320 * Math.cos(e0 * Math.PI / 180), ky = 110540;
@@ -5421,7 +5424,7 @@ function bosYerHesapla(parseller, istifler) {
   return L.map(z => {
     const T = z.N.map(q => q[0]), t0 = Math.min(...T), t1 = Math.max(...T), Y = [];
     for (let i = 1; i < 20; i++) { const k = kesit(z, t0 + (t1 - t0) * i / 20); if (k) Y.push(k[1] - k[0]); }
-    const en = Y.sort((a, b) => a - b)[Y.length >> 1] || 0, sonuc = { ad: z.p.ad, sayi: z.sayi, bosluk: [], yer: 0, enUzun: 0, oran: null, durum: 'buyuk' };
+    const en = Y.sort((a, b) => a - b)[Y.length >> 1] || 0, sonuc = { ad: z.p.ad, sayi: z.sayi, bosluk: [], istifli: [], yer: 0, enUzun: 0, oran: null, durum: 'buyuk' };
     if (en > 30) return sonuc;
     let bas = null, son = null; for (let t = t0 + .25; t < t1; t += .5) { const k = kesit(z, t); if (k && k[1] - k[0] > en * .6) { if (bas === null) bas = t; son = t; } }
     if (bas === null) return sonuc;
@@ -5432,11 +5435,13 @@ function bosYerHesapla(parseller, istifler) {
     z.pin.forEach(([t, v]) => { t = Math.max(bas, Math.min(son, t)); const k = kenarlar(t), f = (v - k[0]) / (k[1] - k[0]); dolu[sira === 1 || f < .3 ? 0 : 1].push([t - aralik / 2, t + aralik / 2]); });
     let kapli = 0;
     dolu.forEach((l, i) => {
-      let t = bas; const bosluk = (a, b) => { const n = Math.floor((b - a) / aralik + 1e-6); if (n < 1) return; sonuc.yer += n; sonuc.enUzun = Math.max(sonuc.enUzun, b - a);
-        const kose = (x, u) => { const k = kenarlar(x), h = (k[1] - k[0]) / sira; return geri(z, x, k[0] + h * i + (u ? h - .8 : .8)); };
-        sonuc.bosluk.push({ yer: n, metre: b - a, noktalar: [kose(a, 0), kose(b, 0), kose(b, 1), kose(a, 1)] }); };
+      let t = bas, ist = bas; const kapali = b => { if (b - ist > .1) sonuc.istifli.push(alan(ist, b)); };
+      const kose = (x, u) => { const k = kenarlar(x), h = (k[1] - k[0]) / sira; return geri(z, x, k[0] + h * i + (u ? h - .8 : .8)); }, alan = (a, b) => [kose(a, 0), kose(b, 0), kose(b, 1), kose(a, 1)];
+      const bosluk = (a, b) => { const n = Math.floor((b - a) / aralik + 1e-6); if (n < 1) return; kapali(a); ist = b; sonuc.yer += n; sonuc.enUzun = Math.max(sonuc.enUzun, b - a);
+        sonuc.bosluk.push({ yer: n, metre: b - a, noktalar: alan(a, b) }); };
       l.sort((a, b) => a[0] - b[0]).forEach(([a, b]) => { a = Math.max(bas, a); b = Math.min(son, b); if (a > t) bosluk(t, a); kapli += Math.max(0, b - Math.max(a, t)); t = Math.max(t, b); });
       if (son > t) bosluk(t, son);
+      kapali(son);
     });
     sonuc.oran = Math.min(1, kapli / ((son - bas) * sira));
     sonuc.durum = !z.sayi ? 'bos' : sonuc.yer <= 2 ? 'dolu' : sonuc.oran < .5 ? 'cok' : 'az';
@@ -5456,21 +5461,21 @@ function bosYerAc(ac) {
   }
   haritaVerisiniUygula(); tumHarita();
 }
-// Tek tek boşluklar yalnız yaklaşınca çizilir; uzakta parselin rengi yeter
-function bosYerCizgi() { if (!bosYer.cizgi) return; const ac = bosYer.acik && harita.getZoom() >= AYARLAR.PARSEL_ACMA_YAKINLIGI - .5; if (ac) bosYer.cizgi.addTo(harita); else bosYer.cizgi.remove(); }
+// İstif duran yerler yalnız yaklaşınca koyu çizilir; uzakta parselin rengi yeter
+function bosYerCizgi() { if (!bosYer.cizgi) return; const ac = bosYer.acik && harita.getZoom() >= AYARLAR.PARSEL_ACMA_YAKINLIGI - .5; if (ac) bosYer.cizgi.addTo(harita); else bosYer.cizgi.remove(); $('screen-map').classList.toggle('bos-yakin', ac); }
 function bosYerCiz() {
   bosYer.liste = bosYerHesapla(veri.parseller, veri.istifler); bosYer.katman.clearLayers(); bosYer.cizgi.clearLayers();
   bosYer.liste.forEach(x => {
     const p = veri.parseller.find(q => q.ad === x.ad), secili_ = bosYer.secili === x.ad;
     const sec = () => { if (ekleme || cizim.aktif) return; bosYer.secili = x.ad; bosYerCiz(); harita.flyToBounds(L.latLngBounds(p.noktalar), { paddingTopLeft: [12, 130], paddingBottomRight: [12, 130], maxZoom: 19.5, duration: .6 }); };
-    L.polygon(p.noktalar, { color: secili_ ? '#10241a' : '#4B5A52', weight: secili_ ? 3 : 1, fillColor: BOS_RENK[x.durum][0], fillOpacity: .85 }).addTo(bosYer.katman).on('click', sec);
-    x.bosluk.forEach(b => L.polygon(b.noktalar, { color: '#0F2A1F', weight: 1.5, dashArray: '5 4', fillColor: '#fff', fillOpacity: .5, interactive: false }).addTo(bosYer.cizgi));
+    L.polygon(p.noktalar, { color: '#10241a', weight: secili_ ? 4 : 1.5, fillColor: BOS_RENK[x.durum][0], fillOpacity: 1 }).addTo(bosYer.katman).on('click', sec);
+    x.istifli.forEach(n => L.polygon(n, { stroke: false, fillColor: BOS_ISTIFLI, fillOpacity: 1, interactive: false }).addTo(bosYer.cizgi));
     L.marker(alanMerkezi(p.noktalar), { pane: 'parselAd', keyboard: false, title: bosYerYazisi(x), icon: L.divIcon({ className: 'pin-kap', iconSize: [0, 0], iconAnchor: [0, 0],
-      html: '<div class="by-ad" style="background:' + BOS_RENK[x.durum][0] + '"><b>' + esc(x.ad) + '</b>' + (x.durum === 'buyuk' ? fmt0(x.sayi) + ' istif' : x.yer ? '~' + fmt0(x.yer) : 'dolu') + '</div>' }) }).addTo(bosYer.katman).on('click', sec);
+      html: '<div class="by-ad" style="background:' + BOS_RENK[x.durum][0] + ';color:' + BOS_RENK[x.durum][2] + '"><b>' + esc(x.ad) + '</b>' + (x.durum === 'buyuk' ? fmt0(x.sayi) + ' istif' : x.yer ? '~' + fmt0(x.yer) : 'dolu') + '</div>' }) }).addTo(bosYer.katman).on('click', sec);
   });
   bosYerCizgi();
   const s = bosYer.liste.find(x => x.ad === bosYer.secili), yok = haritadaYokGuncel().sayi;
-  $('bos-yazi').innerHTML = '<b>Boş yerler (tahmini)</b><div class="bos-renk">' + Object.keys(BOS_RENK).map(k => '<span><i style="background:' + BOS_RENK[k][0] + '"></i>' + BOS_RENK[k][1] + '</span>').join('') + '</div>' +
+  $('bos-yazi').innerHTML = '<b>Boş yerler (tahmini)</b><div class="bos-renk">' + Object.keys(BOS_RENK).map(k => '<span><i style="background:' + BOS_RENK[k][0] + '"></i>' + BOS_RENK[k][1] + '</span>').join('') + '<span class="bos-ist"><i style="background:' + BOS_ISTIFLI + '"></i>İstif duran yer</span></div>' +
     (s ? esc(bosYerYazisi(s)) : '~ yanındaki sayı, yaklaşık kaç istif daha sığacağıdır.' + (yok ? ' Haritada olmayan ' + fmt0(yok) + ' istif sayılmadı.' : ''));
 }
 function bosYerYazisi(x) {

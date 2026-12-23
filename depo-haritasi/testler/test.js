@@ -147,6 +147,7 @@ test('Boş yerler: iki sıralı parselde boşluk ve sığacak istif sayısı', (
   const alt = Array.from({ length: 10 }, (_, i) => S(3.25 + i * 6.5, 2)), ust = Array.from({ length: 10 }, (_, i) => S(3.25 + i * 6.5, 11));
   r = h(bas, alt); assert.equal(r.yer, 9); assert.ok(Math.abs(r.oran - .5) < .01); assert.equal(r.bosluk.length, 1);
   const orta = r.bosluk[0].noktalar.reduce((x, q) => x + ((q[0] - 41.95) * 110540 * Math.cos(a) - (q[1] - 34.76) * k * Math.sin(a)) / 4, 0); assert.ok(Math.abs(orta - 15) < .5, 'boşluk üst sırada olmalı: ' + orta);
+  assert.equal(r.istifli.length, 1); assert.equal(h(bas, []).istifli.length, 0); assert.equal(h(bas, [S(30, 2)]).istifli.length, 1);
   r = h(bas, alt.concat(ust)); assert.equal(r.durum, 'dolu'); assert.equal(r.yer, 0);
   assert.equal(h(dik(65, 60), alt).durum, 'buyuk');
 });
