@@ -137,6 +137,19 @@ test('Satılıp bekleyen istifler alıcıya göre, en uzun bekleyen üstte', () 
   assert.equal(l[1].adet, 14); assert.equal(l[1].m3, 7); assert.equal(js('satilanGruplari("c ltd")').length, 1); assert.equal(js('satilanTablosu()').length, 6);
   c('veri.istifler=' + JSON.stringify(eski));
 });
+test('Boş yerler: iki sıralı parselde boşluk ve sığacak istif sayısı', () => {
+  // 65 m uzunluğunda, 20 m eninde parsel: sıra başına en çok 9-10 istif; yön harita açısına göre (ekranda yatay)
+  const a = c('AYARLAR.HARITA_ACISI') * Math.PI / 180, k = 111320 * Math.cos(41.95 * Math.PI / 180), n = (t, v) => [41.95 + (t * Math.sin(a) + v * Math.cos(a)) / 110540, 34.76 + (t * Math.cos(a) - v * Math.sin(a)) / k];
+  const dik = (g, y) => [n(0, 0), n(g, 0), n(g, y), n(0, y)], S = (t, v, durum) => { const q = n(t, v); return { enlem: q[0], boylam: q[1], durum: durum || 'aktif' }; };
+  const h = (p, l) => js('bosYerHesapla(' + JSON.stringify([{ ad: 'X', noktalar: p }]) + ',' + JSON.stringify(l) + ')')[0], bas = dik(65, 20);
+  let r = h(bas, []); assert.equal(r.durum, 'bos'); assert.equal(r.yer, 18); assert.equal(r.bosluk.length, 2);
+  assert.equal(h(bas, [S(30, 2, 'sevk')]).sayi, 0); assert.equal(h(bas, [S(30, -30)]).sayi, 0); assert.equal(h(bas, [S(30, -3)]).sayi, 1);
+  const alt = Array.from({ length: 10 }, (_, i) => S(3.25 + i * 6.5, 2)), ust = Array.from({ length: 10 }, (_, i) => S(3.25 + i * 6.5, 11));
+  r = h(bas, alt); assert.equal(r.yer, 9); assert.ok(Math.abs(r.oran - .5) < .01); assert.equal(r.bosluk.length, 1);
+  const orta = r.bosluk[0].noktalar.reduce((x, q) => x + ((q[0] - 41.95) * 110540 * Math.cos(a) - (q[1] - 34.76) * k * Math.sin(a)) / 4, 0); assert.ok(Math.abs(orta - 15) < .5, 'boşluk üst sırada olmalı: ' + orta);
+  r = h(bas, alt.concat(ust)); assert.equal(r.durum, 'dolu'); assert.equal(r.yer, 0);
+  assert.equal(h(dik(65, 60), alt).durum, 'buyuk');
+});
 const api = f => { ortam.__api = f; c('api=(i,e)=>i==="istifKaydet"?__api(e):Promise.reject(Object.assign(new Error("ağ"),{baglanti:true}))'); };
 const red = y => Promise.reject(Object.assign(new Error('red'), { yanit: y }));
 test('Kuyruk başkasının değişikliğini sormadan ezmiyor', async () => {
