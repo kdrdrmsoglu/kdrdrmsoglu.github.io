@@ -42,7 +42,7 @@ const AYARLAR = {
   // Planı değiştirmek için yeni görseli aynı klasöre yükleyip adını buraya yazın.
   LOGO_DOSYASI: 'logo.webp',
   // Harita zemini: şefin (Özkan Kanbur) haritasındaki depo planı, kendi koordinatlarıyla birebir (vektör çizim). Uydu görüntüsü yok.
-  SEF_PLANI_DOSYASI: 'sef-plani.json?s=52',
+  SEF_PLANI_DOSYASI: 'sef-plani.json?s=77',
   // İstif işaretlerinin rengi barkoda göre (renk körlüğüne uygun mavi / yeşil; barkodlu işarette ayrıca barkod simgesi var)
   BARKOD_RENGI: { barkodlu: '#0072B2', barkodsuz: '#009E73' },
 
@@ -69,9 +69,9 @@ const AYARLAR = {
   // Çizimli planda ana bina ve çardakların üstten görünüşü. ad: plandaki yapının adı. Resimler haritanın ekrandaki açısına göre
   // hazırlanmıştır; solUst ve sagAlt, resmin ekrandaki sol üst ve sağ alt köşesinin yeridir (enlem, boylam).
   YAPI_RESIMLERI: [
-    { ad: 'ANABİNA PARSELİ', dosya: 'ana-bina.webp', solUst: [41.9486732, 34.761247], sagAlt: [41.9486763, 34.7621892] },
-    { ad: 'ÇARDAK 1', dosya: 'cardak-1.webp', solUst: [41.9493785, 34.7601265], sagAlt: [41.9493765, 34.7603054] },
-    { ad: 'ÇARDAK 2', dosya: 'cardak-2.webp', solUst: [41.9497731, 34.7615677], sagAlt: [41.9497419, 34.7617183] }
+    { ad: 'ANABİNA PARSELİ', dosya: 'ana-bina.webp', solUst: [41.948581, 34.7615059], sagAlt: [41.9485758, 34.7621456] },
+    { ad: 'ÇARDAK 1', dosya: 'cardak-1-dikey.webp', solUst: [41.9492146, 34.7601082], sagAlt: [41.9491893, 34.7602063] },
+    { ad: 'ÇARDAK 2', dosya: 'cardak-2.webp', solUst: [41.9495247, 34.7616547], sagAlt: [41.9494935, 34.7618053] }
   ],
 
   // Giriş kapısının resmi. Kapının yeri yönetici panelinden değiştirilirse resim de onunla taşınır.
@@ -84,7 +84,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v76 · 23.12.2026',
+  SURUM: 'v77 · 23.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -105,7 +105,7 @@ const AYARLAR = {
   // (piksel); depo bu alanın üstüne sığdırılır. Üstteki başlık ve arama çubuğu kendiliğinden ölçülür.
   EKRAN_ALT_BOSLUK: 80,
   // Deponun dış çevresi (şefin çiziminden: çit, zemin ve parsel girişleri). En uzak görünüm ve açılış bu çevreye göre ayarlanır.
-  DEPO_CEVRESI: [[41.95016, 34.764337], [41.95027, 34.76429], [41.951045, 34.763867], [41.951145, 34.763806], [41.951235, 34.763699], [41.951295, 34.763578], [41.95211, 34.761087], [41.952155, 34.760815], [41.952165, 34.760674], [41.952165, 34.760479], [41.95215, 34.760196], [41.952125, 34.759917], [41.95208, 34.759631], [41.951485, 34.757033], [41.95145, 34.756899], [41.9514, 34.756771], [41.951335, 34.75666], [41.95125, 34.756552], [41.951145, 34.756485], [41.95103, 34.756448], [41.950915, 34.756445], [41.9508, 34.756472], [41.950695, 34.756532], [41.950495, 34.756687], [41.950365, 34.756821], [41.947935, 34.759887], [41.94792, 34.760784], [41.94948, 34.764143]],
+  DEPO_CEVRESI: [[41.94852, 34.762205], [41.9483, 34.761744], [41.947547, 34.759897], [41.947538, 34.759832], [41.947571, 34.759735], [41.950319, 34.756873], [41.950376, 34.756841], [41.950494, 34.756861], [41.952382, 34.759746], [41.952422, 34.759903], [41.951174, 34.763628], [41.951023, 34.763956], [41.95064, 34.764277], [41.950197, 34.764519], [41.950067, 34.764506]],
   // Harita açılınca "tamamı sığar" seviyesinden ne kadar yakın gelsin (0 = tamamı görünür, 0.5 = yarım kademe yakın).
   ACILIS_YAKINLIGI: 0,
 
@@ -335,6 +335,7 @@ button.t-title[aria-expanded=true] .ok{transform:rotate(180deg)}
 .pin-kap .parsel-ad{position:absolute;transform:translate(-50%,-50%)}.pin-kap .parsel-ad.bos{display:none}.yakin .pin-kap .parsel-ad.bos{display:block}
 .orta .pin-kap .parsel-ad small{display:none}.orta .pin-kap .parsel-ad{font-size:9.5px;padding:0 4px;line-height:1.25}
 .dp-t{pointer-events:none;white-space:nowrap;font-weight:700;letter-spacing:.4px;font-size:var(--dp-fs,12px);color:#2b3442;text-shadow:0 0 3px #fff,0 0 2px #fff;line-height:1}.dp-t.dp-buyuk{font-size:calc(var(--dp-fs,12px)*2.2);font-weight:800;color:#8a8270;text-shadow:none;letter-spacing:2px}.dp-t.dp-yapi{font-size:calc(var(--dp-fs,12px)*.72);font-weight:600;letter-spacing:.6px}.dp-t.dp-giris{font-size:max(12px,calc(var(--dp-fs,12px)*.85));font-weight:800;color:#1a1a1a;background:#fff;border:2px solid #1a1a1a;border-radius:999px;padding:4px 10px;text-shadow:none;box-shadow:0 2px 6px rgba(0,0,0,.25);letter-spacing:.3px}.dp-yapi-ad{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;background:#1f5c43;color:#fff;font:800 12px Inter,system-ui,sans-serif;padding:3px 9px;border-radius:999px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);pointer-events:none}.dp-uzak .dp-yapi-ad{display:none}
+.dp-yapi-ad.dp-konteyner{background:#d81b60;border-color:#fff}
 .dp-bina{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;background:#0b4f7a;color:#fff;font:800 13px Inter,system-ui,sans-serif;padding:5px 11px 5px 8px;border-radius:999px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);pointer-events:none}.dp-bina svg{width:16px;height:16px}.dp-uzak .dp-bina{font-size:11px;padding:3px 8px 3px 6px}.dp-uzak .dp-t{display:none}.dp-orta .dp-t.dp-yapi{display:none}.dp-uzak .dp-t.dp-giris{display:none}
 /* Uzaktan bakışta kapı adları tek harfe iner, Ana Bina etiketi altlarına geçer ve bölge baloncukları küçülür: üst üste binmezler */
 .dp-uzak .dp-parsel-giris span{display:none}.dp-bina-alt .dp-bina{margin-top:24px}
@@ -1897,8 +1898,10 @@ function planSinirlari() {
    Uydu görüntüsü Esri World Imagery'den gelir (ücretsiz, anahtar gerekmez). Harita döndürülmüş olduğu için
    karolar haritanın açısına göre çevrilerek çizilir. */
 let planAcik = true, haritaSiniri = null, depoyaBakGenel = null;
-let zemin = yerelOku('zemin', 'plan'), uyduIzgara = null, uyduDonusum = null;
-if (['plan', 'uydu', 'uydu-yalin'].indexOf(zemin) < 0) zemin = 'plan';
+// Sürüm 77: harita altlığı uydu görüntüsü oldu. Her cihazda bir kez uyduya geçilir; sonra "Harita görünümü"nde seçilen kalır.
+if (!yerelOku('zemin77', false)) { yerelYaz('zemin', 'uydu'); yerelYaz('zemin77', true); }
+let zemin = yerelOku('zemin', 'uydu'), uyduIzgara = null, uyduDonusum = null;
+if (['plan', 'uydu', 'uydu-yalin'].indexOf(zemin) < 0) zemin = 'uydu';
 function zeminSec(z) {
   if (z) { zemin = z; yerelYaz('zemin', z); }
   const m = $('map'); m.classList.toggle('plan-zemin', zemin === 'plan'); m.classList.toggle('uydu-zemin', zemin !== 'plan');
@@ -1918,9 +1921,12 @@ function uyduDonusumu() {
   const det = ax1 * ay2 - ax2 * ay1;
   const m00 = (bx1 * ay2 - bx2 * ay1) / det, m01 = (ax1 * bx2 - ax2 * bx1) / det, m10 = (by1 * ay2 - by2 * ay1) / det, m11 = (ax1 * by2 - ax2 * by1) / det;
   const tx = b[0].x - (m00 * a[0].x + m01 * a[0].y), ty = b[0].y - (m10 * a[0].x + m11 * a[0].y), d = m00 * m11 - m01 * m10;
-  uyduDonusum = { m00, m01, m10, m11, tx, ty, i00: m11 / d, i01: -m01 / d, i10: -m10 / d, i11: m00 / d };
+  // Esri görüntüsü bu depoda birkaç metre kaymış; ölçülen noktalara oturması için ekranda sola ve aşağı alınır
+  const px = 256 * Math.pow(2, 20) / (40075016.686 * Math.cos(c.lat * Math.PI / 180));
+  uyduDonusum = { m00, m01, m10, m11, tx: tx + UYDU_KAYMASI_METRE[0] * px, ty: ty + UYDU_KAYMASI_METRE[1] * px, i00: m11 / d, i01: -m01 / d, i10: -m10 / d, i11: m00 / d };
   return uyduDonusum;
 }
+const UYDU_KAYMASI_METRE = [-1.6, 7.6];   // ekranda sağa ve aşağı (metre)
 const UYDU_ADRESI = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', UYDU_EN_YAKIN = 18;   // Esri bu bölgede 19'da "Map data not yet available" gösteriyor; daha yakında 18 büyütülür
 const UyduIzgara = L.GridLayer.extend({
   createTile(co, bitti) {
@@ -1988,7 +1994,7 @@ function girisiUzat(c, v) {
    kaydırırken kenarlarda boşluk kalmaz. Parseller (şeritler) PARSELLER sayfasından gelir; yönetici panelinde
    yapılan değişiklikler (köşe, kopya, renk) haritada hemen görünür. Çizimin geri kalanı (zemin, çit, yollar, yapılar) şefin planından. */
 const PLAN_RENK = { zemin: '#e7e3da', zeminCizgi: '#cfc8b9', alan: '#dcd7cc', alanCizgi: '#c6bfb0', parsel: '#ddd8cd', parselCizgi: '#968e7f', yol: '#b98a2c', cit: '#7b8494',
-  sektor: { A: '#A6D4F0', B: '#F5CD7A', C: '#E3B7D0', D: '#F7EE9A' }, sektorCizgi: { A: '#2a6f9e', B: '#9a6400', C: '#8a3d6b', D: '#8a7f00' }, eksen: 'rgba(20,30,45,.35)', yesil: '#8cc9aa', pbina: '#3a86b8' };
+  sektor: { A: '#A6D4F0', B: '#F5CD7A', C: '#E3B7D0', D: '#F7EE9A' }, sektorCizgi: { A: '#2a6f9e', B: '#9a6400', C: '#8a3d6b', D: '#8a7f00' }, eksen: 'rgba(20,30,45,.35)', yesil: '#8cc9aa', konteyner: '#d81b60', konteynerCizgi: '#6d0a30', pbina: '#3a86b8' };
 let planSabit = [], planParsel = [], planIzgara = null, parselYazilari = null;
 // Geometriyi bir kez sıfır yakınlıkta düzleme çevirir; karolar bunu ölçekleyerek çizer
 function planOge(tip, latlngler, st, sira) {
@@ -2002,13 +2008,13 @@ const YapiResmi = L.ImageOverlay.extend({
   _animateZoom(e) { L.DomUtil.setTransform(this._image, this._map._latLngToNewLayerPoint(L.latLng(this.options.solUst), e.zoom, e.center), this._map.getZoomScale(e.zoom)); }
 });
 let yapiResimleri = null;
-// Resimler yalnız çizimli planda görünür; uydu görünümünde ve resim yüklenemezse çizimdeki şekiller kalır
-function yapiResmiVar(ad) { return zemin === 'plan' && AYARLAR.YAPI_RESIMLERI.some(y => !y.hata && (y.ad === ad || (ad === 'ANABİNA' && y.ad === 'ANABİNA PARSELİ'))); }
+// Resimler çizimli planda ve planlı uydu görünümünde durur (uydu görüntüsü ana binadan eski); resim yüklenemezse çizimdeki şekiller kalır
+function yapiResmiVar(ad) { return zemin !== 'uydu-yalin' && AYARLAR.YAPI_RESIMLERI.some(y => !y.hata && (y.ad === ad || (ad === 'ANABİNA' && y.ad === 'ANABİNA PARSELİ'))); }
 function yapiResimleriniKoy() {
   if (!harita || !planIzgara) return;
   if (!yapiResimleri) yapiResimleri = L.layerGroup(AYARLAR.YAPI_RESIMLERI.map(y => new YapiResmi(y.dosya, [y.solUst, y.sagAlt], { pane: 'plan', zIndex: 2, solUst: y.solUst, sagAlt: y.sagAlt })
     .on('error', e => { y.hata = true; yapiResimleri.removeLayer(e.target); planIzgara.redraw(); })));
-  if (zemin === 'plan') yapiResimleri.addTo(harita); else harita.removeLayer(yapiResimleri);
+  if (zemin !== 'uydu-yalin') yapiResimleri.addTo(harita); else harita.removeLayer(yapiResimleri);
 }
 // Çizim sırası her karede değil, çizim değişince bir kez hesaplanır
 function planSirali() {
@@ -2028,7 +2034,7 @@ const PlanIzgara = L.GridLayer.extend({
       const st = g.st; if (st.yapi && yapiResmiVar(st.yapi)) return;
       c.beginPath();
       g.p.forEach((q, i) => { const x = q.x * k - ox, y = q.y * k - oy; if (i) c.lineTo(x, y); else c.moveTo(x, y); });
-      if (g.tip === 'pg') { c.closePath(); if (st.fill !== false && !(zemin === 'uydu' && g.sira <= 1)) { c.globalAlpha = (st.fillOpacity === undefined ? .2 : st.fillOpacity) * (zemin === 'uydu' ? .22 : 1); c.fillStyle = st.fillColor || st.color; c.fill(); } }
+      if (g.tip === 'pg') { c.closePath(); if (st.fill !== false && !(zemin === 'uydu' && g.sira <= 1)) { c.globalAlpha = (st.fillOpacity === undefined ? .2 : st.fillOpacity) * (zemin === 'uydu' && !st.dolu ? .22 : 1); c.fillStyle = st.fillColor || st.color; c.fill(); } }
       if (st.stroke !== false) { c.globalAlpha = st.opacity === undefined ? 1 : st.opacity; c.strokeStyle = st.color || '#333'; c.lineWidth = st.weight || 1; c.lineCap = st.lineCap || 'round';
         c.setLineDash(st.dashArray ? String(st.dashArray).split(/[ ,]+/).map(Number) : []); c.stroke(); }
     });
@@ -2085,6 +2091,8 @@ function sefPlaniCiz(pv) {
   // Resimli yapıda ad, resmi kapatmasın diye resmin hemen altına yazılır
   const yaziYeri = (ad, r) => { const y = AYARLAR.YAPI_RESIMLERI.find(x => x.ad === ad || (ad === 'ANABİNA' && x.ad === 'ANABİNA PARSELİ')); if (!y) return merkez(r);
     const a = harita.project(y.solUst, 18), b = harita.project(y.sagAlt, 18); return harita.unproject(L.point((a.x + b.x) / 2, b.y), 18); };
+  // Konteynerin adı kendisini kapatmasın diye üst kenarının üstüne yazılır
+  const ustKenar = r => { const q = r.map(k => harita.project([k[1], k[0]], 18)), x = q.map(p => p.x); return harita.unproject(L.point((Math.min(...x) + Math.max(...x)) / 2, Math.min(...q.map(p => p.y))), 18); };
   const sira = { zemin: 0, alan: 1, parsel: 2, yol: 3, istif: 4, parselbina: 5, bina: 6, yapi: 6, cit: 7, giris: 8 };
   planSabit = [];
   const ekle = (tip, geo, st, s) => planSabit.push(planOge(tip, geo, st, s));
@@ -2099,9 +2107,9 @@ function sefPlaniCiz(pv) {
       else if (P.layer === 'bina') { ekle('pg', ll(r), { color: '#0b4f7a', weight: 2.2, fillColor: '#9cc3de', fillOpacity: 1, yapi: P.name }, s);
         planKatmani.addLayer(L.marker(yaziYeri(P.name, r), { pane: 'planYazi', interactive: false, keyboard: false, icon: L.divIcon({ className: '', iconSize: [0, 0],
           html: '<div class="dp-bina" style="position:absolute;transform:translate(-50%,2px)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><path d="M6 10v10h12V10" fill="none" stroke="#fff" stroke-width="2.4"/></svg>Ana Bina</div>' }) })); }
-      else { ekle('pg', ll(r), { color: '#1f5c43', weight: 1.6, fillColor: R.yesil, fillOpacity: 1, yapi: P.name }, s);
+      else { const kt = P.name === 'KONTEYNER'; ekle('pg', ll(r), { color: kt ? R.konteynerCizgi : '#1f5c43', weight: kt ? 2.4 : 1.6, fillColor: kt ? R.konteyner : R.yesil, fillOpacity: 1, dolu: kt, yapi: P.name }, s);
         if (P.name) { const ad = String(P.name).toLocaleLowerCase('tr-TR').replace(/(^|\s)\S/g, h => h.toLocaleUpperCase('tr-TR'));
-          planKatmani.addLayer(L.marker(yaziYeri(P.name, r), { pane: 'planYazi', interactive: false, keyboard: false, icon: L.divIcon({ className: '', iconSize: [0, 0], html: '<div class="dp-yapi-ad"' + (AYARLAR.YAPI_RESIMLERI.some(y => y.ad === P.name) ? ' style="transform:translate(-50%,2px)"' : '') + '>' + esc(ad) + '</div>' }) })); } }
+          planKatmani.addLayer(L.marker(kt ? ustKenar(r) : yaziYeri(P.name, r), { pane: 'planYazi', interactive: false, keyboard: false, icon: L.divIcon({ className: '', iconSize: [0, 0], html: '<div class="dp-yapi-ad' + (kt ? ' dp-konteyner' : '') + '"' + (kt ? ' style="transform:translate(-50%,calc(-100% - 5px))"' : AYARLAR.YAPI_RESIMLERI.some(y => y.ad === P.name) ? ' style="transform:translate(-50%,2px)"' : '') + '>' + esc(ad) + '</div>' }) })); } }
     } else if (g.type === 'LineString') {
       const c = g.coordinates;
       if (P.layer === 'cit') { ekle('pl', ll(c), { color: R.cit, weight: 1.3, opacity: 0.95 }, s); ekle('pl', ll(c), { color: R.cit, weight: 6, opacity: 0.75, dashArray: '1.3 15', lineCap: 'butt' }, s); }
