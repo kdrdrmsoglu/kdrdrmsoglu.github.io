@@ -150,6 +150,12 @@ test('Boş yerler: iki sıralı parselde boşluk ve sığacak istif sayısı', (
   assert.equal(r.istifli.length, 1); assert.equal(h(bas, []).istifli.length, 0); assert.equal(h(bas, [S(30, 2)]).istifli.length, 1);
   r = h(bas, alt.concat(ust)); assert.equal(r.durum, 'dolu'); assert.equal(r.yer, 0);
   assert.equal(h(dik(65, 60), alt).durum, 'buyuk');
+  // Geniş parsel: 80 x 60 m boş alan 4800 m²; istif ve içinden geçen yol yerden düşer, dar aralık sayılmaz
+  const hg = (l, yol) => js('bosYerHesapla(' + JSON.stringify([{ ad: 'C1', noktalar: dik(80, 60) }]) + ',' + JSON.stringify(l) + ',' + JSON.stringify(yol || []) + ')')[0];
+  r = hg([]); assert.equal(r.durum, 'bos'); assert.ok(Math.abs(r.yer - 56) <= 1, 'yer ' + r.yer); const bosAlan = r.alan;
+  r = hg([S(40, 30)]); assert.equal(r.durum, 'cok'); assert.equal(r.istifli.length, 1); assert.ok(Math.abs(bosAlan - r.alan - 64) <= 17, 'alan ' + r.alan);
+  assert.ok(hg([S(40, 30), S(53, 30)]).alan < r.alan - 64); assert.ok(hg([], [{ noktalar: [n(0, 30), n(80, 30)] }]).alan < bosAlan - 400);
+  r = hg([], [{ noktalar: [n(-20, -2), n(100, -2)] }]); assert.equal(r.alan, bosAlan); assert.equal(r.yol.length, 0);
 });
 test('Alıcı adıyla arama: Türkçe harf farkı yok, nakledilen ve misafir hariç', () => {
   const eski = js('veri.istifler'), S = (id, alan, ek) => Object.assign({ id, numara: id, yil: 2026, durum: 'aktif', orbis: { alan } }, ek);
