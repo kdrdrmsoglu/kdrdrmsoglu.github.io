@@ -200,6 +200,9 @@ test('Boş yerler: iki sıralı parselde boşluk ve sığacak istif sayısı', (
   assert.equal(r.istifli.length, 1); assert.equal(h(bas, []).istifli.length, 0); assert.equal(h(bas, [S(30, 2)]).istifli.length, 1);
   r = h(bas, alt.concat(ust)); assert.equal(r.durum, 'dolu'); assert.equal(r.yer, 0);
   assert.equal(h(dik(65, 60), alt).durum, 'buyuk');
+  // Konumu olan her istifin yeri çizilir: sıralı, geniş, hesaplanmayan parselde ve parsel dışında
+  const yerler = (ad, p, l) => js('(l=>l[0].tek.length+"+"+l.disi.length)(bosYerHesapla(' + JSON.stringify([{ ad, noktalar: p }]) + ',' + JSON.stringify(l) + '))'), dort = [S(30, 2), S(31, 2), S(30, -3), S(30, -30), S(20, 5, 'sevk')];
+  assert.equal(yerler('X', bas, dort), '3+1'); assert.equal(yerler('A14', dik(65, 60), dort), '3+1'); assert.equal(yerler('C1', dik(65, 60), dort), '3+1');
   // Geniş parsel: 80 x 60 m boş alan 4800 m²; istif ve içinden geçen yol yerden düşer, dar aralık sayılmaz
   const hg = (l, yol) => js('bosYerHesapla(' + JSON.stringify([{ ad: 'C1', noktalar: dik(80, 60) }]) + ',' + JSON.stringify(l) + ',' + JSON.stringify(yol || []) + ')')[0];
   r = hg([]); assert.equal(r.durum, 'bos'); assert.ok(Math.abs(r.yer - 56) <= 1, 'yer ' + r.yer); const bosAlan = r.alan;

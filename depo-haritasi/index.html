@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v13 · 24.12.2026',
+  SURUM: 'v14 · 24.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -5859,7 +5859,8 @@ function parselCiz() {
    ISTIF_ARALIGI_METRE kadar yer kaplamış sayılır, arada kalan boşluklara kaç istif sığacağı hesaplanır. Sonuç tahmindir:
    istifin gerçek boyu bilinmez, haritada işareti olmayan istif sayılmaz. Geniş parsellerde (AYARLAR.GENIS_PARSELLER)
    sıra yoktur: her işaretin çevresinde GENIS_KARE metrelik bir kare dolu sayılır, kalan alan ölçülür. Öteki büyük alanlarda
-   (A14, B14) yer hesaplanmaz, yalnız istif sayısı yazılır. */
+   (A14, B14) yer hesaplanmaz, yalnız istif sayısı yazılır. Konumu olan her istifin yeri ayrı bir koyu blokla görünür;
+   hiçbir parsele girmeyenler (yol ve çit kenarında duranlar) listenin "disi" alanındadır. */
 const GENIS_KARE = 8, GENIS_YOL = 6, GENIS_PAY = .75;   // istif karesinin kenarı ve içinden geçen yolun eni (metre); boş alanın istif konabilen payı (gerisi araç yolu)
 const bosYer = { acik: false, katman: null, cizgi: null, liste: [], secili: '' };
 // Dört durum hem renk hem açıklık bakımından ayrıdır (mavi, yeşil, sarı, koyu kırmızı); renk körlüğünde de karışmaz. Üçüncü değer yazı rengidir
@@ -5872,6 +5873,11 @@ function dikdortgenKirp(N, x0, y0, x1, y1) {
   return N;
 }
 // Geniş parsel 1 metrelik karelere bölünür. Yalnız içine bir istif karesi sığan boşluklar sayılır; aralarda kalan dar yerler sayılmaz.
+// Sırası belli olmayan alanda her istif, işaretin çevresinde bir karedir; parselin içindeki işaretin karesi parsel çizgisinde kesilir
+function istifKareleri(z, geri) {
+  const r = GENIS_KARE / 2;
+  return z.pin.map(([a, b]) => (noktaIcinde([a, b], z.N) ? dikdortgenKirp(z.N, a - r, b - r, a + r, b + r) : [[a - r, b - r], [a + r, b - r], [a + r, b + r], [a - r, b + r]]).map(q => geri(z, q[0], q[1])));
+}
 function genisParselHesapla(z, yollar, sonuc, geri) {
   const X = z.N.map(q => q[0]), Y = z.N.map(q => q[1]), x0 = Math.min(...X), y0 = Math.min(...Y), W = Math.ceil(Math.max(...X) - x0), H = Math.ceil(Math.max(...Y) - y0), G = GENIS_KARE, r = G / 2;
   const alan = new Uint8Array(W * H); let toplam = 0, istifli = 0, bos = 0;   // 0 parsel dışı, 1 boş, 2 istifli, 3 yol
@@ -5885,7 +5891,7 @@ function genisParselHesapla(z, yollar, sonuc, geri) {
   for (let j = 0; j + G <= H; j++) for (let i = 0; i + G <= W; i++) if (T[(j + G) * (W + 1) + i + G] - T[j * (W + 1) + i + G] - T[(j + G) * (W + 1) + i] + T[j * (W + 1) + i] === G * G) for (let b = j; b < j + G; b++) sigan.fill(1, b * W + i, b * W + i + G);
   sigan.forEach(v => { bos += v; });
   const cevir = n => n.map(q => geri(z, q[0], q[1]));
-  z.pin.forEach(([a, b]) => { const n = dikdortgenKirp(z.N, a - r, b - r, a + r, b + r); if (n.length > 2) sonuc.istifli.push(cevir(n)); });
+  sonuc.istifli = sonuc.tek = istifKareleri(z, geri);
   sonuc.yol = parca.map(cevir); sonuc.alan = bos; sonuc.yer = Math.floor(bos * GENIS_PAY / (G * G)); sonuc.oran = toplam ? istifli / toplam : 0;
   sonuc.durum = !z.sayi ? 'bos' : sonuc.yer <= 2 ? 'dolu' : sonuc.oran < .5 ? 'cok' : 'az';
   return sonuc;
@@ -5904,18 +5910,21 @@ function bosYerHesapla(parseller, istifler, yollar) {
   const kesit = (z, t) => { let a = Infinity, b = -Infinity; z.N.forEach((p, i) => { const q = z.N[(i + 1) % z.N.length]; if ((p[0] > t) === (q[0] > t)) return; const v = p[1] + (t - p[0]) * (q[1] - p[1]) / (q[0] - p[0]); a = Math.min(a, v); b = Math.max(b, v); }); return b > a ? [a, b] : null; };
   const kenar = (N, q) => { let en = Infinity; N.forEach((a, i) => { const b = N[(i + 1) % N.length], x = b[0] - a[0], y = b[1] - a[1], o = Math.max(0, Math.min(1, ((q[0] - a[0]) * x + (q[1] - a[1]) * y) / (x * x + y * y || 1))); en = Math.min(en, Math.hypot(q[0] - a[0] - x * o, q[1] - a[1] - y * o)); }); return en; };
   // İstif içinde durduğu parsele yazılır; çizginin en çok 4 metre dışına düşen işaret de o parselin sayılır
+  const disi = [];
   (istifler || []).forEach(s => {
     if (s.durum === 'sevk' || !konumluMu(s)) return;
     const n = [Number(s.enlem), Number(s.boylam)]; let z = L.find(x => noktaIcinde(n, x.p.noktalar));
     if (!z) { let en = 4; const q = m(n); L.forEach(x => { const u = kenar(x.N, yerel(x, q)); if (u <= en) { en = u; z = x; } }); }
-    if (z) { z.sayi++; z.pin.push(yerel(z, m(n))); }
+    if (z) { z.sayi++; z.pin.push(yerel(z, m(n))); return; }
+    const q = m(n), r = GENIS_KARE / 2, c = Math.cos(aci), u = Math.sin(aci);   // parsel dışında: kenarları ekrana paralel kare
+    disi.push([[-r, -r], [r, -r], [r, r], [-r, r]].map(([x, y]) => g([q[0] + x * c - y * u, q[1] + x * u + y * c])));
   });
-  return L.map(z => {
+  return Object.assign(L.map(z => {
     const T = z.N.map(q => q[0]), t0 = Math.min(...T), t1 = Math.max(...T), Y = [];
     for (let i = 1; i < 20; i++) { const k = kesit(z, t0 + (t1 - t0) * i / 20); if (k) Y.push(k[1] - k[0]); }
-    const en = Y.sort((a, b) => a - b)[Y.length >> 1] || 0, sonuc = { ad: z.p.ad, sayi: z.sayi, bosluk: [], istifli: [], yer: 0, enUzun: 0, oran: null, durum: 'buyuk' };
+    const en = Y.sort((a, b) => a - b)[Y.length >> 1] || 0, sonuc = { ad: z.p.ad, sayi: z.sayi, bosluk: [], istifli: [], tek: [], yer: 0, enUzun: 0, oran: null, durum: 'buyuk' };
     if ((AYARLAR.GENIS_PARSELLER || []).indexOf(z.p.ad) >= 0) return genisParselHesapla(z, (yollar || []).map(y => (y.noktalar || []).map(n => yerel(z, m(n)))), sonuc, geri);
-    if (en > 30) return sonuc;
+    if (en > 30) { sonuc.istifli = sonuc.tek = istifKareleri(z, geri); return sonuc; }
     let bas = null, son = null; for (let t = t0 + .25; t < t1; t += .5) { const k = kesit(z, t); if (k && k[1] - k[0] > en * .6) { if (bas === null) bas = t; son = t; } }
     if (bas === null) return sonuc;
     // Sıraların sınırları parselin alt ve üst kenarına paraleldir (kenarlar parselin iki yanından ölçülür, eğik uçlar şekli bozmaz)
@@ -5929,14 +5938,14 @@ function bosYerHesapla(parseller, istifler, yollar) {
       const kose = (x, u) => { const k = kenarlar(x), h = (k[1] - k[0]) / sira; return geri(z, x, k[0] + h * i + (u ? h - .8 : .8)); }, alan = (a, b) => [kose(a, 0), kose(b, 0), kose(b, 1), kose(a, 1)];
       const bosluk = (a, b) => { const n = Math.floor((b - a) / aralik + 1e-6); if (n < 1) return; kapali(a); ist = b; sonuc.yer += n; sonuc.enUzun = Math.max(sonuc.enUzun, b - a);
         sonuc.bosluk.push({ yer: n, metre: b - a, noktalar: alan(a, b) }); };
-      l.sort((a, b) => a[0] - b[0]).forEach(([a, b]) => { a = Math.max(bas, a); b = Math.min(son, b); if (a > t) bosluk(t, a); kapli += Math.max(0, b - Math.max(a, t)); t = Math.max(t, b); });
+      l.sort((a, b) => a[0] - b[0]).forEach(([a, b]) => { a = Math.max(bas, a); b = Math.min(son, b); sonuc.tek.push(alan(a, b)); if (a > t) bosluk(t, a); kapli += Math.max(0, b - Math.max(a, t)); t = Math.max(t, b); });
       if (son > t) bosluk(t, son);
       kapali(son);
     });
     sonuc.oran = Math.min(1, kapli / ((son - bas) * sira));
     sonuc.durum = !z.sayi ? 'bos' : sonuc.yer <= 2 ? 'dolu' : sonuc.oran < .5 ? 'cok' : 'az';
     return sonuc;
-  });
+  }), { disi });
 }
 function bosYerAc(ac) {
   if (ac === bosYer.acik || (ac && (!harita || !personel()))) return;
@@ -5955,12 +5964,15 @@ function bosYerAc(ac) {
 function bosYerCizgi() { if (!bosYer.cizgi) return; const ac = bosYer.acik && harita.getZoom() >= AYARLAR.PARSEL_ACMA_YAKINLIGI - .5; if (ac) bosYer.cizgi.addTo(harita); else bosYer.cizgi.remove(); $('screen-map').classList.toggle('bos-yakin', ac); }
 function bosYerCiz() {
   bosYer.liste = bosYerHesapla(veri.parseller, veri.istifler, veri.yolAgi); bosYer.katman.clearLayers(); bosYer.cizgi.clearLayers();
+  const blok = n => L.polygon(n, { color: '#E6EEEA', weight: 1.25, fillColor: BOS_ISTIFLI, fillOpacity: 1, interactive: false }).addTo(bosYer.cizgi);   // tek istifin yeri
+  bosYer.liste.disi.forEach(blok);
   bosYer.liste.forEach(x => {
     const p = veri.parseller.find(q => q.ad === x.ad), secili_ = bosYer.secili === x.ad;
     const sec = () => { if (ekleme || cizim.aktif) return; bosYer.secili = x.ad; bosYerCiz(); harita.flyToBounds(L.latLngBounds(p.noktalar), { paddingTopLeft: [12, 130], paddingBottomRight: [12, 130], maxZoom: 19.5, duration: .6 }); };
     L.polygon(p.noktalar, { color: '#10241a', weight: secili_ ? 4 : 1.5, fillColor: BOS_RENK[x.durum][0], fillOpacity: 1 }).addTo(bosYer.katman).on('click', sec);
     (x.yol || []).forEach(n => L.polyline(n, { color: PLAN_RENK.zemin, weight: 5, opacity: 1, lineCap: 'butt', interactive: false }).addTo(bosYer.cizgi));   // geniş parselin içinden geçen yol
     x.istifli.forEach(n => L.polygon(n, { stroke: false, fillColor: BOS_ISTIFLI, fillOpacity: 1, interactive: false }).addTo(bosYer.cizgi));
+    x.tek.forEach(blok);
     L.marker(alanMerkezi(p.noktalar), { pane: 'parselAd', keyboard: false, title: bosYerYazisi(x), icon: L.divIcon({ className: 'pin-kap', iconSize: [0, 0], iconAnchor: [0, 0],
       html: '<div class="by-ad" style="background:' + BOS_RENK[x.durum][0] + ';color:' + BOS_RENK[x.durum][2] + '"><b>' + esc(x.ad) + '</b>' + (x.durum === 'buyuk' ? fmt0(x.sayi) + ' istif' : x.yer ? '~' + fmt0(x.yer) : 'dolu') + '</div>' }) }).addTo(bosYer.katman).on('click', sec);
   });
