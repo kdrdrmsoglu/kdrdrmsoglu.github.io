@@ -302,8 +302,9 @@ test('Aynı numaralı öteki istif söyleniyor, nakledilen sayılmıyor', () => 
 test('Yer mesajında alıcı ve fiyat yok, kalan miktar yazıyor', () => {
   const s = { id: 'A', numara: '.1250.', yil: 2026, durum: 'yarim', adet: 84, hacim: 16.42, kalanAdet: 51, kalanHacim: 9.902, agacTuru: 'Göknar', urunCinsi: 'Tomruk', _parsel: 'B7', enlem: 41.95, boylam: 34.76, orbis: { alan: 'KIRK ORMAN' }, esatis: { kazanan: 'KIRK ORMAN', tutar: 5 } };
   assert.equal(c('yerMesaji(' + JSON.stringify(s) + ')'), 'TARAKÇI Orman Deposu\nİstif 1250 (2026, barkodlu)\nYeri: B7 parseli\nGöknar Tomruk\n51 adet · 9,902 m³\nYol tarifi: https://www.google.com/maps/dir/?api=1&destination=41.95,34.76');
-  assert.match(c('yerGonderDugme(' + JSON.stringify(s) + ')'), /https:\/\/wa\.me/);
-  assert.equal(c('yerGonderDugme(' + JSON.stringify(Object.assign({}, s, { durum: 'sevk' })) + ')'), ''); assert.doesNotMatch(c('yerGonderDugme(' + JSON.stringify(Object.assign({}, s, { enlem: 42.1 })) + ')'), /wa\.me/);
+  assert.match(c('yerGonderDugme(' + JSON.stringify(s) + ')'), /href="whatsapp:\/\/send\?text=TARAK/);   // bilgisayar; telefonda wa.me kalır
+  assert.match(html, /if \(!SES_TELEFON\) return '<a[^\n]*whatsapp:[^\n]*\n[^\n]*https:\/\/wa\.me/);
+  assert.equal(c('yerGonderDugme(' + JSON.stringify(Object.assign({}, s, { durum: 'sevk' })) + ')'), ''); assert.doesNotMatch(c('yerGonderDugme(' + JSON.stringify(Object.assign({}, s, { enlem: 42.1 })) + ')'), /wa\.me|whatsapp:/);
 });
 test('Ebat toplamı: adet birebir, m³ yuvarlama payıyla; kalan dosyası kalanla karşılaştırılıyor', () => {
   const T = { id: 'A', numara: '1006', yil: 2026, durum: 'aktif', adet: 97, hacim: 14.602, orbis: { sonKontrol: 'x' } }, Y = Object.assign({}, T, { durum: 'yarim', kalanAdet: 23, kalanHacim: 10.983 });

@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v17 · 24.12.2026',
+  SURUM: 'v18 · 24.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -2729,7 +2729,9 @@ function ikizKutusu(s) {
 function ikizleriGoster(id) { const s = veri.istifler.find(x => x.id === id); if (!s) return; pencereKapat(); yalnizGoster([s].concat(ikizler(s))); toast('Yalnız ' + noSade(s.numara) + ' numaralı istifler görünüyor. "İstifleri göster" ile hepsine dönebilirsiniz.'); }
 
 /* ======================= İSTİFİN YERİNİ GÖNDERME =======================
-   Hazır mesajla WhatsApp açılır, kişiyi kullanıcı seçer. Mesajda fiyat ve alıcı adı yazmaz. */
+   Hazır mesajla WhatsApp açılır, kişiyi kullanıcı seçer. Mesajda fiyat ve alıcı adı yazmaz.
+   Telefonda wa.me adresi doğrudan uygulamayı açar. Bilgisayarda aynı adres önce tarayıcı sekmesi açtığı için uygulama whatsapp: bağlantısıyla
+   çağrılır (portal içinde de sayfa yerinde kalsın diye _top ile; çerçevede uygulama yoksa harita silinir). Uygulamanın kurulu olup olmadığını sayfa öğrenemez; bu yüzden arkada, açılmadıysa kullanılacak yolları gösteren pencere durur. */
 function yerMesaji(s) {
   const d = esDolu(s), adet = depodakiAdet(s), m3 = depodakiHacim(s), cins = [d.agacTuru, d.urunCinsi].filter(Boolean).join(' ');
   return ['TARAKÇI Orman Deposu', 'İstif ' + noSade(s.numara) + (s.yil ? ' (' + s.yil + ', ' : ' (') + (barkodluMu(s) ? 'barkodlu' : 'barkodsuz') + ')', s._parsel ? 'Yeri: ' + s._parsel + ' parseli' : '', cins,
@@ -2739,8 +2741,18 @@ function yerGonderDugme(s) {
   if (!personel() || s.durum === 'sevk') return '';
   const yazi = simge('gonder') + ' Yerini gönder';
   if (sinirdanUzaklik([Number(s.enlem), Number(s.boylam)]) > AYARLAR.KONUMA_GITME_METRE) return '<button type="button" class="btn s" onclick="toast(\'Bu istifin yeri depodan uzakta görünüyor. Göndermeden önce yerini düzeltin.\',true)">' + yazi + '</button>';
-  return '<a class="btn s" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(yerMesaji(s)).replace(/'/g, '%27') + '">' + yazi + '</a>';
+  const m = encodeURIComponent(yerMesaji(s)).replace(/'/g, '%27');
+  if (!SES_TELEFON) return '<a class="btn s" style="text-decoration:none" target="_top" href="whatsapp://send?text=' + m + '" onclick="yerGonderPencere(\'' + s.id + '\')">' + yazi + '</a>';
+  return '<a class="btn s" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=' + m + '">' + yazi + '</a>';
 }
+function yerGonderPencere(id) {
+  const s = veri.istifler.find(x => x.id === id); if (!s) return;
+  pencereAc(baslik(simge('gonder') + ' İstif ' + esc(noSade(s.numara)) + ' — yerini gönder') + '<div class="bilgi-not">WhatsApp uygulaması açılıyor. Tarayıcı izin sorarsa "Aç"a basın.</div>' +
+    '<div class="note" style="margin:0 0 8px">Bu bilgisayarda WhatsApp yoksa ya da açılmadıysa:</div>' +
+    '<div class="btns"><a class="btn s" style="text-decoration:none" target="_blank" rel="noopener" href="https://web.whatsapp.com/send?text=' + encodeURIComponent(yerMesaji(s)).replace(/'/g, '%27') + '" onclick="pencereKapat()">' + simge('dunya') + ' Tarayıcıda aç</a>' +
+    '<button type="button" class="btn s" onclick="yerKopyala(\'' + s.id + '\')">' + simge('not') + ' Mesajı kopyala</button></div>');
+}
+async function yerKopyala(id) { const s = veri.istifler.find(x => x.id === id); if (!s) return; if (await kopyala(yerMesaji(s), 'Mesaj kopyalandı. İstediğiniz yere yapıştırabilirsiniz.')) pencereKapat(); }
 
 /* ======================= KADEMELİ KALAN =======================
    Depoda iş bu sırayla ilerler ve kart ulaşılan en son aşamayı gösterir (sunucu seçer):
@@ -6695,10 +6707,10 @@ function kopyaYap(h) {
 }
 const kopyaSpan = v => { const t = metin(v); return t ? '<span class="kopya" data-kopya="' + esc(t.replace(/ \(E-SATIŞ\)$/, '')) + '" title="Kopyalamak için dokunun">' + esc(t) + '</span>' : ''; };
 document.addEventListener('click', e => { const k = e.target.closest && e.target.closest('.kopya'); if (!k) return; e.preventDefault(); e.stopPropagation(); kopyala(k.dataset.kopya); }, true);
-async function kopyala(t) {
+async function kopyala(t, yazi) {
   try { await navigator.clipboard.writeText(t); }
-  catch (e) { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; document.body.append(a); a.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (x) { /* desteklenmiyor */ } a.remove(); if (!ok) { toast('Kopyalanamadı.', true); return; } }
-  toast('Kopyalandı: ' + t);
+  catch (e) { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; document.body.append(a); a.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (x) { /* desteklenmiyor */ } a.remove(); if (!ok) { toast('Kopyalanamadı.', true); return false; } }
+  toast(yazi || 'Kopyalandı: ' + t); return true;
 }
 function tabloSutunSec(t, a) {
   const k = tabloAnahtari(t); let p = a.querySelector('.sutun-sec'); if (p) { p.remove(); return; }
