@@ -315,6 +315,13 @@ test('Ebat toplamı: adet birebir, m³ yuvarlama payıyla; kalan dosyası kalanl
   assert.equal(f(T, '1006-1007.xlsx', Q, 5, 1), null); assert.match(f(T, '2026 1006 (2).xlsx', Q, 5, 1), /5 adet/); assert.equal(f({ id: 'B', numara: '7', yil: 2026, durum: 'aktif' }, '7.xlsx', Q, 5, 1), null);
 });
 
+test('Haritadan silinmiş defter satırları ayrı bölümde, yılların raporu birleşince kaybolmuyor', () => {
+  const x = (yil, numara) => ({ anahtar: 'T-' + yil + '-' + numara, haritaId: 'P' + numara, yil, numara, barkod: 'Barkodsuz', cins: 'Kayın', adet: 155, m3: 22.788, kalanAdet: 0, kalanM3: 0, defterDurumu: 'Depoda', grup: 'ORBİS: tamamı nakledildi' });
+  const r = js('hkRaporBirlestir(' + JSON.stringify([{ yil: '2027', pinsiz: [x('2027', '11')], arsivDoldurulan: [] }, { yil: '2026', pinsiz: [x('2026', '1894')], arsivDoldurulan: [{ yil: '2026', numara: '1138' }] }]) + ')');
+  assert.deepEqual(r.pinsiz.map(y => y.numara), ['11', '1894']); assert.equal(r.arsivDoldurulan.length, 1);
+  assert.match(c('hkBakilacak(' + JSON.stringify(r) + ')'), /2 istif/); assert.equal(js("HK_BOLUMLER.filter(b=>b.k==='pinsiz')").length, 1);
+});
+
 (async () => {
   for (const [ad, f] of isler) { try { await f(); gecen++; console.log('✓ ' + ad); } catch (e) { kalan.push(ad); console.log('✕ ' + ad + '\n    ' + e.message); } }
   console.log('\n' + gecen + ' geçti, ' + kalan.length + ' kaldı'); process.exit(kalan.length ? 1 : 0);
