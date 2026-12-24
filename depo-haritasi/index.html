@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v7 · 24.12.2026',
+  SURUM: 'v8 · 24.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -2601,7 +2601,11 @@ let araZaman = null;
 let araBiten = '', araEski = '';   // sonuca ulaşmış son arama; kutudan geçici olarak kaldırılan yazı
 function araOdak() { if (araSes) sesDur(); if (!sesKlavyeAcik) sesSerit(''); const k = $('ara'); if (k.value && k.value === araBiten) { araEski = k.value; k.value = ''; } }
 function araBirak() { const k = $('ara'); if (araEski && !k.value && $('screen-map').classList.contains('yaziyor')) k.value = araEski; araEski = ''; if (sesKlavyeAcik) { sesKlavyeAcik = false; sesSerit(''); } }
-function araSil() { const bitti = !!yalniz || !!araSes; sesDur(); sesSerit(''); araEski = araBiten = ''; $('ara').value = ''; araYaz(); if (bitti) $('ara').blur(); else $('ara').focus(); }
+// iPhone'da kapanan dinleme bir süre yeniden açılamadığı için ilk ✕ yalnız aramayı siler, dinleme görünür biçimde sürer; kutu boşken ✕ dinlemeyi kapatır
+function araSil() {
+  if (SES_IPHONE && araSes && araSes.son && ($('ara').value || yalniz)) { araEski = araBiten = araSes.eski = ''; $('ara').value = ''; araYaz(); araSes.yeni(); return; }
+  const bitti = !!yalniz || !!araSes; sesDur(); sesSerit(''); araEski = araBiten = ''; $('ara').value = ''; araYaz(); if (bitti) $('ara').blur(); else $('ara').focus();
+}
 function araGirdi() { araEski = ''; sesSerit(''); const q = $('ara').value.trim(); if (!q) { araYaz(); return; } $('screen-map').classList.add('yaziyor'); clearTimeout(araZaman); sonra('ara', araYaz); }
 function araYaz() {
   vazgec('ara');
@@ -3270,6 +3274,7 @@ function sesSerit(html, ms) { const e = $('ses-serit'); clearTimeout(seritZaman)
 function sesBulundu(s) { sesSerit(esc(araAdi(s)) + '<small>' + esc(araAlti(s)) + '</small>' + (SES_IPHONE ? '<small class="canli">Sıradaki numarayı söyleyebilirsiniz.</small>' : ''), araSes ? 0 : 6000); }
 function sesliAraAc() {
   const k = $('ara'); vazgec('ara'); $('ara-sonuc').classList.add('hidden'); toplamAcKapa(false);
+  if (araSes && SES_IPHONE && araSes.ayir && Date.now() - araSes.dokunma > 4000) sesDur();   // yeniden dokunuldu, hâlâ ses gelmiyor: klavyeye geçilir
   if (araSes) { if (SES_IPHONE) araSes.yeni(); else try { araSes.r.stop(); } catch (e) { sesDur(); } return; }
   if (SES_TANIMA && !sesKlavye() && !sesYanitsiz()) { araSesBasla(); return; }
   if (!SES_IPHONE) { sesSerit(esc(sesYedek(SES_TANIMA ? 'Ses tanıma bu cihazda yanıt vermiyor.' : 'Bu tarayıcı sesi kendisi tanımıyor.')), 8000); return; }
@@ -3293,7 +3298,7 @@ function sesKalan(tam, once) {
 function araSesBasla() {
   const r = new SES_TANIMA(), k = $('ara'), DINLIYOR = 'Dinliyor… numarayı söyleyin.';
   const x = { r, t: 0, b: 0, son: '', once: '', an: 0, ayir: false, sec: null, bulunan: false, eski: yalniz ? k.value : '' }; let sorun = '';
-  const bekle = ms => { clearTimeout(x.t); x.t = setTimeout(() => { if (araSes !== x) return; if (x.sec) coz(); const buldu = x.bulunan, bekleyen = !k.value; sesDur(); if (!buldu || bekleyen) { sesOlu++; sesOluAn = Date.now(); sesSerit('Ses duyulmadı. Mikrofona yeniden dokunun' + (SES_IPHONE ? ', klavyedeki mikrofonla söyleyin.' : ' ya da yazın.'), 8000); } }, ms); };
+  const bekle = ms => { clearTimeout(x.t); x.t = setTimeout(() => { if (araSes !== x) return; if (x.sec) coz(); sesDur(); if (!x.son) { sesOlu++; sesOluAn = Date.now(); sesSerit('Ses duyulmadı. Mikrofona yeniden dokunun' + (SES_IPHONE ? ', klavyedeki mikrofonla söyleyin.' : ' ya da yazın.'), 8000); } }, ms); };
   const coz = () => {
     clearTimeout(x.b); const l = (x.sec || []).map(y => metin(y).trim()).filter(Boolean); x.sec = null; if (!l.length) return;
     const b = sesliBul(l);
@@ -3302,7 +3307,7 @@ function araSesBasla() {
     if (yerli.length === 1 && b.no.length === 1) { yalnizGoster(yerli); sesBulundu(yerli[0]); }
   };
   // Dinleme sürerken mikrofona yeniden dokunuldu: dinleme kapanmaz, kutu sıradaki numara için boşalır
-  x.yeni = () => { clearTimeout(x.b); x.sec = null; x.ayir = true; x.bulunan = false; k.value = ''; sesSerit(DINLIYOR); bekle(8000); };
+  x.yeni = () => { clearTimeout(x.b); x.sec = null; x.ayir = true; x.dokunma = Date.now(); x.bulunan = false; k.value = ''; sesSerit(DINLIYOR); bekle(x.son ? 60000 : 8000); };
   r.lang = 'tr-TR'; r.interimResults = true; r.continuous = SES_IPHONE; r.maxAlternatives = 5;
   r.onstart = () => { if (araSes === x && !x.son) { sesSerit(DINLIYOR); bekle(8000); } };
   r.onspeechstart = () => { if (araSes === x && !x.son) bekle(12000); };
@@ -3312,7 +3317,7 @@ function araSesBasla() {
     if (sesHarf(tam[0]) === sesHarf(x.son)) { if (sonu.isFinal && x.sec) { clearTimeout(x.b); x.b = setTimeout(coz, 150); } return; }
     if (x.son && (x.ayir || an - x.an > 1500)) x.once = x.son;   // ara verildi: bundan sonrası yeni aramadır
     x.ayir = false; x.an = an; x.son = tam[0]; let sec = tam.map(y => sesKalan(y, x.once)).filter(Boolean); if (!sec.length) { x.once = ''; sec = tam; }
-    x.sec = sec; sesOlu = 0; k.value = sec[0]; $('screen-map').classList.add('yaziyor'); $('ara-sonuc').classList.add('hidden'); bekle(45000);
+    x.sec = sec; sesOlu = 0; k.value = sec[0]; $('screen-map').classList.add('yaziyor'); $('ara-sonuc').classList.add('hidden'); bekle(60000);
     clearTimeout(x.b); x.b = setTimeout(coz, sonu.isFinal ? 150 : 700);   // söz bitince hemen aranır
   };
   r.onerror = o => { sorun = o.error; };
