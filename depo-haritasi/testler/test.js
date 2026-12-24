@@ -116,6 +116,25 @@ test('Aynı istif sayımlarda bir kez sayılıyor; taşınan ebat dosyası söyl
   assert.ok(/24.12.2026 tarihinde GİDEN EBATLAR/.test(e('Barkodsuz'))); assert.ok(/bulunamadı/.test(e('Barkodlu')) && /bulunamadı/.test(e('Barkodsuz', '2025')));
   assert.ok(/bulunamadı/.test(c("ebatYokYazisi({numara:'190',yil:2026},{dosyalar:[]})")));   // eski sunucu
 });
+test('ORBİS\'te tamamı nakledilmiş yeni pin için "bulunamadı" değil gerçek neden yazılıyor', () => {
+  const T = Date.parse('2026-12-24T15:02:25Z'), eski = { v: js('veri.istifler'), o: js('veri.orbisOzet||null'), h: js('HK.rapor||null'), r: js('oturum') };
+  const pin = (id, no, yil) => ({ id, numara: no, yil, enlem: 42, boylam: 35, durum: 'aktif', olusturma: '2026-12-24 10:24:47' });
+  const NAKIL = "ORBİS'e göre 2026 barkodsuz 1894 numaralı istifin tamamı nakledilmiş, ama bu pin haritaya yeni eklendi.";
+  const kur = (l, b) => c("oturum={rol:'yonetici',oturum:'x',yetkiler:{}};veri.istifler=" + JSON.stringify(l) + ';veri.orbisOzet={sonKontrolMs:' + T + ",sonKontrol:'x'};HK.rapor=" + JSON.stringify({ tarih: '2026-12-24 18:03:02', belirsiz: b })), not = () => js('orbisRaporu().bulunamayan.map(x=>x.not)');
+  const satir = { haritaId: 'P', yil: 2026, numara: '1894', barkod: 'Barkodsuz', grup: NAKIL };
+  c("yerelYaz('farkGorulen',null)");
+  kur([pin('P', '1894', 2026)], [satir]); assert.ok(/tamamı nakledilmiş/.test(not()[0]) && !/bulunamadı/.test(not()[0])); assert.equal(c('orbisRaporu().farkSayisi'), 1);
+  assert.ok(c('raporAcik=true,raporKutusu(orbisRaporu())').includes('kontrol edilecek')); assert.ok(!c('raporKutusu(orbisRaporu())').includes('son ORBİS listesinde yok')); c('raporAcik=false');
+  kur([pin('P', '1894', 2026)], [Object.assign({}, satir, { grup: 'Aynı numaralı birden fazla istif var' })]); assert.equal(not()[0], 'Aynı numaralı birden fazla istif var');
+  kur([pin('P', '1894', 2027)], [satir]); assert.equal(not()[0], 'ORBİS listelerinde hiç bulunamadı');   // yılı sonradan düzeltildi: eski neden geçersiz
+  kur([pin('P', '1894', 2026)], []); assert.equal(not()[0], 'ORBİS listelerinde hiç bulunamadı');
+  c('veri.istifler=' + JSON.stringify(eski.v) + ';veri.orbisOzet=' + JSON.stringify(eski.o) + ';HK.rapor=' + JSON.stringify(eski.h) + ';oturum=' + JSON.stringify(eski.r));
+});
+test('İstifi bulunamayan kalan ebat dosyası yıllar birleşince tek satırda kalıyor', () => {
+  const d = (id, ek) => Object.assign({ id, numara: '1894', yil: '', barkod: '', ad: '1894 KALAN.xlsx', kalanEbati: true, elle: true }, ek), r = l => ({ yil: '2026', fazlaEbat: l });
+  const b = js('hkRaporBirlestir(' + JSON.stringify([r([d('F')]), r([d('F'), d('G')]), r([d('F'), d('H', { kalanEbati: false }), d('H', { kalanEbati: false })])]) + ').fazlaEbat.map(x=>x.id)');
+  assert.deepEqual(b, ['F', 'G', 'H', 'H']);
+});
 test('ORBİS farkı: kapatılan uyarı kapalı kalıyor, yeni fark çıkınca geri geliyor', () => {
   const ist = (id, no, son, ms) => ({ id, numara: no, yil: 2025, enlem: 42, boylam: 35, durum: 'aktif', olusturma: '2026-01-01 10:00', orbis: { sonKontrol: son, kontrolMs: ms } });
   const kur = (l, ms) => c('veri.istifler=' + JSON.stringify(l) + ';veri.orbisOzet={sonKontrolMs:' + ms + ",sonKontrol:'x'}"), say = () => js('(r=>[r.farkSayisi,r.kapatilan,r.bulunamayan.length])(orbisRaporu())');

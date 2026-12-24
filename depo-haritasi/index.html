@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v11 · 24.12.2026',
+  SURUM: 'v12 · 24.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -3535,6 +3535,12 @@ function listedenDusenYazi(s, x) {
   const es = haritadaYokGuncel().liste.filter(y => Number(y.yil) === Number(s.yil) && (y.barkod === 'Barkodlu') === barkodluMu(s) && Number(y.adet) === Number(s.adet) && Math.abs(Number(y.hacim) - Number(s.hacim)) < 0.001 && String(y.aciklama || '').indexOf(s.orbis.cins) >= 0);
   return 'Son ORBİS listesinde yok, en son ' + x.son + ' tarihinde vardı. ' + (es.length === 1 ? noSade(es[0].numara) + ' ile aynı cins ve miktarda, numarasını kontrol edin.' : 'Numarasını ve barkod durumunu kontrol edin.');
 }
+// Kontrolün ORBİS'te bulduğu ama bilgisini bağlamadığı pin ("Kontrol edilecek pinler"): gerçek neden yazılır. Pinin numarası, yılı ya da barkodu sonradan değiştiyse eski neden geçersizdir.
+function kontrolNedeni(s) {
+  const x = ((personel() && HK.rapor || {}).belirsiz || []).find(z => (!z.haritaId || z.haritaId === s.id) && Number(z.yil) === Number(s.yil) && noSade(z.numara) === noSade(s.numara) && (z.barkod === 'Barkodlu') === barkodluMu(s));
+  if (!x || !x.grup) return '';
+  return /tamamı nakledilmiş/i.test(x.grup) ? 'ORBİS\'e göre bu istifin tamamı nakledilmiş. İstif depoda yoksa haritadan silin; depodaysa numarasını ve yılını kontrol edin.' : sy(x.grup);
+}
 function orbisRaporu() {
   const oz = veri.orbisOzet || null, yok = haritadaYokGuncel(), r = { ozet: oz, duzeltilen: [], bulunamayan: [], bekleyen: [], ikiKez: [], haritadaYok: yok.liste, haritadaYokSayisi: yok.sayi };
   if (!oz || !oz.sonKontrolMs) return r;
@@ -3555,6 +3561,7 @@ function orbisRaporu() {
     if (kontrol && kontrol >= yilSon[s.yil] - 120000 && !(eksik.has(s.id) && rMs > kontrol + 120000)) return;   // yılının son kontrolünde bulundu
     const olusma = s.olusturma ? new Date(String(s.olusturma).replace(' ', 'T')).getTime() : 0;
     if (olusma && olusma > oz.sonKontrolMs) r.bekleyen.push({ s, not: 'Son ORBİS yüklemesinden sonra eklendi; bir sonraki yüklemede karşılaştırılacak' });
+    else if (!s.orbis && kontrolNedeni(s)) r.bulunamayan.push({ s, tur: 'kontrol', not: kontrolNedeni(s) });
     else r.bulunamayan.push({ s, tur: 'yok', not: s.orbis ? 'Son ORBİS listesinde bulunamadı (en son ' + (s.orbis.sonKontrol || '—') + ' tarihinde vardı)' : 'ORBİS listelerinde hiç bulunamadı' });
   });
   const say = {};
@@ -3577,7 +3584,7 @@ function raporKutusu(r) {
     '<button type="button" class="btn s" onclick="raporAcik=!raporAcik;listeAc()">' + (raporAcik ? 'Raporu gizle' : 'Raporu göster') + '</button>' +
     (fark ? '<button type="button" class="btn s" onclick="farkKapat()">✕ Uyarıyı kapat</button>' : '') +
     (personel() ? '<button type="button" class="btn s" onclick="hkGoster()"><svg class="smg" aria-hidden="true"><use href="#i-liste"/></svg> İstif kontrol paneli</button>' : '') + '</div>' +
-    (raporAcik ? bolum('⚠ Haritada var, son ORBİS listesinde yok', farkYeni(r.bulunamayan)) + bolum('⚠ Haritada iki kez girilmiş', farkYeni(r.ikiKez)) +
+    (raporAcik ? bolum('⚠ ORBİS\'te var, haritadaki kaydı kontrol edilecek', farkYeni(r.bulunamayan.filter(x => x.tur === 'kontrol'))) + bolum('⚠ Haritada var, son ORBİS listesinde yok', farkYeni(r.bulunamayan.filter(x => x.tur !== 'kontrol'))) + bolum('⚠ Haritada iki kez girilmiş', farkYeni(r.ikiKez)) +
       bolum('✓ ORBİS\'e göre kendiliğinden düzeltilenler', r.duzeltilen) + bolum('<svg class="smg" aria-hidden="true"><use href="#i-saat"/></svg> Karşılaştırma bekleyenler', r.bekleyen) +
       (r.haritadaYokSayisi ? '<div class="btns" style="margin-top:10px"><button class="btn s" onclick="haritadaYokAc()"><svg class="smg" aria-hidden="true"><use href="#i-pin-yok"/></svg> ' + HARITADA_YOK_ADI + ': ' + r.haritadaYokSayisi + ' istif · listeyi aç</button></div>' : '') +
       '<div class="note">Bir satıra dokununca istifin bütün bilgileri açılır; oradan düzenleyebilir, yerini değiştirebilir ya da silebilirsiniz.</div>' : '') +
@@ -3848,6 +3855,8 @@ function hkRaporBirlestir(l) {
   r.yil = l.map(x => x.yil).filter(Boolean).join(', ');
   ['haritadaYok', 'tamamiNakledildi', 'kismen', 'sevkOnaysiz', 'bilgiEksik', 'ebatEksik', 'fazlaEbat', 'arsivlenenler', 'kaldirilanEbat', 'kapsam'].forEach(k => { r[k] = l.flatMap(x => x[k] || []); });
   ['duzeltilen', 'belirsiz'].forEach(k => { const g = new Set(); r[k] = l.flatMap(x => x[k] || []).filter(x => !g.has(x.anahtar) && g.add(x.anahtar)); });
+  // DEPODA KALAN dosyasının istifi bulunamazsa her yılın kontrolü aynı dosyayı yazar: tek satır kalır
+  const dg = new Set(); r.fazlaEbat = r.fazlaEbat.filter(x => { if (!x.kalanEbati || !x.elle) return true; const a = x.id + '|' + x.numara; return !dg.has(a) && !!dg.add(a); });
   const kd = {}; l.forEach(x => (x.kapsamDisi || []).forEach(y => { kd[y.ad] = Math.max(kd[y.ad] || 0, y.sayi); })); r.kapsamDisi = Object.keys(kd).sort().map(ad => ({ ad, sayi: kd[ad] }));
   ['orbisToplam', 'guncellenen', 'haritadanEklenen', 'fazlaOtomatik'].forEach(k => { r[k] = l.reduce((t, x) => t + (Number(x[k]) || 0), 0); });
   r.defterToplam = l.reduce((t, x) => t + (Number(x.defterToplam) || 0), 0);
@@ -3981,9 +3990,9 @@ function hkGoster() {
   const bas = cols => '<thead><tr>' + cols.map(c => '<th>' + c + '</th>').join('') + '</tr></thead>';
   const td = (v, cls) => '<td' + (cls ? ' class="' + cls + '"' : '') + '>' + v + '</td>';
   const alici = x => td('<div style="white-space:normal;min-width:180px">' + esc(x.alan || '—') + (x.alanKaynak === 'E-SATIŞ' ? '<br>' + kaynakRozet(x.alanKaynak) : '') + '</div>');
-  const no = x => '<b>' + esc(x.yil + ' · ' + x.numara) + '</b>';
+  const no = x => '<b>' + esc((x.yil ? x.yil + ' · ' : '') + x.numara) + '</b>';
   const kln = (x, v) => kismiMi(x) ? '<span class="kln">' + v + '</span>' : v;   // karışık listede yalnız kısmen nakledilen satırda "kalan" yazar
-  const bk = x => x.barkod === 'Barkodsuz' ? '□ Barkodsuz' : '■ Barkodlu';
+  const bk = x => !x.barkod ? '—' : x.barkod === 'Barkodsuz' ? '□ Barkodsuz' : '■ Barkodlu';
   const sat = (k, i) => 'onclick="hkSatir(event,\'' + k + '\',' + i + ')" title="Ayrıntılar için dokunun"';
   const tablo = b => {
     const l = bol[b.k]; if (!l.length) return q ? bosSonuc('Bu aramaya uyan istif yok.', "HK.ara='';hkGoster()") : '<div class="note" style="margin:4px 2px">Bu bölümde istif yok.</div>';
@@ -4621,7 +4630,7 @@ function istifDetay(id, geri) {
       (s.esatis.uyusmuyor ? '<div class="uyari">⚠ İhaledeki adet ya da m³ haritadaki istifle tutmuyor. Numarayı ve yılı kontrol edin.</div>' : '') : '') +
     (o ? '<div class="alt-baslik" style="margin-top:10px">ORBİS BİLGİSİ ' + kaynakRozet('ORBİS') + '</div><div class="bilgi detay">' + sat('KAYNAK', 'ORBİS') + sat('CİNS VE NEVİ', o.cins) + sat('ORBİS DURUMU', nakilFarkli(s) ? '' : o.durum) + sat('NAKİL DURUMU', o.nakil) +
       sat('İHALE NUMARASI', o.ihaleNo) + sat('PARTİ NUMARASI', o.partiNo) + sat('ALAN ŞİRKET', o.alan) + sat('SATIŞ', satisYazisiOrbis(s)) + sat('SON ORBİS KONTROLÜ', o.sonKontrol) + '</div>' +
-      (o.onayBekliyor ? '<div class="uyari">⚠ ORBİS\'e göre tamamı nakledildi; İstif kontrol panelinde (Tamamı nakledildi bölümünde) onay bekliyor.</div>' : '') : '<div class="bilgi-not">Bu istifin ORBİS bilgisi yok.</div>') +
+      (o.onayBekliyor ? '<div class="uyari">⚠ ORBİS\'e göre tamamı nakledildi; İstif kontrol panelinde (Tamamı nakledildi bölümünde) onay bekliyor.</div>' : '') : kontrolNedeni(s) ? '' : '<div class="bilgi-not">Bu istifin ORBİS bilgisi yok.</div>') +
     (!personel() ? '' : '<div class="alt-baslik" style="margin-top:10px">KAYIT</div><div class="bilgi detay">' + sat('KAYNAK', kaynakAdi(s) + (s.disYok ? ' (dış haritada artık yok)' : '')) + sat('EKLEYEN', [s.olusturan, s.olusturma ? tarihGoster(s.olusturma) : ''].filter(Boolean).join(' · ')) +
     sat('SON DEĞİŞİKLİK', [s.degistiren, s.degistirme ? tarihGoster(s.degistirme) : ''].filter(Boolean).join(' · ')) + sat('KONUM', konumluMu(s) ? Number(s.enlem).toFixed(6) + ', ' + Number(s.boylam).toFixed(6) : '') + '</div>') +
     (s.not ? '<div class="bilgi-not"><svg class="smg" aria-hidden="true"><use href="#i-not"/></svg> ' + esc(s.not) + '</div>' : '') +
