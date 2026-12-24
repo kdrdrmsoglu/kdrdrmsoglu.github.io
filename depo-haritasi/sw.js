@@ -15,7 +15,7 @@
                      Sürümler 24.12.2026'da v1'den yeniden başladı; 'v' harfi eski
                      adlarla (depo-haritasi-1 ... 94) karışmasın diyedir, silmeyin.
    ============================================================================ */
-const ONBELLEK_SURUMU = 'depo-haritasi-v12';
+const ONBELLEK_SURUMU = 'depo-haritasi-v13';
 
 const HAZIR_DOSYALAR = [
   './',
@@ -24,7 +24,7 @@ const HAZIR_DOSYALAR = [
   './kutuphane/leaflet.css',
   './kutuphane/xlsx.full.min.js',
   './kutuphane/qrcode.js',
-  './sef-plani.json?s=90',
+  './sef-plani.json?s=91',
   './ana-bina.webp',
   './cardak-1-dikey.webp',
   './cardak-2.webp',
