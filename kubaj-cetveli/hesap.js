@@ -21,6 +21,22 @@
   const satirDm3 = s => hacimDm3(s.cap, s.boy) * s.adet;
   const toplam = l => l.reduce((t, s) => ({ dm3: t.dm3 + satirDm3(s), adet: t.adet + s.adet }), { dm3: 0, adet: 0 });
 
+  /** Ebat listesi: satırlarda çap, sütunlarda boy; ikisi de küçükten büyüğe. Aynı ölçüler birleştirilir. */
+  function ebat(l) {
+    const dizi = k => [...new Set(l.map(s => s[k]))].sort((a, b) => a - b), boylar = dizi('boy');
+    const satirlar = dizi('cap').map(cap => {
+      const h = boylar.map(boy => { const t = toplam(l.filter(s => s.cap === cap && s.boy === boy)); return t.adet ? t : null; });
+      return Object.assign({ cap, h }, toplam(l.filter(s => s.cap === cap)));
+    });
+    return Object.assign({ boylar, satirlar, top: boylar.map(boy => toplam(l.filter(s => s.boy === boy))) }, toplam(l));
+  }
+  /** Çok boy varsa ebat listesi yan yana sığacak parçalara ayrılır; yan toplam yalnızca son parçadadır. */
+  function ebatBol(e, enCok) {
+    const p = [];
+    for (let i = 0; i < e.boylar.length; i += enCok) p.push({ bas: i, son: Math.min(i + enCok, e.boylar.length), yan: i + enCok >= e.boylar.length });
+    return p;
+  }
+
   const TR = {};
   function sayi(n, enAz, enCok) {
     const k = enAz + '-' + enCok;
@@ -45,6 +61,6 @@
     }
     return eksik ? { eksik } : { satir: s };
   }
-  const api = { SINIR, sayiOku, hacimDm3, capDuzelt, satirDm3, toplam, sayi, m3, boyYaz, capYaz, oku };
+  const api = { SINIR, sayiOku, hacimDm3, capDuzelt, satirDm3, toplam, ebat, ebatBol, sayi, m3, boyYaz, capYaz, oku };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else kok.Hesap = api;
 })(typeof self !== 'undefined' ? self : this);

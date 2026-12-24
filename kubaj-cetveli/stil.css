@@ -160,10 +160,10 @@ dialog::backdrop{background:var(--perde)}
 /* ============ YAZDIRMA ============ */
 #baski{display:none}
 @media print{
-  @page{size:A4;margin:14mm}
+  @page{size:A4;margin:12mm}
   body{overflow:visible;background:#fff;color:#000}
   #ana,dialog,#bildir{display:none!important}
-  #baski{display:block;font-size:12px}
+  #baski{display:block;font-size:12px}#baski table{table-layout:fixed;margin-bottom:14px}
   #baski h1{font-size:18px}#baski p{margin:4px 0 10px;font-size:13px}
   #baski table{border-collapse:collapse}
   #baski th,#baski td{border:1px solid #555;padding:4px;text-align:center}
