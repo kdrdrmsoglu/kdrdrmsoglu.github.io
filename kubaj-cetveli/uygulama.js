@@ -145,33 +145,49 @@
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = ad;
     document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   }
-  /* Bütün çıktılar ebat listesidir: satırlarda kutur (çap), sütunlarda boylar, ikisi de küçükten büyüğe. */
-  function listeExcel() {
+  /* Her çıktı iki biçimde alınır; ikisinde de sıralama küçükten büyüğedir:
+       tek  : her ölçü alt alta, önce uzunluk sonra çap
+       ebat : satırlarda kutur (çap), sütunlarda boylar */
+  const dizili = () => L().satir.slice().sort((a, b) => a.boy - b.boy || a.cap - b.cap);
+  const TEK_SUTUN = ['Sıra', 'Uzunluk (m)', 'Çap (cm)', 'Adet', 'Hacim (m³)'];
+  const tekSatirlar = () => dizili().map((s, i) => [String(i + 1), H.boyYaz(s.boy), H.capYaz(s.cap), H.sayi(s.adet, 0, 0), H.m3(H.satirDm3(s))]);
+  function listeExcel(tur) {
     const l = L();
+    if (tur === 'tek') {
+      const tip = ['tam', 'boy', l.satir.some(s => s.cap % 1) ? 'boy' : 'tam', 'tam', 'm3'];
+      return window.Excel.olustur([{ ad: 'Kübaj', baslik: `${l.ad.toLocaleUpperCase('tr')} · ${tarih()}`,
+        sutun: TEK_SUTUN.map((ad, i) => ({ ad, tip: tip[i], topla: i > 2 })), satir: dizili().map((s, i) => [i + 1, s.boy, s.cap, s.adet, H.satirDm3(s) / 1000]) }]);
+    }
     return window.Excel.olustur([{ ad: 'Ebat listesi', baslik: `${l.ad.toLocaleUpperCase('tr')} · ${tarih()}`, ebat: H.ebat(l.satir) }]);
   }
-  function listeYazi() {
+  function listeYazi(tur) {
     const l = L(), e = H.ebat(l.satir), tam = n => H.sayi(n, 0, 0);
+    if (tur === 'tek') return [`${l.ad} · ${tarih()}`, ''].concat(dizili().map((s, i) => `${i + 1}) ${H.boyYaz(s.boy)} m × ${H.capYaz(s.cap)} cm${s.adet > 1 ? ` × ${tam(s.adet)} adet` : ''} = ${H.m3(H.satirDm3(s))} m³`),
+      ['', `Toplam: ${tam(e.adet)} adet, ${H.m3(e.dm3)} m³`]).join('\n');
     return [`${l.ad} · ${tarih()}`].concat(e.boylar.flatMap((b, k) => ['', `Boy ${H.boyYaz(b)} m`].concat(
       e.satirlar.filter(r => r.h[k]).map(r => `${H.capYaz(r.cap)} cm: ${tam(r.h[k].adet)} adet = ${H.m3(r.h[k].dm3)} m³`), `Toplam ${tam(e.top[k].adet)} adet, ${H.m3(e.top[k].dm3)} m³`)),
       ['', `GENEL TOPLAM: ${tam(e.adet)} adet, ${H.m3(e.dm3)} m³`]).join('\n');
   }
-  const altBaslik = e => `Ebat listesi · ${tarih()} · Toplam ${H.sayi(e.adet, 0, 0)} adet, ${H.m3(e.dm3)} m³`;
-  function yazdir() {
-    const l = L(), e = H.ebat(l.satir), yatay = e.boylar.length > 5, tam = n => H.sayi(n, 0, 0);
+  const altBaslik = (e, tur) => `${tur === 'tek' ? 'Kübaj listesi' : 'Ebat listesi'} · ${tarih()} · Toplam ${H.sayi(e.adet, 0, 0)} adet, ${H.m3(e.dm3)} m³`;
+  function yazdir(tur) {
+    const l = L(), e = H.ebat(l.satir), yatay = tur !== 'tek' && e.boylar.length > 5, tam = n => H.sayi(n, 0, 0);
     const cift = t => t ? `<td>${tam(t.adet)}</td><td>${tam(t.dm3)}</td>` : '<td></td><td></td>';
     const tablo = p => {
       const b = e.boylar.slice(p.bas, p.son), n = b.length + (p.yan ? 1 : 0), satir = (ad, h, t, c) => `<tr${c}><th>${ad}</th>${h.slice(p.bas, p.son).map(cift).join('')}${p.yan ? cift(t) : ''}</tr>`;
       return `<table><thead><tr><th rowspan="3">KUTUR</th><th colspan="${2 * b.length}">${b.length > 1 ? 'B &nbsp; O &nbsp; Y &nbsp; L &nbsp; A &nbsp; R' : 'BOYLAR'}</th>${p.yan ? '<th colspan="2" rowspan="2">YAN TOPLAM</th>' : ''}</tr><tr>${b.map(x => `<th colspan="2">${H.boyYaz(x)}</th>`).join('')}</tr><tr>${'<th>ADET</th><th>M3 DM3</th>'.repeat(n)}</tr></thead><tbody>${e.satirlar.map(r => satir(H.capYaz(r.cap), r.h, r, '')).join('')}${satir('TOPLAM', e.top, e, ' class="t"')}</tbody></table>`;
     };
-    $('#baski').innerHTML = `<style>@page{size:A4 ${yatay ? 'landscape' : 'portrait'}}</style><h1>${X(l.ad)}</h1><p>${altBaslik(e)}</p>${H.ebatBol(e, yatay ? 10 : 5).map(tablo).join('')}`;
+    const tekTablo = () => `<table><thead><tr>${TEK_SUTUN.map(a => `<th>${a}</th>`).join('')}</tr></thead><tbody>${tekSatirlar().map(r => `<tr>${r.map(h => `<td>${h}</td>`).join('')}</tr>`).join('')}<tr class="t"><td colspan="3">TOPLAM</td><td>${tam(e.adet)}</td><td>${H.m3(e.dm3)}</td></tr></tbody></table>`;
+    $('#baski').innerHTML = `<style>@page{size:A4 ${yatay ? 'landscape' : 'portrait'}}</style><h1>${X(l.ad)}</h1><p>${altBaslik(e, tur)}</p>${tur === 'tek' ? tekTablo() : H.ebatBol(e, yatay ? 10 : 5).map(tablo).join('')}`;
     window.print();
   }
-  const listePdf = () => { const l = L(), e = H.ebat(l.satir); return window.Pdf.olustur({ baslik: l.ad, alt: altBaslik(e), ebat: e }); };
+  function listePdf(tur) {
+    const l = L(), e = H.ebat(l.satir), ust = { baslik: l.ad, alt: altBaslik(e, tur) };
+    return window.Pdf.olustur(Object.assign(ust, tur === 'tek' ? { sutun: TEK_SUTUN, satir: tekSatirlar(), toplam: ['TOPLAM', '', '', H.sayi(e.adet, 0, 0), H.m3(e.dm3)] } : { ebat: e }));
+  }
   // iPhone ve iPad (yeni iPad kendini Mac olarak tanıtır): tarayıcının yazdırma komutuna güvenilmez
   const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-  function pdfVer() {
-    const b = listePdf(), ad = damga() + '.pdf', d = { files: [new File([b], ad, { type: b.type })] };
+  function pdfVer(tur) {
+    const b = listePdf(tur), ad = damga() + '.pdf', d = { files: [new File([b], ad, { type: b.type })] };
     const ver = () => paylas(d, () => { indir(b, ad); bildir('PDF dosyası indirildi.'); }, () => bildir('PDF hazır.', 'Aç', ver));
     if (iphone || matchMedia('(pointer:coarse)').matches) ver(); else { indir(b, ad); bildir('PDF dosyası indirildi.'); }
   }
@@ -312,15 +328,19 @@
     belge: () => {
       if (!doluMu()) return;
       if (document.fonts) ['400', '700'].forEach(k => document.fonts.load(k + ' 24px Inter', 'Toplam ğşİı m³').catch(() => {}));   // PDF çizimi için hazır olsun
-      pencereAc('Ebat listesi al', sec('excel', 'indir', 'Excel ebat listesi', ozet(L())) + sec('yazdir', 'yazdir', 'Ebat listesini yazdır', iphone ? 'Açılan ekranda aşağı kaydırıp Yazdır’a dokunun' : 'A4 sayfaya') + sec('pdf', 'belge', 'PDF ebat listesi', 'Kaydetmek ya da göndermek için'));
+      pencereAc('Excel ve yazdırma', sec('bicim', 'indir', 'Excel indir', ozet(L()), 'excel') + sec('bicim', 'yazdir', 'Yazdır', 'A4 sayfaya', 'yazdir') + sec('bicim', 'belge', 'PDF dosyası', 'Kaydetmek ya da göndermek için', 'pdf'));
     },
-    excel: () => { indir(listeExcel(), damga() + '.xlsx'); pencereKapat(); bildir('Excel dosyası indirildi.'); },
-    yazdir: () => { pencereKapat(); if (iphone) pdfVer(); else yazdir(); },
-    pdf: () => { pencereKapat(); pdfVer(); },
-    paylas: () => doluMu() && pencereAc('Paylaş', sec('paylas-yazi', 'yazi', 'Yazı olarak', 'WhatsApp ya da mesaj için') + sec('paylas-excel', 'belge', 'Excel ebat listesi olarak', 'Dosya halinde gönderir')),
-    'paylas-yazi': () => { const y = listeYazi(); pencereKapat(); paylas({ text: y }, () => kopyala(y)); },
-    'paylas-excel': () => {
-      const b = listeExcel(), ad = damga() + '.xlsx'; pencereKapat();
+    // Excel, yazdırma, PDF ve paylaşmada önce biçim sorulur
+    bicim: is => pencereAc({ excel: 'Excel indir', yazdir: 'Yazdır', pdf: 'PDF dosyası', 'paylas-yazi': 'Yazı olarak paylaş', 'paylas-excel': 'Excel olarak paylaş' }[is],
+      sec(is, 'belge', 'Tek liste', 'Her ölçü alt alta', 'tek') + sec(is, 'tablo', 'Ebat listesi', 'Çaplar solda, boylar üstte', 'ebat')
+      + (is === 'yazdir' && iphone ? '<p>Seçince açılan ekranda aşağı kaydırıp Yazdır’a dokunun.</p>' : '')),
+    excel: tur => { indir(listeExcel(tur), damga() + '.xlsx'); pencereKapat(); bildir('Excel dosyası indirildi.'); },
+    yazdir: tur => { pencereKapat(); if (iphone) pdfVer(tur); else yazdir(tur); },
+    pdf: tur => { pencereKapat(); pdfVer(tur); },
+    paylas: () => doluMu() && pencereAc('Paylaş', sec('bicim', 'yazi', 'Yazı olarak', 'WhatsApp ya da mesaj için', 'paylas-yazi') + sec('bicim', 'belge', 'Excel dosyası olarak', 'Listeyi dosya halinde gönderir', 'paylas-excel')),
+    'paylas-yazi': tur => { const y = listeYazi(tur); pencereKapat(); paylas({ text: y }, () => kopyala(y)); },
+    'paylas-excel': tur => {
+      const b = listeExcel(tur), ad = damga() + '.xlsx'; pencereKapat();
       paylas({ files: [new File([b], ad, { type: b.type })] }, () => { indir(b, ad); bildir('Bu cihaz dosya paylaşmıyor; Excel dosyası indirildi.'); });
     },
 
