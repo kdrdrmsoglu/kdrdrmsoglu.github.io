@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v14 · 24.12.2026',
+  SURUM: 'v15 · 24.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -2676,6 +2676,7 @@ function kartCiz(s) {
     '<span class="etiket" style="color:#3d5a4a">' + (barkodluMu(s) ? '■ Barkodlu' : '□ Barkodsuz') + '</span>' +
     (personel() ? '<span class="etiket" style="color:#3d5a4a">' + esc(kaynakAdi(s)) + '</span>' : '') +
     (s._parsel ? '<span class="etiket" style="color:#3d5a4a"><svg class="smg" aria-hidden="true"><use href="#i-pin"/></svg> ' + esc(s._parsel) + '</span>' : '') + '</div>' +
+    ikizKutusu(s) +
     (s.disYok ? '<div class="uyari">Bu istif dış haritada artık yok. Nakledilmiş ya da silinmiş olabilir; durumunu kontrol edin.</div>' : '') +
     (konumluMu(s) ? '' : '<div class="uyari">Bu istif henüz haritaya yerleştirilmemiş. "Konumu değiştir" ile yerini işaretleyin.</div>') +
     '<div class="bilgi">' +
@@ -2705,7 +2706,7 @@ function kartCiz(s) {
     (yetki('bol') && ozellik('bol') ? '<button class="btn tur" onclick="bol(\'' + s.id + '\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg>Böl</button>' : '') +
     '</div>' +
     (konumluMu(s) ? '<div class="btns">' + (yetki('yolTarifi') && ozellik('yolTarifi') ? '<button class="btn mavi" onclick="yolTarifiSec(\'' + s.id + '\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg>Depo içi yol tarifi</button><button class="btn s" onclick="bulBaslat(\'' + s.id + '\')">' + simge('pusula') + ' İstifi bul</button>' : '') +
-      '<a class="btn s" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + Number(s.enlem) + ',' + Number(s.boylam) + '"><svg class="smg" aria-hidden="true"><use href="#i-araba"/></svg> Google Haritalar\'da aç</a></div>' : '') +
+      '<a class="btn s" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + Number(s.enlem) + ',' + Number(s.boylam) + '"><svg class="smg" aria-hidden="true"><use href="#i-araba"/></svg> Google Haritalar\'da aç</a>' + yerGonderDugme(s) + '</div>' : '') +
     (yetki('duzenle') ? '<div class="btns"><button class="btn s" onclick="istifFormu(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-kalem"/></svg> Düzenle</button>' + (SES_TANIMA || SES_TELEFON ? '<button class="btn s" onclick="sesliNotAc(\'' + s.id + '\')">' + simge('mikrofon') + ' Sesli not</button>' : '') + '<button class="btn s" onclick="tasimaSec(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-pin"/></svg> Yerini değiştir</button><button class="btn s" onclick="konumaTasi(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-hedef"/></svg> Bulunduğum yere taşı</button>' +
       (yetki('sil') ? '<button class="btn d" onclick="istifSil(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-cop"/></svg> Sil</button>' : '') + '</div>' : '') +
     (rolu() === 'kullanici' && oturum.yetkiler && oturum.yetkiler.kilitli ? '<div class="btns"><button class="btn s" onclick="kilitAc()"><svg class="smg" aria-hidden="true"><use href="#i-kilit"/></svg> Düzenlemek ya da silmek için şifre yazın</button></div>' : '') +
@@ -2713,6 +2714,34 @@ function kartCiz(s) {
     (sira >= 0 && sirali.length > 1 ? '<div class="gezin"><button class="btn s" onclick="komsuIstif(-1)">← Önceki istif</button><button class="btn s" onclick="komsuIstif(1)">Sonraki istif →</button></div>' : '') +
     (!personel() ? '' : '<div class="son-deg">Son değişiklik: ' + esc(s.degistiren || s.olusturan || '—') + (s.degistirme ? ' · ' + esc(tarihGoster(s.degistirme)) : '') + '</div>');
 }
+/* ======================= AYNI NUMARALI İSTİF =======================
+   Aynı numara depoda barkodlu ve barkodsuz olarak ya da iki ayrı yılda durabilir. Yanlış istif yüklenmesin ya da bölünmesin diye
+   istif kartında, yol tarifinde ve bölmeden önce öteki istif de söylenir. Nakledilen istif sayılmaz. */
+function ikizler(s) { const n = noSade(s.numara); return !n || s.durum === 'sevk' ? [] : veri.istifler.filter(x => x.id !== s.id && x.durum !== 'sevk' && noSade(x.numara) === n); }
+function ikizTarif(s, yilli) { return (yilli ? s.yil + ' yılı, ' : '') + (barkodluMu(s) ? 'barkodlu' : 'barkodsuz') + ', ' + (!konumluMu(s) ? 'haritada yeri seçilmemiş' : s._parsel ? s._parsel + ' parselinde' : 'parsel dışında'); }
+function ikizKutusu(s) {
+  const l = ikizler(s); if (!l.length) return '';
+  const yilli = l.some(x => Number(x.yil) !== Number(s.yil)), ayni = l.some(x => Number(x.yil) === Number(s.yil) && barkodluMu(x) === barkodluMu(s));
+  return '<div class="uyari ikiz"><b>⚠ Dikkat: ' + esc(noSade(s.numara)) + ' numaralı ' + (l.length === 1 ? 'bir' : l.length) + ' istif daha var.</b><div>Bu istif: ' + esc(ikizTarif(s, yilli)) + '</div>' +
+    l.map(x => '<div>Öteki: ' + esc(ikizTarif(x, yilli)) + '</div>').join('') + (ayni ? '<div>Yılı ve barkodu da aynı; istif haritaya iki kez eklenmiş olabilir.</div>' : '') +
+    ([s].concat(l).filter(konumluMu).length > 1 ? '<div class="btns"><button type="button" class="btn s" onclick="ikizleriGoster(\'' + s.id + '\')">' + simge('harita') + (l.length === 1 ? ' İkisini' : ' Hepsini') + ' haritada göster</button></div>' : '') + '</div>';
+}
+function ikizleriGoster(id) { const s = veri.istifler.find(x => x.id === id); if (!s) return; pencereKapat(); yalnizGoster([s].concat(ikizler(s))); toast('Yalnız ' + noSade(s.numara) + ' numaralı istifler görünüyor. "İstifleri göster" ile hepsine dönebilirsiniz.'); }
+
+/* ======================= İSTİFİN YERİNİ GÖNDERME =======================
+   Hazır mesajla WhatsApp açılır, kişiyi kullanıcı seçer. Mesajda fiyat ve alıcı adı yazmaz. */
+function yerMesaji(s) {
+  const d = esDolu(s), adet = depodakiAdet(s), m3 = depodakiHacim(s), cins = [d.agacTuru, d.urunCinsi].filter(Boolean).join(' ');
+  return ['TARAKÇI Orman Deposu', 'İstif ' + noSade(s.numara) + (s.yil ? ' (' + s.yil + ', ' : ' (') + (barkodluMu(s) ? 'barkodlu' : 'barkodsuz') + ')', s._parsel ? 'Yeri: ' + s._parsel + ' parseli' : '', cins,
+    [adet ? fmt0(adet) + ' adet' : '', m3 ? fmt3(m3) + ' m³' : ''].filter(Boolean).join(' · '), 'Yol tarifi: https://www.google.com/maps/dir/?api=1&destination=' + Number(s.enlem) + ',' + Number(s.boylam)].filter(Boolean).join('\n');
+}
+function yerGonderDugme(s) {
+  if (!personel() || s.durum === 'sevk') return '';
+  const yazi = simge('gonder') + ' Yerini gönder';
+  if (sinirdanUzaklik([Number(s.enlem), Number(s.boylam)]) > AYARLAR.KONUMA_GITME_METRE) return '<button type="button" class="btn s" onclick="toast(\'Bu istifin yeri depodan uzakta görünüyor. Göndermeden önce yerini düzeltin.\',true)">' + yazi + '</button>';
+  return '<a class="btn s" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(yerMesaji(s)).replace(/'/g, '%27') + '">' + yazi + '</a>';
+}
+
 /* ======================= KADEMELİ KALAN =======================
    Depoda iş bu sırayla ilerler ve kart ulaşılan en son aşamayı gösterir (sunucu seçer):
      Aşama 1/3 İstif Bölücü (gün içi bölme planı) · Aşama 2/3 STOK TAKİP ETB ile doğrulandı · Aşama 3/3 ORBİS ile kesinleşti.
@@ -5021,18 +5050,36 @@ async function ebatAc(id) {
   pencereAc(baslik('<svg class="smg" aria-hidden="true"><use href="#i-cetvel"/></svg> İstif ' + esc(noSade(s.numara)) + ' — hangi dosya?') + '<div class="note" style="margin:0 0 8px">Adında bu numara geçen ' + r.dosyalar.length + ' dosya bulundu.</div><div style="display:grid;gap:8px">' +
     r.dosyalar.map((d, i) => '<button class="btn s" style="justify-content:flex-start;text-align:left;min-height:58px" onclick="ebatDosyaAc(' + i + ')"><svg class="smg" aria-hidden="true"><use href="#i-tablo"/></svg> <span><b>' + esc(d.ad) + '</b><br><small style="font-weight:500;color:var(--muted)">' + esc(d.klasor) + ' · ' + esc(d.tarih) + '</small></span></button>').join('') + '</div>');
 }
+async function ebatVerisi(d, sure) {
+  const imza = d.id + '|' + d.zaman;
+  if (!ebat.bellek.has(imza)) {
+    const r = await api('ebatDosyasi', { id: d.id }, { sure });
+    const ham = atob(r.veri), u = new Uint8Array(ham.length); for (let k = 0; k < ham.length; k++) u[k] = ham.charCodeAt(k);
+    const wb = XLSX.read(u, { type: 'array', cellFormula: true }); ebat.bellek.set(imza, ebatOku(wb.Sheets[wb.SheetNames[0]]));
+  }
+  return ebat.bellek.get(imza);
+}
+/* Ebat dosyasının toplamı istifin bilinen miktarıyla karşılaştırılır. DEPODA KALAN klasöründeki dosya depoda kalanla, ötekiler istifin
+   tamamıyla. Adet birebir tutmalıdır; m³'te yuvarlama payı bırakılır (yüzde 1, en az 0,05). Fark yoksa ya da bakılamıyorsa null. */
+function ebatFarki(s, d, l) {
+  const nolar = new Set((String(d.ad || '').replace(/\.(xlsx|xls)$/i, '').replace(/\(\d+\)/g, '').match(/\d+/g) || []).map(Number).filter(n => n !== Number(s.yil) || n === Number(noSade(s.numara))));
+  if (nolar.size > 1) return null;   // birden çok istifin ortak dosyası
+  const kalan = s.durum === 'yarim' && /DEPODA KALAN/i.test(d.klasor || ''), a = asamaBilgisi(s), t = esDolu(s), top = k => l.reduce((x, y) => x + y[k], 0);
+  const adet = kalan ? depodakiAdet(s) : Number(t.adet) || 0, m3 = kalan ? depodakiHacim(s) : Number(t.hacim) || 0, dA = top('adet'), dM = top('m3');
+  const yer = kalan ? (a && a.asama === 1 ? 'bölme planına göre depoda' : a && a.asama === 2 ? 'ETB\'lere göre depoda' : a ? 'ORBİS\'e göre depoda' : 'haritaya göre depoda') : s.orbis && s.orbis.sonKontrol ? 'ORBİS\'te' : t._esDolu && /adet|hacim/.test(t._esDolu) ? 'ihalede' : 'haritada';
+  const yaz = (v, b, birim, bic) => 'Ebat dosyasında ' + bic(v) + ' ' + birim + ', ' + yer + ' ' + bic(b) + ' ' + birim + ' var. Dosya ' + bic(Math.abs(v - b)) + ' ' + birim + (v > b ? ' fazla.' : ' eksik.');
+  if (adet && dA !== adet) return yaz(dA, adet, 'adet', fmt0);
+  if (m3 && Math.abs(dM - m3) > Math.max(.05, m3 * .01)) return yaz(dM, m3, 'm³', fmt3);
+  return null;
+}
+function ebatFarkKutusu(s, fark) { return fark ? '<div class="uyari"><b>⚠ Ebat toplamı tutmuyor.</b><div>' + esc(fark) + '</div>' + (s.durum === 'yarim' ? '<div>Son nakil henüz işlenmediyse bu fark normal olabilir.</div>' : '') + '</div>' : ''; }
 async function ebatDosyaAc(i) {
   const d = ebat.dosyalar[i]; if (!d) return;
   try { await excelHazirla(); } catch (e) { toast(hata(e), true); return; }
-  const imza = d.id + '|' + d.zaman;
   try {
-    if (!ebat.bellek.has(imza)) {
-      yukleniyor(true, d.ad + ' açılıyor…');
-      const r = await api('ebatDosyasi', { id: d.id }, { sure: 90000 });
-      const ham = atob(r.veri), u = new Uint8Array(ham.length); for (let k = 0; k < ham.length; k++) u[k] = ham.charCodeAt(k);
-      const wb = XLSX.read(u, { type: 'array', cellFormula: true }); ebat.bellek.set(imza, ebatOku(wb.Sheets[wb.SheetNames[0]]));
-    }
-    ebat.dosya = d; ebat.satirlar = ebat.bellek.get(imza); ebat.boy = null; ebatCiz();
+    if (!ebat.bellek.has(d.id + '|' + d.zaman)) yukleniyor(true, d.ad + ' açılıyor…');
+    const l = await ebatVerisi(d, 90000);
+    ebat.dosya = d; ebat.satirlar = l; ebat.boy = null; ebatCiz();
   } catch (e) { if (!e.oturum) toast('Ebat dosyası açılamadı: ' + hata(e), true); } finally { yukleniyor(false); }
 }
 /* Excel okuma kuralları İSTİF BÖLÜCÜ ile aynıdır: ADET başlıklarının üstünde boy, solda çap, yanında hacim (dm³) */
@@ -5069,7 +5116,7 @@ function ebatCiz() {
   const boyYaz = b => b.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' m';
   const huc = l => l.length ? '<b>' + fmt0(top(l, 'adet')) + '</b><br><small>' + fmt3(top(l, 'm3')) + '</small>' : '<span style="color:#b6c6bc">—</span>';
   pencereAc(baslik('<svg class="smg" aria-hidden="true"><use href="#i-cetvel"/></svg> İstif ' + esc(noSade(s.numara)) + ' — Ebatlar') +
-    '<div class="ozet-kutu"><div><div class="l">' + (ebat.boy === null ? 'GENEL TOPLAM' : boyYaz(ebat.boy) + ' TOPLAMI') + '</div><div class="v">' + fmt0(top(sec, 'adet')) + ' adet</div></div><div><div class="l">HACİM</div><div class="v">' + fmt3(top(sec, 'm3')) + ' m³</div></div><div><div class="l">ÇAP ARALIĞI</div><div class="v">' + caplar[0] + ' – ' + caplar[caplar.length - 1] + ' cm</div></div></div>' +
+    '<div class="ozet-kutu"><div><div class="l">' + (ebat.boy === null ? 'GENEL TOPLAM' : boyYaz(ebat.boy) + ' TOPLAMI') + '</div><div class="v">' + fmt0(top(sec, 'adet')) + ' adet</div></div><div><div class="l">HACİM</div><div class="v">' + fmt3(top(sec, 'm3')) + ' m³</div></div><div><div class="l">ÇAP ARALIĞI</div><div class="v">' + caplar[0] + ' – ' + caplar[caplar.length - 1] + ' cm</div></div></div>' + (personel() ? ebatFarkKutusu(s, ebatFarki(s, ebat.dosya, tum)) : '') +
     '<div class="alt-baslik">BOY SEÇİN</div><div class="secim-grup"><button class="secim' + (ebat.boy === null ? ' on' : '') + '" aria-pressed="' + (ebat.boy === null) + '" onclick="ebat.boy=null;ebatCiz()">' + (ebat.boy === null ? '✓ ' : '') + 'Tümü</button>' +
     boylar.map(b => '<button class="secim' + (ebat.boy === b ? ' on' : '') + '" aria-pressed="' + (ebat.boy === b) + '" onclick="ebat.boy=' + b + ';ebatCiz()">' + (ebat.boy === b ? '✓ ' : '') + boyYaz(b) + '</button>').join('') + '</div>' +
     '<div class="tbl ebat"><table><thead><tr><th>Çap (cm)</th>' + gB.map(b => '<th>' + boyYaz(b) + '</th>').join('') + (gB.length > 1 ? '<th>Toplam</th>' : '') + '</tr></thead><tbody>' +
@@ -5086,16 +5133,31 @@ async function bol(id) {
   let r;
   try { r = await api('bolDosyalari', { numara: s.numara }, { sure: 60000 }); }
   catch (e) { yukleniyor(false); if (!e.oturum) toast(hata(e), true); return; }
-  yukleniyor(false); bol._no = s.numara;
-  if (r.dosyalar.length === 1) return bolucuyuAc(r, r.dosyalar[0], s.numara);
+  yukleniyor(false); bol._no = s.numara; bol._id = id;
+  if (r.dosyalar.length === 1) { bol._r = r; return bolDenetle(0); }
   if (!r.dosyalar.length) {
-    pencereAc(baslik('<svg class="smg" aria-hidden="true"><use href="#i-makas"/></svg> İstif ' + esc(noSade(s.numara)) + ' — Böl') + ebatYokYazisi(s, r) +
+    pencereAc(baslik('<svg class="smg" aria-hidden="true"><use href="#i-makas"/></svg> İstif ' + esc(noSade(s.numara)) + ' — Böl') + ikizKutusu(s) + ebatYokYazisi(s, r) +
       '<div class="btns"><button class="btn s" onclick="pencereKapat()">Kapat</button><button class="btn tur" onclick="bolucuyuAc(bol._r,null,bol._no)">İstif Bölücü\'yü yine de aç</button></div>');
     bol._r = r; return;
   }
   bol._r = r;
   pencereAc(baslik('<svg class="smg" aria-hidden="true"><use href="#i-makas"/></svg> İstif ' + esc(noSade(s.numara)) + ' — hangi dosya?') + '<div class="note" style="margin:0 0 8px">Adında bu numara geçen ' + r.dosyalar.length + ' dosya bulundu. Bölmek istediğinizi seçin.</div><div style="display:grid;gap:8px">' +
-    r.dosyalar.map((d, i) => '<button class="btn s" style="justify-content:flex-start;text-align:left;min-height:58px" onclick="bolucuyuAc(bol._r,bol._r.dosyalar[' + i + '],bol._no)"><svg class="smg" aria-hidden="true"><use href="#i-tablo"/></svg> <span><b>' + esc(d.ad) + '</b><br><small style="font-weight:500;color:var(--muted)">' + esc(d.klasor) + ' · ' + esc(d.tarih) + '</small></span></button>').join('') + '</div>');
+    r.dosyalar.map((d, i) => '<button class="btn s" style="justify-content:flex-start;text-align:left;min-height:58px" onclick="bolDenetle(' + i + ')"><svg class="smg" aria-hidden="true"><use href="#i-tablo"/></svg> <span><b>' + esc(d.ad) + '</b><br><small style="font-weight:500;color:var(--muted)">' + esc(d.klasor) + ' · ' + esc(d.tarih) + '</small></span></button>').join('') + '</div>');
+}
+// Bölmeden önce: aynı numaralı başka istif varsa ya da ebat toplamı tutmuyorsa sorulur; bölmek engellenmez
+async function bolDenetle(i) {
+  const s = veri.istifler.find(x => x.id === bol._id), r = bol._r, d = r && r.dosyalar[i]; if (!s || !d) return;
+  let fark = null;
+  if (personel() && yetki('ebat')) {
+    yukleniyor(true, 'Ebat toplamı denetleniyor…');
+    try { await excelHazirla(); fark = ebatFarki(s, d, await ebatVerisi(d, 9000)); }
+    catch (e) { if (e.oturum) return; toast('Ebat toplamı denetlenemedi, İstif Bölücü açılıyor.'); } finally { yukleniyor(false); }
+  }
+  const ikiz = ikizKutusu(s); if (!ikiz && !fark) return bolucuyuAc(r, d, s.numara);
+  bol._dosya = d;
+  pencereAc(baslik(simge('makas') + ' İstif ' + esc(noSade(s.numara)) + ' — bölmeden önce bakın') + ikiz + ebatFarkKutusu(s, fark) +
+    '<div class="note" style="margin:0 0 8px">Bölünecek dosya: <b>' + esc(d.ad) + '</b> · ' + esc(d.klasor) + '</div>' +
+    '<div class="btns"><button class="btn s" onclick="pencereKapat()">Vazgeç</button><button class="btn tur" onclick="bolucuyuAc(bol._r,bol._dosya,bol._no)">Yine de böl</button></div>');
 }
 function bolucuyuAc(r, dosya, numara) {
   pencereKapat();
@@ -5414,7 +5476,7 @@ function yolTarifiSec(id) {
   const s = veri.istifler.find(x => x.id === id); if (!s || !konumluMu(s)) return;
   const yuruyen = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:34px;height:34px"><circle cx="13" cy="4" r="2"/><path d="M10 21l2-6 3 3v3M8 12l2-4 4 1 2 3 3 1M10 8l-1 5 3 2"/></svg>';
   const kamyon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:34px;height:34px"><path d="M2 6h11v10H2zM13 9h4l4 4v3h-8z"/><circle cx="6" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/></svg>';
-  pencereAc(baslik('<svg class="smg" aria-hidden="true"><use href="#i-pusula"/></svg> İstif ' + esc(noSade(s.numara))) +
+  pencereAc(baslik('<svg class="smg" aria-hidden="true"><use href="#i-pusula"/></svg> İstif ' + esc(noSade(s.numara))) + ikizKutusu(s) +
     '<div class="yt-secim">' +
     '<button type="button" class="yt-yuru" aria-label="Yürüyerek" aria-describedby="yt-sure-yuru" onclick="pencereKapat();yolTarifiBaslat(\'' + s.id + '\',\'yuru\')">' + yuruyen + '<span class="yt-sure" id="yt-sure-yuru">…</span></button>' +
     '<button type="button" class="yt-kamyon" aria-label="Kamyonla" aria-describedby="yt-sure-kamyon" onclick="pencereKapat();yolTarifiBaslat(\'' + s.id + '\',\'kamyon\')">' + kamyon + '<span class="yt-sure" id="yt-sure-kamyon">…</span></button>' +

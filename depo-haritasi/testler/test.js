@@ -291,6 +291,30 @@ test('Yazdır düğmeleri tek yerden geçiyor; bilgisayarda tarayıcı, iPhone\'
   c("yazdirAc('x')"); assert.deepEqual(js('[__b,__p]'), [1, 0]); ortam.navigator.userAgent = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)'; c("yazdirAc('x')"); ortam.navigator.userAgent = eski; assert.deepEqual(js('[__b,__p]'), [1, 1]);
 });
 
+test('Aynı numaralı öteki istif söyleniyor, nakledilen sayılmıyor', () => {
+  const eski = js('veri.istifler'), kur = (...l) => c('veri.istifler=' + JSON.stringify(l.map((x, i) => Object.assign({ id: 'I' + i, numara: '898', yil: 2026, durum: 'aktif', enlem: 41.95, boylam: 34.76, _parsel: 'B7' }, x)))), k = () => c('ikizKutusu(veri.istifler[0])');
+  kur({}, { numara: '1898' }, { durum: 'sevk', numara: '.898.' }); assert.equal(k(), '');
+  kur({}, { numara: '.898.', _parsel: 'C3' }); assert.match(k(), /Bu istif: barkodsuz, B7 parselinde/); assert.match(k(), /Öteki: barkodlu, C3 parselinde/); assert.match(k(), /İkisini haritada göster/); assert.doesNotMatch(k(), /iki kez/);
+  kur({}, { yil: 2027, enlem: '', boylam: '' }); assert.match(k(), /Öteki: 2027 yılı, barkodsuz, haritada yeri seçilmemiş/); assert.doesNotMatch(k(), /haritada göster/);
+  kur({}, {}); assert.match(k(), /iki kez eklenmiş/);
+  c('veri.istifler=' + JSON.stringify(eski));
+});
+test('Yer mesajında alıcı ve fiyat yok, kalan miktar yazıyor', () => {
+  const s = { id: 'A', numara: '.1250.', yil: 2026, durum: 'yarim', adet: 84, hacim: 16.42, kalanAdet: 51, kalanHacim: 9.902, agacTuru: 'Göknar', urunCinsi: 'Tomruk', _parsel: 'B7', enlem: 41.95, boylam: 34.76, orbis: { alan: 'KIRK ORMAN' }, esatis: { kazanan: 'KIRK ORMAN', tutar: 5 } };
+  assert.equal(c('yerMesaji(' + JSON.stringify(s) + ')'), 'TARAKÇI Orman Deposu\nİstif 1250 (2026, barkodlu)\nYeri: B7 parseli\nGöknar Tomruk\n51 adet · 9,902 m³\nYol tarifi: https://www.google.com/maps/dir/?api=1&destination=41.95,34.76');
+  assert.match(c('yerGonderDugme(' + JSON.stringify(s) + ')'), /https:\/\/wa\.me/);
+  assert.equal(c('yerGonderDugme(' + JSON.stringify(Object.assign({}, s, { durum: 'sevk' })) + ')'), ''); assert.doesNotMatch(c('yerGonderDugme(' + JSON.stringify(Object.assign({}, s, { enlem: 42.1 })) + ')'), /wa\.me/);
+});
+test('Ebat toplamı: adet birebir, m³ yuvarlama payıyla; kalan dosyası kalanla karşılaştırılıyor', () => {
+  const T = { id: 'A', numara: '1006', yil: 2026, durum: 'aktif', adet: 97, hacim: 14.602, orbis: { sonKontrol: 'x' } }, Y = Object.assign({}, T, { durum: 'yarim', kalanAdet: 23, kalanHacim: 10.983 });
+  const f = (s, ad, klasor, adet, m3) => js('ebatFarki(' + JSON.stringify(s) + ',' + JSON.stringify({ ad, klasor }) + ',' + JSON.stringify([{ adet, m3 }]) + ')'), Q = '2026 Yılı ( 1001-1500 )', K = 'DEPODA KALAN - EBATLAR';
+  assert.equal(f(T, '1006.xlsx', Q, 97, 14.602), null); assert.equal(f(T, '1006.xlsx', Q, 97, 14.7), null);
+  assert.equal(f(T, '1006.xlsx', Q, 94, 14.128), "Ebat dosyasında 94 adet, ORBİS'te 97 adet var. Dosya 3 adet eksik.");
+  assert.equal(f(T, '1006.xlsx', Q, 97, 15.602), "Ebat dosyasında 15,602 m³, ORBİS'te 14,602 m³ var. Dosya 1,000 m³ fazla.");
+  assert.equal(f(Y, '1006 KALAN.xlsx', K, 23, 10.983), null); assert.match(f(Y, '1006 KALAN.xlsx', K, 97, 14.602), /ORBİS'e göre depoda 23 adet var. Dosya 74 adet fazla/); assert.equal(f(Y, '1006.xlsx', Q, 97, 14.602), null);
+  assert.equal(f(T, '1006-1007.xlsx', Q, 5, 1), null); assert.match(f(T, '2026 1006 (2).xlsx', Q, 5, 1), /5 adet/); assert.equal(f({ id: 'B', numara: '7', yil: 2026, durum: 'aktif' }, '7.xlsx', Q, 5, 1), null);
+});
+
 (async () => {
   for (const [ad, f] of isler) { try { await f(); gecen++; console.log('✓ ' + ad); } catch (e) { kalan.push(ad); console.log('✕ ' + ad + '\n    ' + e.message); } }
   console.log('\n' + gecen + ' geçti, ' + kalan.length + ' kaldı'); process.exit(kalan.length ? 1 : 0);
