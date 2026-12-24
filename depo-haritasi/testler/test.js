@@ -322,6 +322,13 @@ test('Haritadan silinmiş defter satırları ayrı bölümde, yılların raporu 
   assert.match(c('hkBakilacak(' + JSON.stringify(r) + ')'), /2 istif/); assert.equal(js("HK_BOLUMLER.filter(b=>b.k==='pinsiz')").length, 1);
 });
 
+test('ORBİS\'te olmayan pin yıllar birleşince bir kez yazılıyor, istifin uyarısında gerçek neden görünüyor', () => {
+  const x = { anahtar: 'T', haritaId: 'P1', yil: '2026', numara: '9995', barkod: 'Barkodsuz', cins: '', adet: 0, m3: 0, grup: "ORBİS'te yok, numarayı kontrol et" };
+  const r = js('hkRaporBirlestir(' + JSON.stringify([{ yil: '2027', orbisteYok: [x], numaraDegisen: [] }, { yil: '2026', orbisteYok: [x], numaraDegisen: [{ yil: '2026', numara: '1927', yeniNumara: '1924', barkod: 'Barkodsuz' }] }]) + ')');
+  assert.equal(r.orbisteYok.length, 1); assert.equal(r.numaraDegisen.length, 1);
+  const eski = js('oturum'); c("oturum={rol:'yonetici',yetkiler:{}};HK.rapor=" + JSON.stringify(r)); assert.match(c("kontrolNedeni({id:'P1',numara:'9995',yil:2026})"), /numarayı kontrol et/); c('HK.rapor=null;oturum=' + JSON.stringify(eski));
+});
+
 (async () => {
   for (const [ad, f] of isler) { try { await f(); gecen++; console.log('✓ ' + ad); } catch (e) { kalan.push(ad); console.log('✕ ' + ad + '\n    ' + e.message); } }
   console.log('\n' + gecen + ' geçti, ' + kalan.length + ' kaldı'); process.exit(kalan.length ? 1 : 0);
