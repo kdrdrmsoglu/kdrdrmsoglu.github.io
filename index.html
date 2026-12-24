@@ -187,6 +187,29 @@
     .app-card:last-child:nth-child(odd){grid-column:1 / -1}
   }
 
+  /* ---------- Yasal uyarı: alt satırdaki sade bağlantı ve açılır pencere ---------- */
+  .yasal-ac{display:inline-flex;align-items:center;min-height:44px;margin:-13px 0;padding:0 4px;border:0;background:none;color:inherit;font-size:12px;
+    text-decoration:underline;text-decoration-color:var(--border-strong);text-underline-offset:3px;cursor:pointer}
+  .yasal-ac:hover{color:var(--text-primary);text-decoration-color:currentColor}
+  #yasal{width:min(680px,calc(100vw - 32px));max-width:none;max-height:min(720px,calc(100dvh - 48px));margin:auto;padding:0;overflow:hidden;
+    border:1px solid var(--border-strong);border-radius:24px;color:var(--text-primary);background:var(--forest-deep);box-shadow:0 20px 44px -16px rgba(0,0,0,.6)}
+  #yasal[open]{display:flex;flex-direction:column;animation:panelIn .18s ease-out}
+  #yasal::backdrop{background:rgba(0,0,0,.55)}
+  .yasal-bas{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 10px 10px 20px;border-bottom:1px solid var(--border-subtle)}
+  .yasal-bas h2{font-family:var(--font-display);font-weight:800;font-size:18px;line-height:1.3}
+  .yasal-x{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border-radius:12px;color:var(--text-primary);
+    background:var(--surface-card);border:1px solid var(--border-subtle);cursor:pointer}
+  .yasal-x:hover{background:var(--hover-surface);border-color:var(--hover-border)}
+  .yasal-metin{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px 20px calc(20px + env(safe-area-inset-bottom,0px));font-size:14px;line-height:1.6;color:rgba(255,255,255,.86)}
+  .yasal-metin:focus-visible{outline:3px solid var(--accent-gold);outline-offset:-3px}
+  .yasal-metin h3{margin:20px 0 4px;font-size:14px;font-weight:700;color:var(--icon-green)}
+  .yasal-metin p + p{margin-top:8px}
+  .yasal-tarih{margin-top:20px !important;font-size:12px;color:var(--text-secondary)}
+  @media (max-width:639px){
+    /* Telefonda alttan açılan çekmece */
+    #yasal{width:100vw;max-height:88dvh;margin:auto 0 0;border-width:1px 0 0;border-radius:24px 24px 0 0}
+  }
+
   /* ---------- Kısa bildirim ---------- */
   #toast{position:fixed;z-index:80;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);
     padding:12px 16px;border-radius:12px;font-size:14px;font-weight:600;color:var(--text-primary);background:var(--forest-mid);border:1px solid var(--border-strong);box-shadow:0 12px 28px rgba(0,0,0,.4)}
@@ -200,7 +223,7 @@
   .ranger .leg-b,.ranger .arm-a{transform-box:fill-box;transform-origin:50% 0;animation:swingB .55s ease-in-out infinite alternate}
   @keyframes swingA{from{transform:rotate(22deg)}to{transform:rotate(-22deg)}}
   @keyframes swingB{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
-  @media (prefers-reduced-motion:reduce){.ranger,.ranger *,.portal-panel{animation:none !important}.ranger{left:12%}}
+  @media (prefers-reduced-motion:reduce){.ranger,.ranger *,.portal-panel,#yasal{animation:none !important}.ranger{left:12%}}
 </style>
 <style>
   /* ---------- Portal içinde açılan uygulamalar: üst çubuk, sekmeler, çerçeveler ---------- */
@@ -254,6 +277,50 @@
 <div id="tabsShade"></div>
 <div id="tabsPanel" role="dialog" aria-label="Açık uygulamalar"></div>
 <div id="toast" role="status" hidden></div>
+
+<!-- ===== Yasal uyarı ve gizlilik (ana ekranın en altındaki bağlantıyla açılır) =====
+     Metin değişirse en alttaki "Son güncelleme" tarihini de değiştirin. -->
+<dialog id="yasal" aria-labelledby="yasalBaslik">
+  <div class="yasal-bas">
+    <h2 id="yasalBaslik">Yasal uyarı ve gizlilik</h2>
+    <button type="button" class="yasal-x" id="yasalKapat" aria-label="Kapat"><i data-lucide="x"></i></button>
+  </div>
+  <div class="yasal-metin" tabindex="0" role="region" aria-labelledby="yasalBaslik">
+    <p>Bu metin, portal ile portaldan açılan uygulamaların kullanım koşullarını ve kişisel verilere ilişkin genel bilgileri içerir.</p>
+
+    <h3>1. Portalın niteliği</h3>
+    <p>Bu portal, Kadir DURMUŞOĞLU tarafından işleri kolaylaştırmak amacıyla kişisel olarak hazırlanmıştır. Orman Genel Müdürlüğünün veya başka bir kamu kurumunun resmî internet sitesi ya da resmî uygulaması değildir; içeriği hiçbir kurumun resmî görüşünü yansıtmaz. Görev unvanı yalnızca tanıtım amacıyla yazılmıştır.</p>
+
+    <h3>2. Bilgi ve hesaplamalar</h3>
+    <p>Stok, istif, ebat, hacim, ürün sınıfı, kadro, harita ve yol tarifi bilgileri yardımcı niteliktedir; eksik, hatalı veya güncelliğini yitirmiş olabilir. Bu bilgiler resmî kayıt, ölçüm, belge veya ilan yerine geçmez. Farklılık hâlinde yetkili kurumun kayıtları ve yürürlükteki mevzuat esas alınır.</p>
+    <p>Satış, ihale, ödeme, sevkiyat veya başka bir resmî işlemden önce bilgileri yetkili birimden doğrulayın. Yol tarifinde trafik kurallarına ve sahadaki işaretlere uyun.</p>
+
+    <h3>3. Tutanak ve belge taslakları</h3>
+    <p>Uygulamalarda hazırlanan tutanak, rapor ve listeler taslaktır; hukuki danışmanlık niteliği taşımaz. İçeriğin doğruluğunu ve mevzuata uygunluğunu denetlemek, belgeyi düzenleyen ve imzalayan yetkili kişinin sorumluluğundadır.</p>
+
+    <h3>4. Kullanıcının sorumluluğu</h3>
+    <p>Kullanıcı; girdiği bilgi ve belgelerin doğruluğundan, bunları girmeye ve paylaşmaya yetkili olmasından, hesabını ve şifresini korumasından sorumludur. Gizli bilgiler, soruşturma bilgileri ve başkalarına ait kişisel veriler yetkisiz olarak girilemez, görüntülenemez veya paylaşılamaz.</p>
+    <p>Portal; hukuka aykırı amaçlarla, yetkisiz erişim sağlamak veya sistemin çalışmasını bozmak için kullanılamaz.</p>
+
+    <h3>5. Sorumluluğun sınırı</h3>
+    <p>Portalın kesintisiz veya hatasız çalışacağı garanti edilmez. Portal sahibi; bilgilerin doğrulanmadan kullanılmasından, kullanıcıların girdiği içerikten, internet ve cihaz arızalarından veya üçüncü kişilere ait hizmetlerdeki kesinti ve değişikliklerden doğan zararlardan, yürürlükteki hukukun izin verdiği ölçüde sorumlu değildir.</p>
+    <p>Kast ve ağır kusurdan doğan sorumluluk ile kanunen kaldırılamayan veya sınırlandırılamayan sorumluluklar saklıdır. Bu metin, kanundan doğan haklarınızı ortadan kaldırmaz.</p>
+
+    <h3>6. Kişisel veriler ve gizlilik</h3>
+    <p>Kullandığınız uygulamaya göre ad, kullanıcı adı, telefon numarası, Telegram eşleştirme bilgisi, işlem kayıtları ile girdiğiniz veya yüklediğiniz bilgi ve belgeler işlenebilir. Bu veriler; giriş ve yetki denetimi, güvenlik, kayıtların tutulması ve istenen işlemin yapılması amacıyla kullanılır. Konum ve kameraya yalnızca cihazınızda izin verirseniz erişilir.</p>
+    <p>Uygulamaya göre kayıtlar cihazınızda veya Google hizmetlerinde saklanır; harita, Telegram ve benzeri özelliklerde ilgili hizmet sağlayıcılara bağlanılır. Bu sağlayıcıların sunucuları yurt dışında bulunabilir ve kendi gizlilik koşulları geçerlidir.</p>
+    <p>6698 sayılı Kişisel Verilerin Korunması Kanunu’nun 11. maddesi uyarınca; verilerinizin işlenip işlenmediğini, amacını ve kimlere aktarıldığını öğrenme, düzeltilmesini, silinmesini veya yok edilmesini ve bu işlemlerin aktarılan kişilere bildirilmesini isteme, yalnızca otomatik analizle aleyhinize çıkan sonuca itiraz etme ve kanuna aykırı işleme nedeniyle uğradığınız zararın giderilmesini isteme haklarına sahipsiniz. Başvurunuzu portal sahibine iletebilirsiniz; başvurular en geç 30 gün içinde sonuçlandırılır.</p>
+    <p>Bu bölüm genel bilgilendirmedir, açık rıza yerine geçmez. Bir uygulamada ayrıca aydınlatma metni gösteriliyorsa o uygulama için o metin esas alınır.</p>
+
+    <h3>7. Telif, marka ve bağlantılar</h3>
+    <p>Portal sahibine ait özgün tasarım, yazılım ve metinler, kanunun izin verdiği hâller dışında izinsiz kopyalanamaz veya yayımlanamaz. Üçüncü kişilere ait ad, marka, harita, görsel ve belgelerin hakları sahiplerine aittir; bunların anılması ortaklık veya onay anlamına gelmez. Hakkınızı ihlal ettiğini düşündüğünüz içeriği bildirirseniz incelenir ve gerekirse kaldırılır.</p>
+
+    <h3>8. Değişiklikler ve uygulanacak hukuk</h3>
+    <p>Bu metin gerektiğinde güncellenebilir; güncel hâli burada yayımlanır. Uyuşmazlıklarda Türkiye Cumhuriyeti hukuku uygulanır.</p>
+
+    <p class="yasal-tarih">Son güncelleme: 24.12.2026</p>
+  </div>
+</dialog>
 <div id="portal">
   <div class="portal-scroll"><div class="portal-inner">
     <main class="portal-panel">
@@ -265,7 +332,7 @@
       <div id="appButtons"></div>
 
       <p id="appDesc" aria-hidden="true"></p>
-      <p class="portal-foot">Veriler Google Drive'da saklanır · Güncelleme: 23.12.2026</p>
+      <p class="portal-foot">Veriler Google Drive'da saklanır · Güncelleme: 24.12.2026 · <button type="button" class="yasal-ac" id="yasalAc" aria-haspopup="dialog">Yasal uyarı ve gizlilik</button></p>
     </main>
   </div></div>
 
@@ -582,6 +649,18 @@ const APPS = [
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeTabs(); });
   // Telefonun geri tuşu: uygulama açıkken ana ekrana döner (uygulama kapanmaz)
   window.addEventListener('popstate', () => { if (current !== null) goHome(); });
+
+  /* ---- Yasal uyarı penceresi: kapatma düğmesi, dışına dokunma, ESC ve telefonun geri tuşuyla kapanır ---- */
+  const yasal = $('#yasal');
+  $('#yasalAc').addEventListener('click', () => {
+    yasal.showModal();
+    yasal.querySelector('.yasal-metin').scrollTop = 0;
+    try { history.pushState({ yasal: true }, ''); } catch (e) { /* yoksay */ }
+  });
+  $('#yasalKapat').addEventListener('click', () => yasal.close());
+  yasal.addEventListener('click', e => { if (e.target === yasal) yasal.close(); });
+  yasal.addEventListener('close', () => { if (history.state && history.state.yasal) history.back(); });
+  window.addEventListener('popstate', () => { if (yasal.open) yasal.close(); });
 
   /* ---- Uygulamalar arası mesajlar (yalnızca portalın kendi çerçevelerinden kabul edilir) ---- */
   // İstif Bölücü giriş ekranında beklerken haritaya kullanıcı girişi yapıldıysa, sekmeye dönünce şifresiz girer
