@@ -223,7 +223,8 @@
   .ranger .leg-b,.ranger .arm-a{transform-box:fill-box;transform-origin:50% 0;animation:swingB .55s ease-in-out infinite alternate}
   @keyframes swingA{from{transform:rotate(22deg)}to{transform:rotate(-22deg)}}
   @keyframes swingB{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
-  @media (prefers-reduced-motion:reduce){.ranger,.ranger *,.portal-panel,#yasal{animation:none !important}.ranger{left:12%}}
+  /* Cihazda canlandırmalar kapalıysa pencere geçişleri durur; ormancı kullanıcının isteğiyle her zaman yürür */
+  @media (prefers-reduced-motion:reduce){.portal-panel,#yasal{animation:none !important}}
 </style>
 <style>
   /* ---------- Portal içinde açılan uygulamalar: üst çubuk, sekmeler, çerçeveler ---------- */
