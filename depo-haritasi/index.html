@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v5 · 24.12.2026',
+  SURUM: 'v6 · 24.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -452,6 +452,9 @@ button.t-title[aria-expanded=true] .ok{transform:rotate(180deg)}
 .sesli .ara-kutu input{padding-right:50px}
 .ara-ses{position:absolute;right:1px;top:1px;width:46px;height:44px;display:none;align-items:center;justify-content:center;background:none;border:0;border-radius:12px;color:var(--forest)}.sesli .ara-ses{display:flex}.ara-ses svg{width:22px;height:22px}
 .koyu .ara-ses{color:var(--ink)}
+.ara-kutu input::-webkit-search-cancel-button{display:none}
+.ara-sil{position:absolute;right:1px;top:1px;width:44px;height:44px;display:none;align-items:center;justify-content:center;background:none;border:0;border-radius:12px;color:var(--ink)}.ara-sil svg{width:20px;height:20px}
+.sesli .ara-sil{right:46px}.yaziyor .ara-sil{display:flex}.yaziyor .ara-kutu input{padding-right:46px}.sesli .yaziyor .ara-kutu input{padding-right:92px}
 .ses-kutu{display:flex;flex-direction:column;align-items:center;gap:10px;margin:4px 0 12px;text-align:center}.ses-durum{font-size:.95rem;font-weight:700;color:var(--ink);min-height:2.6em;line-height:1.35}
 .ses-dugme{width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--forest);color:#fff;border:0}.ses-dugme svg{width:38px;height:38px}
 .ses-dugme.on,.ses-satir .btn.on{background:#b42318;color:#fff}.ses-dugme.on{animation:sesDalga 1.4s ease-out infinite}@keyframes sesDalga{0%{box-shadow:0 0 0 0 rgba(180,35,24,.45)}100%{box-shadow:0 0 0 20px rgba(180,35,24,0)}}
@@ -1140,7 +1143,8 @@ html.koyu{--zemin:#13231B;--yuzey:#1B3026;--tbas:#24402F;--satir1:#1A2E24;--sati
     <div class="totals yok-misafir" id="totals" role="region" aria-label="Genel toplam"></div>
     <div id="map" aria-label="Depo haritası"></div>
     <div class="ara-kutu" id="ara-kutu">
-      <input id="ara" type="search" inputmode="search" placeholder="İstif numarası ara… (örnek: 972)" autocomplete="off" oninput="araGirdi()" onkeydown="if(event.key==='Enter')araIlk()">
+      <input id="ara" type="search" inputmode="search" placeholder="İstif numarası ara… (örnek: 972)" autocomplete="off" oninput="araGirdi()" onfocus="araOdak()" onblur="araBirak()" onkeydown="if(event.key==='Enter')araIlk()">
+      <button type="button" class="ara-sil" onclick="araSil()" aria-label="Aramayı sil" title="Aramayı sil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <button type="button" class="ara-ses" id="ara-ses" onclick="sesliAraAc()" aria-label="Sesli arama" title="Sesli arama"><svg class="smg" aria-hidden="true"><use href="#i-mikrofon"/></svg></button>
       <button type="button" class="ara-yalniz hidden" id="ara-yalniz" onclick="araYalniz()" aria-label="Haritada sadece yazdığım istifi göster"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Sadece bu</button>
     </div>
@@ -1912,7 +1916,7 @@ function araYalniz() {
 }
 // Aramadan ya da listeden bir istife gidilir: haritada yalnızca o istif kalır, bilgi kartı AÇILMAZ (kart yalnızca işarete dokununca açılır)
 function yalnizGoster(l) {
-  vazgec('ara');
+  vazgec('ara'); araBiten = $('ara').value;
   $('ara-sonuc').classList.add('hidden'); $('ara').blur();
   const yerli = l.filter(konumluMu);
   if (!yerli.length) { toast('İstif ' + noSade(l[0].numara) + ' henüz haritaya yerleştirilmemiş.', true); return; }
@@ -2586,7 +2590,13 @@ function araBul(q) {
   const gruplar = araAlici(q).concat(araCins(q)); return gruplar.length ? { no: [], gruplar } : { no: araSozNo(q), gruplar };
 }
 let araZaman = null;
-function araGirdi() { const q = $('ara').value.trim(); if (!q) { araYaz(); return; } $('screen-map').classList.add('yaziyor'); clearTimeout(araZaman); sonra('ara', araYaz); }
+/* Sıradaki istife geçiş: bulunan istiften sonra kutuya dokununca eski yazı kalkar, yenisi hemen yazılır ya da söylenir; harita eski istifte kalır.
+   Bir şey yazmadan çıkılırsa eski yazı geri gelir. Aramayı tümüyle kapatmak için ✕ düğmesi vardır. */
+let araBiten = '', araEski = '';   // sonuca ulaşmış son arama; kutudan geçici olarak kaldırılan yazı
+function araOdak() { const k = $('ara'); if (k.value && k.value === araBiten) { araEski = k.value; k.value = ''; } }
+function araBirak() { const k = $('ara'); if (araEski && !k.value && $('screen-map').classList.contains('yaziyor')) k.value = araEski; araEski = ''; }
+function araSil() { const bitti = !!yalniz; araEski = araBiten = ''; $('ara').value = ''; araYaz(); if (bitti) $('ara').blur(); else $('ara').focus(); }
+function araGirdi() { araEski = ''; const q = $('ara').value.trim(); if (!q) { araYaz(); return; } $('screen-map').classList.add('yaziyor'); clearTimeout(araZaman); sonra('ara', araYaz); }
 function araYaz() {
   vazgec('ara');
   const q = $('ara').value.trim(); const kutu = $('ara-sonuc');
@@ -2620,7 +2630,7 @@ function araYaz() {
   if (yalniz && yerli.length === 1 && yalniz[0] !== yerli[0].id) araZaman = setTimeout(() => { if ($('ara').value.trim() === q) yalnizGoster(yerli); }, 900);
 }
 function araYildiz() { document.querySelectorAll('#ara-sonuc .yildiz').forEach(y => { const v = favMi(y.dataset.id); y.setAttribute('aria-pressed', v); y.title = v ? 'Favoriden çıkar' : 'Favoriye ekle'; y.setAttribute('aria-label', y.title); }); }
-function araIlk() { hemen('ara'); const yerli = araBul($('ara').value.trim()).no.filter(konumluMu); if (yerli.length === 1) yalnizGoster(yerli); else { const b = document.querySelector('#ara-sonuc button'); if (b) b.click(); } }
+function araIlk() { hemen('ara'); if (!$('ara').value.trim()) { $('ara').blur(); return; } const yerli = araBul($('ara').value.trim()).no.filter(konumluMu); if (yerli.length === 1) yalnizGoster(yerli); else { const b = document.querySelector('#ara-sonuc button'); if (b) b.click(); } }
 document.addEventListener('click', e => { if (!e.target.closest('#ara-kutu') && !e.target.closest('#ara-sonuc')) { vazgec('ara'); $('ara-sonuc').classList.add('hidden'); } });
 
 /* ======================= İSTİF KARTI ======================= */
