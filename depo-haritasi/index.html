@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v8 · 24.12.2026',
+  SURUM: 'v9 · 24.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -625,9 +625,12 @@ tfoot td{position:sticky;bottom:0;background:#e9f3ec;font-weight:800}
 .liste-filtre{display:grid;gap:6px;margin:0 0 8px}
 .liste-filtre .secim-grup{align-items:center;margin:0}
 .liste-filtre .lf-ad{font-size:.74rem;font-weight:800;color:var(--muted);letter-spacing:.3px;margin-right:2px}
-.sirket-liste{max-height:300px;overflow:auto;border:1px solid #e3ebe6;border-radius:12px;padding:4px;display:grid;gap:2px}
-.sirket-satir{display:flex;gap:10px;align-items:flex-start;padding:8px;border-radius:9px;cursor:pointer}.sirket-satir:hover{background:#f3f7f4}
-.sirket-satir input{width:20px;height:20px;flex:none;margin-top:1px}.sirket-satir b{display:block;font-size:.84rem;font-weight:700}.sirket-satir small{display:block;font-size:.72rem;color:var(--muted)}
+.sheet.secici-pencere{display:flex;flex-direction:column;overflow:hidden}.secici-pencere>*{flex:none}
+.sirket-liste{flex:1 1 auto;min-height:160px;overflow:auto;overscroll-behavior:contain;border-top:1px solid var(--cizgi);border-bottom:1px solid var(--cizgi)}
+.sirket-satir{display:flex;gap:10px;align-items:center;min-height:44px;padding:6px 8px;border-radius:9px;cursor:pointer}.sirket-satir:hover{background:rgba(82,183,136,.14)}
+.sirket-satir input{width:20px;height:20px;flex:none}.sirket-satir b{flex:1;min-width:0;font-size:.84rem;font-weight:600;overflow-wrap:break-word}.sirket-satir small{flex:none;font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid var(--cizgi);color:var(--muted)}
+.sirket-adlar{text-align:left;font-size:.84rem;line-height:1.35}.sirket-adlar br{display:none}.sirket-adlar b,.sirket-adlar span{display:block;padding:5px 0;overflow-wrap:break-word}.sirket-adlar span{border-top:1px solid var(--cizgi)}#nu-sirket-adlar{margin:8px 0}
+.secici-alt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;padding-top:10px}.secici-alt span{flex:1 1 90px;font-size:.84rem;font-weight:700}.secici-alt .btn{flex:none;min-width:96px}
 .kalan-kutu{background:#fff4ec;border:1px solid #f0c9a8;border-radius:12px;padding:8px 10px;margin-bottom:10px}
 .kalan-kutu .l{font-size:.66rem;font-weight:800;color:var(--muted)}.kalan-kutu .v{font-weight:800;font-size:1rem}
 .kalan-kutu .asama{font-size:.78rem;font-weight:700;color:#3d3326;margin-top:2px}
@@ -942,7 +945,7 @@ td .kopya,.kopya{cursor:copy;border-bottom:1px dotted currentColor}
 /* Koyu tema. Açık renkli kutular (uyarı, rapor, bölüm kartı) koyu yazıyla aynen kalır. */
 html.koyu{--zemin:#13231B;--yuzey:#1B3026;--tbas:#24402F;--satir1:#1A2E24;--satir2:#1F3529;--satir-ust:#2C4B3A;--baslik:#E3F3EA;--cizgi:#35503F;--dugme:#1B3026;
   --ink:#E6F0EA;--muted:#B4C8BC;--line:#35503F;--paper:#0F1C15;--card:#1B3026;color-scheme:dark}
-.koyu .totals,.koyu .nav-alt,.koyu .ara-sonuc,.koyu .yalniz-bant,.koyu .is-kutu,.koyu .sirket-liste,.koyu .vardiniz .k,.koyu .cizim{background:var(--yuzey);color:var(--ink);border-color:var(--cizgi)}
+.koyu .totals,.koyu .nav-alt,.koyu .ara-sonuc,.koyu .yalniz-bant,.koyu .is-kutu,.koyu .vardiniz .k,.koyu .cizim{background:var(--yuzey);color:var(--ink);border-color:var(--cizgi)}
 .koyu .ara-sonuc button,.koyu .ara-satir{border-color:var(--cizgi)}.koyu .ara-sonuc .ara-satir .tek{color:#9BD0F2}
 .koyu :is(.fab,.b-btn,.ara-kutu input,.yalniz-bant button,.tot-chip,.mini,.zemin-sec){background:var(--yuzey);color:var(--ink);border-color:var(--cizgi)}
 .koyu :is(.fab.on,.b-btn.p,.secim.on,.zemin-sec.on){background:#2D6A4F;color:#fff;border-color:#6FC79B}
@@ -1203,7 +1206,7 @@ html.koyu{--zemin:#13231B;--yuzey:#1B3026;--tbas:#24402F;--satir1:#1A2E24;--sati
         </div>
         <div id="nu-sirket-alan" class="hidden">
           <div class="note" style="margin:6px 0">Şirket kullanıcısı yalnızca seçilen şirketlerin aldığı istifleri görür: haritada ve istif listesinde arar, toplamları, satış durumunu ve satış tarihini, ebatları görür, yol tarifi alır. İstif ekleyemez, silemez, yerini değiştiremez, bölemez. Girişte de Telegram doğrulama kodu ve aydınlatma metni gelir. Şirket adları ORBİS listelerindeki "Satın alan" adlarıdır.</div>
-          <div id="nu-sirket-secici"></div>
+          <div class="btns"><button type="button" class="btn s" id="nu-sirket-dugme" onclick="nuSirketAc()">Şirket seç</button></div><div id="nu-sirket-adlar"></div>
         </div>
         <div class="btns"><button class="btn p" onclick="kullaniciKaydet()">Ekle / Şifre Güncelle</button><button class="btn s" onclick="yonetimYukle()">Listeyi Yenile</button></div>
         <div class="tbl" style="margin-top:10px"><table><thead><tr><th>Kullanıcı</th><th>Tür ve şirket</th><th>Durum</th><th>Telegram</th><th>Son giriş</th><th>İşlem</th></tr></thead><tbody id="kul-govde"><tr><td colspan="6">Yükleniyor…</td></tr></tbody></table></div>
@@ -2740,7 +2743,7 @@ function komsuIstif(d) {
 const pencereYolu = []; let yolDisi = false;
 function pencereAc(html, genis, k, ac) {
   sesDur();
-  const p = $('pencere-ic'); p.className = 'sheet' + (genis === 'menu' ? ' menu-pencere' : genis ? ' genis' : '') + (genis === 'liste' ? ' liste-pencere' : '') + (genis === 'tam' ? ' tam-tablo' : '') + (genis === 'filtre' ? ' filtre-pencere' : '');
+  const p = $('pencere-ic'); p.className = 'sheet' + (genis === 'menu' ? ' menu-pencere' : genis === 'secici' ? ' secici-pencere' : genis ? ' genis' : '') + (genis === 'liste' ? ' liste-pencere' : '') + (genis === 'tam' ? ' tam-tablo' : '') + (genis === 'filtre' ? ' filtre-pencere' : '');
   if (k) { const i = pencereYolu.findIndex(x => x.k === k); if (i >= 0) pencereYolu.length = i; pencereYolu.push({ k, ac }); } yolDisi = !k;
   p.innerHTML = html; tabloKart(p); sifreGoz(p); $('pencere').classList.remove('hidden');
 }
@@ -6126,12 +6129,11 @@ async function yonetimYukle() {
     // Kullanıcılar
     const g = $('kul-govde'); g.innerHTML = '';
     if (!y.kullanicilar.length) g.innerHTML = '<tr><td colspan="6">Henüz kullanıcı yok.</td></tr>';
-    sirketSeciciCiz('nu-sirket-secici', nuSirket);
     y.kullanicilar.forEach(k => {
       const tr = document.createElement('tr');
       tr.innerHTML = '<td><b></b></td><td style="white-space:normal;min-width:180px"></td><td>' + (k.etkin ? '✓ Açık' : '✕ Kapalı') + '</td><td></td><td></td><td style="white-space:nowrap"></td>';
       tr.children[0].firstChild.textContent = k.ad;
-      tr.children[1].textContent = (k.sirketler || []).length ? 'Şirket kullanıcısı: ' + k.sirketler.join(', ') : 'Depo kullanıcısı';
+      tr.children[1].textContent = (k.sirketler || []).length ? '' : 'Depo kullanıcısı'; if ((k.sirketler || []).length) tr.children[1].innerHTML = sirketAdlari('Şirket kullanıcısı', k.sirketler);
       tr.children[3].textContent = k.telegram ? '✓ ' + (k.telefon || 'Bağlı') : '✕ Bağlı değil'; tr.children[4].textContent = k.sonGiris || '—';
       const b1 = document.createElement('button'); b1.className = 'btn s mini'; b1.textContent = k.etkin ? 'Kapat' : 'Aç'; b1.onclick = () => kullaniciEtkin(k.ad, !k.etkin);
       const b2 = document.createElement('button'); b2.className = 'btn s mini'; b2.textContent = 'Şifre'; b2.onclick = () => { $('nu-ad').value = k.ad; $('nu-sifre').value = ''; $('nu-sifre').focus(); toast(k.ad + ' için yeni şifreyi yazıp "Ekle / Şifre Güncelle"ye basın.'); };
@@ -6206,41 +6208,38 @@ const nuSirket = new Set();
 function nuTur(t) {
   const f = t === 'firma';
   [['nu-tur-tam', !f, 'Depo kullanıcısı'], ['nu-tur-firma', f, 'Şirket kullanıcısı']].forEach(([id, on, ad]) => { const b = $(id); b.classList.toggle('on', on); b.setAttribute('aria-checked', on); b.textContent = (on ? '✓ ' : '') + ad; });
-  $('nu-sirket-alan').classList.toggle('hidden', !f); if (f) sirketSeciciCiz('nu-sirket-secici', nuSirket);
+  $('nu-sirket-alan').classList.toggle('hidden', !f); nuSirketYaz();
 }
-const sirketAra = {};
-function sirketSeciciCiz(kutuId, secili) {
-  const kutu = $(kutuId); if (!kutu) return;
-  const liste = ((yonetim && yonetim.sirketListesi) || []).slice();
-  secili.forEach(a => { if (!liste.some(x => x.ad === a)) liste.push({ ad: a, istif: 0, eski: true }); });
-  const q = kucuk(sirketAra[kutuId] || '').trim();
-  const gor = liste.filter(x => !q || kucuk(x.ad).indexOf(q) >= 0).sort((a, b) => (secili.has(b.ad) ? 1 : 0) - (secili.has(a.ad) ? 1 : 0) || a.ad.localeCompare(b.ad, 'tr'));
-  kutu.innerHTML = '<div class="f" style="margin-bottom:6px"><label for="' + kutuId + '-ara">Şirket ara (' + fmt0(liste.length) + ' şirket ORBİS listelerinde)</label><input id="' + kutuId + '-ara" type="search" autocomplete="off"></div>' +
-    '<div class="note" style="margin:0 0 6px"><b>' + fmt0(secili.size) + ' şirket seçili</b>' + (secili.size ? ': ' + esc([...secili].join(', ')) : '') + '</div>' +
-    '<div class="sirket-liste">' + (gor.length ? '' : '<div class="note" style="padding:8px">' + (liste.length ? 'Aramaya uyan şirket yok.' : 'ORBİS listelerinde henüz şirket adı yok. Önce ORBİS listelerini yükleyin.') + '</div>') + '</div>';
-  const ara = $(kutuId + '-ara'); ara.value = sirketAra[kutuId] || '';
-  ara.oninput = () => { sirketAra[kutuId] = ara.value; kutudaAra(ara, () => { const p = ara.selectionStart, o = document.activeElement === ara; sirketSeciciCiz(kutuId, secili); const y = $(kutuId + '-ara'); if (o) { y.focus(); try { y.setSelectionRange(p, p); } catch (e) { /* yoksay */ } } }); };
-  const l = kutu.querySelector('.sirket-liste');
-  gor.slice(0, 300).forEach(x => {
-    const lb = document.createElement('label'); lb.className = 'sirket-satir';
-    lb.innerHTML = '<input type="checkbox"><span><b></b><small></small></span>';
-    lb.querySelector('input').checked = secili.has(x.ad);
-    lb.querySelector('b').textContent = x.ad; lb.querySelector('small').textContent = x.eski ? 'Şu an ORBİS listelerinde yok' : fmt0(x.istif) + ' istif';
-    lb.querySelector('input').onchange = ev => { if (ev.target.checked) secili.add(x.ad); else secili.delete(x.ad); sirketSeciciCiz(kutuId, secili); };
-    l.appendChild(lb);
-  });
+// Şirket adları kısaltılmadan, her biri kendi satırında (gizli <br>: Excel ve yazdırmada adları ayırır)
+function sirketAdlari(ad, l) { return '<div class="sirket-adlar"><b>' + ad + ' · ' + fmt0(l.length) + ' şirket</b>' + [...l].sort((a, b) => a.localeCompare(b, 'tr')).map(x => '<br><span>' + esc(x) + '</span>').join('') + '</div>'; }
+function nuSirketYaz() { $('nu-sirket-dugme').textContent = nuSirket.size ? 'Şirketleri değiştir' : 'Şirket seç'; $('nu-sirket-adlar').innerHTML = nuSirket.size ? sirketAdlari('Seçilenler', [...nuSirket]) : ''; }
+function nuSirketAc() {
+  sirketSec('Şirket seçimi', 'Kullanıcı yalnızca seçilen şirketlerin aldığı istifleri görür.', nuSirket, 'Tamam', 'Henüz şirket seçilmedi',
+    l => { nuSirket.clear(); l.forEach(a => nuSirket.add(a)); nuSirketYaz(); pencereKapat(); });
 }
-let sirketDuzen = null;
 function kullaniciSirketAc(k) {
-  sirketDuzen = { ad: k.ad, secili: new Set(k.sirketler || []) };
-  pencereAc(baslik('<svg class="smg" aria-hidden="true"><use href="#i-bina"/></svg> ' + esc(k.ad) + ' · şirketler') +
-    '<div class="note" style="margin:0 0 8px">Şirket seçilirse ' + esc(k.ad) + ' şirket kullanıcısı olur ve yalnızca bu şirketlerin aldığı istifleri görür (istif ekleme, silme, yer değiştirme ve bölme yapamaz). Hiç şirket seçmezseniz yeniden depo kullanıcısı olur. Değişiklik hemen geçerli olur; gerekirse kişi yeniden giriş yapar.</div>' +
-    '<div id="sd-secici"></div><div class="btns"><button class="btn s" onclick="pencereKapat()">Vazgeç</button><button class="btn p" onclick="kullaniciSirketKaydet()">Kaydet</button></div>', true);
-  sirketSeciciCiz('sd-secici', sirketDuzen.secili);
+  sirketSec(esc(k.ad) + ' · şirketler', 'Kullanıcı yalnızca seçilen şirketlerin aldığı istifleri görür; istif ekleyemez, silemez, taşıyamaz ve bölemez.', k.sirketler || [], 'Kaydet', 'Şirket seçilmezse depo kullanıcısı olur',
+    async l => { if (await yIslem('kullaniciSirketKaydet', { ad: k.ad, sirketler: l }, k.ad + (l.length ? ' artık şirket kullanıcısı (' + l.length + ' şirket).' : ' artık depo kullanıcısı.'))) pencereKapat(); });
 }
-async function kullaniciSirketKaydet() {
-  if (!sirketDuzen) return; const l = [...sirketDuzen.secili];
-  if (await yIslem('kullaniciSirketKaydet', { ad: sirketDuzen.ad, sirketler: l }, sirketDuzen.ad + (l.length ? ' artık şirket kullanıcısı (' + l.length + ' şirket).' : ' artık depo kullanıcısı.'))) pencereKapat();
+// Seçim penceresi: seçililer açılışta üsttedir, işaretledikçe satırlar yer değiştirmez; Vazgeç hiçbir şeyi değiştirmez
+function sirketSec(ad, not, bastaki, dugme, bosYazi, bitince) {
+  const secili = new Set(bastaki), liste = ((yonetim && yonetim.sirketListesi) || []).slice();
+  secili.forEach(a => { if (!liste.some(x => x.ad === a)) liste.push({ ad: a, eski: true }); });
+  liste.sort((a, b) => secili.has(b.ad) - secili.has(a.ad) || a.ad.localeCompare(b.ad, 'tr'));
+  pencereAc(baslik(ad) + '<div class="note" style="margin:0 0 8px">' + not + '</div>' +
+    '<div class="f" style="margin-bottom:8px"><input id="ss-ara" type="search" autocomplete="off" placeholder="Şirket ara" aria-label="Şirket ara"></div>' +
+    '<div class="sirket-liste" id="ss-liste"></div><div class="secici-alt"><span id="ss-sayi" role="status"></span><button type="button" class="btn s" onclick="pencereKapat()">Vazgeç</button><button type="button" class="btn p" id="ss-tamam">' + dugme + '</button></div>', 'secici');
+  const l = $('ss-liste'), ara = $('ss-ara'), say = () => { $('ss-sayi').textContent = secili.size ? fmt0(secili.size) + ' şirket seçili' : bosYazi; };
+  const satirlar = liste.map(x => {
+    const lb = document.createElement('label'); lb.className = 'sirket-satir'; lb.innerHTML = '<input type="checkbox"><b></b><small></small>';
+    const g = lb.firstChild; g.checked = secili.has(x.ad); g.onchange = () => { if (g.checked) secili.add(x.ad); else secili.delete(x.ad); say(); };
+    lb.children[1].textContent = x.ad; lb.children[2].textContent = x.eski ? 'Listede yok' : fmt0(x.istif) + ' istif'; l.append(lb);
+    return [lb, kucuk(x.ad)];
+  });
+  const bos = document.createElement('div'); l.append(bos);
+  const suz = () => { const q = kucuk(ara.value).trim(); let n = 0; satirlar.forEach(([e, m]) => { const v = m.indexOf(q) >= 0; e.classList.toggle('hidden', !v); if (v) n++; });
+    bos.innerHTML = n ? '' : liste.length ? bosSonuc('Aramaya uyan şirket yok.', "$('ss-ara').value='';$('ss-ara').oninput()") : '<div class="note" style="padding:8px">ORBİS listelerinde henüz şirket adı yok. Önce ORBİS listelerini yükleyin.</div>'; };
+  ara.oninput = suz; $('ss-tamam').onclick = () => bitince([...secili]); say(); suz();
 }
 function kullaniciEtkin(ad, etkin) { yIslem('kullaniciEtkin', { ad, etkin }, ad + (etkin ? ' açıldı.' : ' kapatıldı; artık giremez.')); }
 async function kullaniciSil(ad) { const s = ySifre(); if (!s) return; if (await sor(ad + ' silinsin mi?')) yIslem('kullaniciSil', { ad, yoneticiSifresi: s }, ad + ' silindi.'); }
