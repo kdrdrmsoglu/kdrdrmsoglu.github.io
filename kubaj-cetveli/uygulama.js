@@ -132,10 +132,10 @@
   function ayarlariAc() {
     pencereAc('Ayarlar', ac('boyKalsin', 'Uzunluk kalsın', 'Ekledikten sonra yalnızca çap silinir')
       + ac('kusuratAt', 'Çap küsuratını at', '32,8 cm yazılırsa 32 cm alınır')
-      + ac('koyu', 'Koyu görünüm', 'Akşam ve ofiste göz yormaz')
       + `<div class="sira"><button type="button" class="d" data-e="varsayilan">${ik('geral')}Varsayılana dön</button></div>`);
   }
   function gorunum() {
+    $('meta[name=theme-color]').content = A.koyu ? '#0A1D15' : '#1B4332';   // telefonun üst çubuğu
     if (A.koyu) document.documentElement.dataset.gorunum = 'koyu'; else delete document.documentElement.dataset.gorunum;
   }
 
@@ -306,9 +306,10 @@
 
     ayarlar: ayarlariAc,
     ayar: k => { A[k] = !A[k]; if (k === 'adet') gAdet.value = ''; depoYaz('ayar', A); gorunum(); ciz(); hesapla(); pencere.querySelector(`[data-v=${k}]`).setAttribute('aria-checked', A[k]); },
-    varsayilan: () => { A = { adet: A.adet, kusuratAt: true, boyKalsin: true, koyu: false }; depoYaz('ayar', A); gorunum(); ciz(); hesapla(); ayarlariAc(); },
+    varsayilan: () => { A = { adet: A.adet, kusuratAt: true, boyKalsin: true, koyu: A.koyu }; depoYaz('ayar', A); gorunum(); ciz(); hesapla(); ayarlariAc(); },
 
     menu: () => pencereAc('Menü', ac('adet', 'Çoklu adet girme', 'Aynı ölçüdeki parçalar tek satırda yazılır')
+      + ac('koyu', 'Koyu tema', 'Akşam ve ofiste göz yormaz')
       + sec('cetvel', 'tablo', 'Hazır kübaj tablosu', '8 – 100 cm çap, 1 – 7 m uzunluk')
       + sec('yedek', 'indir', 'Yedek al', depoAl('yedek') ? 'Son yedek: ' + depoAl('yedek') : 'Bütün listeleri dosyaya kaydeder')
       + sec('geri-yukle', 'yukle', 'Yedekten geri yükle', 'Kaydettiğiniz dosyayı seçin')
@@ -371,7 +372,7 @@
   window.addEventListener('storage', e => { if (e.key === 'kbc.veri') { V = temizle(depoAl('veri')) || bosVeri(); ciz(); } });
 
   $('#surum').textContent = `v${self.SURUM.no} · ${self.SURUM.tarih}`;
-  ciz(); hesapla();
+  gorunum(); ciz(); hesapla();
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
   if ('serviceWorker' in navigator && window.isSecureContext) {
