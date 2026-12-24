@@ -15,7 +15,7 @@
                      Sürümler 24.12.2026'da v1'den yeniden başladı; 'v' harfi eski
                      adlarla (depo-haritasi-1 ... 94) karışmasın diyedir, silmeyin.
    ============================================================================ */
-const ONBELLEK_SURUMU = 'depo-haritasi-v6';
+const ONBELLEK_SURUMU = 'depo-haritasi-v7';
 
 const HAZIR_DOSYALAR = [
   './',
