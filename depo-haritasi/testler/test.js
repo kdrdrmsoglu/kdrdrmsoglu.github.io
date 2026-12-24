@@ -85,6 +85,37 @@ test('Ebatı eksik: sonradan eklenen dosya doğru klasör, yıl ve barkodla eşl
   assert.deepEqual([u(y, K, '430.xlsx'), u(y, K, '430 KALAN.xlsx'), u(y, B, '430.xlsx'), u(y, K, '1430.xlsx'), u(y, K, '431 430.xlsx')], [true, true, false, false, false]);
   assert.deepEqual([u({}, B, '430.xlsx'), u({}, S, '430ebat.xlsx'), u({ barkod: 'Barkodsuz' }, S, '430ebat.xlsx'), u({ yil: '2027' }, B, '430.xlsx'), u({}, K, '430.xlsx')], [true, false, true, false, true]);
 });
+test('Kafa karıştıran yazılar: nakil satış listesinden, kazananı belli satışta ✕ yok', () => {
+  const y = o => js('satisYazisiOrbis(' + JSON.stringify({ orbis: o }) + ')');
+  assert.equal(y({ durum: 'Kısmen Nakledildi', nakil: 'Tamamı Nakledildi', satisTarihi: '31.08.2026' }), 'Nakledildi · satış tarihi 31.08.2026');
+  assert.equal(y({ durum: 'İhalesi Yapıldı - Satışı Gerçekleşti', nakil: 'Kısmen Nakledildi' }), 'Kısmen nakledildi');
+  assert.equal(y({ durum: 'İhalesi Yapıldı - Satışı Gerçekleşti', nakil: 'Nakil başlamadı', satisTarihi: '1.1.2026' }), 'İhalesi yapıldı, satışı gerçekleşti · 1.1.2026');
+  assert.equal(y({ durum: 'İhaleden Çıkarıldı', nakil: 'Kısmen Nakledildi' }), 'İhaleden çıkarıldı');
+  const d = 'İhalesi Yapıldı - Satışı Gerçekleşmedi';
+  assert.ok(/satış tarihi bekleniyor$/.test(y({ durum: d, alan: 'A' })) && !/bekleniyor/.test(y({ durum: d })));
+  assert.ok(!c('satisSimge(SATIS_YOK)').includes('✕'));
+  assert.deepEqual(js("[{durum:'Kısmen Nakledildi',nakil:'Tamamı Nakledildi'},{durum:'Yeni İstif',nakil:'Nakil başlamadı'}].map(o=>nakilFarkli({orbis:o}))"), [true, false]);
+  assert.equal(c("ihaleYazisi('İhalesi yapıldı, satılmadı · Kayın')"), 'İhalesi yapıldı, satış tarihi bekleniyor · Kayın');
+});
+test('Son ORBİS listesinden düşen istif uyarı veriyor, aynı miktardaki numarayı söylüyor', () => {
+  const eski = { v: js('veri.istifler'), o: js('veri.orbisOzet||null') }, T = Date.parse('2026-12-24T15:02:25Z');
+  const kur = (yok, dusen) => c('veri.istifler=' + JSON.stringify([{ id: 'D', numara: '1927', barkod: 'Barkodsuz', yil: 2026, enlem: 42, boylam: 35, durum: 'aktif', adet: 118, hacim: 17.459, olusturma: '2026-12-23 15:25:33', orbis: { cins: 'Kayın Kağıtlık', sonKontrol: 'x', kontrolMs: T } }]) +
+    ';veri.orbisOzet=' + JSON.stringify({ sonKontrolMs: T, sonKontrol: 'x', haritadaYok: yok, haritadaYokSayisi: yok.length, listeDisi: dusen }) + ";yerelYaz('farkGorulen',null)"), not = () => js('orbisRaporu().bulunamayan.map(x=>x.not)');
+  const es = no => ({ yil: 2026, numara: no, barkod: 'Barkodsuz', adet: 118, hacim: 17.459, aciklama: 'Yeni istif · Kayın Kağıtlık' }), D = [{ yil: 2026, numara: '1927', barkod: 'Barkodsuz', son: '23.12.2026' }];
+  kur([es('1924')], D); assert.ok(/en son 23.12.2026.*1924 ile aynı/.test(not()[0])); assert.ok(/listesinde yok/.test(c('asamaYazisi(asamaBilgisi(veri.istifler[0]))')));
+  c("yerelYaz('farkGorulen',orbisRaporu().bulunamayan.map(farkAnahtari));veri.istifler[0].orbis.sonKontrol='y'"); assert.equal(c('orbisRaporu().farkSayisi'), 0);   // kapatılan uyarı sonraki yüklemede geri gelmez
+  kur([es('1924'), es('1925')], D); assert.ok(!/ile aynı/.test(not()[0]));
+  kur([], [Object.assign({}, D[0], { barkod: 'Barkodlu' })]); assert.deepEqual(not(), []);
+  c("yerelYaz('farkGorulen',null);veri.istifler=" + JSON.stringify(eski.v) + ';veri.orbisOzet=' + JSON.stringify(eski.o));
+});
+test('Aynı istif sayımlarda bir kez sayılıyor; taşınan ebat dosyası söyleniyor', () => {
+  const x = (no, b) => ({ yil: '2026', numara: no, barkod: b || 'Barkodsuz' });
+  assert.ok(/2 istif ve 1 fazla ebat dosyası/.test(c('hkBakilacak(' + JSON.stringify({ haritadaYok: [x('5')], ebatEksik: [x('5'), x('5', 'Barkodlu')], fazlaEbat: [x('9')] }) + ')')));
+  assert.equal(c("yapilacakSay([{l:[{no:'5',yil:2026,bk:false}]},{l:[{no:'5',yil:2026,bk:false},{no:'5',yil:2026,bk:true}]}])"), 2);
+  const e = (b, yil) => c("ebatYokYazisi({numara:'190',yil:2026,barkod:'Barkodsuz'}," + JSON.stringify({ tasinan: [{ yil: yil || '2026', barkod: b, ad: '190.xlsx', nakil: true, tarih: '24.12.2026' }] }) + ')');
+  assert.ok(/24.12.2026 tarihinde GİDEN EBATLAR/.test(e('Barkodsuz'))); assert.ok(/bulunamadı/.test(e('Barkodlu')) && /bulunamadı/.test(e('Barkodsuz', '2025')));
+  assert.ok(/bulunamadı/.test(c("ebatYokYazisi({numara:'190',yil:2026},{dosyalar:[]})")));   // eski sunucu
+});
 test('ORBİS farkı: kapatılan uyarı kapalı kalıyor, yeni fark çıkınca geri geliyor', () => {
   const ist = (id, no, son, ms) => ({ id, numara: no, yil: 2025, enlem: 42, boylam: 35, durum: 'aktif', olusturma: '2026-01-01 10:00', orbis: { sonKontrol: son, kontrolMs: ms } });
   const kur = (l, ms) => c('veri.istifler=' + JSON.stringify(l) + ';veri.orbisOzet={sonKontrolMs:' + ms + ",sonKontrol:'x'}"), say = () => js('(r=>[r.farkSayisi,r.kapatilan,r.bulunamayan.length])(orbisRaporu())');
@@ -124,7 +155,7 @@ test('Satış durumu ORBİS\'in yedi durumunu aynen gösteriyor', () => {
   const g = (durum, ek) => c('satisYazisi(' + JSON.stringify(Object.assign({ orbis: { durum, satisTarihi: '' } }, ek)) + ')');
   assert.deepEqual(['Yeni İstif', 'İhaleye Eklendi', 'İhalesi Yapıldı - Satışı Gerçekleşti', 'İhalesi Yapıldı - Satışı Gerçekleşmedi', 'Nakledildi', 'Kısmen Nakledildi', 'İhaleden Çıkarıldı'].map(x => g(x)),
     ['Yeni istif', 'İhaleye eklendi', 'İhalesi yapıldı, satışı gerçekleşti', 'İhalesi yapıldı, satışı gerçekleşmedi', 'Nakledildi', 'Kısmen nakledildi', 'İhaleden çıkarıldı']);
-  assert.equal(c("satisYazisi({orbis:{durum:'Kısmen Nakledildi',satisTarihi:'01.12.2026'}})"), 'Kısmen nakledildi · 01.12.2026');
+  assert.equal(c("satisYazisi({orbis:{durum:'Kısmen Nakledildi',satisTarihi:'01.12.2026'}})"), 'Kısmen nakledildi · satış tarihi 01.12.2026');
   assert.equal(g('Yeni İstif', { esatis: { ihaleTarihi: '23.12.2026' } }), 'İhalesi yapıldı, satışı gerçekleşti · 23.12.2026 (kaynak: E-SATIŞ)');
   assert.equal(c('satisYazisi({})'), 'ORBİS bilgisi yok'); assert.equal(g('Başka Durum'), 'Başka Durum');
 });
