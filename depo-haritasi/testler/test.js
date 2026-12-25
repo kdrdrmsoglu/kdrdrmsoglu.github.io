@@ -377,6 +377,20 @@ test('Veri kontrolü: sorunlular ve temizler ayrı, sunucudan gelen yazı güven
   const h = c('veriKontrolIcerik()'); assert.match(h, /&lt;b&gt;1/); assert.match(h, /✓ Yersiz ya da depo dışında duran istif yok/); assert.equal(js('vkSay()'), 1); c('VK.sonuc=null');
 });
 
+test('Devir listesi: satılmayan yıl bitince devir, yıl içinde satılan değil; sonraki yıl satılan devir', () => {
+  const eski = { o: js('oturum'), i: js('veri.istifler') }, o = (d, t) => ({ durum: d, satisTarihi: t, sonKontrol: 'x' }), s = (id, yil, t, ek) => Object.assign({ id, numara: id, yil, durum: 'aktif', adet: 5, hacim: 2, orbis: o(t ? 'İhalesi Yapıldı - Satışı Gerçekleşti' : 'Yeni İstif', t || '') }, ek);
+  c("oturum={rol:'yonetici',yetkiler:{}};veri.istifler=" + JSON.stringify([s('1', 2026, ''), s('2', 2026, '31.12.2026'), s('3', 2026, '01.01.2027'), s('4', 2027, ''), s('5', 2026, '20.12.2026', { durum: 'yarim' }), s('6', 2026, '', { durum: 'sevk' })]));
+  assert.deepEqual(js("devirSatirlari('olacak',2026).map(x=>x.no)"), ['1', '3']); assert.deepEqual(js("devirSatirlari('devir',2026).map(x=>x.no)"), []);
+  assert.deepEqual(js("devirSatirlari('devir',2027).map(x=>x.no)"), ['1', '3']); assert.deepEqual(js("devirSatirlari('olacak',2027).map(x=>x.no)"), ['4']);
+  c('oturum=' + JSON.stringify(eski.o) + ';veri.istifler=' + JSON.stringify(eski.i));
+});
+
+test('Ne değişti: yeni yükleme üste gelir, boş yüklemeler birikmez, eski sunucuda liste bozulmaz', () => {
+  const d = n => ({ satilan: Array(n).fill({ yil: 2026, numara: '1' }), satilanSayi: n }), e = (l, x, z) => js('degisimEkle(' + JSON.stringify(l) + ',' + JSON.stringify(x) + ",['a'],'" + z + "')");
+  let l = e([], d(2), 'z1'); l = e(l, d(0), 'z2'); l = e(l, d(0), 'z3'); assert.deepEqual(l.map(x => x.zaman), ['z3', 'z1']); assert.deepEqual(e(l, null, 'z4').length, 2);
+  assert.match(c('degisenOzet(' + JSON.stringify(l[1]) + ')'), /^2 yeni satılan$/); assert.match(c('degisenOzet(' + JSON.stringify(l[0]) + ')'), /değişen istif yok/);
+});
+
 test('Sade yazılar: ORBİS tarihi kartta bir kez, zamanlayıcıların hepsi, ebatın nedeni', () => {
   const s = (saha, orbis) => 'asamaKisa(' + JSON.stringify({ id: 'k', numara: '1', saha, orbis }) + ')', o = { sonKontrol: '25.12.2026 23:51' };
   assert.equal(c(s({ asama: 3, tarih: '25.12.2026 20:56' }, o)), "ORBİS'e göre"); assert.match(c(s({ asama: 3, tarih: '25.12.2026 20:56' })), /20:56/);
