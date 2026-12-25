@@ -352,6 +352,31 @@ test('Aynı ORBİS dosyası yeniden yüklenince uyarı çıkmıyor; yeni ihale s
   c('veri.orbisOzet=' + JSON.stringify(eski));
 });
 
+test('"Pazarlıkta" ve "İhaleden Çıkarıldı" alıcı sayılmıyor; sonraki ihale satılmadıysa eski alıcı da yazılmıyor', () => {
+  ['Pazarlıkta', 'PAZARLIKTA', 'İhaleden Çıkarıldı', 'Satılmadı', '', null].forEach(x => assert.equal(js('esSatildi(' + JSON.stringify(x) + ')'), false, x)); ['PAZARCI ORMAN LTD.', 'İPEK KERESTE'].forEach(x => assert.equal(js('esSatildi(' + JSON.stringify(x) + ')'), true, x));
+  const eski = { o: js('oturum'), i: js('veri.istifler'), z: js('veri.orbisOzet||null') }, p = (ihaleId, istifNo, kazanan) => ({ ihaleId, istifNo, satisYeri: 'TARAKÇI SD', kazanan, adet: 5, miktar: 2, partiNo: '1', tutar: 1 });
+  const h = (ihaleId, t) => ({ ihaleId, ihaleNo: 'N' + ihaleId, ihaleTarihi: t, onayTarihi: t }), s = (id, numara) => ({ id, numara, yil: 2026, durum: 'aktif', adet: 5, hacim: 2 });
+  c("oturum={rol:'yonetici',yetkiler:{}};veri.orbisOzet=null;veri.istifler=" + JSON.stringify([s('A', '9001'), s('B', '9002')]) + ';ES.veri=' + JSON.stringify({ ihaleler: [h('1', '01/12/2026'), h('2', '20/12/2026')], partiler: [p('1', '9001', 'ABC'), p('2', '9001', 'Pazarlıkta'), p('2', '9002', 'XYZ'), p('2', '9003', 'İhaleden Çıkarıldı')] }) + ';esatisUygula()');
+  assert.deepEqual(js("veri.istifler.map(x=>[alanSirket(x),x.esatis?1:0,x.esIhale?x.esIhale.kazanan:''])"), [['', 0, 'Pazarlıkta'], ['XYZ', 1, '']]);
+  assert.deepEqual(js("yokListesi().map(x=>[x.numara,x.alan,x.alanKaynak,x.grup])"), [['9003', '', '', 'E-Satış ihalesi · İhaleden Çıkarıldı']]);
+  c('ES.veri=null;oturum=' + JSON.stringify(eski.o) + ';veri.istifler=' + JSON.stringify(eski.i) + ';veri.orbisOzet=' + JSON.stringify(eski.z));
+});
+
+test('"Bu istif mi?": ORBİS eşi yalnız yıl, numara ve barkod birebir tutunca bulunuyor; yoksa numara sonra sorulmak üzere ayrılıyor', async () => {
+  const eski = { o: js('oturum'), i: js('veri.istifler'), z: js('veri.orbisOzet||null') };
+  c("oturum={rol:'yonetici',yetkiler:{}};yerelYaz('sorulacak',null);veri.istifler=[];veri.orbisOzet={haritadaYok:[{yil:2026,numara:'9100',barkod:'Barkodsuz',adet:12,hacim:3.5,aciklama:'Kayın'}]};");
+  assert.equal(js("orbisEsi('9100',2026,false)").adet, 12); ["'9100',2027,false", "'9100',2026,true", "'9101',2026,false"].forEach(x => assert.equal(js('orbisEsi(' + x + ')'), null));
+  c('__sor=sor;__q="";sor=async y=>{__q=y;return false}');
+  assert.equal(await c("yeniIstifSor('9100',2026,false)"), false); assert.match(c('__q'), /9100 \(2026, barkodsuz\)[\s\S]*Adet: 12[\s\S]*3,500 m³/); assert.equal(js("yerelOku('sorulacak',null)"), null);
+  assert.equal(await c("yeniIstifSor('9101',2026,false)"), true); assert.equal(js("yerelOku('sorulacak',[])").length, 1);
+  c("sor=__sor;yerelYaz('sorulacak',null);oturum=" + JSON.stringify(eski.o) + ';veri.istifler=' + JSON.stringify(eski.i) + ';veri.orbisOzet=' + JSON.stringify(eski.z));
+});
+
+test('Veri kontrolü: sorunlular ve temizler ayrı, sunucudan gelen yazı güvenli', () => {
+  c("VK.sonuc={zaman:'2026-12-25 10:00:00',bolumler:[{k:'iki',ad:'İki kez',ne:'x',l:[{id:'',no:'<b>1',yil:2026,bk:true,not:'n'}]},{k:'yer',ad:'Yeri yanlış',ne:'y',l:[]}]}");
+  const h = c('veriKontrolIcerik()'); assert.match(h, /&lt;b&gt;1/); assert.match(h, /✓ Yeri yanlış/); assert.equal(js('vkSay()'), 1); c('VK.sonuc=null');
+});
+
 (async () => {
   for (const [ad, f] of isler) { try { await f(); gecen++; console.log('✓ ' + ad); } catch (e) { kalan.push(ad); console.log('✕ ' + ad + '\n    ' + e.message); } }
   console.log('\n' + gecen + ' geçti, ' + kalan.length + ' kaldı'); process.exit(kalan.length ? 1 : 0);
