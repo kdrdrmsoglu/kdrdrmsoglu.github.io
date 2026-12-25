@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v23 · 26.12.2026',
+  SURUM: 'v24 · 26.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -1254,7 +1254,7 @@ html.koyu{--zemin:#13231B;--yuzey:#1B3026;--tbas:#24402F;--satir1:#1A2E24;--sati
         <h2 id="devir-karti"><svg class="smg" aria-hidden="true"><use href="#i-takvim"/></svg> Devir</h2>
         <div class="note" style="margin:0 0 8px">Devirler kendiliğinden belirlenir: harita her açılışta kuralı uygular, sunucu da her gece 03.00'te kayıtlara yazar (Sistem ayarları › Zamanlayıcılar bölümünden açılıp kapatılır).</div>
         <div class="btns"><button class="btn s" onclick="yanlisYilAc()"><svg class="smg" aria-hidden="true"><use href="#i-arac"/></svg> Yılı yanlış girilen pinleri düzelt</button></div>
-        <div class="note"><b>Devir kuralı:</b> Bir yılın istifi o yılın 31 Aralık gece 24.00'üne kadar satılmazsa o yılın devridir. Satış tarihi bir sonraki yılın 1 Ocak'ı ya da sonrası ise ya da hiç satılmadıysa devirdir; yıl içinde satılan istif devir sayılmaz. Örnek: 2026 istifi 01.01.2027'de satıldıysa 2026'nın devridir. Hangi istiflerin devir olduğunu ve yıl bitince devir olacağını Menü › Devir listesi gösterir.</div>
+        <div class="note"><b>Devir kuralı:</b> Bir yılın istifi o yılın 31 Aralık gece 24.00'üne kadar satılmazsa o yılın devridir. Satış tarihi bir sonraki yılın 1 Ocak'ı ya da sonrası ise ya da hiç satılmadıysa devirdir; yıl içinde satılan istif devir sayılmaz. İhalesi yıl içinde yapılan istif, satışı henüz gerçekleşmese de devir sayılmaz. Örnek: 2026 istifi 01.01.2027'de satıldıysa 2026'nın devridir. Hangi istiflerin devir olduğunu ve yıl bitince devir olacağını Menü › Devir listesi gösterir.</div>
       </div>
       <div class="card">
         <h2 id="cop-karti"><svg class="smg" aria-hidden="true"><use href="#i-cop"/></svg> Çöp kutusu</h2>
@@ -4941,13 +4941,18 @@ async function hkRaporAl() {
 
 /* ======================= DEVİR KURALI =======================
    Bir yılın istifi o yılın 31 Aralık gece 24.00'üne kadar satılmazsa o yılın devridir. Satış tarihi bir sonraki yılın 1 Ocak'ı
-   ya da sonrası ise ya da hiç satılmadıysa devirdir; yıl içinde satılan istif devir sayılmaz. Gelecek yılın istifi aktiftir.
+   ya da sonrası ise ya da hiç satılmadıysa devirdir; yıl içinde satılan istif devir sayılmaz. İhalesi kendi yılı içinde yapılan istif,
+   satışı henüz gerçekleşmese ya da sonraki yıl bitse de devir sayılmaz (ihale yılı sunucudan gelir: orbis.ihaleYili). Gelecek yılın istifi aktiftir.
    Kısmen nakledilen ve nakledilen istiflerin durumu değişmez. Harita bu kuralı her açılışta kendiliğinden uygular. */
 function devirMi(s, bugunYil) {
   const y = Number(s.yil); if (!y) return null;
   if ((bugunYil || new Date().getFullYear()) <= y) return false;
   const t = s.esatis ? (s.esatis.onayTarihi || s.esatis.ihaleTarihi) : (s.orbis && s.orbis.satisTarihi);
   const m = t ? String(t).match(/(\d{4})/) : null, sy = m ? Number(m[1]) : null;
+  const im = s.esatis && String(s.esatis.ihaleTarihi || '').match(/(\d{4})/), iy = im ? Number(im[1]) : Number(s.orbis && s.orbis.ihaleYili) || 0;
+  const yapildi = !!s.esatis || /halesi yap/i.test(String(s.orbis && s.orbis.durum || ''));
+  if (iy && iy <= y && (yapildi || sy)) return false;
+  if (!sy && yapildi && !iy) return null;   // ihale yılı bilinmiyor: kayıttaki durum kalır
   return !sy || sy > y;
 }
 /* Devir listesi: düğmeye basılınca o anki ORBİS bilgisine göre belirlenir. Yalnız gösterir, kayıt değiştirmez.
@@ -4964,7 +4969,7 @@ function devirAc() {
   const y = new Date().getFullYear(); if (!DV.sec) DV.sec = new Date().getMonth() === 11 ? 'olacak' : 'devir';
   const dug = (k, ad) => { const on = DV.sec === k; return '<button type="button" class="secim' + (on ? ' on' : '') + '" aria-pressed="' + on + '" onclick="DV.sec=\'' + k + '\';devirAc()">' + (on ? '✓ ' : '') + ad + ' (' + fmt0(devirSatirlari(k).length) + ')</button>'; };
   pencereAc(baslik(simge('takvim') + ' ' + DEVIR_ADI) + '<div class="secim-grup" style="margin:0 0 8px">' + dug('devir', 'Şu an devir') + dug('olacak', y + ' bitince devir olacak') + '</div>' +
-    '<div class="note" style="margin:0 0 8px">' + (DV.sec === 'devir' ? 'Kendi yılı içinde satılmadığı için devir olan istifler.' : '31 Aralık gecesi saat 00.00\'a kadar satılmazsa devir olacak istifler. Satılanlar yeni ORBİS yüklemesinde listeden çıkar.') + ' Son ORBİS yüklemesi: ' + esc(veri.orbisOzet && veri.orbisOzet.sonKontrol || '—') + '</div>' +
+    '<div class="note" style="margin:0 0 8px">' + (DV.sec === 'devir' ? 'Kendi yılı içinde ihalesi yapılmadığı ya da satılmadığı için devir olan istifler.' : '31 Aralık gecesi saat 00.00\'a kadar ihalesi yapılmazsa devir olacak istifler. İhalesi yapılan istif devir sayılmaz, yeni ORBİS yüklemesinde listeden çıkar.') + ' Son ORBİS yüklemesi: ' + esc(veri.orbisOzet && veri.orbisOzet.sonKontrol || '—') + '</div>' +
     '<div class="ozet-kutu" id="dv-ozet"></div><div class="f"><label for="dv-ara">Ara (istif numarası, parsel, cins)</label><input id="dv-ara" type="search" autocomplete="off" value="' + esc(DV.ara) + '" oninput="DV.ara=this.value;kutudaAra(this,devirCiz)"></div>' +
     '<div id="dv-liste"></div>', true, 'devirl', devirAc);
   devirCiz(); $('pencere-ic').scrollTop = DV.yer; DV.yer = 0;
@@ -5008,7 +5013,7 @@ async function devirHesapla() {
   const s = ySifre(); if (!s) return;
   const y = new Date().getFullYear(), l = veri.istifler.filter(x => (x.durum === 'aktif' || x.durum === 'devir') && devirMi(x, y) !== null);
   const dv = l.filter(x => devirMi(x, y)).length;
-  if (!await sor('Devir kuralı uygulanacak: bir yılın istifi o yılın 31 Aralık gece 24.00\'üne kadar satılmadıysa devir olur, yıl içinde satılan devir sayılmaz.\n\nŞu an haritada ' + dv + ' istif devir, ' + (l.length - dv) + ' istif aktif görünüyor. Kayıtlar buna göre düzeltilsin mi?')) return;
+  if (!await sor('Devir kuralı uygulanacak: bir yılın istifi o yılın 31 Aralık gece 24.00\'üne kadar satılmadıysa devir olur, yıl içinde satılan ya da ihalesi yapılan devir sayılmaz.\n\nŞu an haritada ' + dv + ' istif devir, ' + (l.length - dv) + ' istif aktif görünüyor. Kayıtlar buna göre düzeltilsin mi?')) return;
   try {
     const r = await api('devirHesapla', { yoneticiSifresi: s }, { sure: 90000 });
     toast('Devirler belirlendi: ' + r.devir + ' istif devir oldu' + (r.aktif ? ', ' + r.aktif + ' istif aktife döndü' : '') + '.');
