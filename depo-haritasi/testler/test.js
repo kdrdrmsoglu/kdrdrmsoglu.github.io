@@ -374,7 +374,17 @@ test('"Bu istif mi?": ORBİS eşi yalnız yıl, numara ve barkod birebir tutunca
 
 test('Veri kontrolü: sorunlular ve temizler ayrı, sunucudan gelen yazı güvenli', () => {
   c("VK.sonuc={zaman:'2026-12-25 10:00:00',bolumler:[{k:'iki',ad:'İki kez',ne:'x',l:[{id:'',no:'<b>1',yil:2026,bk:true,not:'n'}]},{k:'yer',ad:'Yeri yanlış',ne:'y',l:[]}]}");
-  const h = c('veriKontrolIcerik()'); assert.match(h, /&lt;b&gt;1/); assert.match(h, /✓ Yeri yanlış/); assert.equal(js('vkSay()'), 1); c('VK.sonuc=null');
+  const h = c('veriKontrolIcerik()'); assert.match(h, /&lt;b&gt;1/); assert.match(h, /✓ Yersiz ya da depo dışında duran istif yok/); assert.equal(js('vkSay()'), 1); c('VK.sonuc=null');
+});
+
+test('Sade yazılar: ORBİS tarihi kartta bir kez, zamanlayıcıların hepsi, ebatın nedeni', () => {
+  const s = (saha, orbis) => 'asamaKisa(' + JSON.stringify({ id: 'k', numara: '1', saha, orbis }) + ')', o = { sonKontrol: '25.12.2026 23:51' };
+  assert.equal(c(s({ asama: 3, tarih: '25.12.2026 20:56' }, o)), "ORBİS'e göre"); assert.match(c(s({ asama: 3, tarih: '25.12.2026 20:56' })), /20:56/);
+  assert.equal(c(s({ asama: 2, tarih: '26.12.2026 10:00' }, o)), "ETB'lere göre · son ETB 26.12.2026 10:00");
+  const z = js("zamanlayiciSatirlari({ayarlar:{ozetSaati:19},zamanlayicilar:{ozet:true,copTemizle:true},zamanlayiciAyar:{yedek:false,bekleyen:true,kontrol:true}})");
+  assert.equal(z.length, 6); assert.match(z[1], /^✕ Gece yedeği.*kapalı/); assert.match(z[4], /^✓ Uzun bekleyen/);
+  assert.equal(c("ebatNedeni({grup:'Haritada var'})"), 'Ebat dosyası yok'); assert.match(c("ebatNedeni({grup:'Haritada yok · 2026 yılının ebat klasörü yok'})"), /kaydı ve ebat dosyası yok · 2026/);
+  assert.match(c("ihaleYazisi('Satışı yapıldı, satış listesinde yok')"), /Satılmış görünüyor/);
 });
 
 (async () => {
