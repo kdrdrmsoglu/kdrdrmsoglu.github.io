@@ -63,6 +63,16 @@ test('Kontrol paneli eski rapordan değil güncel istiflerden hesaplanıyor', ()
   const r = js('hkGuncelRapor()'); assert.deepEqual(r.kismen.map(x => [x.numara, x.kalanAdet]), [['6', 7]]); assert.deepEqual(r.tamamiNakledildi.map(x => x.anahtar), ['K7']);
   assert.deepEqual(r.sevkOnaysiz.map(x => [x.numara, x.kalanAdet, x.sahaKalanAdet]), [['5', 39, 0]]); assert.equal(r.ebatEksik.length, 0);
 });
+test('Kalan yalnız ORBİS ve ETB\'den: bölme planı ve "ETB bekleniyor" yazmıyor', () => {
+  c(`veri.istifler=[{id:'A',numara:'5',yil:2026,durum:'yarim',adet:30,hacim:9,kalanAdet:10,kalanHacim:3,orbis:{sonKontrol:'25.12.2026 20:38'},saha:{asama:2,esas:'STOK TAKİP (ETB)',tarih:'26.12.2026 10:00',uyari:'',etbEksik:0,orbisEski:true,kaynaklar:[{asama:2,kaynak:'STOK TAKİP (ETB)',tarih:'26.12.2026 10:00',kalanAdet:10,kalanHacim:3,etbSayisi:1,sevkAdet:20},{asama:3,kaynak:'ORBİS',tarih:'25.12.2026 20:38',kalanAdet:30,kalanHacim:9}]}}]`);
+  assert.equal(c('asamaYazisi(asamaBilgisi(veri.istifler[0]))'), "ETB'lere göre · son ETB 26.12.2026 10:00");
+  assert.equal(c("asamaYazisi({asama:3,tarih:'25.12.2026 20:38'})"), "ORBİS'e göre · 25.12.2026 20:38");
+  assert.ok(/ORBİS listesi bundan önce alındı/.test(c('kalanKutusu(veri.istifler[0])')));
+  assert.deepEqual(Object.keys(js('canliBolumler()')), ['etbEksik', 'asamaUyari']);
+  betikler.forEach(b => assert.ok(!/bölme planı|ETB bekleniyor|etbBekleniyor/i.test(b)));
+  // Bölünmüş ama ETB'si yüklenmemiş istifin kalan dosyası tam miktarla karşılaştırılıp yanlış uyarı vermiyor
+  assert.equal(c("ebatFarki({numara:'5',yil:2026,durum:'aktif',adet:30,hacim:9,orbis:{sonKontrol:'x'}},{ad:'5 KALAN.xlsx',klasor:'DEPODA KALAN - EBATLAR'},[{adet:10,m3:3}])"), null);
+});
 test('Ebatı eksik listesinde alan şirket yazıyor', () => {
   c(`HK.rapor={tarih:'2026-12-22 17:51:00',ebatEksik:[{yil:'2026',numara:'5',barkod:'Barkodsuz',grup:'Haritada var',alan:''},{yil:'2026',numara:'6',barkod:'Barkodlu',grup:'Haritada yok',alan:''},{yil:'2026',numara:'7',barkod:'Barkodlu',grup:'Haritada yok',alan:''}]}; ES.veri=null;
     veri.istifler=[{id:'A',numara:'5',yil:2026,durum:'yarim',orbis:{alan:'FİRMA A'}}]; veri.orbisOzet={sonKontrolMs:1,haritadaYok:[{yil:2026,numara:'6',barkod:'Barkodlu',adet:3,hacim:1,alan:'FİRMA B'}]}`);
