@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v27 · 26.12.2026',
+  SURUM: 'v28 · 26.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -741,6 +741,28 @@ tfoot td{position:sticky;bottom:0;background:#e9f3ec;font-weight:800}
 @media(min-width:760px){.adm-onay .f{display:grid;grid-template-columns:minmax(0,1fr) 340px;align-items:center;gap:20px}.adm-onay label{margin:0}}
 .adm-onay label small{display:block;font-weight:500;color:var(--muted);margin-top:2px}
 .adm .tbl{max-height:none}
+/* Telegram kontrol paneli: sekmeler, satırlar ve aç / kapat düğmeleri. Durum her zaman simge, yazı ve çerçeveyle birlikte gösterilir */
+.tg-sekme{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.tg-sekme button{min-height:44px;padding:4px 6px;border:1px solid var(--cizgi);border-radius:11px;background:var(--dugme);color:var(--ink);font-weight:700;font-size:.84rem;line-height:1.2}
+.tg-sekme button[aria-selected=true]{background:var(--tbas);border:2px solid var(--baslik);color:var(--baslik);font-weight:800}
+@media(min-width:760px){.tg-sekme{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.tg-dar{flex:0 1 auto;min-height:44px;padding:0 16px}
+.tg-satir{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px 0;border-top:1px solid var(--cizgi)}.tg-satir:first-child{border-top:0}
+.tg-ad{flex:1 1 230px;min-width:0;overflow-wrap:anywhere}.tg-ad b{display:block;color:var(--baslik);font-size:.95rem}.tg-ad small{display:block;color:var(--muted);font-size:.8rem}
+.tg-dug{display:flex;flex-wrap:wrap;gap:6px}.tg-dug .mini{min-height:44px;margin:0;padding:0 12px}
+.koyu .tg-dug .mini.del{color:#FFC9C9;border-color:#B85050}
+.tg-ac{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 13px;border-radius:999px;border:2px dashed var(--muted);background:none;color:var(--ink);font-weight:600;font-size:.84rem;text-align:left;overflow-wrap:anywhere}
+.tg-ac.on{border:2px solid #0072B2;background:var(--z-veri);color:#0A3F63;font-weight:800}
+.koyu .tg-ac.on{background:#0E3A56;border-color:#7CC4F0;color:#E6F4FD}
+.tg-cipler{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tg-olay{display:grid;gap:8px;padding:12px 0;border-top:1px solid var(--cizgi)}.tg-olay:first-child{border-top:0}.tg-olay .tg-cipler{margin:0}
+@media(min-width:760px){.tg-olay{grid-template-columns:300px minmax(0,1fr);align-items:center;gap:20px}}
+.tg-ust{margin:0 0 6px}.tg-ust .secim{min-height:44px;flex:0 1 auto}
+.tg-et{font-size:.83rem;font-weight:700;margin:0 0 6px;color:var(--baslik)}
+.tg-balon{white-space:pre-wrap;overflow-wrap:anywhere;border-left:4px solid #0072B2;padding:8px 12px;margin:0 0 12px;background:var(--satir2);color:var(--ink);font-size:.88rem;max-height:320px;overflow:auto}
+.tg-zam{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:12px 0;border-top:1px solid var(--cizgi)}.tg-zam:first-child{border-top:0}.tg-zam .sw{flex:1 1 280px}.tg-uc{flex:1 1 280px;display:grid;gap:6px}.tg-zam .f{margin:0;flex:0 1 150px}
+.tg-suz{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 12px;margin-bottom:10px}.tg-suz .f{margin:0;flex:1 1 170px}.tg-suz .btn{min-height:48px}#tg-gecmis td .mini{min-height:44px}
+.tg-uyar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;margin-bottom:10px;border:2px solid #B84F00;border-radius:12px;font-weight:700;font-size:.86rem}
 .adm .tbl tbody tr{cursor:default}
 
 #loading{position:fixed;inset:0;z-index:4000;background:rgba(5,20,12,.6);display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:700;gap:12px;text-align:center;padding:20px}
@@ -1285,26 +1307,37 @@ html.koyu{--zemin:#13231B;--yuzey:#1B3026;--tbas:#24402F;--satir1:#1A2E24;--sati
     <details class="adm-grup" id="adm-telegram">
       <summary></summary>
       <div class="adm-grup-ic">
-      <div class="card">
-        <h2><svg class="smg" aria-hidden="true"><use href="#i-anahtar"/></svg> Bot bağlantısı</h2>
-        <div class="grid2">
-          <div class="f"><label for="tg-bot">Bot anahtarı (BotFather)</label><input id="tg-bot" type="password" placeholder="Değiştirmek için yazın"></div>
-          <div class="f"><label for="tg-sohbet">Sohbet ya da grup kimliği</label><input id="tg-sohbet" placeholder="-1001234567890"></div>
-        </div>
-        <div class="btns"><button class="btn p" onclick="telegramKaydet()">Kaydet</button><button class="btn s" onclick="telegramTest(false)">Deneme mesajı</button><button class="btn s" onclick="telegramTest(true)">Özeti şimdi gönder</button></div>
-        <div id="tg-durum" class="status">Yükleniyor…</div>
-        <div class="note">DEPO HARİTASI, STOK TAKİP ve İSTİF BÖLÜCÜ aynı botu kullanabilir. Bu uygulama bot üzerinden giriş kodu ve bildirim gönderir. Grup kimliği için botu gruba ekleyip grupta bir mesaj yazın; kimliği öğrenme adımları kurulum notundadır.</div>
-      </div>
-      <div class="card">
-        <h2><svg class="smg" aria-hidden="true"><use href="#i-kisiler"/></svg> Giriş bildirimleri</h2>
-        <div class="note" style="margin:0 0 8px">Kimin ne zaman giriş yaptığı kanala ya da gruba gitmez, yalnızca sizin botla olan özel sohbetinize gelir.</div>
-        <div class="btns"><button class="btn s" onclick="girisSohbetiBagla()">Kendi sohbetimi bağla</button><a id="tg-yon-adres" class="btn p hidden" href="#" target="_blank" rel="noopener" style="text-decoration:none">Telegram'ı aç</a></div>
-        <div id="tg-yon-durum" class="status">Yükleniyor…</div>
-      </div>
-      <div class="card">
-        <h2><svg class="smg" aria-hidden="true"><use href="#i-gonder"/></svg> Bildirimler</h2>
-        <div id="bildirim-listesi" style="display:grid;gap:4px"></div>
-        <div class="btns"><button class="btn p" onclick="bildirimKaydet()">Bildirimleri Kaydet</button></div>
+      <div class="card" id="tgp">
+        <h2><svg class="smg" aria-hidden="true"><use href="#i-gonder"/></svg> Telegram kontrol paneli</h2>
+        <div class="tg-sekme" role="tablist" aria-label="Telegram bölümleri"></div>
+        <div id="tg-uyari"></div>
+        <section class="tg-bolum" data-t="botlar">
+          <div id="tg-botlar"></div>
+          <div class="btns"><button type="button" class="btn p tg-dar" onclick="tgBotAc()"><svg class="smg" aria-hidden="true"><use href="#i-arti"/></svg> Bot ekle</button></div>
+          <div class="note">Bot durdurulunca yalnızca bildirimler kesilir; giriş ve doğrulama kodları yine gider.</div>
+        </section>
+        <section class="tg-bolum" data-t="hedefler" hidden>
+          <div id="tg-hedefler"></div>
+          <div class="btns"><button type="button" class="btn p tg-dar" onclick="tgHedefAc()"><svg class="smg" aria-hidden="true"><use href="#i-arti"/></svg> Hedef ekle</button><button type="button" class="btn s tg-dar" onclick="girisSohbetiBagla()">Kendi sohbetimi bağla</button><a id="tg-yon-adres" class="btn p tg-dar hidden" href="#" target="_blank" rel="noopener" style="text-decoration:none">Telegram'ı aç</a></div>
+          <div id="tg-yon-durum" class="note" role="status"></div>
+        </section>
+        <section class="tg-bolum" data-t="kurallar" hidden>
+          <div class="btns tg-ust"><button type="button" class="btn s tg-dar" onclick="tgHepsi(true)">Tümünü aç</button><button type="button" class="btn s tg-dar" onclick="tgHepsi(false)">Tümünü kapat</button><button type="button" class="secim" id="tg-yalniz" aria-pressed="false" onclick="TG.yalniz=!TG.yalniz;tgKuralCiz()"></button></div>
+          <div id="tg-kurallar"></div>
+          <div class="btns"><button type="button" class="btn p tg-dar" id="tg-kural-kaydet" onclick="tgKuralKaydet()">Kuralları kaydet</button><button type="button" class="btn s tg-dar hidden" id="tg-kural-vazgec" onclick="TG.kural=null;tgKuralCiz()">Değişiklikleri geri al</button></div>
+          <div class="note">Özel sohbete giden mesajlar uygulama adıyla başlar; grup ve kanallarda uygulama adı yazmaz.</div>
+        </section>
+        <section class="tg-bolum" data-t="mesaj" hidden>
+          <div class="tg-et">Nereye gönderilsin?</div><div id="tg-m-hedef" class="tg-cipler"></div>
+          <div class="f" id="tg-m-alan"><label for="tg-metin">Mesaj</label><textarea id="tg-metin" rows="4" maxlength="3900" oninput="tgOnizleCiz()"></textarea></div>
+          <div id="tg-onizle"></div>
+          <div class="btns"><button type="button" class="btn p tg-dar" id="tg-m-gonder" onclick="tgMesajGonder()">Mesajı gönder</button><button type="button" class="btn s tg-dar" id="tg-m-ozet" onclick="tgOzetHazirla()">Günlük özeti şimdi gönder</button><button type="button" class="btn s tg-dar hidden" id="tg-m-vazgec" onclick="TG.ozet='';tgMesajCiz()">Özetten vazgeç</button></div>
+        </section>
+        <section class="tg-bolum" data-t="zaman" hidden><div id="tg-zaman"></div><div class="btns"><button type="button" class="btn p tg-dar" onclick="tgZamanKaydet()">Zamanlamayı kaydet</button></div></section>
+        <section class="tg-bolum" data-t="gecmis" hidden>
+          <div class="tg-suz"><div class="f"><label for="tg-ara">Ara</label><input id="tg-ara" type="search" autocomplete="off" oninput="kutudaAra(this,tgGecmisCiz)"></div><div class="f"><label for="tg-s-sonuc">Sonuç</label><select id="tg-s-sonuc" onchange="tgGecmisCiz()"><option value="">Hepsi</option><option value="gonderildi">✓ Gönderildi</option><option value="hata">✗ Hata</option><option value="atlandi">○ Gönderilmedi</option></select></div><div class="f"><label for="tg-s-olay">Olay</label><select id="tg-s-olay" onchange="tgGecmisCiz()"></select></div><button type="button" class="btn s tg-dar" onclick="tgGecmisYukle()"><svg class="smg" aria-hidden="true"><use href="#i-yenile"/></svg> Yenile</button></div>
+          <div id="tg-gecmis" aria-live="polite"></div>
+        </section>
       </div>
       </div>
     </details>
@@ -6483,23 +6516,14 @@ async function yonetimYukle() {
     $('misafir-acik').checked = !!y.misafirAcik;
     $('yon-ad-karti').classList.toggle('hidden', !y.yoneticiAdi); if (document.activeElement !== $('yon-ad')) $('yon-ad').value = y.yoneticiAdi || '';
     // Telegram
-    $('tg-bot').value = ''; $('tg-bot').placeholder = y.telegram.botVar ? 'Kayıtlı (değiştirmek için yenisini yazın)' : '123456789:ABC…';
-    $('tg-sohbet').value = y.telegram.sohbet || '';
-    $('tg-durum').textContent = y.telegram.botVar && y.telegram.sohbet ? '✓ Telegram bağlı. "Deneme mesajı gönder" ile kontrol edebilirsiniz.' : '✕ Telegram bağlı değil. Bot anahtarını ve sohbet kimliğini yazıp kaydedin.';
-    if (!girisSohbetiBagla._z) $('tg-yon-durum').textContent = y.telegram.yoneticiBagli ? '✓ Özel sohbetiniz bağlı. Giriş bildirimleri yalnızca size gelir.' : '✕ Özel sohbetiniz bağlı değil. Bağlayana kadar giriş bildirimi gönderilmez; girişler Kayıtlar bölümünde görünür.';
+    tgCiz(y.tgPanel);
+    if (!girisSohbetiBagla._z) $('tg-yon-durum').textContent = y.telegram.yoneticiBagli ? '✓ Özel sohbetiniz bağlı.' : '✕ Özel sohbetiniz bağlı değil. Bağlayana kadar özel sohbete bildirim gitmez.';
     const ol = $('ozellik-listesi'); ol.innerHTML = '';
     Object.keys(y.ozellikTanimlari).forEach(k => {
       const d = y.ozellikTanimlari[k], l = document.createElement('label'); l.className = 'sw';
       l.innerHTML = '<input type="checkbox" data-ozellik="' + k + '"' + (y.ozellikler[k] ? ' checked' : '') + '><span><b style="font-weight:700"></b><small></small></span>';
       l.querySelector('b').textContent = d.ad; l.querySelector('small').textContent = d.aciklama + (k === 'tfa' && y.ozellikler.tfa && !y.tfaCalisiyor ? ' Şu an çalışmıyor: Telegram botu girilmemiş.' : '');
       ol.appendChild(l);
-    });
-    const bl = $('bildirim-listesi'); bl.innerHTML = '';
-    Object.keys(y.bildirimAdlari).forEach(k => {
-      const l = document.createElement('label'); l.className = 'sw';
-      l.innerHTML = '<input type="checkbox" data-bildirim="' + k + '"' + (y.bildirimler[k] ? ' checked' : '') + '><span></span>';
-      l.querySelector('span').textContent = y.bildirimAdlari[k] + (k === 'gunlukOzet' ? ' (her gün saat ' + y.ayarlar.ozetSaati + ':00)' : '');
-      bl.appendChild(l);
     });
     // Çizim durumu
     $('cizim-durum').textContent = 'Yol ağı: ' + (veri.yolAgi || []).length + ' parça · Parsel: ' + (veri.parseller || []).length + ' · Giriş kapısı: ' + (veri.girisKapisi ? 'işaretli' : 'işaretli değil');
@@ -6523,11 +6547,11 @@ async function yonetimYukle() {
     copYukle();
   } catch (e) { if (!e.oturum) toast(hata(e), true); }
 }
-// Gece işleri tek zamanlayıcıyla çalışır; pazartesi iletilerinin zamanlayıcısını da gece işi kurar
+// Gece işleri tek zamanlayıcıyla çalışır; haftalık iletilerin zamanlayıcısını da gece işi kurar
 function zamanlayiciSatirlari(y) {
-  const z = y.zamanlayicilar || {}, a = y.zamanlayiciAyar || {}, sat = (k, kurulu, yazi) => (a[k] === false ? '✕ ' + yazi + ': kapalı' : (kurulu ? '✓ ' : '✕ ') + yazi + (kurulu ? '' : ': kurulu değil'));
+  const z = y.zamanlayicilar || {}, a = y.zamanlayiciAyar || {}, hz = y.tgPanel && y.tgPanel.zaman, hafta = hz ? TG_GUN[hz.haftaGun - 1] + ' ' + String(hz.haftaSaat).padStart(2, '0') + ':00' : 'pazartesi sabahı', sat = (k, kurulu, yazi) => (a[k] === false ? '✕ ' + yazi + ': kapalı' : (kurulu ? '✓ ' : '✕ ') + yazi + (kurulu ? '' : ': kurulu değil'));
   return [sat('ozet', z.ozet, 'Günlük özet (saat ' + y.ayarlar.ozetSaati + ':00)'), sat('yedek', z.copTemizle, 'Gece yedeği (gece 03:00)'), sat('devir', z.copTemizle, 'Devirleri belirleme (gece 03:00)'), sat('copTemizle', z.copTemizle, 'Çöp kutusu temizliği (gece 03:00)')]
-    .concat('bekleyen' in a ? sat('bekleyen', z.copTemizle, 'Uzun bekleyen istif uyarısı (pazartesi sabahı)') : [], 'kontrol' in a ? sat('kontrol', z.copTemizle, 'Veri kontrolü özeti (pazartesi sabahı)') : []);
+    .concat('bekleyen' in a ? sat('bekleyen', z.copTemizle, 'Uzun bekleyen istif uyarısı (' + hafta + ')') : [], 'kontrol' in a ? sat('kontrol', z.copTemizle, 'Veri kontrolü özeti (' + hafta + ')') : []);
 }
 const SUREN = new Set(); let sonDugme = null;
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b && !b.closest('#soru')) sonDugme = b; }, true);
@@ -6592,7 +6616,6 @@ function sirketSec(ad, not, bastaki, dugme, bosYazi, bitince) {
 function kullaniciEtkin(ad, etkin) { yIslem('kullaniciEtkin', { ad, etkin }, ad + (etkin ? ' açıldı.' : ' kapatıldı; artık giremez.')); }
 async function kullaniciSil(ad) { const s = ySifre(); if (!s) return; if (await sor(ad + ' silinsin mi?')) yIslem('kullaniciSil', { ad, yoneticiSifresi: s }, ad + ' silindi.'); }
 function misafirAyar(acik) { yIslem('misafirAyar', { acik }, 'Misafir girişi ' + (acik ? 'açıldı.' : 'kapatıldı.')); }
-function telegramKaydet() { const s = ySifre(); if (!s) return; yIslem('telegramKaydet', { botAnahtari: $('tg-bot').value.trim(), sohbetKimligi: $('tg-sohbet').value.trim(), yoneticiSifresi: s }, 'Telegram ayarları kaydedildi.'); }
 // Giriş bildirimleri için yöneticinin botla özel sohbeti: bağlantı alınır, Telegram'da "Başlat"a basılınca kendiliğinden görülür
 async function girisSohbetiBagla() {
   const r = await yIslem('telegramYoneticiBagla', {}, '', false); if (!r || !r.adres) return;
@@ -6605,16 +6628,179 @@ async function girisSohbetiBagla() {
     if (mesgul || document.hidden) return;
     if (Date.now() - bas > 1500000 || !oturum) { bitir('Süre doldu. "Kendi sohbetimi bağla"ya yeniden basın.'); return; }
     mesgul = true;
-    try { const y = await api('telegramYoneticiKontrol', { bekleyen: r.kod }); if (y.bagli) { bitir('✓ Özel sohbetiniz bağlı. Giriş bildirimleri yalnızca size gelir.'); yonetimYukle._ms = 0; toast('Giriş bildirimleri artık özel sohbetinize gelecek.'); } }
+    try { const y = await api('telegramYoneticiKontrol', { bekleyen: r.kod }); if (y.bagli) { bitir('✓ Özel sohbetiniz bağlı.'); yonetimYukle(); toast('Özel sohbetiniz bağlandı.'); } }
     catch (h) { if (!h.baglanti) bitir(hata(h)); } finally { mesgul = false; }
   }, 10000);
 }
-function telegramTest(ozet) { yIslem('telegramTest', { ozet: !!ozet }, ozet ? 'Günlük özet Telegram\'a gönderildi.' : 'Deneme mesajı gönderildi. Telegram\'ı kontrol edin.', false); }
-function bildirimKaydet() {
-  const s = ySifre(); if (!s) return;
-  const b = {}; document.querySelectorAll('[data-bildirim]').forEach(x => { b[x.dataset.bildirim] = x.checked; });
-  yIslem('ozellikKaydet', { bildirimler: b, yoneticiSifresi: s }, 'Bildirim ayarları kaydedildi.');
+/* ======================= TELEGRAM KONTROL PANELİ =======================
+   Botlar, hedefler, bildirim kuralları, elle gönderim, zamanlama ve geçmiş. Bütün ayarlar sunucuda durur; bot anahtarı ekrana hiç gelmez.
+   Ayar değiştiren işlemler üstteki yönetici şifresini ister; deneme ve mesaj gönderme istemez. */
+const TG = { sekme: 'botlar', p: null, kural: null, yalniz: false, secili: new Set(), ozet: '', no: '', gecmis: null };
+const TG_SEKME = [['botlar', 'Botlar'], ['hedefler', 'Hedefler'], ['kurallar', 'Bildirim Kuralları'], ['mesaj', 'Mesaj Gönder'], ['zaman', 'Zamanlama'], ['gecmis', 'Geçmiş']];
+const TG_TUR = { kisisel: 'Kişisel', grup: 'Grup', kanal: 'Kanal' }, TG_GUN = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
+const TG_SONUC = { gonderildi: '✓ Gönderildi', hata: '✗ Hata', atlandi: '○ Gönderilmedi' };
+const tgBot = id => TG.p.botlar.find(b => b.id === id), tgHedef = id => TG.p.hedefler.find(h => h.id === id);
+const tgOlayAdi = k => k === 'mesaj' ? 'Elle gönderilen mesaj' : k === 'deneme' ? 'Deneme mesajı' : ((TG.p.olaylar.find(o => o.k === k) || {}).ad || k);
+const tgAnahtar = (on, yazi, is, ad) => '<button type="button" class="tg-ac' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" aria-label="' + esc(ad + ': ' + yazi) + '" onclick="' + esc(is) + '">' + (on ? '✓ ' : '○ ') + esc(yazi) + '</button>';
+const tgDug = (yazi, is, ek) => '<button type="button" class="mini' + (ek || '') + '" onclick="' + esc(is) + '">' + yazi + '</button>';
+// Uygulama adı kuralı (sunucudaki otgBaslik_ ile aynı): özel sohbette başta yazar, grup ve kanalda hiç yazmaz
+function tgBaslikla(t, kisisel) { t = String(t); ['DEPO HARİTASI · ', 'DEPO HARİTASI ', 'DEPO HARİTASI'].forEach(a => { t = t.split(a).join(''); }); return (kisisel ? 'DEPO HARİTASI · ' : '') + t; }
+function tgSekmeAc(k) {
+  TG.sekme = k; document.querySelectorAll('.tg-bolum').forEach(b => { b.hidden = b.dataset.t !== k; });
+  document.querySelector('.tg-sekme').innerHTML = TG_SEKME.map(([a, ad]) => '<button type="button" role="tab" aria-selected="' + (a === k) + '" onclick="tgSekmeAc(\'' + a + '\')">' + ad + '</button>').join('');
+  if (k === 'gecmis' && TG.p) tgGecmisYukle();
 }
+function tgCiz(p) {
+  TG.p = p || null; tgSekmeAc.ilk = tgSekmeAc.ilk || (tgSekmeAc(TG.sekme), true);
+  $('tg-uyari').innerHTML = p ? '' : '<div class="tg-uyar" role="alert">! Telegram paneli sunucunun yeni sürümüyle çalışır.<button type="button" class="btn s tg-dar" onclick="yonetimYukle()">Tekrar Dene</button></div>';
+  if (!p) return;
+  tgBotCiz(); tgHedefCiz(); tgKuralCiz(); tgMesajCiz(); tgZamanCiz();
+}
+// Ayar değiştiren işlem: şifre alınır, yanıttaki yeni ayar ekrana konur
+async function tgIslem(islem, ek, mesaj, sifre) {
+  const s = sifre || ySifre(); if (!s) return null;
+  const r = await yIslem(islem, Object.assign({ yoneticiSifresi: s }, ek), mesaj, false); if (r && r.panel) { yonetim.tgPanel = r.panel; tgCiz(r.panel); } return r;
+}
+/* ---- Botlar ---- */
+function tgBotCiz() {
+  $('tg-botlar').innerHTML = TG.p.botlar.map(b => {
+    const i = "'" + esc(b.id) + "'";
+    return '<div class="tg-satir"><div class="tg-ad"><b>' + esc(b.ad) + '</b><small>' + (b.kullanici ? '@' + esc(b.kullanici) + ' · ' : '') + (b.anahtarVar ? 'Anahtar kayıtlı ve gizli' : '✗ Anahtar girilmemiş') + (b.id === 'ana' ? ' · Giriş kodlarını da bu bot gönderir' : '') + '</small></div>' +
+      tgAnahtar(b.acik, b.acik ? 'Çalışıyor (Durdur)' : 'Durduruldu (Başlat)', 'tgBotDurum(' + i + ')', b.ad) +
+      '<div class="tg-dug">' + tgDug('Bağlantıyı sına', 'tgBotSina(' + i + ')') + tgDug('Deneme mesajı', 'tgBotDeneme(' + i + ')') + tgDug('Düzenle', 'tgBotAc(' + i + ')') + (b.id === 'ana' ? '' : tgDug('Sil', 'tgBotSil(' + i + ')', ' del')) + '</div></div>';
+  }).join('');
+}
+function tgBotDurum(id) { const b = tgBot(id); tgIslem('tgBotKaydet', { id, ad: b.ad, acik: !b.acik }, b.ad + (b.acik ? ' durduruldu. Giriş kodları gitmeye devam eder.' : ' çalışıyor.')); }
+function tgBotSina(id) { yIslem('tgBotSina', { id }, r => '✓ Bağlantı çalışıyor: @' + r.kullanici, false); }
+async function tgBotSil(id) { const s = ySifre(), b = tgBot(id); if (s && await sor(b.ad + ' silinsin mi? Anahtarı da sunucudan silinir.')) tgIslem('tgBotSil', { id }, b.ad + ' silindi.', s); }
+function tgBotDeneme(id) {
+  const l = TG.p.hedefler.filter(h => h.bot === id && h.kimlik), h = l.find(x => x.tur === 'kisisel') || l[0];
+  if (!h) { toast('Bu bota bağlı hedef yok. Önce Hedefler sekmesinden bir hedef ekleyin.', true); return; } tgDeneme(h.id);
+}
+function tgBotAc(id) {
+  const s = ySifre(); if (!s) return; const b = id ? tgBot(id) : null;
+  pencereAc(baslik(b ? 'Botu düzenle' : 'Bot ekle') + '<div class="f"><label for="tgf-ad">Botun adı</label><input id="tgf-ad" maxlength="60" autocomplete="off" value="' + esc(b ? b.ad : '') + '"></div>' +
+    '<div class="f"><label for="tgf-anahtar">Bot anahtarı</label><input id="tgf-anahtar" type="password" autocomplete="off" placeholder="' + (b && b.anahtarVar ? 'Kayıtlı. Değiştirmek için yenisini yazın' : '123456789:ABC…') + '"><div class="h">Telegram\'da BotFather\'ın verdiği anahtar. Yalnızca sunucuda saklanır, kaydedildikten sonra ekrana gelmez.</div></div>' +
+    (id === 'ana' ? '<div class="note">Bu bot giriş kodlarını da gönderir ve İSTİF BÖLÜCÜ ile STOK TAKİP\'le ortaktır. Başka bir botun anahtarını yazarsanız kullanıcıların Telegram eşleştirmesi bozulur.</div>' : '') +
+    '<div class="btns"><button type="button" class="btn p" id="tgf-kaydet">Kaydet</button><button type="button" class="btn s" onclick="pencereKapat()">Vazgeç</button></div>');
+  $('tgf-kaydet').onclick = async () => {
+    const ad = $('tgf-ad').value.trim(), anahtar = $('tgf-anahtar').value.trim(); if (!ad) { toast('Botun adını yazın.', true); return; } if (!b && !anahtar) { toast('Bot anahtarını yazın.', true); return; }
+    if (id === 'ana' && anahtar && !await sor('Giriş kodlarını gönderen botun anahtarı değişecek. Aynı botun yenilenmiş anahtarı değilse kullanıcıların yeniden eşleşmesi gerekir. Devam edilsin mi?')) return;
+    if (await tgIslem('tgBotKaydet', { id: id || '', ad, anahtar }, ad + ' kaydedildi.', s)) pencereKapat();
+  };
+}
+/* ---- Hedefler ---- */
+function tgHedefCiz() {
+  $('tg-hedefler').innerHTML = TG.p.hedefler.map(h => {
+    const i = "'" + esc(h.id) + "'", b = tgBot(h.bot), k = String(h.kimlik);
+    return '<div class="tg-satir"><div class="tg-ad"><b>' + esc(h.ad) + '</b><small>' + TG_TUR[h.tur] + ' · ' + (k ? 'Kimlik ' + esc(k.length > 7 ? k.slice(0, 3) + '•••' + k.slice(-4) : k) : '✗ Bağlı değil') + ' · ' + esc(b ? b.ad : 'Botu silinmiş') + (b && !b.acik ? ' (durduruldu)' : '') + '</small></div>' +
+      tgAnahtar(h.acik, h.acik ? 'Açık' : 'Kapalı', 'tgHedefDurum(' + i + ')', h.ad) +
+      '<div class="tg-dug">' + (k ? tgDug('Kimliği kopyala', 'kopyala(tgHedef(' + i + ').kimlik)') + tgDug('Deneme mesajı', 'tgDeneme(' + i + ')') : '') + tgDug('Düzenle', 'tgHedefAc(' + i + ')') + tgDug('Sil', 'tgHedefSil(' + i + ')', ' del') + '</div></div>';
+  }).join('') || '<div class="note">Henüz hedef yok.</div>';
+}
+function tgHedefDurum(id) { const h = tgHedef(id); tgIslem('tgHedefKaydet', { id, ad: h.ad, acik: !h.acik }, h.ad + (h.acik ? ' kapatıldı; buraya mesaj gitmez.' : ' açıldı.')); }
+async function tgHedefSil(id) { const s = ySifre(), h = tgHedef(id); if (s && await sor(h.ad + ' hedefi silinsin mi? Buraya artık bildirim gitmez.')) tgIslem('tgHedefSil', { id }, h.ad + ' silindi.', s); }
+async function tgDeneme(id) {
+  const h = tgHedef(id); if (h.tur !== 'kisisel' && !await sor('Deneme mesajını ' + h.ad + ' içindeki herkes görecek. Gönderilsin mi?', 'Gönder')) return;
+  yIslem('tgDeneme', { hedef: id }, '✓ Deneme mesajı gönderildi: ' + h.ad, false);
+}
+function tgHedefAc(id) {
+  const s = ySifre(); if (!s) return; const h = id ? tgHedef(id) : { ad: '', tur: 'grup', kimlik: '', bot: 'ana' }, ozel = id === 'ozel';
+  const sec = (l, v) => l.map(([a, y]) => '<option value="' + esc(a) + '"' + (a === v ? ' selected' : '') + '>' + esc(y) + '</option>').join('');
+  pencereAc(baslik(id ? 'Hedefi düzenle' : 'Hedef ekle') + '<div class="f"><label for="tgf-ad">Hedefin adı</label><input id="tgf-ad" maxlength="60" autocomplete="off" value="' + esc(h.ad) + '"></div>' +
+    (ozel ? '<div class="note" style="margin:0 0 10px">Bu hedef sizin botla özel sohbetinizdir. Değiştirmek için "Kendi sohbetimi bağla" düğmesini kullanın.</div>' :
+      '<div class="f"><label for="tgf-tur">Türü</label><select id="tgf-tur">' + sec(Object.entries(TG_TUR), h.tur) + '</select></div>' +
+      '<div class="f"><label for="tgf-kimlik">Kimlik</label><input id="tgf-kimlik" autocomplete="off" placeholder="-1001234567890 ya da @kanaladi" value="' + esc(h.kimlik) + '"></div>' +
+      '<details class="note" style="margin:0 0 10px"><summary style="min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700">? Kimliği nasıl bulurum</summary>Önce botu gruba ya da kanala ekleyin; kanalda yönetici yapın. Kanalın herkese açık adı varsa @kanaladi yazmanız yeter. Yoksa telefonda grubun bir mesajını kimlik gösteren bir bota (örneğin @userinfobot) iletin. Grup ve kanal kimliği eksi ile başlar.</details>') +
+    '<div class="f"><label for="tgf-bot">Hangi botla gönderilsin</label><select id="tgf-bot">' + sec(TG.p.botlar.map(b => [b.id, b.ad]), h.bot) + '</select></div>' +
+    '<div class="btns"><button type="button" class="btn p" id="tgf-kaydet">Kaydet</button><button type="button" class="btn s" onclick="pencereKapat()">Vazgeç</button></div>');
+  $('tgf-kaydet').onclick = async () => {
+    const ek = { id: id || '', ad: $('tgf-ad').value.trim(), bot: $('tgf-bot').value }; if (!ek.ad) { toast('Hedefin adını yazın.', true); return; }
+    if (!ozel) { ek.tur = $('tgf-tur').value; ek.kimlik = $('tgf-kimlik').value.trim(); if (!ek.kimlik) { toast('Kimliği yazın.', true); return; } }
+    const r = await tgIslem('tgHedefKaydet', ek, ek.ad + (id ? ' kaydedildi.' : ' eklendi. Hangi mesajların gideceğini Bildirim Kuralları sekmesinden açın.'), s); if (!r) return;
+    pencereKapat(); if (r.uyari) bilgi(ek.ad + ' kaydedildi ama bot bu sohbete ulaşamadı: ' + r.uyari + '.');
+  };
+}
+/* ---- Bildirim kuralları: her olay satırında her hedef için ayrı aç / kapat düğmesi. Değişiklikler "Kuralları kaydet" ile gider ---- */
+const tgKayitliKural = () => Object.fromEntries(TG.p.hedefler.map(h => [h.id, h.olaylar.slice()]));
+const tgKural = () => Object.assign(tgKayitliKural(), TG.kural);
+function tgKuralCiz() {
+  const k = tgKural(), degisti = TG.p.hedefler.some(h => k[h.id].slice().sort().join() !== h.olaylar.slice().sort().join()); if (!degisti) TG.kural = null;
+  const y = $('tg-yalniz'); y.classList.toggle('on', TG.yalniz); y.setAttribute('aria-pressed', TG.yalniz); y.textContent = (TG.yalniz ? '✓ ' : '') + 'Yalnızca açık olanları göster';
+  const satir = TG.p.olaylar.map(o => {
+    const l = TG.p.hedefler.filter(h => !TG.yalniz || k[h.id].includes(o.k)); if (TG.yalniz && !l.length) return '';
+    return '<div class="tg-olay"><div class="tg-ad"><b>' + esc(o.ad) + '</b>' + (o.not ? '<small>' + esc(o.not) + '</small>' : '') + '</div><div class="tg-cipler">' +
+      l.map(h => tgAnahtar(k[h.id].includes(o.k), h.ad + (h.acik ? '' : ' (hedef kapalı)'), "tgKuralDegis('" + h.id + "','" + o.k + "')", o.ad)).join('') + '</div></div>';
+  }).join('');
+  $('tg-kurallar').innerHTML = !TG.p.hedefler.length ? '<div class="note">Önce Hedefler sekmesinden bir hedef ekleyin.</div>' : satir || '<div class="note">Açık bildirim yok.</div>';
+  $('tg-kural-vazgec').classList.toggle('hidden', !degisti); if (!$('tg-kural-kaydet').disabled) $('tg-kural-kaydet').textContent = degisti ? 'Kuralları kaydet (kaydedilmedi)' : 'Kuralları kaydet';
+}
+async function tgKuralDegis(h, o) {
+  const k = tgKural(), on = k[h].includes(o), d = tgHedef(h);
+  if (!on && o === 'giris' && d.tur !== 'kisisel' && !await sor('Kimin ne zaman girdiğini ve telefon numarasını ' + d.ad + ' içindeki herkes görecek. Yine de açılsın mı?', 'Aç')) return;
+  k[h] = on ? k[h].filter(x => x !== o) : k[h].concat(o); TG.kural = k; tgKuralCiz();
+}
+async function tgHepsi(ac) {
+  if (!await sor(ac ? 'Bütün bildirimler bütün hedeflerde açılsın mı? Giriş bildirimi grup ve kanallarda kapalı kalır.' : 'Bütün bildirimler bütün hedeflerde kapatılsın mı?', ac ? 'Tümünü aç' : 'Tümünü kapat')) return;
+  const eski = tgKural(); TG.kural = Object.fromEntries(TG.p.hedefler.map(h => [h.id, ac ? TG.p.olaylar.map(o => o.k).filter(o => o !== 'giris' || h.tur === 'kisisel' || eski[h.id].includes(o)) : []])); tgKuralCiz();
+}
+async function tgKuralKaydet() { if (!TG.kural) { toast('Değişiklik yok.'); return; } const g = tgKural(); const s = ySifre(); if (!s) return; const eski = TG.kural; if (await tgIslem('tgKurallar', { kurallar: g }, 'Bildirim kuralları kaydedildi.', s)) { if (TG.kural === eski) TG.kural = null; } tgKuralCiz(); }
+/* ---- Mesaj gönder ---- */
+function tgMesajCiz() {
+  const l = TG.p.hedefler.filter(h => h.acik && h.kimlik); [...TG.secili].forEach(i => { if (!l.some(h => h.id === i)) TG.secili.delete(i); });
+  $('tg-m-hedef').innerHTML = l.map(h => tgAnahtar(TG.secili.has(h.id), h.ad + ' · ' + TG_TUR[h.tur], "TG.secili.has('" + h.id + "')?TG.secili.delete('" + h.id + "'):TG.secili.add('" + h.id + "');tgMesajCiz()", 'Hedef')).join('') || '<div class="note">Açık hedef yok.</div>';
+  $('tg-m-alan').classList.toggle('hidden', !!TG.ozet); $('tg-m-ozet').classList.toggle('hidden', !!TG.ozet); $('tg-m-vazgec').classList.toggle('hidden', !TG.ozet);
+  if (!$('tg-m-gonder').disabled) $('tg-m-gonder').textContent = TG.ozet ? 'Günlük özeti gönder' : 'Mesajı gönder'; tgOnizleCiz();
+}
+function tgOnizleCiz() {
+  const t = TG.ozet || $('tg-metin').value.trim(), l = [...TG.secili].map(tgHedef).filter(Boolean), ad = x => x.map(h => h.ad).join(', ');
+  const kutu = (x, kisisel) => x.length ? '<div class="tg-et">Önizleme · ' + esc(ad(x)) + '</div><div class="tg-balon">' + esc(tgBaslikla(t, kisisel)) + '</div>' : '';
+  $('tg-onizle').innerHTML = !t ? '' : l.length ? kutu(l.filter(h => h.tur === 'kisisel'), true) + kutu(l.filter(h => h.tur !== 'kisisel'), false) : '<div class="tg-et">Önizleme · hedef seçilmedi</div><div class="tg-balon">' + esc(tgBaslikla(t, false)) + '</div>';
+}
+async function tgOzetHazirla() { const r = await yIslem('tgOzetOnizle', {}, '', false); if (r) { TG.ozet = r.metin; tgMesajCiz(); } }
+async function tgMesajGonder() {
+  const l = [...TG.secili].map(tgHedef).filter(Boolean), metin = $('tg-metin').value.trim(), ozet = !!TG.ozet;
+  if (!l.length) { toast('En az bir hedef seçin.', true); return; } if (!ozet && !metin) { toast('Mesajı yazın.', true); return; }
+  if (!await sor((ozet ? 'Günlük özet' : 'Mesaj') + ' şuraya gidecek: ' + l.map(h => h.ad).join(', ') + '. Gönderilsin mi?', 'Gönder')) return;
+  const iz = JSON.stringify([ozet || metin, l.map(h => h.id)]); if (TG.iz !== iz) { TG.iz = iz; TG.no = ''; } TG.no = TG.no || yeniNo();   // yanıt yolda kalırsa aynı mesaj ikinci kez gitmez
+  if (SUREN.has('tgMesaj')) return; SUREN.add('tgMesaj'); const b = $('tg-m-gonder'); dugmeMesgul(b, true, 'Gönderiliyor…');
+  try {
+    const r = await api('tgMesaj', { hedefler: l.map(h => h.id), metin: ozet ? '' : metin, ozet, no: TG.no }, { sure: 90000 }), hatali = r.sonuclar.filter(x => !x.oldu); TG.no = '';
+    if (hatali.length) bilgi(hatali.map(x => x.ad + ': ' + x.sebep).join('\n') + '\nÖteki hedeflere gönderildi. Geçmiş sekmesinden yeniden gönderebilirsiniz.');
+    else toast('✓ Gönderildi: ' + r.sonuclar.map(x => x.ad).join(', '));
+    if (ozet) TG.ozet = ''; else $('tg-metin').value = '';
+  } catch (e) { if (!e.baglanti) TG.no = ''; if (!e.oturum) toast(hata(e), true); }
+  finally { SUREN.delete('tgMesaj'); dugmeMesgul(b, false); if (TG.p) tgMesajCiz(); }
+}
+/* ---- Zamanlama ---- */
+function tgZamanCiz() {
+  const z = TG.p.zaman, saat = (id, ad) => '<div class="f"><label for="tgz-' + id + '">' + ad + '</label><select id="tgz-' + id + '">' + Array.from({ length: 24 }, (_, i) => '<option value="' + i + '"' + (i === z[id] ? ' selected' : '') + '>' + String(i).padStart(2, '0') + ':00</option>').join('') + '</select></div>';
+  const ac = (id, ad, not) => '<label class="sw"><input type="checkbox" id="tgz-' + id + '"' + (z[id] ? ' checked' : '') + '><span><b style="font-weight:700">' + ad + '</b><small>' + not + '</small></span></label>';
+  $('tg-zaman').innerHTML = '<div class="tg-zam">' + ac('ozet', 'Günlük özet', 'Her gün depodaki istifleri özetler.') + saat('gunlukSaat', 'Saat') + '</div>' +
+    '<div class="tg-zam"><div class="tg-uc">' + ac('haftalikOzet', 'Haftalık özet', 'Depo özeti ve son 7 günün işlem sayısı.') + ac('bekleyen', 'Uzun bekleyen istifler', 'Satılıp 90 günü geçen istifler.') + ac('kontrol', 'Veri kontrolü özeti', 'Yalnızca bakılacak bir şey varsa gider.') + '</div><div class="f"><label for="tgz-haftaGun">Haftalık gün</label><select id="tgz-haftaGun">' + TG_GUN.map((g, i) => '<option value="' + (i + 1) + '"' + (i + 1 === z.haftaGun ? ' selected' : '') + '>' + g + '</option>').join('') + '</select></div>' + saat('haftaSaat', 'Haftalık saat') + '</div>' +
+    '<div class="tg-zam">' + ac('sessiz', 'Sessiz saatler', 'Bu aralıkta acil olmayan bildirimler gönderilmez, Geçmiş\'te görünür. Giriş kodları, giriş bildirimleri, sistem uyarıları ve saatini seçtiğiniz özetler yine gider.') + saat('sessizBas', 'Başlangıç') + saat('sessizBit', 'Bitiş') + '</div>' +
+    '<div class="note">Özetler seçilen saatten sonraki bir saat içinde gider. Nereye gideceğini Bildirim Kuralları belirler.</div>';
+}
+function tgZamanKaydet() {
+  const z = {}; Object.keys(TG.p.zaman).forEach(k => { const e = $('tgz-' + k); if (e) z[k] = e.type === 'checkbox' ? e.checked : Number(e.value); });
+  if (z.sessiz && z.sessizBas === z.sessizBit) { toast('Sessiz saatlerin başlangıcı ve bitişi aynı olamaz.', true); return; }
+  tgIslem('tgZamanKaydet', { zaman: z }, 'Zamanlama kaydedildi.').then(r => { if (r) yonetimYukle(); });
+}
+/* ---- Geçmiş ---- */
+async function tgGecmisYukle() {
+  const k = $('tg-gecmis'); if (!TG.gecmis) k.innerHTML = '<div class="note">Yükleniyor…</div>';
+  try { TG.gecmis = (await api('tgGecmis')).kayitlar; tgGecmisCiz(); }
+  catch (e) { if (!e.oturum) k.innerHTML = '<div class="tg-uyar" role="alert">✗ ' + esc(hata(e)) + '<button type="button" class="btn s tg-dar" onclick="tgGecmisYukle()">Tekrar Dene</button></div>'; }
+}
+function tgGecmisSuz(l, q, sonuc, olay) { q = kucuk(q).trim(); return l.filter(x => (!sonuc || x.sonuc === sonuc) && (!olay || x.olay === olay) && (!q || kucuk([tarihGoster(x.tarih), x.hedef, tgOlayAdi(x.olay), x.bot, TG_SONUC[x.sonuc], x.sebep].join(' ')).includes(q))); }
+function tgGecmisCiz() {
+  const l = TG.gecmis || [], s = $('tg-s-olay'), v = s.value; s.innerHTML = '<option value="">Hepsi</option>' + [...new Set(l.map(x => x.olay))].map(o => '<option value="' + esc(o) + '"' + (o === v ? ' selected' : '') + '>' + esc(tgOlayAdi(o)) + '</option>').join('');
+  const g = tgGecmisSuz(l, $('tg-ara').value, $('tg-s-sonuc').value, s.value), k = $('tg-gecmis');
+  k.innerHTML = g.length ? '<div class="tbl"><table><thead><tr><th>Tarih-Saat</th><th>Hedef</th><th>Olay</th><th>Bot</th><th>Sonuç</th><th>İşlem</th></tr></thead><tbody>' + g.map(x => '<tr><td>' + esc(tarihGoster(x.tarih)) + '</td><td>' + esc(x.hedef) + '</td><td>' + esc(tgOlayAdi(x.olay)) + '</td><td>' + esc(x.bot) + '</td><td style="white-space:normal"><b>' + (TG_SONUC[x.sonuc] || esc(x.sonuc)) + '</b>' + (x.sebep ? '<br><small>' + esc(x.sebep) + '</small>' : '') + '</td><td>' + (x.yeniden ? tgDug('Yeniden gönder', "tgYeniden('" + esc(x.no) + "')") : '') + '</td></tr>').join('') + '</tbody></table></div>'
+    : l.length ? bosSonuc('Bu aramaya uyan gönderim yok.', "$('tg-ara').value='';$('tg-s-sonuc').value='';$('tg-s-olay').value='';tgGecmisCiz()") : '<div class="note">Henüz gönderim yok. Bundan sonra giden her bildirim burada görünür.</div>';
+  tabloKart(k);
+}
+async function tgYeniden(no) { const r = await yIslem('tgYeniden', { no }, '✓ Yeniden gönderildi.', false); await tgGecmisYukle(); return r; }
 function zamanlayiciKaydet() {
   const s = ySifre(); if (!s) return;
   const o = {}; document.querySelectorAll('[data-zaman]').forEach(x => { o[x.dataset.zaman] = x.checked; });
@@ -7050,7 +7236,7 @@ function sifreGoz(kok) {
 const sifreGizle = () => document.querySelectorAll('.sifre-kap').forEach(k => { const g = k.querySelector('input'); if (g.type === 'text') k.querySelector('.sifre-goz').click(); });
 
 /* ---- Sunucu 10 saniyede yanıt vermezse. Okuma isteği yeniden denenebilir; kayıt isteği iki kez yazılmasın diye yalnız beklenir. ---- */
-const OKUMA_ISLEMLERI = new Set(['durum', 'oturumKontrol', 'veriGetir', 'yonetimBilgisi', 'telegramYoneticiKontrol', 'kayitlar', 'copKutusu', 'ebatDosyalari', 'bolDosyalari', 'esatisOzet', 'istifGecmisi', 'yanlisYilListe', 'hkRaporAl', 'sayimListe']);
+const OKUMA_ISLEMLERI = new Set(['durum', 'oturumKontrol', 'veriGetir', 'yonetimBilgisi', 'telegramYoneticiKontrol', 'kayitlar', 'copKutusu', 'ebatDosyalari', 'bolDosyalari', 'esatisOzet', 'istifGecmisi', 'yanlisYilListe', 'hkRaporAl', 'sayimListe', 'tgGecmis', 'tgOzetOnizle', 'tgBotSina']);
 function gecikmeAc(tekrar) {
   const bekliyor = $('loading').style.display === 'flex' || document.querySelector('button[data-mesgul]') || !$('screen-auth').classList.contains('hidden'); if (!bekliyor) return;   // arka plandaki yenilemede uyarı çıkmaz
   const g = $('gecikme'); g.innerHTML = '<span role="status">' + (tekrar ? 'Bağlantı gecikti. Sunucu henüz yanıt vermedi.' : 'Bağlantı gecikti. İşlem sunucuda sürüyor, lütfen bekleyin.') + '</span>';

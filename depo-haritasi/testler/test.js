@@ -420,6 +420,16 @@ test('Menü: her düğmenin simgesi ayrı, kısa yazılar eski sözcüklerle de 
   } finally { c('oturum = null'); }
 });
 
+test('Telegram paneli: uygulama adı yalnız özel sohbette, kurallar hedef hedef ayrı, geçmişte arama', () => {
+  assert.equal(c("tgBaslikla('DEPO HARİTASI · Duyuru',false)"), 'Duyuru'); assert.equal(c("tgBaslikla('Duyuru',true)"), 'DEPO HARİTASI · Duyuru');
+  c("TG.p={hedefler:[{id:'a',olaylar:['eklendi']},{id:'b',olaylar:[]}],olaylar:[{k:'eklendi',ad:'İstif eklendiğinde'}],botlar:[]};TG.kural={b:['silindi']}");
+  assert.deepEqual(js('tgKural()'), { a: ['eklendi'], b: ['silindi'] }); assert.deepEqual(js('tgKayitliKural()'), { a: ['eklendi'], b: [] });
+  const l = "[{tarih:'26.12.2026 19:00',hedef:'Grup',olay:'eklendi',bot:'Depo',sonuc:'hata',sebep:'Bot gruptan çıkarılmış'},{tarih:'26.12.2026 20:00',hedef:'Kanal',olay:'mesaj',bot:'Depo',sonuc:'gonderildi',sebep:''}]";
+  assert.equal(js('tgGecmisSuz(' + l + ",'ÇIKARILMIŞ','','')").length, 1); assert.equal(js('tgGecmisSuz(' + l + ",'','gonderildi','')")[0].hedef, 'Kanal'); assert.equal(js('tgGecmisSuz(' + l + ",'istif eklen','','mesaj')").length, 0);
+  assert.equal(betikler.join('').match(/\d{6,}:[A-Za-z0-9_-]{30,}/), null);   // bot anahtarı sayfada durmaz
+  c('TG.p=null;TG.kural=null');
+});
+
 (async () => {
   for (const [ad, f] of isler) { try { await f(); gecen++; console.log('✓ ' + ad); } catch (e) { kalan.push(ad); console.log('✕ ' + ad + '\n    ' + e.message); } }
   console.log('\n' + gecen + ' geçti, ' + kalan.length + ' kaldı'); process.exit(kalan.length ? 1 : 0);
