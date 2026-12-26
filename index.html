@@ -333,7 +333,7 @@
       <div id="appButtons"></div>
 
       <p id="appDesc" aria-hidden="true"></p>
-      <p class="portal-foot">Veriler Google Drive'da saklanır · Güncelleme: 24.12.2026 · <button type="button" class="yasal-ac" id="yasalAc" aria-haspopup="dialog">Yasal uyarı ve gizlilik</button></p>
+      <p class="portal-foot">Veriler Google Drive'da saklanır · Güncelleme: 26.12.2026 · <button type="button" class="yasal-ac" id="yasalAc" aria-haspopup="dialog">Yasal uyarı ve gizlilik</button></p>
     </main>
   </div></div>
 
@@ -392,14 +392,14 @@
    ============================================================================ */
 // Ana ekranda düğmeler ikişerli dizilir; İSTİF BÖLÜCÜ ile DEPO HARİTASI yan yana durur.
 const APPS = [
-  { id: 'stok',  ad: 'STOK TAKİP',     aciklama: 'ETB sevkiyat ve satış deposu stok takibi', kisa: 'Sevkiyat ve satış deposu stoku', ikon: 'package',      url: 'https://script.google.com/macros/s/AKfycbylsvHdpdI7011Ckmr0BLv9Q-IUe0ZgkKeZf36z3DXLmD-YVkb4tsZn9hF5FyRbff3iUw/exec' },
-  { id: 'suc',   ad: 'SUÇ TUTANAĞI',   aciklama: 'Orman suç zaptı ve adli süreç',            ikon: 'file-warning', url: 'https://script.google.com/macros/s/AKfycbxBkQtoYqFCobKLwga5uIjzMP9kCPWVyjEZP93-NtDOzQGZktjnhUcQivYAis-0unVZKA/exec' },
-  { id: 'istif', ad: 'İSTİF BÖLÜCÜ',     aciklama: 'm³ lü emvalin ebatlarını araçlara bölme (İstif Bölme)', kisa: 'İstif ebatlarını araçlara bölme', ikon: 'truck', girisYok: true, url: 'https://script.google.com/macros/s/AKfycbzaFGeI6Rzo1btbaT8q2UIM4R_DBzXLDHwkaMpNB4u1JiTDwfRKaM7NWTISlI-o8lkWcw/exec' },
   { id: 'harita', ad: 'DEPO HARİTASI', aciklama: 'Uydu haritasında istifler, ebatlar, yol tarifi ve bölme', kisa: 'İstifler, ebatlar ve yol tarifi', ikon: 'map', girisYok: true, url: 'https://kdrdrmsoglu.github.io/depo-haritasi/' },
-  { id: 'kadro', ad: 'KADRO PUSULASI', aciklama: 'Norm kadro – mevcut personel karşılaştırma', kisa: 'Norm kadro ve mevcut personel', ikon: 'users',        url: 'https://script.google.com/macros/s/AKfycbzRoxs7KKErvys_B3pZupfphys6WcxGGoAvaU6g5aiimmJi6NYxtX9EuHZCb3-QRNelcg/exec' },
+  { id: 'istif', ad: 'İSTİF BÖLÜCÜ',     aciklama: 'm³ lü emvalin ebatlarını araçlara bölme (İstif Bölme)', kisa: 'İstif ebatlarını araçlara bölme', ikon: 'truck', girisYok: true, url: 'https://script.google.com/macros/s/AKfycbzaFGeI6Rzo1btbaT8q2UIM4R_DBzXLDHwkaMpNB4u1JiTDwfRKaM7NWTISlI-o8lkWcw/exec' },
+  { id: 'stok',  ad: 'STOK TAKİP',     aciklama: 'ETB sevkiyat ve satış deposu stok takibi', kisa: 'Sevkiyat ve satış deposu stoku', ikon: 'package',      url: 'https://script.google.com/macros/s/AKfycbylsvHdpdI7011Ckmr0BLv9Q-IUe0ZgkKeZf36z3DXLmD-YVkb4tsZn9hF5FyRbff3iUw/exec' },
+  { id: 'kubaj', ad: 'KÜBAJ CETVELİ', aciklama: 'Uzunluk ve çaptan tomruk hacmi, listeler, Excel ve fotoğraftan ölçme', kisa: 'Uzunluk ve çaptan m³ hesabı', ikon: 'cylinder', girisYok: true, url: 'https://kdrdrmsoglu.github.io/kubaj-cetveli/' },
   { id: 'ebat',  ad: 'İSTİF EBAT DÖNÜŞTÜRÜCÜ', aciklama: 'İstif Ebat Listesi PDF\'lerini şablonlu Excel\'e çevirme', kisa: 'PDF ebat listesini Excel\'e çevirme', ikon: 'file-spreadsheet', girisYok: true, url: 'https://script.google.com/macros/s/AKfycbzUwfI07XbezAyZqEhXRDx75MTqrFFW6gcaEJ8WrFwU5LjWSWB9SV7E5FZuAy3rFD3w/exec' },
   { id: 'kusur', ad: 'ODUN KUSURLARI VE STANDARDİZASYON', aciklama: 'Tomruk sınıfı, kusur ölçümü, kübaj ve ürün standartları', kisa: 'Tomruk sınıfı, kusur ve kübaj', ikon: 'scan-search', url: 'https://kdrdrmsoglu.github.io/odun-kusurlari/' },
-  { id: 'kubaj', ad: 'KÜBAJ CETVELİ', aciklama: 'Uzunluk ve çaptan tomruk hacmi, listeler, Excel ve fotoğraftan ölçme', kisa: 'Uzunluk ve çaptan m³ hesabı', ikon: 'cylinder', girisYok: true, url: 'https://kdrdrmsoglu.github.io/kubaj-cetveli/' },
+  { id: 'suc',   ad: 'SUÇ TUTANAĞI',   aciklama: 'Orman suç zaptı ve adli süreç',            ikon: 'file-warning', url: 'https://script.google.com/macros/s/AKfycbxBkQtoYqFCobKLwga5uIjzMP9kCPWVyjEZP93-NtDOzQGZktjnhUcQivYAis-0unVZKA/exec' },
+  { id: 'kadro', ad: 'KADRO PUSULASI', aciklama: 'Norm kadro – mevcut personel karşılaştırma', kisa: 'Norm kadro ve mevcut personel', ikon: 'users',        url: 'https://script.google.com/macros/s/AKfycbzRoxs7KKErvys_B3pZupfphys6WcxGGoAvaU6g5aiimmJi6NYxtX9EuHZCb3-QRNelcg/exec' },
 ];
 
 (function () {
