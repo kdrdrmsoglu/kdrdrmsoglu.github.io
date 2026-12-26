@@ -410,6 +410,16 @@ test('Sade yazılar: ORBİS tarihi kartta bir kez, zamanlayıcıların hepsi, eb
   assert.match(c("ihaleYazisi('Satışı yapıldı, satış listesinde yok')"), /Satılmış görünüyor/);
 });
 
+test('Menü: her düğmenin simgesi ayrı, kısa yazılar eski sözcüklerle de bulunur, hızlı işlemler arama kutusundan ayrı durur', () => {
+  c("oturum = { oturum: 'x', ad: 'D', rol: 'yonetici', bitis: Date.now() + 9e8, yetkiler: {} }");
+  try {
+    const l = js('menuOgeleri()'), g = l.filter(x => !x.ic);
+    assert.equal(new Set(g.map(x => x.i)).size, g.length, 'aynı simge: ' + g.map(x => x.i).sort()); g.forEach(x => assert.ok(html.includes('<symbol id="i-' + x.i + '"'), x.i));
+    assert.match(l.find(x => x.k === 'gorunum').bul, /mikrofon/); assert.match(l.find(x => x.k === 'vk').bul, /hata var mı/);
+    assert.ok(!/<div class="menu-alt"><div class="menu-hizli"/.test(html));
+  } finally { c('oturum = null'); }
+});
+
 (async () => {
   for (const [ad, f] of isler) { try { await f(); gecen++; console.log('✓ ' + ad); } catch (e) { kalan.push(ad); console.log('✕ ' + ad + '\n    ' + e.message); } }
   console.log('\n' + gecen + ' geçti, ' + kalan.length + ' kaldı'); process.exit(kalan.length ? 1 : 0);

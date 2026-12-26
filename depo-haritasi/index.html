@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v26 · 26.12.2026',
+  SURUM: 'v27 · 26.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -890,6 +890,17 @@ td .kopya,.kopya{cursor:copy;border-bottom:1px dotted currentColor}
   .menu-liste:not(.suzuk)>:only-child,.menu-liste:not(.suzuk)>:last-child:nth-child(3n+1):nth-child(n+5){grid-column:1/-1}
 }
 @media(max-width:700px){.menu-liste .menu-satir{padding:7px 9px;gap:8px;font-size:.88rem;line-height:1.2}.menu-liste .menu-satir small{font-size:.72rem;margin-top:2px}.menu-liste .menu-satir svg{width:32px;height:32px;padding:6px}}
+/* Bilgisayarda dört düğmeli grup tek satırdır; alçak ekranda satırlar sıklaşır, Çıkış ve sürüm kaydırmadan görünür */
+@media(min-width:1000px){
+  .menu-liste:not(.suzuk):has(>:nth-child(4):last-child){grid-template-columns:repeat(4,1fr)}.menu-liste.menu-liste:not(.suzuk):has(>:nth-child(4):last-child)>*{grid-column:span 1}
+}
+@media(min-width:1000px) and (max-height:900px){
+  #pencere .sheet.menu-pencere{padding:12px 24px 8px}.menu-pencere h3{margin:-12px -4px 4px;padding:8px 4px 6px}
+  .menu-satir{min-height:45px;padding:3px 12px}.menu-satir svg{width:32px;height:32px;padding:6px}.menu-satir small{font-size:.75rem}
+  .menu-satir.hizli{min-height:54px}.menu-satir.hizli svg{width:38px;height:38px;padding:8px}.menu-hizli{margin-bottom:8px}
+  .menu-ara{min-height:44px;margin-bottom:7px}.menu-ipucu{min-height:30px;padding:3px 14px;margin-bottom:6px}
+  .menu-liste{gap:6px 8px}.menu-grup{margin-bottom:6px}.menu-grup>b{margin-bottom:3px;font-size:.82rem;line-height:1.2}.menu-pencere>.note:last-child{margin:0}
+}
 /* Görünüm ve Düzen: arama ve hızlı düğmeler altta (tek elle kullanım) */
 .duzen-alt #screen-map .topbar{order:2;padding:3px 6px calc(3px + var(--safe-b))}
 .duzen-alt .ara-kutu,.duzen-alt #screen-map .fab.ust{top:auto;bottom:10px}
@@ -915,7 +926,7 @@ td .kopya,.kopya{cursor:copy;border-bottom:1px dotted currentColor}
 /* Tam ekranda alt çubuk gizlenince alttaki düğmeler telefonun alt kenarına girmez */
 .duzen-alt #screen-map.tam :is(.ara-kutu,.fab.ust){bottom:calc(10px + var(--safe-b))}.duzen-alt #screen-map.tam .ara-sonuc{bottom:calc(64px + var(--safe-b))}.duzen-alt #screen-map.tam .fab-col{bottom:calc(68px + var(--safe-b))}
 .duzen-alt .menu-alt{order:9;position:sticky;bottom:calc(-16px - var(--safe-b));background:var(--zemin);padding:10px 0 12px;border-top:1px solid var(--cizgi);z-index:5}
-.duzen-alt .menu-alt .menu-hizli{order:2;margin:0}.duzen-alt .menu-alt{display:flex;flex-direction:column}
+.duzen-alt .menu-alt .menu-ara{margin:0}
 
 /* Telefonda pencereler alttan açılır; başlıktaki tutamaktan aşağı çekilince kapanır */
 @media(max-width:700px){
@@ -1033,6 +1044,8 @@ html.koyu{--zemin:#13231B;--yuzey:#1B3026;--tbas:#24402F;--satir1:#1A2E24;--sati
   <symbol id="i-uydu" viewBox="0 0 24 24"><path d="M9 9l6 6M4 8l4-4 4 4-4 4zM12 16l4-4 4 4-4 4zM4 16a5 5 0 0 0 4 4"/></symbol>
   <symbol id="i-yarim" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></symbol>
   <symbol id="i-yapboz" viewBox="0 0 24 24"><path d="M4 8h5a2 2 0 1 1 4 0h5v5a2 2 0 1 0 0 4v3H4z"/></symbol>
+  <symbol id="i-isler" viewBox="0 0 24 24"><path d="M4 6l1.5 1.5L8 5M4 12.5l1.5 1.5L8 11.5M4 19l1.5 1.5L8 18M12 6h8M12 12.5h8M12 19h8"/></symbol>
+  <symbol id="i-kalkan" viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.4-2.9 7.7-7 9.5-4.1-1.8-7-5.1-7-9.5V6zM9 12l2.2 2.2L15 10"/></symbol>
   <symbol id="i-yenile" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5"/></symbol>
   <symbol id="i-yol" viewBox="0 0 24 24"><path d="M7 3L4 21M17 3l3 18M12 4v3M12 10.5v3M12 17v3"/></symbol>
   <symbol id="i-yukle" viewBox="0 0 24 24"><path d="M12 16V5M7 9l5-5 5 5M4 20h16"/></symbol>
@@ -6726,27 +6739,28 @@ function hizliDegis(k) {
 /* ======================= MENÜ ======================= */
 const MENU_GRUPLARI = [['istif', 'İstifler'], ['veri', 'ORBİS ve Excel'], ['harita', 'Harita ve görünüm'], ['uygulama', 'Uygulama'], ['yonetim', 'Yönetim ve tema']];
 // ic: işlemin yeri Yönetim ekranı (ya da üst çubuk); menüde yinelenmez, yalnız arayınca ve hızlı işlem seçilince görünür.
+// bul: ekranda yazmaz, yalnız "Menüde ara…" kutusunda bulunmasını sağlayan ek sözcükler.
 // p: işlem bir pencere açar (← Geri menüye döner). Yetkisi olmayan işlem listeye hiç girmez.
 function menuOgeleri() {
   const P = personel(), Y = rolu() === 'yonetici', fark = orbisRaporu().farkSayisi || 0, oz = veri.orbisOzet || {}, etb = P ? canliBolumler().etbEksik.length : 0, is = P ? yapilacakSay(yapilacaklar()) : 0;
   const yedek = yerelOku('sonYedek', ''), koyu = duzen().tema === 'koyu';
   return [
-    { k: 'liste', g: 'istif', p: 1, i: 'liste', ad: 'İstif listesi', alt: fark ? 'ORBİS ile ' + fark + ' fark var' : 'Arama, sıralama ve toplam', ne: 'Bütün istifleri tabloda gösterir; arar, sıralar, toplar ve Excel\'e aktarır.', kirmizi: !!fark, is: () => { if (fark) raporAcik = true; listeAc(); } },
-    P && { k: 'is', g: 'istif', p: 1, i: 'takvim', ad: 'Bugün yapılacaklar', alt: is ? fmt0(is) + ' istif ilgilenmenizi bekliyor' : 'Bekleyen iş yok', ne: 'Elle bakılması gereken istifleri tek listede toplar.', is: yapilacaklarAc },
-    P && { k: 'favori', g: 'istif', p: 1, i: 'yildiz', ad: FAVORI_ADI, alt: (n => n ? fmt0(n) + ' istif, yakından uzağa' : 'Bölünecek istifleri buraya ekleyin')(favSirali().length), ne: 'Favoriye eklenen istifleri yakından uzağa sıralar; işi biten çıkarılır. Liste bütün depo kullanıcılarında ortaktır.', is: favoriAc },
+    { k: 'liste', g: 'istif', p: 1, i: 'liste', ad: 'İstif listesi', bul: 'arama sıralama toplam', alt: fark ? 'ORBİS ile ' + fark + ' fark var' : 'Ara, sırala, topla', ne: 'Bütün istifleri tabloda gösterir; arar, sıralar, toplar ve Excel\'e aktarır.', kirmizi: !!fark, is: () => { if (fark) raporAcik = true; listeAc(); } },
+    P && { k: 'is', g: 'istif', p: 1, i: 'isler', ad: 'Bugün yapılacaklar', bul: 'ilgilenmenizi bekliyor', alt: is ? fmt0(is) + ' istif bekliyor' : 'Bekleyen iş yok', ne: 'Elle bakılması gereken istifleri tek listede toplar.', is: yapilacaklarAc },
+    P && { k: 'favori', g: 'istif', p: 1, i: 'yildiz', ad: FAVORI_ADI, alt: (n => n ? fmt0(n) + ' istif' : 'Henüz eklenmedi')(favSirali().length), bul: 'bölünecek istifleri buraya ekleyin', ne: 'Favoriye eklenen istifleri yakından uzağa sıralar; işi biten çıkarılır. Liste bütün depo kullanıcılarında ortaktır.', is: favoriAc },
     P && { k: 'satilan', g: 'istif', p: 1, i: 'kamyon', ad: SATILAN_ADI, alt: (n => n ? fmt0(n) + ' istif nakliye bekliyor' : 'Bekleyen istif yok')(satilanSatirlari().length), ne: 'Satılmış ama depodan çıkmamış istifleri alıcıya göre gösterir; en uzun bekleyen üsttedir.', is: () => { SB.ara = ''; SB.acik.clear(); SB.yer = 0; satilanAc(); } },
-    P && { k: 'yok', g: 'istif', p: 1, i: 'pin-yok', ad: HARITADA_YOK_ADI, alt: (n => n ? fmt0(n) + ' istifin yeri işaretlenmemiş' : 'Hepsinin yeri işaretli')(yokListesi().length), ne: 'ORBİS\'e göre depoda olup haritada yeri olmayan istifleri gösterir; yanındayken Buradayım ile yeri konur.', is: haritadaYokAc },
-    P && { k: 'devirl', g: 'istif', p: 1, i: 'takvim', ad: DEVIR_ADI, alt: 'ORBİS\'e göre şimdi belirler', ne: 'Devir olan ve yıl bitince devir olacak istifleri ORBİS\'e göre belirleyip listeler; Excel\'e aktarır.', is: () => { DV.sec = DV.ara = ''; devirAc(); } },
-    P && { k: 'sayim', g: 'istif', p: 1, i: 'ara', ad: 'Sahada sayım', alt: 'Yakındaki istifleri işaretleyin', ne: 'Depoda gezerken istifleri yerinde, yok ya da yeri yanlış diye işaretletir.', is: sayimAc },
-    P && { k: 'panel', g: 'veri', p: 1, i: 'tablo', ad: 'İstif kontrol paneli', alt: etb ? etb + ' istifin ETB\'si eksik' : 'ORBİS, E-Satış ve ETB sonuçları', ne: 'ORBİS, E-Satış ve ETB bilgilerini karşılaştırıp bölüm bölüm gösterir.', is: hkAc },
-    P && { k: 'degisen', g: 'veri', p: 1, i: 'yenile', ad: DEGISEN_ADI, alt: degisimler().length ? degisenOzet(degisimler()[0]) : 'Yeni yüklemeden sonra dolar', ne: 'Son ORBİS yüklemelerinde satılan, depodan çıkan ve yeni giren istifleri gösterir.', is: () => { DG.i = 0; degisenAc(); } },
+    P && { k: 'yok', g: 'istif', p: 1, i: 'pin-yok', ad: HARITADA_YOK_ADI, alt: (n => n ? fmt0(n) + ' istifin yeri eksik' : 'Hepsinin yeri işaretli')(yokListesi().length), bul: 'işaretlenmemiş', ne: 'ORBİS\'e göre depoda olup haritada yeri olmayan istifleri gösterir; yanındayken Buradayım ile yeri konur.', is: haritadaYokAc },
+    P && { k: 'devirl', g: 'istif', p: 1, i: 'takvim', ad: DEVIR_ADI, alt: 'ORBİS\'e göre', ne: 'Devir olan ve yıl bitince devir olacak istifleri ORBİS\'e göre belirleyip listeler; Excel\'e aktarır.', is: () => { DV.sec = DV.ara = ''; devirAc(); } },
+    P && { k: 'sayim', g: 'istif', p: 1, i: 'yuru', ad: 'Sahada sayım', bul: 'yakındaki istifleri işaretleyin', alt: 'Yerinde kontrol', ne: 'Depoda gezerken istifleri yerinde, yok ya da yeri yanlış diye işaretletir.', is: sayimAc },
+    P && { k: 'panel', g: 'veri', p: 1, i: 'tablo', ad: 'İstif kontrol paneli', alt: etb ? etb + ' istifin ETB\'si eksik' : 'ORBİS, E-Satış, ETB', ne: 'ORBİS, E-Satış ve ETB bilgilerini karşılaştırıp bölüm bölüm gösterir.', is: hkAc },
+    P && { k: 'degisen', g: 'veri', p: 1, i: 'saat', ad: DEGISEN_ADI, alt: degisimler().length ? degisenOzet(degisimler()[0]) : 'Yeni yüklemede dolar', ne: 'Son ORBİS yüklemelerinde satılan, depodan çıkan ve yeni giren istifleri gösterir.', is: () => { DG.i = 0; degisenAc(); } },
     P && { k: 'orbis', g: 'veri', p: 1, i: 'yukle', ad: 'ORBİS Excel yükle', alt: 'Son yükleme: ' + (oz.sonKontrol || 'henüz yok'), ne: 'ORBİS\'ten indirdiğiniz listeleri yükler ve haritayı günceller.', is: orbisYukleAc },
-    P && { k: 'vk', g: 'veri', p: 1, i: 'ara', ad: 'Veri kontrolü', alt: vkSay() === null ? 'Kayıtlarda hata var mı bakın' : vkSay() ? vkSay() + ' konuda bakılacak istif var' : 'Son kontrolde sorun çıkmadı', ne: 'Yanlış sayı, iki kez eklenen, yeri yanlış ya da ORBİS\'te olmayan istifleri tek listede gösterir.', is: veriKontrolAc },
+    P && { k: 'vk', g: 'veri', p: 1, i: 'kalkan', ad: 'Veri kontrolü', bul: 'kayıtlarda hata var mı bakın sorun', alt: vkSay() === null ? 'Kayıtlarda hata arar' : vkSay() ? vkSay() + ' konuda uyarı var' : 'Son kontrol temiz', ne: 'Yanlış sayı, iki kez eklenen, yeri yanlış ya da ORBİS\'te olmayan istifleri tek listede gösterir.', is: veriKontrolAc },
     yetki('excelAktar') && { k: 'aktar', g: 'veri', i: 'indir', ad: 'Excel\'e aktar', alt: 'Bütün istifler', ne: 'Bütün istifleri toplamlarıyla Excel dosyası olarak indirir.', is: () => excelAktar(true) },
-    Y && { k: 'toplu', g: 'veri', i: 'dosya', ad: 'Excel\'den toplu yükle', alt: 'Hazır listeden istif ekleyin', ne: 'Excel ya da CSV dosyalarındaki istifleri haritaya ekler; yüklemeden önce özet gösterir.', is: () => $('excel-yukle-adm').click() },
-    { k: 'parsel', g: 'harita', i: 'izgara', ad: 'Parsel toplamları', alt: parselAcik ? 'Açık, kapatmak için dokunun' : 'Parsel başına istif ve m³', ne: 'Haritada her parselin istif sayısını ve hacmini yazar.', is: parselGorunumu },
-    P && { k: 'bosyer', g: 'harita', i: 'cetvel', ad: 'Boş yerler', alt: bosYer.acik ? 'Açık, kapatmak için dokunun' : 'Yeni istif için yer bulun', ne: 'Parselleri doluluğuna göre renklendirir ve kaç istiflik yer kaldığını yaklaşık yazar.', is: () => bosYerAc(!bosYer.acik) },
-    { k: 'katman', g: 'harita', p: 1, i: 'harita', ad: 'Harita görünümü', alt: 'Çizimli plan ya da uydu', ne: 'Harita zeminini değiştirir: çizimli plan ya da uydu görüntüsü.', is: katmanAc },
+    Y && { k: 'toplu', g: 'veri', i: 'dosya', ad: 'Excel\'den toplu yükle', bul: 'hazır listeden', alt: 'Listeden istif ekler', ne: 'Excel ya da CSV dosyalarındaki istifleri haritaya ekler; yüklemeden önce özet gösterir.', is: () => $('excel-yukle-adm').click() },
+    { k: 'parsel', g: 'harita', i: 'izgara', ad: 'Parsel toplamları', alt: parselAcik ? 'Açık · dokununca kapanır' : 'İstif ve m³', ne: 'Haritada her parselin istif sayısını ve hacmini yazar.', is: parselGorunumu },
+    P && { k: 'bosyer', g: 'harita', i: 'cetvel', ad: 'Boş yerler', alt: bosYer.acik ? 'Açık · dokununca kapanır' : 'Yeni istife yer bulur', ne: 'Parselleri doluluğuna göre renklendirir ve kaç istiflik yer kaldığını yaklaşık yazar.', is: () => bosYerAc(!bosYer.acik) },
+    { k: 'katman', g: 'harita', p: 1, i: 'harita', ad: 'Harita görünümü', alt: 'Plan ya da uydu', ne: 'Harita zeminini değiştirir: çizimli plan ya da uydu görüntüsü.', is: katmanAc },
     Y && { k: 'harayar', g: 'yonetim', ic: 1, i: 'yol', ad: 'Harita ayarları', alt: 'Yollar, parseller, plan', ne: 'Yolları, parselleri, giriş kapısını ve plan hizasını düzenletir.', is: () => yonetimAc('harita') },
     Y && { k: 'kullanici', g: 'yonetim', ic: 1, i: 'kisiler', ad: 'Kullanıcılar', alt: 'Kullanıcı, şirket ve misafir girişi', ne: 'Kullanıcı ekler, şifre değiştirir, misafir girişini açar ya da kapatır.', is: () => yonetimAc('kullanici') },
     Y && { k: 'telegram', g: 'yonetim', ic: 1, i: 'gonder', ad: 'Telegram', alt: 'Bot ve bildirimler', ne: 'Telegram botunu ve hangi olaylarda mesaj gideceğini ayarlar.', is: () => yonetimAc('telegram') },
@@ -6756,9 +6770,9 @@ function menuOgeleri() {
     Y && { k: 'cop', g: 'yonetim', ic: 1, i: 'cop', ad: 'Çöp kutusu', alt: 'Silinen istifleri geri alın', ne: 'Silinen istifleri gösterir; geri alabilir ya da kalıcı silebilirsiniz.', is: () => yonetimAc('veri', 'cop-karti') },
     Y && { k: 'kayit', g: 'yonetim', ic: 1, i: 'not', ad: 'Kayıtlar', alt: 'Girişler ve işlem geçmişi', ne: 'Kimin ne zaman girdiğini ve hangi işlemi yaptığını gösterir.', is: () => yonetimAc('veri', 'kayit-karti') },
     Y && { k: 'sistem', g: 'yonetim', ic: 1, i: 'ayar', ad: 'Sistem ayarları', alt: 'Özellikler ve zamanlayıcılar', ne: 'Uygulamanın özelliklerini ve zamanlayıcılarını açıp kapatır.', is: () => yonetimAc('sistem') },
-    Y && { k: 'yonetim', g: 'uygulama', i: 'ayar', ad: 'Yönetim', alt: 'Kullanıcılar, yedek ve kayıtlar, Telegram, ayarlar', ne: 'Kullanıcılar, Telegram, harita ve sistem ayarları, geri yükleme, devir, çöp kutusu ve kayıtlar buradadır.', is: () => yonetimAc(yerelOku('admSekme', 'kullanici')) },
+    Y && { k: 'yonetim', g: 'uygulama', i: 'ayar', ad: 'Yönetim', alt: 'Kullanıcı, Telegram, ayar', ne: 'Kullanıcılar, Telegram, harita ve sistem ayarları, geri yükleme, devir, çöp kutusu ve kayıtlar buradadır.', is: () => yonetimAc(yerelOku('admSekme', 'kullanici')) },
     { k: 'esitle', g: 'uygulama', i: 'yenile', ad: 'Eşitle', alt: 'Son: ' + (veri.zaman ? tarihGoster(veri.zaman) : 'henüz yok'), ne: 'İstifleri sunucudan yeniden okur.', is: () => veriYenile(true) },
-    { k: 'gorunum', g: 'harita', p: 1, i: 'duzen', ad: 'Görünüm ve Düzen', alt: 'Tema, arama yeri, mikrofon, İstifi bul, hızlı işlemler', ne: 'Aramanın yerini, hızlı işlemleri, temayı ve İstifi bul ekranının kendiliğinden açılmasını bu cihaz için seçtirir.', is: gorunumAc },
+    { k: 'gorunum', g: 'harita', p: 1, i: 'duzen', ad: 'Görünüm ve Düzen', bul: 'arama yeri mikrofon istifi bul', alt: 'Tema ve hızlı işlemler', ne: 'Aramanın yerini, hızlı işlemleri, temayı ve İstifi bul ekranının kendiliğinden açılmasını bu cihaz için seçtirir.', is: gorunumAc },
     { k: 'tema', g: 'yonetim', ic: 1, i: koyu ? 'gunes' : 'ay', ad: koyu ? 'Açık tema' : 'Koyu tema', alt: koyu ? 'Güneş altında okunaklı' : 'Akşam ve ofiste göz yormaz', ne: 'Açık ve koyu tema arasında geçiş yapar.', is: temaDegis },
     { k: 'cikis', g: 'uygulama', kirmizi: true, i: 'kapi', ad: 'Çıkış', alt: (oturum && oturum.ad) || '', ne: 'Bu cihazdaki oturumu kapatır.', is: cikis }
   ].filter(Boolean);
@@ -6771,9 +6785,9 @@ function menuAc() {
   if (!oturum || rolu() === 'misafir') return;
   toplamAcKapa(false); $('ara-sonuc').classList.add('hidden');
   const l = menuOgeleri(), hizliK = hizliSecili(l);
-  const satir = (x, h) => '<button type="button" class="menu-satir' + (h ? ' hizli' : '') + (x.kirmizi ? ' kirmizi' : '') + (x.ic && !h ? ' ic hidden' : '') + '" data-g="' + x.g + '" data-k="' + x.k + '" data-ne="' + esc(x.ne) + '" data-ara="' + esc(kucuk(x.k === 'yonetim' ? x.ad : x.ad + ' ' + x.alt + ' ' + x.ne)) + '" onclick="menuIs(\'' + x.k + '\')">' + simge(x.i) + '<span>' + esc(x.ad) + '<small>' + esc(x.alt) + '</small></span></button>';
-  pencereAc(baslik('Menü') + '<div class="menu-alt"><div class="menu-hizli" aria-label="Hızlı işlemler">' + hizliK.map(k => satir(l.find(x => x.k === k), true)).join('') + '</div>' +
-    '<input type="search" class="menu-ara" id="menu-ara" placeholder="Menüde ara…" aria-label="Menüde ara" autocomplete="off" oninput="kutudaAra(this,menuSuz)" onkeydown="if(event.key===\'Enter\')menuIlk()"></div>' +
+  const satir = (x, h) => '<button type="button" class="menu-satir' + (h ? ' hizli' : '') + (x.kirmizi ? ' kirmizi' : '') + (x.ic && !h ? ' ic hidden' : '') + '" data-g="' + x.g + '" data-k="' + x.k + '" data-ne="' + esc(x.ne) + '" data-ara="' + esc(kucuk(x.k === 'yonetim' ? x.ad : x.ad + ' ' + x.alt + ' ' + x.ne + ' ' + (x.bul || ''))) + '" onclick="menuIs(\'' + x.k + '\')">' + simge(x.i) + '<span>' + esc(x.ad) + '<small>' + esc(x.alt) + '</small></span></button>';
+  pencereAc(baslik('Menü') + '<div class="menu-hizli" aria-label="Hızlı işlemler">' + hizliK.map(k => satir(l.find(x => x.k === k), true)).join('') + '</div>' +
+    '<div class="menu-alt"><input type="search" class="menu-ara" id="menu-ara" placeholder="Menüde ara…" aria-label="Menüde ara" autocomplete="off" oninput="kutudaAra(this,menuSuz)" onkeydown="if(event.key===\'Enter\')menuIlk()"></div>' +
     '<div class="menu-ipucu" id="menu-ipucu" role="status">Bir düğmenin üzerine gelin, ne işe yaradığı burada yazar.</div>' +
     MENU_GRUPLARI.map(([g, ad]) => { const s = l.filter(x => x.g === g && hizliK.indexOf(x.k) < 0); return s.length ? '<div class="menu-grup' + (s.every(x => x.ic) ? ' hidden' : '') + '"><b>' + ad + '</b><div class="menu-liste">' + s.map(x => satir(x)).join('') + '</div></div>' : ''; }).join('') +
     '<div id="menu-bos" class="hidden">' + bosSonuc('Menüde bu adla bir işlem yok.', "$('menu-ara').value='';menuSuz()") + '</div>' +
