@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v30 · 27.12.2026',
+  SURUM: 'v31 · 27.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -5458,14 +5458,17 @@ function hgZaman(t) { const d = typeof t === 'number' || /^\d{12,}$/.test(t) ? n
 const hgAraclar = a => [].concat(a || []).map(x => x && typeof x === 'object' ? x.plaka || '' : metin(x)).filter(Boolean).join(', ');
 function hgUyariYaz(x) { const u = hgOnceki(x); return u ? '<div class="uyari hg-uyari"><b>⚠ Daha önce verildi</b>' + [hgAraclar(u.araclar), u.at ? hgZaman(u.at) : ''].filter(Boolean).map(t => '<br>' + esc(t)).join('') + '</div>' : ''; }
 const hgHepsi = () => HG.ekli.concat(HG.secili ? [HG.secili] : []);
-const hgAyni = (a, b) => a.kod === b.kod && noSade(a.no) === noSade(b.no);
+// İSTİF BÖLÜCÜ numaranın başındaki sıfırları, plakadaki boşlukları saymaz
+const hgNo = v => { const n = noSade(v); return /^\d+$/.test(n) ? String(Number(n)) : n; };
+const hgPlaka = v => metin(v).toUpperCase().replace(/İ/g, 'I').replace(/[\s.-]/g, '');
+const hgAyni = (a, b) => a.kod === b.kod && hgNo(a.no) === hgNo(b.no);
 
 /* ---- Pencere ---- */
 function hgAc(id) {
   if (!hgVar()) return;
   const s = id && veri.istifler.find(x => x.id === id);
   // Cevabı beklenen ya da pencere kapalıyken gönderilemeyen gönderim kaybolmaz, pencere kaldığı yerden açılır
-  if (!(HG.sahip === oturum.ad && (HG.gonderiyor || HG.bekleyen || HG.sakla))) { hgSifirla(); HG.sahip = oturum.ad; if (s) { HG.ara.no = noSade(s.numara); HG.istenen = (barkodluMu(s) ? 'BR|' : 'SD|') + s.yil; } }
+  if (!(HG.sahip === oturum.ad && (HG.gonderiyor || HG.bekleyen || HG.sakla))) { hgSifirla(); HG.sahip = oturum.ad; if (s) { HG.ara.no = hgNo(s.numara); HG.istenen = (barkodluMu(s) ? 'BR|' : 'SD|') + s.yil; } }
   else if (s) toast('Önce bekleyen gönderimi tamamlayın.');
   HG.sakla = false; hgCiz(); if (HG.sonuc) return;
   if (!HG.hedefler) hgHedef(); if (HG.ara.no && !HG.ara.durum) hgAra();
@@ -5527,14 +5530,16 @@ function hgAltYaz(dolu) {
 }
 function hgSonucYaz() {
   const r = HG.sonuc;
-  return '<div class="bos-sonuc hg-sonuc" role="status"><b>✓ Mesaj gönderildi</b>' + esc(r.toplam) + '<br>' + esc(r.istifler) + (r.arac ? '<br>' + esc(r.arac) : '') + '</div>' +
+  return '<div class="bos-sonuc hg-sonuc" role="status"><b>✓ ' + (r.onceki ? 'Mesaj ilk denemede ulaşmış' : 'Mesaj gönderildi') + '</b>' + esc(r.toplam) + '<br>' + esc(r.istifler) + (r.arac ? '<br>' + esc(r.arac) : '') + '</div>' +
     (r.eksik ? '<div class="uyari" role="alert"><b>⚠ Şu gruba gitmedi: ' + esc(r.eksik) + '</b><br>Yeniden gönderirseniz mesaj öteki gruplara ikinci kez gider.</div>' : '') +
+    (r.onceki ? '<div class="uyari">İkinci kez gönderilmedi. Telegram grubunda göründüğüne bakın.</div>' : '') +
+    (r.kayitsiz ? '<div class="uyari" role="alert"><b>⚠ Mesaj gitti ama "verildi" kaydı yazılamadı.</b><br>Bu istifler yeniden gönderilirse uyarı çıkmaz.</div>' : '') +
     '<div class="btns"><button type="button" class="btn s" onclick="hgAc()">Yeni gönderim</button><button type="button" class="btn p" onclick="pencereKapat()">Kapat</button></div>';
 }
 
 /* ---- İstif seçme ---- */
 function hgYaz(el) {
-  const no = noSade(el.value); if (no === HG.ara.no) return;
+  const no = hgNo(el.value); if (no === HG.ara.no) return;
   HG.sira++; HG.secili = null; HG.ikiz = false; HG.istenen = null; HG.elle = { barkod: '', yil: 0 }; HG.ara = { no: no, durum: '', liste: [] }; HG.hata = ''; hgTazele();
   if (no) sonra('hg-no', () => { if ($('hg-no')) hgAra(); }, 600); else vazgec('hg-no');
 }
@@ -5576,9 +5581,8 @@ async function hgGonder() {
   if (HG.gonderiyor || !hgVar()) return;
   if (!HG.bekleyen) {
     const l = hgHepsi(); if (!l.length || !(HG.hedefler || []).length) return;
-    HG.plaka = HG.plaka.trim().toLocaleUpperCase('tr-TR'); HG.sofor = HG.sofor.trim(); $('hg-plaka').value = HG.plaka; $('hg-sofor').value = HG.sofor;
-    const bos = [HG.plaka ? '' : 'plaka', HG.sofor ? '' : 'şoförün adı'].filter(Boolean).join(' ve ');
-    if (bos && !await sor(bos[0].toLocaleUpperCase('tr-TR') + bos.slice(1) + ' yazılmadı. Mesaj böyle gönderilsin mi?', 'Böyle gönder')) return;
+    HG.plaka = HG.plaka.trim().toUpperCase().replace(/İ/g, 'I'); HG.sofor = HG.sofor.trim(); $('hg-plaka').value = HG.plaka; $('hg-sofor').value = HG.sofor;
+    if (!HG.plaka || !HG.sofor) { HG.hata = [HG.plaka ? '' : 'Plakayı yazın.', HG.sofor ? '' : 'Şoförün adını soyadını yazın.'].filter(Boolean).join(' '); hgTazele(); $(HG.plaka ? 'hg-sofor' : 'hg-plaka').focus(); return; }   // İSTİF BÖLÜCÜ ikisini de ister
     if (!navigator.onLine) { HG.hata = 'İnternet bağlantısı yok.'; hgTazele(); return; }
   }
   // Cevap gelmezse aynı gönderim, aynı "tek" numarasıyla yinelenir: mesaj gittiyse İSTİF BÖLÜCÜ ikinci kez göndermez
@@ -5587,9 +5591,15 @@ async function hgGonder() {
   const n = HG.nesil, geciken = setTimeout(() => { if (n === HG.nesil) { HG.gecikti = true; hgTazele(); } }, 10000);
   let r = null;
   for (let i = 0; i < 2 && !r; i++) {
-    try { r = await hgIstek('hizliGonder', g, 45000); }
+    const yeniden = HG.bekleyen === g;   // önceki denemenin cevabı gelmemişti
+    try {
+      r = await hgIstek('hizliGonder', g, 45000);
+      // Önceki deneme ulaşmışsa istif artık bu araca verilmiş görünür: yeniden göndermek için sorulmaz, gitmiş sayılır
+      if (yeniden && n === HG.nesil && (r.uyari || []).length && r.uyari.every(u => [].concat(u.araclar || []).some(p => hgPlaka(p) === hgPlaka(g.plaka)))) r = { onceki: true };
+    }
     catch (e) {
       if (n !== HG.nesil) break;
+      if (yeniden && /zaten gönderildi/.test(hata(e))) { r = { onceki: true }; continue; }
       if (e.baglanti && !e.giris) { HG.bekleyen = g; continue; }
       if (!e.giris) { HG.bekleyen = null; HG.tek = yeniNo(); }
       if (e.kayitsiz) HG.kayitsiz = true; else if (!HG.bekleyen) HG.hata = hata(e);
@@ -5603,7 +5613,7 @@ async function hgGonder() {
     if ((r.uyari || []).length) {   // mesaj gitmedi: istif daha önce verilmiş
       r.uyari.forEach(u => hgHepsi().filter(x => hgAyni(x, u)).forEach(x => { x.uyari = u; })); HG.hata = 'Daha önce verilmiş: ' + r.uyari.map(u => noSade(u.no)).join(', ') + '. Doğruysa "Yine de gönder"e basın.';
     } else {
-      HG.sonuc = { toplam: hgToplam(hgHepsi()).ana, istifler: hgHepsi().map(x => x.no + ' (' + hgKunye(x) + ')').join(', '), arac: [g.plaka, g.sofor].filter(Boolean).join(' · '), eksik: [].concat(r.eksik || []).map(metin).filter(Boolean).join(', ') };
+      HG.sonuc = { toplam: hgToplam(hgHepsi()).ana, istifler: hgHepsi().map(x => x.no + ' (' + hgKunye(x) + ')').join(', '), arac: [g.plaka, g.sofor].filter(Boolean).join(' · '), eksik: [].concat(r.eksik || []).map(metin).filter(Boolean).join(', '), onceki: !!r.onceki, kayitsiz: r.kayit === false };
       veriYenile();
     }
   }

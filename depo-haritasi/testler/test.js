@@ -471,6 +471,16 @@ test('Hızlı gönder: İSTİF BÖLÜCÜ oturumu bitince bir kez yenileniyor, ha
   assert.ok(!Object.values(depo).some(v => /"B\d+"/.test(v)));   // oturum anahtarı cihaza yazılmaz
   hgKur(g => g.islem === 'hizliAra' && { ok: false, oturumBitti: true, hata: 'bitti' }); await hgDoldur('961'); assert.equal(c('HG.ara.durum'), 'elle'); hgSon();
 });
+test('Hızlı gönder: cevabı kaybolan ama ulaşan mesaj ikinci kez gitmiyor', async () => {
+  for (const son of [{ ok: false, hata: 'Bu mesaj zaten gönderildi.' }, { ok: true, uyari: [{ no: '961', kod: 'BR|2026', at: '27.12.2026 00:01', araclar: ['06 ABC 1'] }] }]) {
+    let k = 0; const giden = hgKur(g => g.islem === 'hizliGonder' && (++k === 1 ? 'yok' : son)); await hgDoldur('0961'); await c('hgGonder()');
+    assert.ok(c('HG.sonuc&&HG.sonuc.onceki')); assert.equal(c('HG.bekleyen'), null); assert.equal(giden.filter(g => g.islem === 'hizliGonder').length, 2); hgSon();
+  }
+  let k = 0; hgKur(g => g.islem === 'hizliGonder' && (++k === 1 ? 'yok' : { ok: true, uyari: [{ no: '961', kod: 'BR|2026', araclar: ['34 X 9'] }] })); await hgDoldur('961'); await c('hgGonder()'); assert.equal(c('HG.sonuc'), null); hgSon();
+});
+test('Hızlı gönder: plaka ve şoför yazılmadan gönderilmiyor', async () => {
+  const giden = hgKur(); await hgDoldur('961'); c("HG.sofor=''"); await c('hgGonder()'); assert.match(c('HG.hata'), /Şoförün/); assert.ok(!giden.some(g => g.islem === 'hizliGonder')); hgSon();
+});
 test('Hızlı gönder: en çok 20 istif', async () => {
   hgKur(); await hgDoldur('961'); c("HG.ekli=Array.from({length:19},(_,i)=>({no:String(i),kod:'BR|2026'})); hgEkle()"); assert.equal(c('HG.ekli.length'), 19); c('HG.ekli.pop(); hgEkle()'); assert.equal(c('HG.ekli.length'), 19); hgSon();
 });
