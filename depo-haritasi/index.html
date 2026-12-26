@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v28 · 26.12.2026',
+  SURUM: 'v29 · 26.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -3014,7 +3014,7 @@ function hizliKonumYaz() {
   const m = Math.round(hizli.dogruluk), pr = parselBul({ enlem: hizli.konum[0], boylam: hizli.konum[1] }), so = konumSorunu(hizli.konum, hizli.dogruluk);
   e.textContent = !konumNetMi(hizli.okuma, hizli.bas) ? 'Konum netleşiyor… (yaklaşık ' + m + ' metre)' : so ? '⚠ ' + so : 'Konum alındı (yaklaşık ' + m + ' metre doğrulukla)' + (pr ? ' · ' + pr + ' parseli' : '');
 }
-function hizliYilSecenekleri() { return [BUGUN_YIL, BUGUN_YIL + 1]; }
+function hizliYilSecenekleri() { return [BUGUN_YIL - 1, BUGUN_YIL, BUGUN_YIL + 1]; }   // önceki yıl: devir istifi de eklenebilsin
 function hizliYil(y) { hizli.yil = y; yerelYaz('sonYil', y); yerelYaz('sonYilZaman', Date.now()); const h = $('hz-yil-hata'); if (h) h.classList.remove('show'); document.querySelectorAll('#hz-yil .secim').forEach(b => { const on = Number(b.dataset.yil) === y; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.textContent = (on ? '✓ ' : '') + b.dataset.yil; }); }
 // on: { konum, no, yil } — haritadan yer seçilince form o yerle yeniden açılır (telefon konumu beklenmez)
 function hizliEkle(on) {
@@ -3029,7 +3029,7 @@ function hizliEkle(on) {
     '<div id="hz-konum" class="bilgi-not" role="status"><svg class="smg" aria-hidden="true"><use href="#i-pin"/></svg> Telefonun konumu alınıyor…</div>' +
     '<div class="f"><label for="hz-no">İstif numarası</label><input id="hz-no" inputmode="numeric" autocomplete="off" maxlength="30" style="font-size:22px;font-weight:800;min-height:58px" onkeydown="if(event.key===\'Enter\')this.blur()" value="' + esc(on && on.no || '') + '"></div>' +
     '<div class="f"><label>İstifin yılı' + (hizli.yil ? '' : ' (seçin)') + '</label><div id="hz-yil-hata" class="f-err" role="alert">Önce istifin yılını seçin.</div><div class="secim-grup" id="hz-yil" role="group" aria-label="İstifin yılı">' + yillar.map(y => '<button type="button" class="secim' + (y === hizli.yil ? ' on' : '') + '" data-yil="' + y + '" aria-pressed="' + (y === hizli.yil) + '" onclick="hizliYil(' + y + ')">' + (y === hizli.yil ? '✓ ' : '') + y + '</button>').join('') + '</div>' +
-    '<div class="h">Gelecek yılın istifini ekliyorsanız ' + (BUGUN_YIL + 1) + '\'i seçin. ORBİS listesi yüklenince yıl ORBİS\'e göre düzeltilir.</div></div>' +
+    '<div class="h">İstifin kendi yılını seçin; devir istifinde de kendi yılı seçilir. ORBİS listesi yüklenince yıl ORBİS\'e göre düzeltilir.</div></div>' +
     (on && on.bilgi ? '<div class="bilgi-not">' + esc(on.bilgi) + '</div>' : '') +
     (on && 'br' in on ? '<div class="note" style="margin:0 0 8px">İstifin yanında durun. Konum netleşince düğmeye basın.</div><div class="btns"><button class="btn p" style="min-height:64px;font-size:1.05rem" onclick="hizliKaydet(' + on.br + ')">' + simge('pin') + ' Buraya kaydet (' + (on.br ? 'barkodlu' : 'barkodsuz') + ')</button></div>' :
     '<div class="note" style="margin:0 0 8px">Barkod durumuna dokununca istif hemen kaydedilir ve haritada görünür.</div>' +
@@ -3148,7 +3148,7 @@ async function hizliKaydet(barkodlu) {
   const no = noSade($('hz-no') ? $('hz-no').value : '');
   if (!no) { toast('İstif numarasını yazın.', true); $('hz-no') && $('hz-no').focus(); return; }
   if (!hizli.konum) { toast('Konum henüz alınmadı. Birkaç saniye bekleyin ya da "Yerini haritada seçeceğim"e basın.', true); return; }
-  if (!hizli.yil) { const h = $('hz-yil-hata'); if (h) { h.classList.add('show'); h.scrollIntoView({ behavior: 'smooth', block: 'center' }); } toast('Önce istifin yılını seçin: ' + BUGUN_YIL + ' ya da ' + (BUGUN_YIL + 1) + '.', true); return; }
+  if (!hizli.yil) { const h = $('hz-yil-hata'); if (h) { h.classList.add('show'); h.scrollIntoView({ behavior: 'smooth', block: 'center' }); } toast('Önce istifin yılını seçin: ' + hizliYilSecenekleri().join(', ') + '.', true); return; }
   if (hizli.izle !== null) {   // yer haritadan seçildiyse bakılmaz
     if (!konumNetMi(hizli.okuma, hizli.bas)) { toast('Konum netleşiyor. Birkaç saniye sonra yeniden basın.', true); return; }
     const so = konumSorunu(hizli.konum, hizli.dogruluk); if (so) { toast(so, true); return; }

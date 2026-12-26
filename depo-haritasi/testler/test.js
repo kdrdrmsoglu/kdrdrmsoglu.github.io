@@ -430,6 +430,10 @@ test('Telegram paneli: uygulama adı yalnız özel sohbette, kurallar hedef hede
   c('TG.p=null;TG.kural=null');
 });
 
+test('Yeni istif: önceki, bu ve gelecek yıl seçilebilir', () => {
+  const y = new Date().getFullYear(); assert.deepEqual(js('hizliYilSecenekleri()'), [y - 1, y, y + 1]);
+});
+
 (async () => {
   for (const [ad, f] of isler) { try { await f(); gecen++; console.log('✓ ' + ad); } catch (e) { kalan.push(ad); console.log('✕ ' + ad + '\n    ' + e.message); } }
   console.log('\n' + gecen + ' geçti, ' + kalan.length + ' kaldı'); process.exit(kalan.length ? 1 : 0);
