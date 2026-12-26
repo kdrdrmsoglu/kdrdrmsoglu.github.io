@@ -385,12 +385,13 @@ test('Devir listesi: satılmayan yıl bitince devir, yıl içinde satılan deği
   c('oturum=' + JSON.stringify(eski.o) + ';veri.istifler=' + JSON.stringify(eski.i));
 });
 
-test('İhalesi kendi yılında yapılan istif devir değil; ihalesi sonraki yıl yapılan devir, ihale yılı bilinmiyorsa kayıt kalır', () => {
-  const m = (o, ek) => js('devirMi(' + JSON.stringify(Object.assign({ yil: 2026, orbis: o }, ek)) + ',2027)'), yok = 'İhalesi Yapıldı - Satışı Gerçekleşmedi', var_ = 'İhalesi Yapıldı - Satışı Gerçekleşti';
-  assert.equal(m({ durum: yok, ihaleYili: 2026 }), false); assert.equal(m({ durum: yok, ihaleYili: 2027 }), true); assert.equal(m({ durum: yok }), null);
-  assert.equal(m({ durum: var_, ihaleYili: 2026, satisTarihi: '05.01.2027' }), false); assert.equal(m({ durum: var_, ihaleYili: 2027, satisTarihi: '05.02.2027' }), true);
-  ['Yeni İstif', 'İhaleye Eklendi', 'İhaleden Çıkarıldı'].forEach(d => assert.equal(m({ durum: d, ihaleYili: 2026 }), true, d));
-  assert.equal(m(null, { esatis: { ihaleTarihi: '29/12/2026', onayTarihi: '04/01/2027' } }), false);
+test('Devirde yalnız ORBİS satış tarihi sayılır: ihalesi 2026\'da yapılıp 01.01.2027\'de satılan istif 2026 devri', () => {
+  const m = (o, ek) => js('devirMi(' + JSON.stringify(Object.assign({ yil: 2026, durum: 'aktif', orbis: o }, ek)) + ',2027)'), yok = 'İhalesi Yapıldı - Satışı Gerçekleşmedi', var_ = 'İhalesi Yapıldı - Satışı Gerçekleşti';
+  ['Yeni İstif', 'İhaleye Eklendi', 'İhaleden Çıkarıldı', yok].forEach(d => assert.equal(m({ durum: d }), true, d));
+  assert.equal(m({ durum: var_, satisTarihi: '20.12.2026', nakil: 'Nakil Başlamadı' }), false); assert.equal(m({ durum: var_, satisTarihi: '31.12.2026' }), false); assert.equal(m({ durum: var_, satisTarihi: '01.01.2027' }), true);
+  assert.equal(m({ durum: yok }, { esatis: { ihaleTarihi: '29/12/2026', onayTarihi: '30/12/2026' } }), true);   // E-Satış satış tarihi değildir, ORBİS beklenir
+  assert.equal(m({ durum: var_, satisTarihi: '' }, { durum: 'yarim' }), false); assert.equal(m({ durum: var_, satisTarihi: '05.01.2027' }, { durum: 'yarim' }), true);
+  assert.equal(js("durumAdi({durum:'devir',yil:2026})"), '2026 devri'); assert.equal(js("durumAdi({durum:'aktif',yil:2026})"), js("AYARLAR.DURUM_GORUNUMU.aktif.ad"));
 });
 
 test('Ne değişti: yeni yükleme üste gelir, boş yüklemeler birikmez, eski sunucuda liste bozulmaz', () => {
