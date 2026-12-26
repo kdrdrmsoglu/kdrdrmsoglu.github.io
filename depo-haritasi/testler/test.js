@@ -441,8 +441,8 @@ const hgKur = cevap => {
   c("oturum={rol:'kullanici',oturum:'x',ad:'Deneme',yetkiler:{}}; HG.oturum=''; hgSifirla(); sor=async()=>true; api=async(i,ek)=>(await fetch('',{body:JSON.stringify(Object.assign({islem:i},ek))})).json()"); return giden;
 };
 const hgDoldur = no => c(`(async()=>{HG.ara.no='${no}';HG.plaka='06 abc 1';HG.sofor='Ad';await hgHedef();await hgAra()})()`), hgSon = () => { ortam.fetch = () => Promise.reject(new Error('ağ')); ortam.navigator.onLine = false; };
-test('Hızlı gönder yalnız kullanıcı girişinde menüde ve kartta çıkıyor', () => {
-  [['kullanici', 1], ['yonetici', 0], ['firma', 0], ['misafir', 0]].forEach(([r, n]) => { c(`oturum={rol:'${r}',oturum:'x',ad:'A',yetkiler:{}}`); assert.equal(c("menuOgeleri().filter(x=>x.k==='hizligonder').length"), n, r); assert.equal(c('hgVar()'), !!n); });
+test('Hızlı gönder kullanıcı ve yönetici girişinde çıkıyor, misafir ve şirkette çıkmıyor', () => {
+  [['kullanici', 1], ['yonetici', 1], ['firma', 0], ['misafir', 0]].forEach(([r, n]) => { c(`oturum={rol:'${r}',oturum:'x',ad:'A',yetkiler:{}}`); assert.equal(c("menuOgeleri().filter(x=>x.k==='hizligonder').length"), n, r); assert.equal(c('hgVar()'), !!n); });
 });
 test('Hızlı gönder: tek istif kendiliğinden, iki istifte kullanıcı seçiyor; depodan çıkan seçilmiyor', async () => {
   hgKur(); await hgDoldur('961'); assert.equal(c('HG.secili.kod'), 'BR|2026');

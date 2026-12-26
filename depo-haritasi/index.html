@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v31 · 27.12.2026',
+  SURUM: 'v32 · 27.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -5414,7 +5414,7 @@ function bolucuyuAc(r, dosya, numara) {
    kaydını İSTİF BÖLÜCÜ yapar; harita yalnız sorar ve gönderir. Oturum anahtarı yalnız bellekte durur, cihaza yazılmaz. */
 const HG_ENCOK = 20;
 const HG = { kim: '', adres: '', oturum: '', bitis: 0, giris: null, sira: 0, nesil: 0, tek: '', ekli: [], hedefler: null };
-const hgVar = () => rolu() === 'kullanici';
+const hgVar = () => /^(kullanici|yonetici)$/.test(rolu());   // kullanıcı ve yönetici
 function hgSifirla() { Object.assign(HG, { sira: HG.sira + 1, nesil: HG.nesil + 1, tek: yeniNo(), ekli: [], secili: null, ara: { no: '', durum: '', liste: [] }, elle: { barkod: '', yil: 0 }, istenen: null, plaka: '', sofor: '', hedefler: null, hedefHata: '', kayitsiz: false, gonderiyor: false, gecikti: false, bekleyen: null, sakla: false, hata: '', sonuc: null }); }
 
 /* ---- İSTİF BÖLÜCÜ ile konuşma ---- */
@@ -5518,7 +5518,7 @@ function hgToplam(l) {
 }
 function hgAltYaz(dolu) {
   const t = hgToplam(hgHepsi()), h = HG.hedefler, yine = hgHepsi().some(hgOnceki), yarim = !!HG.ara.no && !HG.secili && !HG.bekleyen;
-  const grup = HG.kayitsiz ? '<div class="uyari"><b>⚠ İSTİF BÖLÜCÜ\'de "' + esc(oturum && oturum.ad) + '" adlı bir kullanıcı yok.</b><br>Hızlı gönderim için İSTİF BÖLÜCÜ\'de de aynı adla kullanıcı olmanız gerekir. Yöneticinize söyleyin.</div>'
+  const grup = HG.kayitsiz ? '<div class="uyari"><b>⚠ İSTİF BÖLÜCÜ\'de "' + esc(oturum && oturum.ad) + '" adlı bir kullanıcı yok.</b><br>' + (rolu() === 'yonetici' ? 'Yönetim › Kullanıcılar bölümündeki "Kayıtlarda görünen adınız"a İSTİF BÖLÜCÜ\'deki kullanıcı adınızı yazın ya da orada bu adla kullanıcı ekleyin.' : 'Hızlı gönderim için İSTİF BÖLÜCÜ\'de de aynı adla kullanıcı olmanız gerekir. Yöneticinize söyleyin.') + '</div>'
     : HG.hedefHata ? '<div class="uyari"><b>⚠ Gidecek grup öğrenilemedi.</b><br>' + esc(HG.hedefHata) + '<div class="btns"><button type="button" class="btn s" onclick="hgHedef()">Tekrar Dene</button></div></div>'
     : '<div class="hg-bilgi"><span>Gidecek grup</span><b>' + (!h ? 'Bakılıyor…' : h.length ? esc(h.join(', ')) : '⚠ Gidecek grup seçilmemiş') + '</b></div>';
   const neden = yarim && dolu ? HG.ara.no + ' numaralı istif henüz seçilmedi.' : '';
