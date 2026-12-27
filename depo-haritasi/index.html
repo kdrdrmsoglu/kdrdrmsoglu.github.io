@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v34 · 27.12.2026',
+  SURUM: 'v35 · 27.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -4034,26 +4034,31 @@ function hkSec(bas, aciklama, secenekler) {
 }
 
 /* İstif kontrol panelindeki "ORBİS Excel yükle": dosya seçme ve son rapor */
-function orbisYukleAc() {
-  if (!personel()) { toast('ORBİS listelerini yüklemek için kullanıcı ya da yönetici girişi gerekir.', true); return; }
+const hkAdim = (no, renk, zemin, yazi, simge, bas, icerik, id) => '<div class="hk-adim"' + (id ? ' id="' + id + '"' : '') + ' style="--c:' + renk + ';--z:' + zemin + (yazi ? ';--y:' + yazi : '') + '"><span class="hk-no" aria-hidden="true">' + no + '</span><div><h4>' + simge + ' ' + no + '. adım: ' + bas + '<span class="hk-simdi"><svg class="smg" aria-hidden="true"><use href="#i-saat"/></svg> Şu an</span></h4>' + icerik + '</div></div>';
+function hkSonucAdimi() {
   const r = HK.rapor;
-  const adim = (no, renk, zemin, yazi, simge, bas, icerik, id) => '<div class="hk-adim"' + (id ? ' id="' + id + '"' : '') + ' style="--c:' + renk + ';--z:' + zemin + (yazi ? ';--y:' + yazi : '') + '"><span class="hk-no" aria-hidden="true">' + no + '</span><div><h4>' + simge + ' ' + no + '. adım: ' + bas + '<span class="hk-simdi"><svg class="smg" aria-hidden="true"><use href="#i-saat"/></svg> Şu an</span></h4>' + icerik + '</div></div>';
   const cipler = r ? HK_BOLUMLER.filter(b => (r[b.k] || []).length).map(b => '<button type="button" class="hk-cip" style="border-color:' + b.renk + ';background:' + b.zemin + '" onclick="hkBolumeGit(\'' + b.k + '\')">' + b.simge + ' ' + b.baslik + ': ' + fmt0(r[b.k].length) + '</button>').join('') : '';
-  pencereAc(baslik('<svg class="smg" aria-hidden="true"><use href="#i-yukle"/></svg> ORBİS Excel yükle') + '<div class="btns" style="margin:0 0 8px"><button type="button" class="btn s" onclick="hkGoster()">← İstif kontrol paneline dön</button></div>' +
-    '<div class="hk-giris"><b>ORBİS listelerinizi buraya yükleyin</b>Harita, ortak defter ve İstif Bölücü ebatları ORBİS\'e göre kendiliğinden güncellenir. Üç adımda biter.</div>' +
-    adim(1, '#0072B2', '#EAF3FA', '', '<svg class="smg" aria-hidden="true"><use href="#i-klasor"/></svg>', 'Dosyaları seçin',
-      '<p>ORBİS\'ten indirdiğiniz dört liste: <b>' + HK_LISTELER.map(t => t.ad).join('</b>, <b>') + '</b>. Hepsini birlikte seçebilirsiniz (Excel ya da CSV). Dosya adı önemli değildir, liste içeriğinden tanınır. Farklı yılların dosyaları birlikte olabilir.</p>' +
-      '<label class="btn p hk-dosya" for="hk-dosya"><svg class="smg" aria-hidden="true"><use href="#i-klasor"/></svg> Dosyaları seç ve yükle</label><input type="file" id="hk-dosya" class="hidden" accept=".xlsx,.xls,.csv,.txt" multiple onchange="hkDosyaSecildi(event)">') +
-    adim(2, '#E69F00', '#FDF3DD', '#3d2a00', '<svg class="smg" aria-hidden="true"><use href="#i-yenile"/></svg>', 'Kontrol',
-      '<p>Dosyalar okunur, kaydedilir ve her yılın istifleri ortak defterle karşılaştırılır. Birkaç dakika sürebilir; bu pencereyi kapatmayın. Tamamı nakledilen istifler siz onaylamadan arşive taşınmaz.</p>' +
-      '<div id="hk-durum" class="rapor hidden" role="status" aria-live="polite"></div><div id="hk-listeler"></div>', 'hk-adim-2') +
-    adim(3, '#007A59', '#E3F5EF', '', '✓', 'Sonuç',
+  return hkAdim(3, '#007A59', '#E3F5EF', '', '✓', 'Sonuç',
       (r ? '<p><b>Son kontrol:</b> ' + esc(String(r.tarih || '').slice(0, 16)) + (r.yil ? ' · ' + esc(r.yil) + ' yılları' : '') + ' · ' + hkBakilacak(r) + '</p>' + hkListeKutusu(r.listeler) +
         (cipler ? '<div class="hk-cipler">' + cipler + '</div>' : '') +
         '<div class="btns"><button type="button" class="btn s" onclick="hkGoster()"><svg class="smg" aria-hidden="true"><use href="#i-liste"/></svg> İstif kontrol paneli</button><button type="button" class="btn sil" onclick="hkEbatSil(null, \'\')"><svg class="smg" aria-hidden="true"><use href="#i-dosya-sil"/></svg> Giden istiflerin ebatlarını kaldır</button></div>'
         : '<p>Henüz kontrol yapılmadı. Dosyaları yükleyince rapor burada ve ayrı pencerede açılır.</p>' +
-        '<div class="btns"><button type="button" class="btn sil" onclick="hkEbatSil(null, \'\')"><svg class="smg" aria-hidden="true"><use href="#i-dosya-sil"/></svg> Giden istiflerin ebatlarını kaldır</button></div>')) +
+        '<div class="btns"><button type="button" class="btn sil" onclick="hkEbatSil(null, \'\')"><svg class="smg" aria-hidden="true"><use href="#i-dosya-sil"/></svg> Giden istiflerin ebatlarını kaldır</button></div>'));
+}
+function orbisYukleAc() {
+  if (!personel()) { toast('ORBİS listelerini yüklemek için kullanıcı ya da yönetici girişi gerekir.', true); return; }
+  pencereAc(baslik('<svg class="smg" aria-hidden="true"><use href="#i-yukle"/></svg> ORBİS Excel yükle') + '<div class="btns" style="margin:0 0 8px"><button type="button" class="btn s" onclick="hkGoster()">← İstif kontrol paneline dön</button></div>' +
+    '<div class="hk-giris"><b>ORBİS listelerinizi buraya yükleyin</b>Harita, ortak defter ve İstif Bölücü ebatları ORBİS\'e göre kendiliğinden güncellenir. Üç adımda biter.</div>' +
+    hkAdim(1, '#0072B2', '#EAF3FA', '', '<svg class="smg" aria-hidden="true"><use href="#i-klasor"/></svg>', 'Dosyaları seçin',
+      '<p>ORBİS\'ten indirdiğiniz dört liste: <b>' + HK_LISTELER.map(t => t.ad).join('</b>, <b>') + '</b>. Hepsini birlikte seçebilirsiniz (Excel ya da CSV). Dosya adı önemli değildir, liste içeriğinden tanınır. Farklı yılların dosyaları birlikte olabilir.</p>' +
+      '<label class="btn p hk-dosya" for="hk-dosya"><svg class="smg" aria-hidden="true"><use href="#i-klasor"/></svg> Dosyaları seç ve yükle</label><input type="file" id="hk-dosya" class="hidden" accept=".xlsx,.xls,.csv,.txt" multiple onchange="hkDosyaSecildi(event)">') +
+    hkAdim(2, '#E69F00', '#FDF3DD', '#3d2a00', '<svg class="smg" aria-hidden="true"><use href="#i-yenile"/></svg>', 'Kontrol',
+      '<p>Dosyalar okunur, kaydedilir ve her yılın istifleri ortak defterle karşılaştırılır. Birkaç dakika sürebilir; bu pencereyi kapatmayın. Tamamı nakledilen istifler siz onaylamadan arşive taşınmaz.</p>' +
+      '<div id="hk-durum" class="rapor hidden" role="status" aria-live="polite"></div><div id="hk-listeler"></div>', 'hk-adim-2') +
+    '<div id="hk-sonuc">' + hkSonucAdimi() + '</div>' +
     '<div class="note">Haritaya yeni eklenmiş bir pin, ORBİS\'te gitmiş görünen bir istifle eşleşirse "gitti" sayılmaz, "Kontrol edilecek pinler" bölümüne düşer.</div>');
+  // Son yükleme başka cihazdan yapıldıysa sonucu ve hangi listelerin geldiği sunucudan alınır; yalnız 3. adım yenilenir, dosya seçimi bozulmaz
+  if (Date.now() - (hkRaporAl._ms || 0) > 60000) hkRaporAl().then(() => { if ($('hk-sonuc') && !HK.calisiyor) $('hk-sonuc').innerHTML = hkSonucAdimi(); });
 }
 // Aynı istif birkaç bölümde olabilir; toplamlarda bir kez sayılır
 const tekIstif = l => { const g = new Set(); return l.filter(x => { const k = yokAnahtar(x.yil, x.numara || x.no, x.barkod ? x.barkod === 'Barkodlu' : x.bk); return !g.has(k) && !!g.add(k); }); };
@@ -5068,7 +5073,7 @@ async function qrYazdir(idler) {
 function hkRaporSakla() { yerelYaz('hkRapor', HK.rapor); if (HK.rapor && personel()) api('hkRaporYaz', { rapor: HK.rapor }, { sure: 90000 }).catch(() => { }); }
 async function hkRaporAl() {
   if (HK.calisiyor || !personel()) return;
-  try { const r = (await api('hkRaporAl')).rapor; hkRaporAl._ms = Date.now(); if (r && r.tarih && String(r.tarih) > String((HK.rapor && HK.rapor.tarih) || '')) { HK.rapor = r; yerelYaz('hkRapor', r); if (document.querySelector('#pencere-ic .hk-kartlar')) hkGoster(); } }
+  try { const r = (await api('hkRaporAl')).rapor; if (HK.calisiyor) return; hkRaporAl._ms = Date.now(); if (r && r.tarih && String(r.tarih) > String((HK.rapor && HK.rapor.tarih) || '')) { HK.rapor = r; yerelYaz('hkRapor', r); if (document.querySelector('#pencere-ic .hk-kartlar')) hkGoster(); } }
   catch (e) { /* eski sunucu ya da internet yok: bu cihazdaki rapor gösterilir */ }
 }
 
