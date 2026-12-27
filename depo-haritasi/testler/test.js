@@ -407,7 +407,7 @@ test('Sade yazılar: ORBİS tarihi kartta bir kez, zamanlayıcıların hepsi, eb
   const z = js("zamanlayiciSatirlari({ayarlar:{ozetSaati:19},zamanlayicilar:{ozet:true,copTemizle:true},zamanlayiciAyar:{yedek:false,bekleyen:true,kontrol:true}})");
   assert.equal(z.length, 6); assert.match(z[1], /^✕ Gece yedeği.*kapalı/); assert.match(z[4], /^✓ Uzun bekleyen/);
   assert.equal(c("ebatNedeni({grup:'Haritada var'})"), 'Ebat dosyası yok'); assert.match(c("ebatNedeni({grup:'Haritada yok · 2026 yılının ebat klasörü yok'})"), /kaydı ve ebat dosyası yok · 2026/);
-  assert.match(c("ihaleYazisi('Satışı yapıldı, satış listesinde yok')"), /Satılmış görünüyor/);
+  assert.match(c("ihaleYazisi('Satışı yapıldı, satış listesinde yok')"), /^Satışı yapıldı, nakil bilgisi bekleniyor$/);
 });
 
 test('Menü: her düğmenin simgesi ayrı, kısa yazılar eski sözcüklerle de bulunur, hızlı işlemler arama kutusundan ayrı durur', () => {
