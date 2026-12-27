@@ -622,6 +622,11 @@ test('İstif notu listeden değişiyor, yalnız not alanı değişiyor, Geri al 
 test('Yazarken başkasının değiştirdiği not sorulmadan ezilmiyor', async () => {
   notKur(); try { c("NT.liste=true; NT.id='S1'; NT.ilk='eski'; _al['nt-yazi'].value='benim'; var _s=sor, _soru=''; sor=async y=>{_soru=y;return false}"); await c('notKaydet()'); assert.match(c('_soru'), /Yol kenarı ıslak/); assert.equal(c('_y.length'), 0); assert.equal(c('veri.istifler[0].not'), 'Yol kenarı ıslak'); } finally { c('sor=_s'); notSon(); }
 });
+test('"Bulunduğum yere taşı" yalnız "Yerini değiştir" penceresinde', () => {
+  assert.equal((html.match(/konumaTasi\(\\''/g) || []).length, 1);
+  const f = html.slice(html.indexOf('function tasimaSec('), html.indexOf('const sur = '));
+  assert.match(f, /pencereKapat\(\);konumaTasi/); assert.doesNotMatch(f, /konumDegistir\(id\)/);
+});
 
 (async () => {
   for (const [ad, f] of isler) { try { await f(); gecen++; console.log('✓ ' + ad); } catch (e) { kalan.push(ad); console.log('✕ ' + ad + '\n    ' + e.message); } }

@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v41 · 27.12.2026',
+  SURUM: 'v42 · 27.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -542,7 +542,8 @@ details.is-kutu[open] summary{margin-bottom:8px}
 .btn svg{width:19px;height:19px;flex:none}
 .btn.p{background:var(--forest);color:#fff}.btn.s{background:#eef3f0;color:var(--ink);border:1px solid #cddbd2}
 .btn.d{background:#fff;color:var(--danger);border:1px solid #f3b4b4}
-.btn.mavi{background:#0072B2;color:#fff}.btn.tur{background:#B84F00;color:#fff}
+.btn.mavi{background:#0072B2;color:#fff}.btn.tur{background:#B84F00;color:#fff}.btn.camgobegi{background:#00796B;color:#fff}.btn.mor{background:#7A3E9D;color:#fff}.btn.hardal{background:#8A5A00;color:#fff}.btn.zeytin{background:#5B6512;color:#fff}.btn.petrol{background:#00687A;color:#fff}.btn.pembe{background:#AD1457;color:#fff}.btn.lacivert{background:#3949AB;color:#fff}.btn.kahve{background:#6D4C41;color:#fff}.btn.menekse{background:#4527A0;color:#fff}.btn.gri{background:#4A5D6B;color:#fff}
+.btns.yol-dort{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.yol-dort .btn{flex-direction:column;gap:4px;min-height:72px;padding:8px 2px;text-align:center;line-height:1.2;font-size:clamp(.7rem,3.1vw,.86rem);text-decoration:none}
 
 /* İstif kartı */
 .kart-ust{display:flex;align-items:center;gap:12px;margin-bottom:10px}
@@ -2788,15 +2789,15 @@ function kartCiz(s) {
     '<div class="btns">' +
     (yetki('ebat') && ozellik('ebat') ? '<button class="btn p" onclick="ebatAc(\'' + s.id + '\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 4h18v16H3zM3 9h18M3 14.5h18M9 4v16M15 4v16"/></svg>Ebatlar</button>' : '') +
     (yetki('bol') && ozellik('bol') ? '<button class="btn tur" onclick="bol(\'' + s.id + '\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg>Böl</button>' : '') +
-    (hgVar() ? '<button class="btn s" onclick="hgAc(\'' + s.id + '\')">' + simge('gonder') + ' Hızlı gönder</button>' : '') +
+    (hgVar() ? '<button class="btn zeytin" onclick="hgAc(\'' + s.id + '\')">' + simge('gonder') + ' Hızlı gönder</button>' : '') +
     '</div>' +
-    (konumluMu(s) ? '<div class="btns">' + (yetki('yolTarifi') && ozellik('yolTarifi') ? '<button class="btn mavi" onclick="yolTarifiSec(\'' + s.id + '\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg>Depo içi yol tarifi</button><button class="btn s" onclick="bulBaslat(\'' + s.id + '\')">' + simge('pusula') + ' İstifi bul</button>' : '') +
-      '<a class="btn s" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + Number(s.enlem) + ',' + Number(s.boylam) + '"><svg class="smg" aria-hidden="true"><use href="#i-araba"/></svg> Google Haritalar\'da aç</a>' + yerGonderDugme(s) + '</div>' : '') +
-    (yetki('duzenle') ? '<div class="btns"><button class="btn s" onclick="istifFormu(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-kalem"/></svg> Düzenle</button>' + '<button class="btn s" onclick="notDuzenle(\'' + s.id + '\')">' + simge('not') + ' Not bırak</button>' + '<button class="btn s" onclick="tasimaSec(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-pin"/></svg> Yerini değiştir</button><button class="btn s" onclick="konumaTasi(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-hedef"/></svg> Bulunduğum yere taşı</button>' +
-      (yetki('sil') ? '<button class="btn d" onclick="istifSil(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-cop"/></svg> Sil</button>' : '') + '</div>' : '') +
-    (rolu() === 'kullanici' && oturum.yetkiler && oturum.yetkiler.kilitli ? '<div class="btns"><button class="btn s" onclick="kilitAc()"><svg class="smg" aria-hidden="true"><use href="#i-kilit"/></svg> Düzenlemek ya da silmek için şifre yazın</button></div>' : '') +
-    (personel() ? '<div class="btns"><button class="btn s" onclick="gecmisAc(\'' + s.id + '\')">Geçmişi göster</button><button class="btn s" onclick="qrAc(\'' + s.id + '\')">QR etiketi</button></div>' : '') +
-    (sira >= 0 && sirali.length > 1 ? '<div class="gezin"><button class="btn s" onclick="komsuIstif(-1)">← Önceki istif</button><button class="btn s" onclick="komsuIstif(1)">Sonraki istif →</button></div>' : '') +
+    (konumluMu(s) ? '<div class="btns yol-dort">' + (yetki('yolTarifi') && ozellik('yolTarifi') ? '<button class="btn mavi" onclick="yolTarifiSec(\'' + s.id + '\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg>Depo içi yol tarifi</button><button class="btn hardal" onclick="bulBaslat(\'' + s.id + '\')">' + simge('pusula') + ' İstifi bul</button>' : '') + yerGonderDugme(s) +
+      '<a class="btn mor" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + Number(s.enlem) + ',' + Number(s.boylam) + '"><svg class="smg" aria-hidden="true"><use href="#i-araba"/></svg> Google Haritalar\'da aç</a></div>' : '') +
+    (yetki('duzenle') ? '<div class="btns"><button class="btn petrol" onclick="istifFormu(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-kalem"/></svg> Düzenle</button>' + '<button class="btn pembe" onclick="notDuzenle(\'' + s.id + '\')">' + simge('not') + ' Not bırak</button>' + '<button class="btn lacivert" onclick="tasimaSec(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-pin"/></svg> Yerini değiştir</button>' +
+      (yetki('sil') ? '<button class="btn sil" onclick="istifSil(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-cop"/></svg> Sil</button>' : '') + '</div>' : '') +
+    (rolu() === 'kullanici' && oturum.yetkiler && oturum.yetkiler.kilitli ? '<div class="btns"><button class="btn gri" onclick="kilitAc()"><svg class="smg" aria-hidden="true"><use href="#i-kilit"/></svg> Düzenlemek ya da silmek için şifre yazın</button></div>' : '') +
+    (personel() ? '<div class="btns"><button class="btn kahve" onclick="gecmisAc(\'' + s.id + '\')">Geçmişi göster</button><button class="btn menekse" onclick="qrAc(\'' + s.id + '\')">QR etiketi</button></div>' : '') +
+    (sira >= 0 && sirali.length > 1 ? '<div class="gezin"><button class="btn gri" onclick="komsuIstif(-1)">← Önceki istif</button><button class="btn gri" onclick="komsuIstif(1)">Sonraki istif →</button></div>' : '') +
     (!personel() ? '' : '<div class="son-deg">Son değişiklik: ' + esc(s.degistiren || s.olusturan || '—') + (s.degistirme ? ' · ' + esc(tarihGoster(s.degistirme)) : '') + '</div>');
 }
 /* ======================= AYNI NUMARALI İSTİF =======================
@@ -2825,10 +2826,10 @@ function yerMesaji(s) {
 function yerGonderDugme(s) {
   if (!personel() || s.durum === 'sevk') return '';
   const yazi = simge('gonder') + ' Yerini gönder';
-  if (sinirdanUzaklik([Number(s.enlem), Number(s.boylam)]) > AYARLAR.KONUMA_GITME_METRE) return '<button type="button" class="btn s" onclick="toast(\'Bu istifin yeri depodan uzakta görünüyor. Göndermeden önce yerini düzeltin.\',true)">' + yazi + '</button>';
+  if (sinirdanUzaklik([Number(s.enlem), Number(s.boylam)]) > AYARLAR.KONUMA_GITME_METRE) return '<button type="button" class="btn camgobegi" onclick="toast(\'Bu istifin yeri depodan uzakta görünüyor. Göndermeden önce yerini düzeltin.\',true)">' + yazi + '</button>';
   const m = encodeURIComponent(yerMesaji(s)).replace(/'/g, '%27');
-  if (!SES_TELEFON) return '<a class="btn s" style="text-decoration:none" target="_top" href="whatsapp://send?text=' + m + '" onclick="yerGonderPencere(\'' + s.id + '\')">' + yazi + '</a>';
-  return '<a class="btn s" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=' + m + '">' + yazi + '</a>';
+  if (!SES_TELEFON) return '<a class="btn camgobegi" target="_top" href="whatsapp://send?text=' + m + '" onclick="yerGonderPencere(\'' + s.id + '\')">' + yazi + '</a>';
+  return '<a class="btn camgobegi" target="_blank" rel="noopener" href="https://wa.me/?text=' + m + '">' + yazi + '</a>';
 }
 function yerGonderPencere(id) {
   const s = veri.istifler.find(x => x.id === id); if (!s) return;
@@ -3106,18 +3107,18 @@ function modIptal() {
   toast('Vazgeçildi.');
 }
 
-/* ---- İstifin yerini değiştirme: haritada dokunarak ya da işareti sürükleyerek ---- */
+/* ---- İstifin yerini değiştirme: haritada dokunarak, işareti sürükleyerek ya da bulunulan yere taşıyarak ---- */
 function tasimaSec(id) {
   const s = veri.istifler.find(x => x.id === id); if (!s) return;
-  if (!konumluMu(s)) { konumDegistir(id); return; }
   $('kart').classList.add('hidden');
   pencereAc(baslik('<svg class="smg" aria-hidden="true"><use href="#i-pin"/></svg> İstif ' + esc(noSade(s.numara)) + ' · yerini değiştir') +
     '<div class="note" style="margin:0 0 10px">Yeni yeri nasıl seçmek istersiniz?</div>' +
     '<div class="btns" style="flex-direction:column">' +
     '<button class="btn p" style="min-height:58px" onclick="pencereKapat();konumDegistir(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-dokun"/></svg> Haritada yeni yerine dokun</button>' +
-    '<button class="btn mavi" style="min-height:58px" onclick="pencereKapat();surukleBasla(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-el"/></svg> İşareti sürükle</button>' +
-    (eskiYer(s) ? '<button class="btn s" style="min-height:58px" onclick="pencereKapat();tasimaGeriAl(\'' + s.id + '\')">Önceki yerine geri al</button>' : '') +
-    '<button class="btn s" onclick="pencereKapat()">Vazgeç</button></div>');
+    (konumluMu(s) ? '<button class="btn mavi" style="min-height:58px" onclick="pencereKapat();surukleBasla(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-el"/></svg> İşareti sürükle</button>' : '') +
+    '<button class="btn camgobegi" style="min-height:58px" onclick="pencereKapat();konumaTasi(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-hedef"/></svg> Bulunduğum yere taşı</button>' +
+    (eskiYer(s) ? '<button class="btn hardal" style="min-height:58px" onclick="pencereKapat();tasimaGeriAl(\'' + s.id + '\')">Önceki yerine geri al</button>' : '') +
+    '<button class="btn gri" onclick="pencereKapat()">Vazgeç</button></div>');
 }
 const sur = { id: null, m: null };
 function surukleBasla(id) {
