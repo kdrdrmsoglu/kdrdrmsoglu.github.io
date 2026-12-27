@@ -500,6 +500,30 @@ test('Hızlı gönder: plaka ve şoför adı büyük harfe çevriliyor', async (
   const giden = hgKur(); await hgDoldur('961'); c("HG.plaka='57ee307'; HG.sofor='emre dincel'"); await c('hgGonder()');
   const g = giden.find(x => x.islem === 'hizliGonder'); assert.equal(g.plaka, '57 EE 307'); assert.equal(g.sofor, 'EMRE DİNCEL'); hgSon();
 });
+const hgPlakaDene = async p => { c(`hgPlakaYaz({value:'${p}'})`); c("hemen('hg-sofor')"); await new Promise(o => setImmediate(o)); await new Promise(o => setImmediate(o)); };
+const hgSoforSay = giden => giden.filter(g => g.islem === 'hizliSofor').map(g => g.plaka);
+test('Hızlı gönder: şoför adı plakadan doluyor, plaka değişince siliniyor, elle yazılan ad değişmiyor', async () => {
+  const giden = hgKur(g => g.islem === 'hizliSofor' && { ok: true, plaka: '', sofor: g.plaka === '57EE307' ? 'Emre Dincel' : g.plaka === '06ABC12' ? 'AYŞE IŞIK' : '' }), ad = () => js('[HG.sofor,HG.soforOto]');
+  await hgPlakaDene('57 e'); assert.deepEqual(hgSoforSay(giden), []);   // plaka tamamlanmadı
+  await hgPlakaDene('57ee307'); assert.deepEqual(ad(), ['EMRE DİNCEL', true]);
+  await hgPlakaDene('57-EE-307'); assert.deepEqual(hgSoforSay(giden), ['57EE307']); assert.deepEqual(ad(), ['EMRE DİNCEL', true]);   // aynı plaka
+  await hgPlakaDene('06abc12'); assert.deepEqual(ad(), ['AYŞE IŞIK', true]);
+  c("hgPlakaYaz({value:'06abc1'})"); assert.deepEqual(ad(), ['', false]);
+  await hgPlakaDene('34 abc 123'); assert.deepEqual(ad(), ['', false]);   // kayıt yok
+  await hgPlakaDene('57ee307'); c('hgSoforSil()'); assert.deepEqual(ad(), ['', false]); await hgPlakaDene('57 EE 307'); assert.deepEqual(ad(), ['', false]);
+  c("HG.sofor='ELLE YAZILAN'; hgSoforOto(false)"); await hgPlakaDene('06abc12'); assert.deepEqual(ad(), ['ELLE YAZILAN', false]); hgSon();
+});
+test('Hızlı gönder: geç kalan şoför cevabı ve hata yok sayılıyor, biten oturum bir kez yenileniyor', async () => {
+  const bekle = () => new Promise(o => setImmediate(o)), ad = () => js('[HG.sofor,HG.soforOto,HG.hata]'); let ac;
+  hgKur(async g => { if (g.islem !== 'hizliSofor') return; if (g.plaka === '57EE307') await new Promise(o => { ac = o; }); return { ok: true, sofor: g.plaka === '57EE307' ? 'ESKİ' : '' }; });
+  await hgPlakaDene('57ee307'); await hgPlakaDene('06abc12'); ac(); await bekle(); await bekle(); assert.deepEqual(ad(), ['', false, '']);
+  await hgPlakaDene('57ee307'); c("HG.sofor='YAZDIM'"); ac(); await bekle(); await bekle(); assert.deepEqual(ad(), ['YAZDIM', false, '']);
+  for (const y of [{ ok: false, hata: 'İstek geçersiz.' }, 'yok']) { hgKur(g => g.islem === 'hizliSofor' && y); await hgPlakaDene('57ee307'); await bekle(); assert.deepEqual(ad(), ['', false, '']); }
+  let bitti = true; const giden = hgKur(g => { if (g.islem === 'hizliSofor') { if (bitti) { bitti = false; return { ok: false, hata: 'x', oturumBitti: true }; } return { ok: true, sofor: 'EMRE' }; } });
+  await hgPlakaDene('57ee307'); for (let i = 0; i < 5; i++) await bekle(); assert.deepEqual(ad(), ['EMRE', true, '']); assert.equal(giden.filter(g => g.islem === 'hizliGiris').length, 2);
+  const m = hgKur(); c("oturum={rol:'misafir',oturum:'x',ad:'A',yetkiler:{}}"); await hgPlakaDene('57ee307'); assert.deepEqual(m, []);
+  assert.ok(!Object.values(depo).some(d => /EMRE|57 ?EE ?307/.test(d))); hgSon();   // cihazda saklanmıyor
+});
 test('Hızlı gönder: plaka ve şoför yazılmadan gönderilmiyor', async () => {
   const giden = hgKur(); await hgDoldur('961'); c("HG.sofor=''"); await c('hgGonder()'); assert.match(c('HG.hata'), /Şoförün/); assert.ok(!giden.some(g => g.islem === 'hizliGonder')); hgSon();
 });

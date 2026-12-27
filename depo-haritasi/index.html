@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v39 · 27.12.2026',
+  SURUM: 'v40 · 27.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -1005,6 +1005,8 @@ html.koyu{--zemin:#13231B;--yuzey:#1B3026;--tbas:#24402F;--satir1:#1A2E24;--sati
 /* Hızlı gönder */
 .hg-form{border:0;min-width:0}.hg-gizli{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .f input.hg-buyuk{text-transform:uppercase}
+.hg-sofor{position:relative}.hg-sofor.oto input{padding-right:48px}.hg-sofor-sil{position:absolute;right:1px;top:50%;width:44px;height:44px;margin-top:-22px;display:none;align-items:center;justify-content:center;background:none;border:0;border-radius:12px;color:var(--ink)}.hg-sofor.oto .hg-sofor-sil{display:flex}.hg-sofor-sil svg{width:20px;height:20px}
+@media(max-width:480px){.hg-arac{grid-template-columns:minmax(0,1fr)}.hg-arac .f+.f{margin-top:0}}   /* telefonda ad düğmenin yanında kesilmesin */
 .f input.hg-no{font-size:22px;font-weight:800;min-height:56px}
 .hg-liste{border-bottom:1px solid var(--cizgi);margin-bottom:12px}
 .hg-satir{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--cizgi)}.hg-satir:first-child{border-top:0}
@@ -5611,7 +5613,7 @@ function bolucuyuAc(r, dosya, numara) {
 const HG_ENCOK = 20;
 const HG = { kim: '', adres: '', oturum: '', bitis: 0, giris: null, sira: 0, nesil: 0, tek: '', ekli: [], hedefler: null };
 const hgVar = () => /^(kullanici|yonetici)$/.test(rolu());   // kullanıcı ve yönetici
-function hgSifirla() { Object.assign(HG, { sira: HG.sira + 1, nesil: HG.nesil + 1, tek: yeniNo(), ekli: [], secili: null, ara: { no: '', durum: '', liste: [] }, elle: { barkod: '', yil: 0 }, istenen: null, plaka: '', sofor: '', hedefler: null, hedefHata: '', kayitsiz: false, gonderiyor: false, gecikti: false, bekleyen: null, sakla: false, hata: '', sonuc: null }); }
+function hgSifirla() { Object.assign(HG, { sira: HG.sira + 1, nesil: HG.nesil + 1, tek: yeniNo(), ekli: [], secili: null, ara: { no: '', durum: '', liste: [] }, elle: { barkod: '', yil: 0 }, istenen: null, plaka: '', sofor: '', soforOto: false, soforPlaka: '', soforSira: (HG.soforSira || 0) + 1, hedefler: null, hedefHata: '', kayitsiz: false, gonderiyor: false, gecikti: false, bekleyen: null, sakla: false, hata: '', sonuc: null }); }
 
 /* ---- İSTİF BÖLÜCÜ ile konuşma ---- */
 async function hgPost(govde, sure) {
@@ -5658,8 +5660,9 @@ const hgHepsi = () => HG.ekli.concat(HG.secili ? [HG.secili] : []);
 const hgNo = v => { const n = noSade(v); return /^\d+$/.test(n) ? String(Number(n)) : n; };
 const hgPlaka = v => metin(v).toUpperCase().replace(/İ/g, 'I').replace(/[\s.-]/g, '');
 // Yazım standardı: plaka "57 EE 307", şoför adı Türkçe büyük harf. Kalıba uymayan (yabancı, iş makinesi) plaka yalnız büyütülür
+const HG_TR_PLAKA = /^(0[1-9]|[1-7]\d|8[01])([A-Z]{1,3})(\d{2,5})$/;
 const hgBuyuk = {
-  plaka: v => { const m = hgPlaka(v).match(/^(0[1-9]|[1-7]\d|8[01])([A-Z]{1,3})(\d{2,5})$/); return m ? m.slice(1).join(' ') : metin(v).toUpperCase().replace(/İ/g, 'I').replace(/\s+/g, ' ').trim(); },
+  plaka: v => { const m = hgPlaka(v).match(HG_TR_PLAKA); return m ? m.slice(1).join(' ') : metin(v).toUpperCase().replace(/İ/g, 'I').replace(/\s+/g, ' ').trim(); },
   sofor: v => metin(v).toLocaleUpperCase('tr-TR').replace(/\s+/g, ' ').trim()
 };
 const hgAyni = (a, b) => a.kod === b.kod && hgNo(a.no) === hgNo(b.no);
@@ -5680,8 +5683,9 @@ function hgCiz() {
   pencereAc(ust + '<fieldset id="hg-form" class="hg-form"><legend class="hg-gizli">Araca yüklenen istifler</legend><div id="hg-ekli"></div>' +
     '<div class="f"><label for="hg-no">İstif numarası</label><input id="hg-no" inputmode="numeric" autocomplete="off" maxlength="30" class="hg-no" value="' + esc(HG.ara.no) + '" oninput="hgYaz(this)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();hemen(\'hg-no\')}"></div>' +
     '<div id="hg-bulunan"></div><button type="button" class="btn s hg-arti" id="hg-arti" onclick="hgEkle()">' + simge('arti') + ' Başka istif ekle</button>' +
-    '<div class="grid2 hg-arac"><div class="f"><label for="hg-plaka">Plaka</label><input id="hg-plaka" autocomplete="off" autocapitalize="characters" lang="en" class="hg-buyuk" maxlength="20" value="' + esc(HG.plaka) + '" oninput="HG.plaka=hgBuyuk.plaka(this.value)" onblur="this.value=HG.plaka" onkeydown="if(event.key===\'Enter\')$(\'hg-sofor\').focus()"></div>' +
-    '<div class="f"><label for="hg-sofor">Şoförün adı soyadı</label><input id="hg-sofor" autocomplete="off" autocapitalize="characters" lang="tr" class="hg-buyuk" maxlength="60" value="' + esc(HG.sofor) + '" oninput="HG.sofor=hgBuyuk.sofor(this.value)" onblur="this.value=HG.sofor" onkeydown="if(event.key===\'Enter\')this.blur()"></div></div></fieldset>' +
+    '<div class="grid2 hg-arac"><div class="f"><label for="hg-plaka">Plaka</label><input id="hg-plaka" autocomplete="off" autocapitalize="characters" lang="en" class="hg-buyuk" maxlength="20" value="' + esc(HG.plaka) + '" oninput="hgPlakaYaz(this)" onblur="this.value=HG.plaka" onkeydown="if(event.key===\'Enter\')$(\'hg-sofor\').focus()"></div>' +
+    '<div class="f"><label for="hg-sofor">Şoförün adı soyadı</label><div class="hg-sofor' + (HG.soforOto ? ' oto' : '') + '" id="hg-sofor-kutu"><input id="hg-sofor" autocomplete="off" autocapitalize="characters" lang="tr" class="hg-buyuk" maxlength="60" value="' + esc(HG.sofor) + '" oninput="HG.sofor=hgBuyuk.sofor(this.value);hgSoforOto(false)" onblur="this.value=HG.sofor" onkeydown="if(event.key===\'Enter\')this.blur()">' +
+    '<button type="button" class="hg-sofor-sil" onclick="hgSoforSil()" aria-label="Şoförü sil, başka şoför yaz" title="Şoförü sil, başka şoför yaz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div></div></fieldset>' +
     '<div id="hg-alt" class="hg-alt"></div>', false, 'hizligonder', hgCiz);
   hgTazele(); if (!HG.ara.no && !HG.gonderiyor && !HG.bekleyen) setTimeout(() => $('hg-no') && $('hg-no').focus(), 120);
 }
@@ -5770,6 +5774,22 @@ function hgEkle() {
   $('hg-no').value = ''; hgTazele(); $('hg-no').focus();
 }
 function hgCikar(i) { HG.ekli.splice(i, 1); HG.ikiz = false; HG.hata = ''; hgTazele(); }
+
+/* ---- Plakadan şoför ----
+   Kayıt İSTİF BÖLÜCÜ'dedir: harita yalnız sorar, plakayı da şoförü de saklamaz. Cevap yoksa ad elle yazılır, hata gösterilmez. */
+function hgSoforOto(oto) { HG.soforOto = oto; const k = $('hg-sofor-kutu'); if (k) k.classList.toggle('oto', oto); }
+function hgSoforKoy(ad, oto) { HG.sofor = ad; hgSoforOto(oto); const e = $('hg-sofor'); if (e) e.value = ad; }
+function hgSoforSil() { const e = $('hg-sofor'); if (e) e.focus(); hgSoforKoy('', false); }
+function hgPlakaYaz(el) {
+  HG.plaka = hgBuyuk.plaka(el.value); const p = hgPlaka(HG.plaka); if (p === HG.soforPlaka) return;   // yalnız boşluk ya da harf büyüklüğü değişti
+  HG.soforPlaka = p; const sira = ++HG.soforSira; if (HG.soforOto) hgSoforKoy('', false);
+  if (HG_TR_PLAKA.test(p)) sonra('hg-sofor', () => hgSoforSor(p, sira), 500); else vazgec('hg-sofor');
+}
+async function hgSoforSor(p, sira) {
+  if (sira !== HG.soforSira || HG.sofor || !hgVar()) return;
+  let ad; try { ad = hgBuyuk.sofor((await hgIstek('hizliSofor', { plaka: p }, 15000)).sofor); } catch (e) { return; }
+  if (ad && sira === HG.soforSira && !HG.sofor) hgSoforKoy(ad, true);   // bu arada plaka değişmediyse ve ad yazılmadıysa
+}
 
 /* ---- Gönderme ---- */
 async function hgHedef() {
