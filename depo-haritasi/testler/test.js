@@ -501,6 +501,25 @@ test('Hızlı gönder: en çok 20 istif', async () => {
   hgKur(); await hgDoldur('961'); c("HG.ekli=Array.from({length:19},(_,i)=>({no:String(i),kod:'BR|2026'})); hgEkle()"); assert.equal(c('HG.ekli.length'), 19); c('HG.ekli.pop(); hgEkle()'); assert.equal(c('HG.ekli.length'), 19); hgSon();
 });
 
+/* Sayım işaretini geri alma */
+const sayimKur = () => { c("oturum={rol:'kullanici',oturum:'x',ad:'A',yetkiler:{}}; veri=Object.assign(veri||{},{istifler:[{id:'S1',numara:'.4.',yil:2027,enlem:41,boylam:34},{id:'S2',numara:'5',yil:2027,enlem:41,boylam:34}]}); SAYIM.sunucu=[{id:'S1',sonuc:'yanlis',ms:1000,kim:'K'},{id:'S2',sonuc:'yok',ms:1000,kim:'K'}]; SAYIM.gidiyor=false; yerelYaz('sayim',null)"); };
+const sorunlar = () => js('sayimSorunlari().map(x=>x.s.id)');
+test('Sayım işareti kaldırılınca istif listeden çıkıyor, internet yokken de geri gelmiyor', async () => {
+  sayimKur(); ortam.navigator.onLine = false; assert.deepEqual(sorunlar(), ['S1', 'S2']);
+  await c("sayimListedenKaldir(['S1'])"); assert.deepEqual(sorunlar(), ['S2']);
+  c("SAYIM.sunucu=[{id:'S1',sonuc:'yanlis',ms:1000}]"); assert.deepEqual(sorunlar(), []);   // sunucu eski işareti yeniden getirse de
+  assert.deepEqual(js("sayimOku().bekleyen"), [{ id: 'S1', numara: '4', sonuc: 'kaldir' }]);
+});
+test('Sayım işareti kaldırma sunucuya gidiyor; yeniden işaretlenen istif yine görünüyor', async () => {
+  sayimKur(); ortam.navigator.onLine = true; c("var _g=[]; var _api=api; api=async(i,ek)=>{_g.push([i,ek]);return {}}");
+  try {
+    c("yerelYaz('sayim',{bas:1,sonuc:{S1:{s:'yanlis',ms:2000}},bekleyen:[]})"); await c("sayimListedenKaldir(['S1','S2'])");
+    assert.deepEqual(js("_g.find(x=>x[0]==='sayimKaydet')[1].kayitlar.map(k=>k.id+k.sonuc)"), ['S1kaldir', 'S2kaldir']); assert.deepEqual(js('sayimOku().bekleyen'), []); assert.deepEqual(js('sayimOku().sonuc'), {});
+    c("SAYIM.sunucu=[{id:'S1',sonuc:'kaldir',ms:3000}]"); assert.deepEqual(sorunlar(), []);
+    c("sayimIsaretle('S1','yok')"); assert.deepEqual(sorunlar(), ['S1']);
+  } finally { c('api=_api'); ortam.navigator.onLine = false; }
+});
+
 (async () => {
   for (const [ad, f] of isler) { try { await f(); gecen++; console.log('✓ ' + ad); } catch (e) { kalan.push(ad); console.log('✕ ' + ad + '\n    ' + e.message); } }
   console.log('\n' + gecen + ' geçti, ' + kalan.length + ' kaldı'); process.exit(kalan.length ? 1 : 0);
