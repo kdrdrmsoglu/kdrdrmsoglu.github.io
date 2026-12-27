@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v43 · 27.12.2026',
+  SURUM: 'v44 · 28.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -3310,7 +3310,6 @@ function istifFormu(id, konum) {
     '<div class="f"><label for="if-parsel">Parsel</label>' + (parselAdlari.length ?
       '<select id="if-parsel">' + secenekler(parselAdlari, s.parsel || otoParsel) + '</select><div class="h">' + (otoParsel ? 'Konuma göre parsel: ' + esc(otoParsel) + ' (kendiliğinden seçildi)' : 'Konum bir parselin içinde değil.') + '</div>' :
       '<input id="if-parsel" value="' + esc(s.parsel || '') + '" maxlength="40"><div class="h">Yönetici parselleri çizince bu alan kendiliğinden dolar.</div>') + '</div>' +
-    '<div class="f"><label for="if-not">Not (isteğe bağlı)</label><textarea id="if-not" maxlength="500">' + esc(s.not || '') + '</textarea>' + (SES_TANIMA ? '<div class="ses-satir"><button type="button" class="btn s" id="if-ses" aria-pressed="false" onclick="formNotDinle()">' + simge('mikrofon') + ' Sesle yaz</button><span class="ses-durum" id="if-ses-durum" role="status"></span></div>' : '') + '</div>' +
     '<div class="btns"><button class="btn s" onclick="pencereKapat()">Vazgeç</button><button class="btn p" id="if-kaydet" onclick="istifFormuKaydet(\'' + (id || '') + '\',' + (konum ? '[' + konum[0] + ',' + konum[1] + ']' : 'null') + ')">Kaydet</button></div>');
   setTimeout(() => { const x = $('if-no'); if (!id && x) x.focus(); }, 150);
 }
@@ -3327,7 +3326,7 @@ async function istifFormuKaydet(id, konum) {
     numara: formNumarasi(s), agacTuru: $('if-agac').value, urunCinsi: $('if-urun').value,
     hacim: sayiOku('if-hacim'), adet: sayiOku('if-adet'), yil: sayiOku('if-yil'), durum: $('if-durum').value,
     kalanHacim: $('if-durum').value === 'yarim' ? sayiOku('if-khacim') : '', kalanAdet: $('if-durum').value === 'yarim' ? sayiOku('if-kadet') : '',
-    parsel: $('if-parsel').value.trim(), not: $('if-not').value.trim()
+    parsel: $('if-parsel').value.trim()   // not burada yazılmaz ("Not bırak"), istifin notu olduğu gibi kalır
   });
   const err = $('if-hata');
   const yaz = t => { err.textContent = t; err.className = 'f-err show'; };
@@ -3551,7 +3550,6 @@ function sesNotBitti(kutu, durum) {
   const h = $(kutu), uzun = h.value.length > 500; if (uzun) h.value = h.value.slice(0, 500);
   $(durum).textContent = uzun ? 'Not en çok 500 harf olabilir, sonu kesildi.' : 'Yazıyı kontrol edin. Devam etmek için mikrofona dokunun.';
 }
-function formNotDinle() { sesDinle({ hedef: 'if-not', durum: 'if-ses-durum', dugme: 'if-ses', ekle: true, bitti: () => sesNotBitti('if-not', 'if-ses-durum') }); }
 
 /* ======================= FİLTRE ======================= */
 function filtreAc() {
@@ -5007,6 +5005,7 @@ function istifDetay(id, geri) {
     (yetki('ebat') && ozellik('ebat') ? '<button class="btn s" onclick="ebatAc(\'' + s.id + '\')">Ebatlar</button>' : '') +
     (yetki('bol') && ozellik('bol') ? '<button class="btn tur" onclick="bol(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-makas"/></svg> Böl</button>' : '') + '</div>' +
     (yetki('duzenle') ? '<div class="btns"><button class="btn s" onclick="istifFormu(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-kalem"/></svg> Düzenle</button>' +
+      '<button class="btn s" onclick="notDuzenle(\'' + s.id + '\')">' + simge('not') + ' Not bırak</button>' +
       '<button class="btn s" onclick="pencereKapat();' + (konumluMu(s) ? 'tasimaSec' : 'konumDegistir') + '(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-pin"/></svg> ' + (konumluMu(s) ? 'Yerini değiştir' : 'Haritaya yerleştir') + '</button>' +
       (yetki('sil') ? '<button class="btn sil" onclick="pencereKapat();istifSil(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-cop"/></svg> Sil</button>' : '') + '</div>' : '') +
     (rolu() === 'kullanici' && oturum.yetkiler && oturum.yetkiler.kilitli ? '<div class="btns"><button class="btn s" onclick="kilitAc()"><svg class="smg" aria-hidden="true"><use href="#i-kilit"/></svg> Düzenlemek ya da silmek için şifre yazın</button></div>' : '') +

@@ -638,6 +638,15 @@ test('"Bulunduğum yere taşı" yalnız "Yerini değiştir" penceresinde', () =>
   assert.match(f, /pencereKapat\(\);konumaTasi/); assert.doesNotMatch(f, /konumDegistir\(id\)/);
 });
 
+test('Düzenle penceresinde not alanı yok, kaydedince istifin notu kalıyor', async () => {
+  geriKur(); const deger = { 'if-no': '4', 'if-agac': 'Kayın', 'if-urun': '', 'if-hacim': '', 'if-adet': '9', 'if-yil': '2027', 'if-durum': 'aktif', 'if-parsel': 'A1' }, al = {}; Object.keys(deger).forEach(k => { al[k] = { value: deger[k] }; }); al['if-barkod'] = { value: '0', dataset: { ilk: '0' } }; al['if-kaydet'] = null; al['nt-liste'] = null;
+  try {
+    c("veri.istifler[0].not='kalsın'; var _html='', _pa=pencereAc; pencereAc=h=>{_html=h}; istifFormu('S1'); pencereAc=_pa"); assert.ok(!/if-not|textarea/.test(c('_html'))); assert.match(c('_html'), /if-adet/);
+    ortam._al = al; c("var _d=document; document=new Proxy(_d,{get:(h,k)=>k==='getElementById'?i=>i in _al?_al[i]:_d.getElementById(i):h[k]})"); await c("istifFormuKaydet('S1',null)"); await new Promise(r => setImmediate(r));
+    const g = js("_y.filter(x=>x[0]==='istifKaydet')[0][1].istif"); assert.equal(g.not, 'kalsın'); assert.equal(g.adet, 9);
+  } finally { c('document=_d'); geriBitir(); }
+});
+
 (async () => {
   for (const [ad, f] of isler) { try { await f(); gecen++; console.log('✓ ' + ad); } catch (e) { kalan.push(ad); console.log('✕ ' + ad + '\n    ' + e.message); } }
   console.log('\n' + gecen + ' geçti, ' + kalan.length + ' kaldı'); process.exit(kalan.length ? 1 : 0);
