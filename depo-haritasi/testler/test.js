@@ -520,6 +520,58 @@ test('Sayım işareti kaldırma sunucuya gidiyor; yeniden işaretlenen istif yin
   } finally { c('api=_api'); ortam.navigator.onLine = false; }
 });
 
+/* Yer değiştirmeyi ve nakil onayını geri alma */
+const geriKur = f => { c("oturum={rol:'yonetici',oturum:'x',ad:'A',yetkiler:{}}; kuyrukYaz([]); yerelYaz('eskiYerler',null); veri=Object.assign(veri||{},{parseller:[],istifler:[{id:'S1',numara:'4',yil:2027,enlem:41,boylam:34}]}); var _a2=api; var _y=[];"); ortam._f = f || (() => ({})); c("api=async(i,ek)=>{_y.push([i,ek]);if(i==='istifKaydet'){const r=_f(i,ek);if(r&&r.hata)throw r.hata;return {istif:Object.assign({},ek.istif)}}const r=_f(i,ek);if(r&&r.hata)throw r.hata;return r}"); };
+const geriBitir = () => c('api=_a2; kuyrukYaz([])');
+test('Taşınan istif eski yerine geri alınıyor; sonra yeniden taşındıysa eski kayıt kullanılmıyor', async () => {
+  geriKur(); try {
+    await c('hizliTasi(veri.istifler[0],[41.5,34.5])'); assert.deepEqual(js('eskiYer(veri.istifler[0])'), [41, 34]);
+    c("tasimaGeriAl('S1')"); await new Promise(r => setImmediate(r)); assert.deepEqual(js('[veri.istifler[0].enlem,veri.istifler[0].boylam]'), [41, 34]);
+    assert.equal(c('_y.length'), 2); assert.equal(c('_y[1][1].tasima'), true); assert.equal(c('eskiYer(veri.istifler[0])'), null);
+    await c('hizliTasi(veri.istifler[0],[41.5,34.5])'); c('veri.istifler[0].enlem=42'); assert.equal(c('eskiYer(veri.istifler[0])'), null);
+  } finally { geriBitir(); }
+});
+test('Parsele oturtulmuş istif geri alınınca gösterilen değil kayıtlı eski yerine dönüyor', async () => {
+  geriKur(); try { c('Object.assign(veri.istifler[0],{_hamEnlem:41.1,_hamBoylam:34.1})'); await c('hizliTasi(veri.istifler[0],[41.5,34.5])'); assert.deepEqual(js('yerelOku("eskiYerler").S1.eski'), [41.1, 34.1]); } finally { geriBitir(); }
+});
+test('Kaydedilemeyen yer değişikliği geri alma kaydı bırakmıyor', async () => {
+  geriKur(() => ({ hata: new Error('olmadı') })); try { await c('hizliTasi(veri.istifler[0],[41.5,34.5])'); assert.equal(c('veri.istifler[0].enlem'), 41); assert.equal(c('yerelOku("eskiYerler",null)'), null); } finally { geriBitir(); }
+});
+test('Nakil onayı geri alınıyor; alınamayan istif listede kalıyor', async () => {
+  geriKur((i, ek) => i === 'hkGeriAl' && ek.anahtar === 'B' ? { hata: new Error('Arşivde bu istif bulunamadı.') } : { sonuc: { ok: true } });
+  try {
+    c("HK.geri={l:['A','B'],ad:'2 istif'}; HK.onaylanan=[{anahtar:'A'},{anahtar:'B'}]; var _v=veriYenile; veriYenile=async()=>{}"); await c('hkGeriAl(HK.geri.l)');
+    assert.deepEqual(js("_y.filter(x=>x[0]==='hkGeriAl').map(x=>x[1].anahtar)"), ['A', 'B']); assert.deepEqual(js('HK.geri.l'), ['B']); assert.deepEqual(js('HK.onaylanan.map(x=>x.anahtar)'), ['B']);
+  } finally { c('veriYenile=_v; HK.geri=null; HK.onaylanan=null'); geriBitir(); }
+});
+
+// Bildirimdeki "Geri al"a basar (sahte ekranda düğme yok, toast yakalanır)
+const geriYakala = () => c("var _t=toast, _geri=null, _yazi=[]; toast=(t,e,g)=>{_yazi.push(t);if(g)_geri=g}"), geriBas = async () => { assert.ok(c('!!_geri'), 'Geri al yok'); await c('Promise.resolve(_geri())'); await new Promise(r => setImmediate(r)); }, geriBirak = () => c('toast=_t');
+test('Sayım işareti bildirimdeki Geri al ile önceki hâline dönüyor', async () => {
+  sayimKur(); ortam.navigator.onLine = false; geriYakala(); try {
+    c("yerelYaz('sayim',{bas:1,sonuc:{},bekleyen:[]}); SAYIM.sunucu=[{id:'S2',sonuc:'yok',ms:1000}]");
+    c("sayimIsaretle('S1','yanlis')"); assert.deepEqual(sorunlar().sort(), ['S1', 'S2']); await geriBas(); assert.deepEqual(sorunlar(), ['S2']);
+    c("sayimIsaretle('S2','yerinde')"); assert.deepEqual(sorunlar(), []); await geriBas(); assert.deepEqual(js('sayimSorunlari().map(x=>x.sonuc)'), ['yok']);
+    await c("sayimListedenKaldir(['S2'])"); assert.deepEqual(sorunlar(), []); await geriBas(); assert.deepEqual(js('sayimSorunlari().map(x=>x.sonuc)'), ['yok']);
+    c('var _s=sor; sor=async()=>true'); await c('sayimYeni()'); assert.deepEqual(js('sayimOku().sonuc'), {}); await geriBas(); assert.equal(c('sayimOku().sonuc.S2.s'), 'yok'); c('sor=_s');
+  } finally { geriBirak(); }
+});
+test('Silinen istif Geri al ile haritaya dönüyor', async () => {
+  geriKur(); geriYakala(); try { c('var _v2=veriYenile; veriYenile=async()=>{}'); await c('istifSilGonder(veri.istifler[0])'); assert.equal(c('veri.istifler.length'), 0); await geriBas(); assert.equal(c('veri.istifler.length'), 1); assert.ok(js('_y.map(x=>x[0])').includes('silmeGeriAl')); assert.equal(c("silinenler.has('S1')"), false); } finally { c('veriYenile=_v2'); geriBirak(); geriBitir(); }
+});
+test('Düzenlenen istif Geri al ile önceki bilgilerine dönüyor', async () => {
+  geriKur(); geriYakala(); try { c("veri.istifler[0].not='eski'"); await c("istifKaydet(Object.assign({},veri.istifler[0],{not:'yeni',adet:9}),'ok')"); assert.equal(c('veri.istifler[0].not'), 'yeni'); await geriBas(); assert.equal(c('veri.istifler[0].not'), 'eski'); assert.equal(c('veri.istifler[0].adet'), undefined); } finally { geriBirak(); geriBitir(); }
+});
+test('Favori ve ORBİS farkı uyarısı Geri al ile dönüyor', async () => {
+  geriKur(); geriYakala(); try {
+    c("FAV.d={liste:['S1'],bekleyen:{}}; FAV.gidiyor=true; favDegis(['S1'],false)"); assert.equal(c("favMi('S1')"), false); await geriBas(); assert.equal(c("favMi('S1')"), true);
+    c("yerelYaz('farkGorulen',['x']); farkKapat()"); assert.deepEqual(js("yerelOku('farkGorulen')"), []); await geriBas(); assert.deepEqual(js("yerelOku('farkGorulen')"), ['x']);
+  } finally { c("FAV.gidiyor=false; FAV.d={liste:[],bekleyen:{}}; yerelYaz('farkGorulen',null)"); geriBirak(); geriBitir(); }
+});
+test('Hızlı gönder: göndermeden önce geri alınamayacağı söyleniyor, Vazgeç deyince gitmiyor', async () => {
+  const giden = hgKur(); await hgDoldur('961'); c('var _soru=""; sor=async y=>{_soru=y;return false}'); await c('hgGonder()'); assert.match(c('_soru'), /geri alınamaz/); assert.ok(!giden.some(g => g.islem === 'hizliGonder')); hgSon();
+});
+
 (async () => {
   for (const [ad, f] of isler) { try { await f(); gecen++; console.log('✓ ' + ad); } catch (e) { kalan.push(ad); console.log('✕ ' + ad + '\n    ' + e.message); } }
   console.log('\n' + gecen + ' geçti, ' + kalan.length + ' kaldı'); process.exit(kalan.length ? 1 : 0);
