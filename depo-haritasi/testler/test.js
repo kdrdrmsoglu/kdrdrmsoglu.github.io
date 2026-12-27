@@ -602,6 +602,27 @@ test('Hızlı gönder: göndermeden önce geri alınamayacağı söyleniyor, Vaz
   const giden = hgKur(); await hgDoldur('961'); c('var _soru=""; sor=async y=>{_soru=y;return false}'); await c('hgGonder()'); assert.match(c('_soru'), /geri alınamaz/); assert.ok(!giden.some(g => g.islem === 'hizliGonder')); hgSon();
 });
 
+// İstif notları: menüdeki liste ve düzenleme
+const notKur = () => { geriKur(); c("veri.istifler=[{id:'S1',numara:'.12.',yil:2026,enlem:41,boylam:34,not:'Yol kenarı ıslak'},{id:'S2',numara:'3',yil:2026,enlem:41,boylam:34,not:'  '},{id:'S3',numara:'5',yil:2026,enlem:41,boylam:34,not:'Kabuklu'}]; NT.ara=''; var _d=document; var _al={'if-kaydet':null,'nt-yazi':{value:''},'nt-durum':{textContent:''}}; document=new Proxy(_d,{get:(h,k)=>k==='getElementById'?i=>i in _al?_al[i]:(i==='nt-liste'?null:_d.getElementById(i)):h[k]}); var _is=istifSec, _sec=0; istifSec=()=>{_sec++}"); }, notSon = () => { c('document=_d; istifSec=_is; NT.ara=\'\''); geriBitir(); };
+test('İstif notları: yalnız notu olan istifler, aramada numara ve not metni bulunuyor', () => {
+  notKur(); try {
+    assert.deepEqual(js('notlarSuzulmus().map(s=>s.id)'), ['S3', 'S1']); c("NT.ara='ISLAK'"); assert.deepEqual(js('notlarSuzulmus().map(s=>s.id)'), ['S1']); c("NT.ara='12'"); assert.deepEqual(js('notlarSuzulmus().map(s=>s.id)'), ['S1']);
+    assert.ok(c("menuOgeleri().some(x=>x.k==='notlar')")); c("oturum.rol='firma'; var _p=personel; personel=()=>false"); assert.ok(!c("menuOgeleri().some(x=>x.k==='notlar')")); c('personel=_p');
+  } finally { notSon(); }
+});
+test('İstif notu listeden değişiyor, yalnız not alanı değişiyor, Geri al ile dönüyor', async () => {
+  notKur(); geriYakala(); try {
+    c("NT.liste=true; NT.id='S1'; NT.ilk='Yol kenarı ıslak'; _al['nt-yazi'].value=' Kurudu '"); const once = js('veri.istifler[0]'); await c('notKaydet()');
+    assert.deepEqual(js("_y.filter(x=>x[0]==='istifKaydet').map(x=>x[1].istif)"), [Object.assign(once, { not: 'Kurudu' })]); assert.equal(c('_sec'), 0);
+    await geriBas(); assert.equal(c('veri.istifler[0].not'), 'Yol kenarı ıslak');
+    c("_y.length=0; _al['nt-yazi'].value='Yol kenarı ıslak'"); await c('notKaydet()'); assert.equal(c('_y.length'), 0);
+    c("_al['nt-yazi'].value=''"); await c('notKaydet()'); assert.equal(c('veri.istifler[0].not'), ''); assert.match(c('_yazi[_yazi.length-1]'), /notu silindi/); await geriBas(); assert.equal(c('veri.istifler[0].not'), 'Yol kenarı ıslak');
+  } finally { geriBirak(); notSon(); }
+});
+test('Yazarken başkasının değiştirdiği not sorulmadan ezilmiyor', async () => {
+  notKur(); try { c("NT.liste=true; NT.id='S1'; NT.ilk='eski'; _al['nt-yazi'].value='benim'; var _s=sor, _soru=''; sor=async y=>{_soru=y;return false}"); await c('notKaydet()'); assert.match(c('_soru'), /Yol kenarı ıslak/); assert.equal(c('_y.length'), 0); assert.equal(c('veri.istifler[0].not'), 'Yol kenarı ıslak'); } finally { c('sor=_s'); notSon(); }
+});
+
 (async () => {
   for (const [ad, f] of isler) { try { await f(); gecen++; console.log('✓ ' + ad); } catch (e) { kalan.push(ad); console.log('✕ ' + ad + '\n    ' + e.message); } }
   console.log('\n' + gecen + ' geçti, ' + kalan.length + ' kaldı'); process.exit(kalan.length ? 1 : 0);

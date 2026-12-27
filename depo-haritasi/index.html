@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v40 · 27.12.2026',
+  SURUM: 'v41 · 27.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -457,10 +457,9 @@ button.t-title[aria-expanded=true] .ok{transform:rotate(180deg)}
 .ara-kutu input::-webkit-search-cancel-button{display:none}
 .ara-sil{position:absolute;right:1px;top:1px;width:44px;height:44px;display:none;align-items:center;justify-content:center;background:none;border:0;border-radius:12px;color:var(--ink)}.ara-sil svg{width:20px;height:20px}
 .sesli .ara-sil{right:46px}.yaziyor .ara-sil{display:flex}.yaziyor .ara-kutu input{padding-right:46px}.sesli .yaziyor .ara-kutu input{padding-right:92px}
-.ses-kutu{display:flex;flex-direction:column;align-items:center;gap:10px;margin:4px 0 12px;text-align:center}.ses-durum{font-size:.95rem;font-weight:700;color:var(--ink);min-height:2.6em;line-height:1.35}
-.ses-dugme{width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--forest);color:#fff;border:0}.ses-dugme svg{width:38px;height:38px}
-.ses-dugme.on,.ses-satir .btn.on{background:#b42318;color:#fff}.ses-dugme.on{animation:sesDalga 1.4s ease-out infinite}@keyframes sesDalga{0%{box-shadow:0 0 0 0 rgba(180,35,24,.45)}100%{box-shadow:0 0 0 20px rgba(180,35,24,0)}}
-@media(prefers-reduced-motion:reduce){.ses-dugme.on{animation:none;box-shadow:0 0 0 6px rgba(180,35,24,.3)}}
+.ses-durum{font-size:.95rem;font-weight:700;color:var(--ink);min-height:2.6em;line-height:1.35}
+.ses-satir .btn.on{background:#b42318;color:#fff;animation:sesDalga 1.4s ease-out infinite}@keyframes sesDalga{0%{box-shadow:0 0 0 0 rgba(180,35,24,.45)}100%{box-shadow:0 0 0 20px rgba(180,35,24,0)}}
+@media(prefers-reduced-motion:reduce){.ses-satir .btn.on{animation:none;box-shadow:0 0 0 6px rgba(180,35,24,.3)}}
 #screen-map.dinliyor .ara-ses{background:#b42318;color:#fff;animation:sesDalga 1.4s ease-out infinite}#screen-map.dinliyor .ara-sil{display:flex}
 @media(prefers-reduced-motion:reduce){#screen-map.dinliyor .ara-ses{animation:none}}
 .ara-sonuc.ses-serit{z-index:990;padding:10px 14px;font-size:.95rem;font-weight:700;line-height:1.35;color:var(--ink)}.ses-serit small{display:block;margin-top:2px;font-size:.82rem;font-weight:600;color:var(--muted)}
@@ -1002,6 +1001,9 @@ html.koyu{--zemin:#13231B;--yuzey:#1B3026;--tbas:#24402F;--satir1:#1A2E24;--sati
 .koyu .note a{color:#9BD0F2}.koyu .kalan-kaynak summary{color:#5a4b3a}
 .koyu .kvkk{color:#d9ebdf}.koyu .hk-bolum{background:var(--yuzey)}.koyu .hk-secim button{color:var(--ink)}
 
+/* İstif notları */
+.nt-not{white-space:pre-line!important;overflow-wrap:anywhere;text-align:left;min-width:220px}.nt-is{width:1%;white-space:nowrap!important}
+@media(max-width:759px){.kartli td.nt-not{display:block;text-align:left;padding:8px 0}.kartli td.nt-not::before{display:block;max-width:none}.kartli td.nt-is .btn{width:100%}.kartli td.nt-is{width:100%}}
 /* Hızlı gönder */
 .hg-form{border:0;min-width:0}.hg-gizli{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .f input.hg-buyuk{text-transform:uppercase}
@@ -2790,7 +2792,7 @@ function kartCiz(s) {
     '</div>' +
     (konumluMu(s) ? '<div class="btns">' + (yetki('yolTarifi') && ozellik('yolTarifi') ? '<button class="btn mavi" onclick="yolTarifiSec(\'' + s.id + '\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg>Depo içi yol tarifi</button><button class="btn s" onclick="bulBaslat(\'' + s.id + '\')">' + simge('pusula') + ' İstifi bul</button>' : '') +
       '<a class="btn s" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + Number(s.enlem) + ',' + Number(s.boylam) + '"><svg class="smg" aria-hidden="true"><use href="#i-araba"/></svg> Google Haritalar\'da aç</a>' + yerGonderDugme(s) + '</div>' : '') +
-    (yetki('duzenle') ? '<div class="btns"><button class="btn s" onclick="istifFormu(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-kalem"/></svg> Düzenle</button>' + (SES_TANIMA || SES_TELEFON ? '<button class="btn s" onclick="sesliNotAc(\'' + s.id + '\')">' + simge('mikrofon') + ' Sesli not</button>' : '') + '<button class="btn s" onclick="tasimaSec(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-pin"/></svg> Yerini değiştir</button><button class="btn s" onclick="konumaTasi(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-hedef"/></svg> Bulunduğum yere taşı</button>' +
+    (yetki('duzenle') ? '<div class="btns"><button class="btn s" onclick="istifFormu(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-kalem"/></svg> Düzenle</button>' + '<button class="btn s" onclick="notDuzenle(\'' + s.id + '\')">' + simge('not') + ' Not bırak</button>' + '<button class="btn s" onclick="tasimaSec(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-pin"/></svg> Yerini değiştir</button><button class="btn s" onclick="konumaTasi(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-hedef"/></svg> Bulunduğum yere taşı</button>' +
       (yetki('sil') ? '<button class="btn d" onclick="istifSil(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-cop"/></svg> Sil</button>' : '') + '</div>' : '') +
     (rolu() === 'kullanici' && oturum.yetkiler && oturum.yetkiler.kilitli ? '<div class="btns"><button class="btn s" onclick="kilitAc()"><svg class="smg" aria-hidden="true"><use href="#i-kilit"/></svg> Düzenlemek ya da silmek için şifre yazın</button></div>' : '') +
     (personel() ? '<div class="btns"><button class="btn s" onclick="gecmisAc(\'' + s.id + '\')">Geçmişi göster</button><button class="btn s" onclick="qrAc(\'' + s.id + '\')">QR etiketi</button></div>' : '') +
@@ -3341,6 +3343,8 @@ function duzenlemeGeri(eski) {
   return () => { const s = veri.istifler.find(x => x.id === eski.id); if (!s) { toast('Bu istif artık haritada yok.', true); return; } const g = Object.assign({}, s); delete g._parsel; delete g._grup; delete g._hamEnlem; delete g._hamBoylam; ISTIF_ALANLARI.forEach(k => { g[k] = eski[k]; }); istifKaydet(g, 'İstif ' + noSade(g.numara) + ' önceki hâline döndü.', false, false, true); };
 }
 function istifEskisi(id) { const s = id && veri.istifler.find(x => x.id === id); if (!s) return null; const e = { id }; ISTIF_ALANLARI.forEach(k => { e[k] = s[k]; }); if (konumluMu(s)) [e.enlem, e.boylam] = hamYer(s); return e; }
+// Kaydedince form kapanır. İstif notlarından gelindiyse listeye dönülür; kullanıcı bu arada başka pencereye geçtiyse o pencereye dokunulmaz
+function kayitPenceresi(pencere, dugme) { if (pencere === 'notlar') { if (dugme && dugme.isConnected) notlarAc(); } else if (pencere) pencereKapat(); }
 async function istifKaydet(g, mesaj, pencere, zorla, geri) {
   const eskisi = geri ? null : istifEskisi(g.id);
   const b = $('if-kaydet'); dugmeMesgul(b, true, 'Kaydediliyor…');
@@ -3350,8 +3354,9 @@ async function istifKaydet(g, mesaj, pencere, zorla, geri) {
     const i = veri.istifler.findIndex(x => x.id === r.istif.id);
     if (i >= 0) veri.istifler[i] = r.istif; else veri.istifler.push(r.istif);
     yerelYaz('veri', veri);
-    if (pencere) pencereKapat();
+    kayitPenceresi(pencere, b);
     toast(mesaj, false, duzenlemeGeri(eskisi));
+    if (pencere === 'notlar' || $('nt-liste')) { haritaVerisiniUygula(); notlarCiz(); return; }
     secili = r.istif.id; haritaVerisiniUygula(); istifSec(r.istif.id);
   } catch (e) {
     const y = e.yanit || {};
@@ -3360,7 +3365,7 @@ async function istifKaydet(g, mesaj, pencere, zorla, geri) {
       // İnternet yok: değişiklik telefonda bekler
       if (!g.id) g.id = 'YEREL' + Date.now();
       const i = veri.istifler.findIndex(x => x.id === g.id); if (i >= 0) veri.istifler[i] = g; else veri.istifler.push(g);
-      if (pencere) pencereKapat(); haritaVerisiniUygula();
+      kayitPenceresi(pencere, b); haritaVerisiniUygula(); notlarCiz();
       if (bekleyeneAl(g, 'Değişiklik telefonda bekliyor, bağlantı gelince gönderilecek.') && eskisi) toast('Değişiklik telefonda bekliyor, bağlantı gelince gönderilecek.', false, duzenlemeGeri(eskisi)); if (navigator.onLine && !sunucuYok) kuyruguGonder();
     } else if (e.kilitli) { kilitAc(() => istifKaydet(g, mesaj, false, zorla, geri)); }
     else if (!e.oturum) { const err = $('if-hata'); if (err && pencere) { err.textContent = hata(e); err.className = 'f-err show'; } else toast(hata(e), true); }
@@ -3457,12 +3462,12 @@ function sesDinle({ hedef, durum, dugme, ekle, bitti }) {
   bekle(20000); try { r.start(); } catch (e) { sorun = 'service-not-allowed'; son(); }
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && (ses || araSes)) { if (ses) ses.soyle('Dinleme durdu. Mikrofona dokunup yeniden söyleyin.'); sesDur(); } });
-const sesKutusu = (is, yazi) => '<div class="ses-kutu"><button type="button" class="ses-dugme" id="ses-dugme" aria-pressed="false" aria-label="Dinlemeyi başlat ya da bitir" onclick="' + is + '"><svg class="smg" aria-hidden="true"><use href="#i-mikrofon"/></svg></button><div class="ses-durum" id="ses-durum" role="status">' + yazi + '</div></div>';
+
 // Tanıma yanıt vermiyorsa pencere dinlemeden, klavye önerisiyle açılır; düğmeyle yeniden denenebilir
 function sesBaslat(f, kutu) {
   if (SES_TANIMA && !sesKlavye() && !sesYanitsiz()) { f(); return; }
-  if (!SES_IPHONE) { $('ses-durum').textContent = sesYedek(SES_TANIMA ? 'Ses tanıma bu cihazda yanıt vermiyor.' : 'Bu tarayıcı sesi kendisi tanımıyor.'); return; }
-  $('ses-durum').textContent = 'Klavyedeki mikrofona basıp söyleyin.' + (sesKlavye() ? '' : ' Klavyede mikrofon yoksa: Ayarlar › Genel › Klavye › Dikteyi Etkinleştir.');
+  if (!SES_IPHONE) { $('nt-durum').textContent = sesYedek(SES_TANIMA ? 'Ses tanıma bu cihazda yanıt vermiyor.' : 'Bu tarayıcı sesi kendisi tanımıyor.'); return; }
+  $('nt-durum').textContent = 'Klavyedeki mikrofona basıp söyleyin.' + (sesKlavye() ? '' : ' Klavyede mikrofon yoksa: Ayarlar › Genel › Klavye › Dikteyi Etkinleştir.');
   const h = $(kutu); h.focus(); try { h.setSelectionRange(h.value.length, h.value.length); } catch (e) { }   // dokunma sırasında: klavye hemen açılır
 }
 function sesKlavyeSec(v) { sesDur(); yerelYaz('sesKlavye', v); }
@@ -3539,23 +3544,9 @@ function sesliBul(secenekler) {
   }
   return null;
 }
-function sesliNotAc(id) {
-  const s = veri.istifler.find(x => x.id === id); if (!s) return;
-  pencereAc(baslik(simge('mikrofon') + ' İstif ' + esc(noSade(s.numara)) + ' · Sesli not') + '<div id="if-hata" class="f-err"></div>' + sesKutusu('sesliNotDinle()', '') +
-    '<div class="f"><label for="ses-not">Not</label><textarea id="ses-not" maxlength="500" rows="4">' + esc(s.not || '') + '</textarea><div class="h">Söyledikleriniz notun sonuna eklenir. Kaydetmeden önce düzeltebilirsiniz.</div></div>' +
-    '<div class="btns"><button type="button" class="btn s" onclick="pencereKapat()">Vazgeç</button><button type="button" class="btn p" id="if-kaydet" onclick="sesliNotKaydet(\'' + esc(s.id) + '\')">Kaydet</button></div>');
-  sesBaslat(sesliNotDinle, 'ses-not');
-}
 function sesNotBitti(kutu, durum) {
   const h = $(kutu), uzun = h.value.length > 500; if (uzun) h.value = h.value.slice(0, 500);
   $(durum).textContent = uzun ? 'Not en çok 500 harf olabilir, sonu kesildi.' : 'Yazıyı kontrol edin. Devam etmek için mikrofona dokunun.';
-}
-function sesliNotDinle() { sesDinle({ hedef: 'ses-not', durum: 'ses-durum', dugme: 'ses-dugme', ekle: true, bitti: () => sesNotBitti('ses-not', 'ses-durum') }); }
-function sesliNotKaydet(id) {
-  const s = veri.istifler.find(x => x.id === id), yeni = $('ses-not').value.trim().slice(0, 500); sesDur();
-  if (!s) { const e = $('if-hata'); e.textContent = 'Bu istif artık haritada yok.'; e.className = 'f-err show'; return; }
-  if (yeni === metin(s.not).trim()) { $('ses-durum').textContent = 'Notta değişiklik yok.'; return; }
-  istifKaydet(Object.assign({}, s, { not: yeni }), 'İstif ' + noSade(s.numara) + ' notu kaydedildi.', true);
 }
 function formNotDinle() { sesDinle({ hedef: 'if-not', durum: 'if-ses-durum', dugme: 'if-ses', ekle: true, bitti: () => sesNotBitti('if-not', 'if-ses-durum') }); }
 
@@ -4853,6 +4844,52 @@ async function satilanExcel() {
 }
 function satilanYazdir() { const t = satilanTablosu(); if (t.length < 2) { toast('Yazdırılacak istif yok.', true); return; } yazdirHazirla(SATILAN_ADI, t); yazdirAc(SATILAN_ADI); }
 
+/* ======================= İSTİF NOTLARI =======================
+   Notu olan bütün istifler tek listede. Not istifin kendi kaydındadır; burada değişen, istif kartında da değişir. */
+const NOTLAR_ADI = 'İstif notları', NT = { ara: '', yer: 0, id: '', ilk: '', liste: false };
+const notluIstifler = () => veri.istifler.filter(s => metin(s.not).trim());
+function notlarSuzulmus() {
+  const q = kucuk(NT.ara).trim();
+  return notluIstifler().filter(s => !q || kucuk([noSade(s.numara), s.yil, barkodluMu(s) ? 'Barkodlu' : 'Barkodsuz', s._parsel || s.parsel, s.not].join(' ')).indexOf(q) >= 0)
+    .sort((a, b) => trKiyas(noSade(a.numara), noSade(b.numara)) || Number(a.yil) - Number(b.yil));
+}
+function notlarAc() {
+  pencereAc(baslik(simge('not') + ' ' + NOTLAR_ADI) + '<div class="f"><label for="nt-ara">Ara (istif numarası, not, parsel)</label><input id="nt-ara" type="search" autocomplete="off" value="' + esc(NT.ara) + '" oninput="NT.ara=this.value;kutudaAra(this,notlarCiz)"></div>' +
+    '<div class="note" id="nt-say" role="status" style="margin:0 0 8px"></div><div id="nt-liste"></div>', true, 'notlar', notlarAc);
+  notlarCiz(); $('pencere-ic').scrollTop = NT.yer; NT.yer = 0;
+}
+function notlarCiz() {
+  const k = $('nt-liste'); if (!k) return;
+  const l = notlarSuzulmus(), n = notluIstifler().length, degis = yetki('duzenle') || !!(oturum.yetkiler && oturum.yetkiler.kilitli);
+  $('nt-say').textContent = !n ? '' : l.length < n ? fmt0(l.length) + ' / ' + fmt0(n) + ' not gösteriliyor.' : fmt0(n) + ' istifte not var.';
+  k.innerHTML = !n ? '<div class="bilgi-not">Notu olan istif yok. Not yazmak için haritada istife dokunup "Not bırak"a basın.</div>' : !l.length ? bosSonuc('Bu aramaya uyan not yok.', "NT.ara='';$('nt-ara').value='';notlarCiz()") :
+    '<div class="tbl"><table><thead><tr><th>İstif</th><th>Yıl</th><th>Barkod</th><th>Parsel</th><th>Not</th>' + (degis ? '<th></th>' : '') + '</tr></thead><tbody>' +
+    l.map(s => { const id = esc(s.id); return '<tr onclick="NT.yer=$(\'pencere-ic\').scrollTop;istifDetay(\'' + id + '\',\'notlar\')"><td><b>' + esc(noSade(s.numara)) + '</b></td><td>' + esc(s.yil || '') + '</td><td>' + (barkodluMu(s) ? 'Barkodlu' : 'Barkodsuz') + '</td><td>' + esc(s._parsel || s.parsel || '—') + '</td><td class="nt-not">' + esc(metin(s.not).trim()) + '</td>' +
+      (degis ? '<td class="nt-is"><button type="button" class="btn s" aria-label="İstif ' + esc(noSade(s.numara)) + ' notunu düzenle" onclick="event.stopPropagation();notDuzenle(\'' + id + '\')">' + simge('kalem') + ' Düzenle</button></td>' : '') + '</tr>'; }).join('') + '</tbody></table></div>';
+  tabloKart(k);
+}
+// Listeden de istif kartındaki "Not bırak"tan da açılır; kaydedince açıldığı yere dönülür. Not yazarak ya da sesle bırakılır
+function notDuzenle(id) {
+  if (!yetki('duzenle')) { if (oturum.yetkiler && oturum.yetkiler.kilitli) kilitAc(() => { notlarAc(); notDuzenle(id); }); return; }
+  const s = veri.istifler.find(x => x.id === id); if (!s) { toast('Bu istif artık haritada yok.', true); notlarCiz(); return; }
+  NT.liste = !!$('nt-liste'); if (NT.liste) NT.yer = $('pencere-ic').scrollTop; NT.id = id; NT.ilk = metin(s.not).trim();
+  pencereAc(baslik(simge('not') + ' İstif ' + esc(noSade(s.numara)) + (s.yil ? ' · ' + esc(s.yil) : '') + ' · Not') + '<div id="if-hata" class="f-err"></div>' +
+    '<div class="f"><label for="nt-yazi">Not</label><textarea id="nt-yazi" maxlength="500" rows="5">' + esc(s.not || '') + '</textarea><div class="ses-satir">' + (SES_TANIMA || SES_TELEFON ? '<button type="button" class="btn s" id="nt-ses" aria-pressed="false" onclick="sesBaslat(notDinle,\'nt-yazi\')">' + simge('mikrofon') + ' Sesle bırak</button>' : '') + '<span class="ses-durum" id="nt-durum" role="status"></span></div></div>' +
+    '<div class="btns"><button type="button" class="btn s" onclick="pencereGeri()">Vazgeç</button>' + (NT.ilk ? '<button type="button" class="btn d" onclick="$(\'nt-yazi\').value=\'\';notKaydet()">' + simge('cop') + ' Notu sil</button>' : '') + '<button type="button" class="btn p" id="if-kaydet" onclick="notKaydet()">Kaydet</button></div>');
+}
+function notDinle() { sesDinle({ hedef: 'nt-yazi', durum: 'nt-durum', dugme: 'nt-ses', ekle: true, bitti: () => sesNotBitti('nt-yazi', 'nt-durum') }); }
+async function notKaydet() {
+  const dugme = $('if-kaydet'); if (dugme && dugme.disabled) return;
+  const id = NT.id, yeni = $('nt-yazi').value.trim().slice(0, 500); sesDur();
+  const bul = () => veri.istifler.find(x => x.id === id); let s = bul();
+  if (!s) { const e = $('if-hata'); e.textContent = 'Bu istif artık haritada yok.'; e.className = 'f-err show'; return; }
+  const simdi = metin(s.not).trim(); if (yeni === simdi) { $('nt-durum').textContent = 'Notta değişiklik yok.'; return; }
+  // Yazarken arkadan gelen listeyle not değiştiyse başkasının yazdığı sorulmadan silinmez
+  if (simdi !== NT.ilk) { if (!await sor('Siz yazarken bu not değişti. Şimdiki not:\n\n' + (simdi || '(boş)') + '\n\nYerine sizin yazdığınız kaydedilsin mi?')) return; s = bul(); if (!s || NT.id !== id) return; }
+  const g = Object.assign({}, s, istifEskisi(id), { not: yeni }); ['_parsel', '_grup', '_hamEnlem', '_hamBoylam'].forEach(k => delete g[k]);
+  return istifKaydet(g, 'İstif ' + noSade(s.numara) + (yeni ? ' notu kaydedildi.' : ' notu silindi.'), NT.liste ? 'notlar' : true);
+}
+
 /* ======================= FAVORİ İSTİFLER =======================
    Depo kullanıcılarının ortak listesi: ofiste eklenen istif sahadaki telefonda da görünür. Haritada yalnız bu istifler kalır,
    bulunulan yerden yakından uzağa sıralanır; işi biten "Bitti, çıkar" ile listeden düşer. İstif kayıtlarını değiştirmez.
@@ -4971,7 +5008,7 @@ function istifDetay(id, geri) {
       (yetki('sil') ? '<button class="btn sil" onclick="pencereKapat();istifSil(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-cop"/></svg> Sil</button>' : '') + '</div>' : '') +
     (rolu() === 'kullanici' && oturum.yetkiler && oturum.yetkiler.kilitli ? '<div class="btns"><button class="btn s" onclick="kilitAc()"><svg class="smg" aria-hidden="true"><use href="#i-kilit"/></svg> Düzenlemek ya da silmek için şifre yazın</button></div>' : '') +
     (personel() ? '<div class="btns"><button class="btn s" onclick="favDegis([\'' + s.id + '\'],' + !favMi(s.id) + ');istifDetay(\'' + s.id + '\',\'' + (geri || '') + '\')">' + simge('yildiz') + (favMi(s.id) ? ' Favoriden çıkar' : ' Favoriye ekle') + '</button><button class="btn s" onclick="gecmisAc(\'' + s.id + '\')">Geçmişi göster</button><button class="btn s" onclick="qrAc(\'' + s.id + '\')">QR etiketi</button></div>' : '') +
-    '<div class="btns">' + (geri === 'favori' ? '<button class="btn s" onclick="favoriAc()">← Favori istiflere dön</button>' : geri === 'is' ? '<button class="btn s" onclick="yapilacaklarAc()">← Bugün yapılacaklara dön</button>' : geri === 'vk' ? '<button class="btn s" onclick="veriKontrolGoster()">← Veri kontrolüne dön</button>' : geri === 'satilan' ? '<button class="btn s" onclick="satilanAc()">← Satılıp bekleyen istiflere dön</button>' : geri === 'hk' ? '<button class="btn s" onclick="hkGoster()">← İstif kontrol paneline dön</button>' : '<button class="btn s" onclick="listeAc()">← İstif listesine dön</button>') + '</div>';
+    '<div class="btns">' + (geri === 'favori' ? '<button class="btn s" onclick="favoriAc()">← Favori istiflere dön</button>' : geri === 'is' ? '<button class="btn s" onclick="yapilacaklarAc()">← Bugün yapılacaklara dön</button>' : geri === 'vk' ? '<button class="btn s" onclick="veriKontrolGoster()">← Veri kontrolüne dön</button>' : geri === 'notlar' ? '<button class="btn s" onclick="notlarAc()">← İstif notlarına dön</button>' : geri === 'satilan' ? '<button class="btn s" onclick="satilanAc()">← Satılıp bekleyen istiflere dön</button>' : geri === 'hk' ? '<button class="btn s" onclick="hkGoster()">← İstif kontrol paneline dön</button>' : '<button class="btn s" onclick="listeAc()">← İstif listesine dön</button>') + '</div>';
   pencereAc(h, true, 'detay', () => istifDetay(id, geri));
 }
 
@@ -7409,6 +7446,7 @@ function menuOgeleri() {
     P && { k: 'is', g: 'istif', p: 1, i: 'isler', ad: 'Bugün yapılacaklar', bul: 'ilgilenmenizi bekliyor', alt: isYazisi(is), ne: 'Elle bakılması gereken istifleri tek listede toplar.', is: yapilacaklarAc },
     hgVar() && { k: 'hizligonder', g: 'istif', p: 1, i: 'gonder', ad: 'Hızlı gönder', bul: 'araç plaka şoför mesaj kamyon', alt: 'Aracı Telegram\'a bildirir', ne: 'Araca yüklenen istifleri, plakayı ve şoförü Telegram grubuna gönderir.', is: () => hgAc() },
     P && { k: 'favori', g: 'istif', p: 1, i: 'yildiz', ad: FAVORI_ADI, alt: (n => n ? fmt0(n) + ' istif' : 'Henüz eklenmedi')(favSirali().length), bul: 'bölünecek istifleri buraya ekleyin', ne: 'Favoriye eklenen istifleri yakından uzağa sıralar; işi biten çıkarılır. Liste bütün depo kullanıcılarında ortaktır.', is: favoriAc },
+    P && { k: 'notlar', g: 'istif', p: 1, i: 'not', ad: NOTLAR_ADI, bul: 'açıklama yazı düzenle', alt: (n => n ? fmt0(n) + ' istifte not var' : 'Henüz not yok')(notluIstifler().length), ne: 'İstiflere yazılan bütün notları tek listede gösterir; oradan düzenlenir ya da silinir.', is: () => { NT.ara = ''; NT.yer = 0; notlarAc(); } },
     P && { k: 'satilan', g: 'istif', p: 1, i: 'kamyon', ad: SATILAN_ADI, alt: (n => n ? fmt0(n) + ' istif nakliye bekliyor' : 'Bekleyen istif yok')(satilanSatirlari().length), ne: 'Satılmış ama depodan çıkmamış istifleri alıcıya göre gösterir; en uzun bekleyen üsttedir.', is: () => { SB.ara = ''; SB.acik.clear(); SB.yer = 0; satilanAc(); } },
     P && { k: 'yok', g: 'istif', p: 1, i: 'pin-yok', ad: HARITADA_YOK_ADI, alt: (n => n ? fmt0(n) + ' istifin yeri eksik' : 'Hepsinin yeri işaretli')(yokListesi().length), bul: 'işaretlenmemiş', ne: 'ORBİS\'e göre depoda olup haritada yeri olmayan istifleri gösterir; yanındayken Buradayım ile yeri konur.', is: haritadaYokAc },
     P && { k: 'devirl', g: 'istif', p: 1, i: 'takvim', ad: DEVIR_ADI, alt: 'ORBİS\'e göre', ne: 'Devir olan ve yıl bitince devir olacak istifleri ORBİS\'e göre belirleyip listeler; Excel\'e aktarır.', is: () => { DV.sec = DV.ara = ''; devirAc(); } },
