@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v38 · 27.12.2026',
+  SURUM: 'v39 · 27.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -1004,6 +1004,7 @@ html.koyu{--zemin:#13231B;--yuzey:#1B3026;--tbas:#24402F;--satir1:#1A2E24;--sati
 
 /* Hızlı gönder */
 .hg-form{border:0;min-width:0}.hg-gizli{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.f input.hg-buyuk{text-transform:uppercase}
 .f input.hg-no{font-size:22px;font-weight:800;min-height:56px}
 .hg-liste{border-bottom:1px solid var(--cizgi);margin-bottom:12px}
 .hg-satir{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--cizgi)}.hg-satir:first-child{border-top:0}
@@ -5656,6 +5657,11 @@ const hgHepsi = () => HG.ekli.concat(HG.secili ? [HG.secili] : []);
 // İSTİF BÖLÜCÜ numaranın başındaki sıfırları, plakadaki boşlukları saymaz
 const hgNo = v => { const n = noSade(v); return /^\d+$/.test(n) ? String(Number(n)) : n; };
 const hgPlaka = v => metin(v).toUpperCase().replace(/İ/g, 'I').replace(/[\s.-]/g, '');
+// Yazım standardı: plaka "57 EE 307", şoför adı Türkçe büyük harf. Kalıba uymayan (yabancı, iş makinesi) plaka yalnız büyütülür
+const hgBuyuk = {
+  plaka: v => { const m = hgPlaka(v).match(/^(0[1-9]|[1-7]\d|8[01])([A-Z]{1,3})(\d{2,5})$/); return m ? m.slice(1).join(' ') : metin(v).toUpperCase().replace(/İ/g, 'I').replace(/\s+/g, ' ').trim(); },
+  sofor: v => metin(v).toLocaleUpperCase('tr-TR').replace(/\s+/g, ' ').trim()
+};
 const hgAyni = (a, b) => a.kod === b.kod && hgNo(a.no) === hgNo(b.no);
 
 /* ---- Pencere ---- */
@@ -5674,8 +5680,8 @@ function hgCiz() {
   pencereAc(ust + '<fieldset id="hg-form" class="hg-form"><legend class="hg-gizli">Araca yüklenen istifler</legend><div id="hg-ekli"></div>' +
     '<div class="f"><label for="hg-no">İstif numarası</label><input id="hg-no" inputmode="numeric" autocomplete="off" maxlength="30" class="hg-no" value="' + esc(HG.ara.no) + '" oninput="hgYaz(this)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();hemen(\'hg-no\')}"></div>' +
     '<div id="hg-bulunan"></div><button type="button" class="btn s hg-arti" id="hg-arti" onclick="hgEkle()">' + simge('arti') + ' Başka istif ekle</button>' +
-    '<div class="grid2 hg-arac"><div class="f"><label for="hg-plaka">Plaka</label><input id="hg-plaka" autocomplete="off" autocapitalize="characters" maxlength="20" value="' + esc(HG.plaka) + '" oninput="HG.plaka=this.value" onkeydown="if(event.key===\'Enter\')$(\'hg-sofor\').focus()"></div>' +
-    '<div class="f"><label for="hg-sofor">Şoförün adı soyadı</label><input id="hg-sofor" autocomplete="off" autocapitalize="words" maxlength="60" value="' + esc(HG.sofor) + '" oninput="HG.sofor=this.value" onkeydown="if(event.key===\'Enter\')this.blur()"></div></div></fieldset>' +
+    '<div class="grid2 hg-arac"><div class="f"><label for="hg-plaka">Plaka</label><input id="hg-plaka" autocomplete="off" autocapitalize="characters" lang="en" class="hg-buyuk" maxlength="20" value="' + esc(HG.plaka) + '" oninput="HG.plaka=hgBuyuk.plaka(this.value)" onblur="this.value=HG.plaka" onkeydown="if(event.key===\'Enter\')$(\'hg-sofor\').focus()"></div>' +
+    '<div class="f"><label for="hg-sofor">Şoförün adı soyadı</label><input id="hg-sofor" autocomplete="off" autocapitalize="characters" lang="tr" class="hg-buyuk" maxlength="60" value="' + esc(HG.sofor) + '" oninput="HG.sofor=hgBuyuk.sofor(this.value)" onblur="this.value=HG.sofor" onkeydown="if(event.key===\'Enter\')this.blur()"></div></div></fieldset>' +
     '<div id="hg-alt" class="hg-alt"></div>', false, 'hizligonder', hgCiz);
   hgTazele(); if (!HG.ara.no && !HG.gonderiyor && !HG.bekleyen) setTimeout(() => $('hg-no') && $('hg-no').focus(), 120);
 }
@@ -5776,7 +5782,7 @@ async function hgGonder() {
   if (HG.gonderiyor || !hgVar()) return;
   if (!HG.bekleyen) {
     const l = hgHepsi(); if (!l.length || !(HG.hedefler || []).length) return;
-    HG.plaka = HG.plaka.trim().toUpperCase().replace(/İ/g, 'I'); HG.sofor = HG.sofor.trim(); $('hg-plaka').value = HG.plaka; $('hg-sofor').value = HG.sofor;
+    HG.plaka = hgBuyuk.plaka(HG.plaka); HG.sofor = hgBuyuk.sofor(HG.sofor); $('hg-plaka').value = HG.plaka; $('hg-sofor').value = HG.sofor;
     if (!HG.plaka || !HG.sofor) { HG.hata = [HG.plaka ? '' : 'Plakayı yazın.', HG.sofor ? '' : 'Şoförün adını soyadını yazın.'].filter(Boolean).join(' '); hgTazele(); $(HG.plaka ? 'hg-sofor' : 'hg-plaka').focus(); return; }   // İSTİF BÖLÜCÜ ikisini de ister
     if (!navigator.onLine) { HG.hata = 'İnternet bağlantısı yok.'; hgTazele(); return; }
   }

@@ -494,6 +494,12 @@ test('Hızlı gönder: cevabı kaybolan ama ulaşan mesaj ikinci kez gitmiyor', 
   }
   let k = 0; hgKur(g => g.islem === 'hizliGonder' && (++k === 1 ? 'yok' : { ok: true, uyari: [{ no: '961', kod: 'BR|2026', araclar: ['34 X 9'] }] })); await hgDoldur('961'); await c('hgGonder()'); assert.equal(c('HG.sonuc'), null); hgSon();
 });
+test('Hızlı gönder: plaka ve şoför adı büyük harfe çevriliyor', async () => {
+  [['57ee307', '57 EE 307'], ['57-ee-307', '57 EE 307'], ['06 ti 1234', '06 TI 1234'], ['34 abı 12', '34 ABI 12'], ['ab 1234  cd', 'AB 1234 CD'], ['', '']].forEach(([g, b]) => assert.equal(c('hgBuyuk.plaka(' + JSON.stringify(g) + ')'), b));
+  assert.equal(c("hgBuyuk.sofor(' emre  dincel ')"), 'EMRE DİNCEL'); assert.equal(c("hgBuyuk.sofor('ışıl çağrı')"), 'IŞIL ÇAĞRI');
+  const giden = hgKur(); await hgDoldur('961'); c("HG.plaka='57ee307'; HG.sofor='emre dincel'"); await c('hgGonder()');
+  const g = giden.find(x => x.islem === 'hizliGonder'); assert.equal(g.plaka, '57 EE 307'); assert.equal(g.sofor, 'EMRE DİNCEL'); hgSon();
+});
 test('Hızlı gönder: plaka ve şoför yazılmadan gönderilmiyor', async () => {
   const giden = hgKur(); await hgDoldur('961'); c("HG.sofor=''"); await c('hgGonder()'); assert.match(c('HG.hata'), /Şoförün/); assert.ok(!giden.some(g => g.islem === 'hizliGonder')); hgSon();
 });
