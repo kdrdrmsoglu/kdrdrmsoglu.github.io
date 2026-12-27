@@ -342,6 +342,7 @@ test('ORBİS\'te henüz olmayan yeni pin uyarı değil bekleyen kayıt, yıllar 
   const p = n => ({ id: 'P1', numara: '9995', yil: 2026, enlem: 41.95, boylam: 34.76, durum: 'aktif', olusturma: gun(n) });
   const say = () => js('(r=>[r.farkSayisi,r.bekleyen.length])(orbisRaporu())');
   c("oturum={rol:'yonetici',yetkiler:{}};yerelYaz('farkGorulen',null);HK.rapor=" + JSON.stringify(r) + ';veri.orbisOzet={sonKontrolMs:' + Date.now() + ",sonKontrol:'x'};veri.istifler=[" + JSON.stringify(p(2)) + ']'); assert.deepEqual(say(), [0, 1]);
+  c("VK.sonuc={zaman:'2026-12-27 14:00',bolumler:[{k:'dusen',ad:'x',l:[]}]}"); assert.match(c('veriKontrolIcerik()'), /ORBİS verisi bekleniyor: 9995 \(2026, barkodsuz\)/); c('VK.sonuc=null');
   c('veri.istifler=[' + JSON.stringify(p(40)) + ']'); assert.deepEqual(say(), [1, 0]);
   c('HK.rapor=null;oturum=' + JSON.stringify(eski.o) + ';veri.istifler=' + JSON.stringify(eski.i) + ';veri.orbisOzet=' + JSON.stringify(eski.z));
 });

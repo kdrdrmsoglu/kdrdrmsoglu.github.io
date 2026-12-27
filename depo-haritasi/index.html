@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v35 · 27.12.2026',
+  SURUM: 'v36 · 27.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -4036,7 +4036,8 @@ function hkSec(bas, aciklama, secenekler) {
 /* İstif kontrol panelindeki "ORBİS Excel yükle": dosya seçme ve son rapor */
 const hkAdim = (no, renk, zemin, yazi, simge, bas, icerik, id) => '<div class="hk-adim"' + (id ? ' id="' + id + '"' : '') + ' style="--c:' + renk + ';--z:' + zemin + (yazi ? ';--y:' + yazi : '') + '"><span class="hk-no" aria-hidden="true">' + no + '</span><div><h4>' + simge + ' ' + no + '. adım: ' + bas + '<span class="hk-simdi"><svg class="smg" aria-hidden="true"><use href="#i-saat"/></svg> Şu an</span></h4>' + icerik + '</div></div>';
 function hkSonucAdimi() {
-  const r = HK.rapor;
+  const r = HK.rapor && hkGuncelRapor();   // sayılar İstif kontrol panelindekiyle aynı kaynaktan: rapor saklandıktan sonra değişenler de sayılır
+  if (r && veri.orbisOzet && veri.orbisOzet.sonKontrolMs) r.haritadaYok = yokListesi();
   const cipler = r ? HK_BOLUMLER.filter(b => (r[b.k] || []).length).map(b => '<button type="button" class="hk-cip" style="border-color:' + b.renk + ';background:' + b.zemin + '" onclick="hkBolumeGit(\'' + b.k + '\')">' + b.simge + ' ' + b.baslik + ': ' + fmt0(r[b.k].length) + '</button>').join('') : '';
   return hkAdim(3, '#007A59', '#E3F5EF', '', '✓', 'Sonuç',
       (r ? '<p><b>Son kontrol:</b> ' + esc(String(r.tarih || '').slice(0, 16)) + (r.yil ? ' · ' + esc(r.yil) + ' yılları' : '') + ' · ' + hkBakilacak(r) + '</p>' + hkListeKutusu(r.listeler) +
@@ -4933,14 +4934,22 @@ function yapilacaklarAc() {
     l.map(x => '<details class="is-kutu" ' + (yapilacaklarAc._acik === x.k ? 'open' : '') + ' ontoggle="if(this.open)yapilacaklarAc._acik=\'' + x.k + '\'"><summary><span aria-hidden="true">' + x.simge + '</span><span class="is-ad">' + esc(x.ad) + '<small>' + esc(x.ne) + '</small></span><b class="is-say">' + fmt0(x.l.length) + '</b></summary>' +
       (x.git ? '<div class="btns"><button class="btn p" onclick="' + x.git + '">' + esc(x.gitAd) + '</button></div>' : '') +
       '<div class="tbl"><table><thead><tr><th>İstif</th><th>Yıl</th><th>Barkod</th><th>Açıklama</th></tr></thead><tbody>' + x.l.slice(0, 300).map(s => '<tr' + (s.id ? ' onclick="istifDetay(\'' + esc(s.id) + '\',\'is\')"' : '') + '><td><b>' + esc(s.no) + '</b></td><td>' + esc(s.yil || '') + '</td><td>' + (s.bk ? '■ Barkodlu' : '□ Barkodsuz') + '</td><td>' + esc(s.not || '') + '</td></tr>').join('') + '</tbody></table></div></details>').join(''), true, 'is', yapilacaklarAc);
-  sayimSunucudan();
+  const once = sayimSorunlari().length, ic = $('pencere-ic').firstElementChild;
+  sayimSunucudan().then(() => { if (ic && ic.isConnected && sayimSorunlari().length !== once) yapilacaklarAc(); });   // pencere hâlâ açıksa sayım sonuçları eklenir
+}
+// Menüdeki sayı da sunucudaki sayım sonuçlarını içerir (en çok 10 dakikada bir okunur, yalnız o satır yenilenir)
+async function yapilacakTazele() {
+  if (!personel() || Date.now() - (yapilacakTazele._ms || 0) < 600000) return; yapilacakTazele._ms = Date.now();
+  await sayimSunucudan();
+  const alt = isYazisi(yapilacakSay(yapilacaklar()));
+  document.querySelectorAll('#pencere-ic .menu-satir[data-k="is"] small').forEach(e => { e.textContent = alt; });
 }
 
 /* ======================= VERİ KONTROLÜ =======================
    Uygulamanın kendi yaptığı kontroller tek listede (sunucuda veriKontrol_); temiz olanlar da yazılır. Hiçbir kaydı değiştirmez.
    Fazla ya da eşleşmeyen ETB ile ORBİS'in kendi çelişkileri STOK TAKİP'tedir, burada yinelenmez. */
 const VK = { sonuc: null, hata: '', yukleniyor: false, acik: '' };
-const VK_TEMIZ = { sayi: 'm³ değeri okunamayan istif yok', iki: 'İki kez duran istif yok', arsiv: 'Arşivde olup depoda görünen istif yok', dusen: 'Bütün istifler son ORBİS listesinde var', bekleyen: 'ORBİS\'e girmesi geciken yeni istif yok', yer: 'Yersiz ya da depo dışında duran istif yok', liste: 'ORBİS listesi güncel' };
+const VK_TEMIZ = { sayi: 'm³ değeri okunamayan istif yok', iki: 'İki kez duran istif yok', arsiv: 'Arşivde olup depoda görünen istif yok', dusen: 'Son ORBİS listesinden düşen istif yok', bekleyen: 'ORBİS\'e girmesi geciken yeni istif yok', yer: 'Yersiz ya da depo dışında duran istif yok', liste: 'ORBİS listesi güncel' };
 const vkSay = () => VK.sonuc ? VK.sonuc.bolumler.filter(x => x.l.length).length : null;
 function veriKontrolAc() { veriKontrolGoster(); veriKontrolGetir(); }
 async function veriKontrolGetir() {
@@ -4955,7 +4964,9 @@ function veriKontrolIcerik() {
   const ust = VK.hata ? '<div class="uyari" role="alert">Kontrol yapılamadı: ' + esc(VK.hata) + '</div>' + dugme('Tekrar dene') : VK.yukleniyor ? '<div class="note" role="status">' + simge('saat') + ' Kontrol ediliyor…</div>' : '';
   if (!r) return ust;
   const sorun = r.bolumler.filter(x => x.l.length), temiz = r.bolumler.filter(x => !x.l.length);
+  const bek = orbisRaporu().bekleyen.filter(x => !x.s.orbis).map(x => noSade(x.s.numara) + ' (' + (x.s.yil ? x.s.yil + ', ' : '') + (barkodluMu(x.s) ? 'barkodlu' : 'barkodsuz') + ')');   // yeni pin sorun sayılmaz, neyin beklendiği yazılır
   return ust + (sorun.length ? '' : '<div class="is-kutu"><b>✓ Bakılacak bir şey yok</b></div>') +
+    (bek.length ? '<div class="bilgi-not">' + simge('saat') + ' Haritaya eklendi, ORBİS verisi bekleniyor: ' + esc(bek.join(', ')) + '</div>' : '') +
     sorun.map(x => x.k === 'liste' ? '<div class="is-kutu"><b>' + esc(x.l[0].not) + '</b><div class="btns"><button type="button" class="btn p" onclick="orbisYukleAc()">' + simge('yukle') + ' ORBİS Excel yükle</button></div></div>' :
       '<details class="is-kutu"' + (VK.acik === x.k ? ' open' : '') + ' ontoggle="if(this.open)VK.acik=\'' + esc(x.k) + '\';else if(VK.acik===\'' + esc(x.k) + '\')VK.acik=\'\'"><summary><span aria-hidden="true">⚠</span><span class="is-ad">' + esc(x.ad) + '<small>' + esc(x.ne) + '</small></span><b class="is-say">' + fmt0(x.l.length) + '</b></summary>' +
       '<div class="tbl"><table><thead><tr><th>İstif</th><th>Yıl</th><th>Barkod</th><th>Açıklama</th></tr></thead><tbody>' + x.l.slice(0, 300).map(s => '<tr' + (s.id && veri.istifler.some(y => y.id === s.id) ? ' onclick="istifDetay(\'' + esc(s.id) + '\',\'vk\')"' : '') + '><td><b>' + esc(s.no) + '</b></td><td>' + esc(s.yil || '') + '</td><td>' + (s.bk ? '■ Barkodlu' : '□ Barkodsuz') + '</td><td>' + esc(s.not || '') + '</td></tr>').join('') + '</tbody></table></div></details>').join('') +
@@ -7232,12 +7243,13 @@ const MENU_GRUPLARI = [['istif', 'İstifler'], ['veri', 'ORBİS ve Excel'], ['ha
 // ic: işlemin yeri Yönetim ekranı (ya da üst çubuk); menüde yinelenmez, yalnız arayınca ve hızlı işlem seçilince görünür.
 // bul: ekranda yazmaz, yalnız "Menüde ara…" kutusunda bulunmasını sağlayan ek sözcükler.
 // p: işlem bir pencere açar (← Geri menüye döner). Yetkisi olmayan işlem listeye hiç girmez.
+const isYazisi = n => n ? fmt0(n) + ' istif bekliyor' : 'Bekleyen iş yok';
 function menuOgeleri() {
   const P = personel(), Y = rolu() === 'yonetici', fark = orbisRaporu().farkSayisi || 0, oz = veri.orbisOzet || {}, etb = P ? canliBolumler().etbEksik.length : 0, is = P ? yapilacakSay(yapilacaklar()) : 0;
   const yedek = yerelOku('sonYedek', ''), koyu = duzen().tema === 'koyu';
   return [
     { k: 'liste', g: 'istif', p: 1, i: 'liste', ad: 'İstif listesi', bul: 'arama sıralama toplam', alt: fark ? 'ORBİS ile ' + fark + ' fark var' : 'Ara, sırala, topla', ne: 'Bütün istifleri tabloda gösterir; arar, sıralar, toplar ve Excel\'e aktarır.', kirmizi: !!fark, is: () => { if (fark) raporAcik = true; listeAc(); } },
-    P && { k: 'is', g: 'istif', p: 1, i: 'isler', ad: 'Bugün yapılacaklar', bul: 'ilgilenmenizi bekliyor', alt: is ? fmt0(is) + ' istif bekliyor' : 'Bekleyen iş yok', ne: 'Elle bakılması gereken istifleri tek listede toplar.', is: yapilacaklarAc },
+    P && { k: 'is', g: 'istif', p: 1, i: 'isler', ad: 'Bugün yapılacaklar', bul: 'ilgilenmenizi bekliyor', alt: isYazisi(is), ne: 'Elle bakılması gereken istifleri tek listede toplar.', is: yapilacaklarAc },
     hgVar() && { k: 'hizligonder', g: 'istif', p: 1, i: 'gonder', ad: 'Hızlı gönder', bul: 'araç plaka şoför mesaj kamyon', alt: 'Aracı Telegram\'a bildirir', ne: 'Araca yüklenen istifleri, plakayı ve şoförü Telegram grubuna gönderir.', is: () => hgAc() },
     P && { k: 'favori', g: 'istif', p: 1, i: 'yildiz', ad: FAVORI_ADI, alt: (n => n ? fmt0(n) + ' istif' : 'Henüz eklenmedi')(favSirali().length), bul: 'bölünecek istifleri buraya ekleyin', ne: 'Favoriye eklenen istifleri yakından uzağa sıralar; işi biten çıkarılır. Liste bütün depo kullanıcılarında ortaktır.', is: favoriAc },
     P && { k: 'satilan', g: 'istif', p: 1, i: 'kamyon', ad: SATILAN_ADI, alt: (n => n ? fmt0(n) + ' istif nakliye bekliyor' : 'Bekleyen istif yok')(satilanSatirlari().length), ne: 'Satılmış ama depodan çıkmamış istifleri alıcıya göre gösterir; en uzun bekleyen üsttedir.', is: () => { SB.ara = ''; SB.acik.clear(); SB.yer = 0; satilanAc(); } },
@@ -7284,7 +7296,7 @@ function menuAc() {
     MENU_GRUPLARI.map(([g, ad]) => { const s = l.filter(x => x.g === g && hizliK.indexOf(x.k) < 0); return s.length ? '<div class="menu-grup' + (s.every(x => x.ic) ? ' hidden' : '') + '"><b>' + ad + '</b><div class="menu-liste">' + s.map(x => satir(x)).join('') + '</div></div>' : ''; }).join('') +
     '<div id="menu-bos" class="hidden">' + bosSonuc('Menüde bu adla bir işlem yok.', "$('menu-ara').value='';menuSuz()") + '</div>' +
     '<div class="note" style="text-align:center">' + AYARLAR.SURUM + '</div>', 'menu', 'menu', menuAc);
-  yedekTazele();
+  yedekTazele(); yapilacakTazele();
 }
 // "Son yedek" gece alınan yedeği de gösterir: yönetici menüyü açınca (en çok 10 dakikada bir) sunucudan okunur, yalnız o satır yenilenir
 const yedekYazisi = t => t ? 'Son yedek: ' + tarihGoster(t) : 'Her gece kendiliğinden alınır';
