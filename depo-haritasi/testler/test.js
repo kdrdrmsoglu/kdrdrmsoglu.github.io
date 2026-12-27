@@ -524,6 +524,16 @@ test('Hızlı gönder: geç kalan şoför cevabı ve hata yok sayılıyor, biten
   const m = hgKur(); c("oturum={rol:'misafir',oturum:'x',ad:'A',yetkiler:{}}"); await hgPlakaDene('57ee307'); assert.deepEqual(m, []);
   assert.ok(!Object.values(depo).some(d => /EMRE|57 ?EE ?307/.test(d))); hgSon();   // cihazda saklanmıyor
 });
+test('Hızlı gönder: plakanın bir kısmı yazılınca kayıtlı plakalar öneriliyor', async () => {
+  const L = [['57 EE 307', 'EMRE DİNCEL'], ['57 EE 12', 'A B'], ['57 EK 1', 'C D'], ['57 EA 1', 'E F'], ['57 EB 1', 'G H'], ['57 AB 1', 'I J']].map(([plaka, sofor]) => ({ plaka, sofor }));
+  const giden = hgKur(g => g.islem === 'hizliPlaka' ? { ok: true, plakalar: g.bas === '57' ? L : [] } : g.islem === 'hizliSofor' && { ok: true, sofor: '' }), say = () => giden.filter(g => g.islem === 'hizliPlaka').map(g => g.bas), l = () => js('hgOneriler().map(x=>x.plaka)');
+  await hgPlakaDene('5'); assert.deepEqual(say(), []); await hgPlakaDene('57'); assert.deepEqual(say(), ['57']); assert.deepEqual(l(), []);
+  await hgPlakaDene('57 e'); assert.deepEqual(l(), ['57 EE 307', '57 EE 12', '57 EK 1', '57 EA 1']); await hgPlakaDene('57ee3'); assert.deepEqual(l(), ['57 EE 307']); assert.deepEqual(say(), ['57']);
+  c('hgOneriSec(0)'); assert.deepEqual(js('[HG.plaka,HG.sofor,HG.soforOto]'), ['57 EE 307', 'EMRE DİNCEL', true]); assert.deepEqual(l(), []); assert.deepEqual(hgSoforSay(giden), []);
+  await hgPlakaDene('57 ek'); assert.equal(c('HG.sofor'), ''); c("HG.sofor='ELLE'; hgSoforOto(false); hgOneriSec(0)"); assert.deepEqual(js('[HG.plaka,HG.sofor,HG.soforOto]'), ['57 EK 1', 'ELLE', false]);
+  for (const y of [{ ok: false, hata: 'İstek geçersiz.' }, 'yok']) { const g = hgKur(x => x.islem === 'hizliPlaka' && y); await hgPlakaDene('57 e'); await hgPlakaDene('57 ee'); assert.deepEqual(l(), []); assert.equal(c('HG.hata'), ''); assert.equal(g.filter(x => x.islem === 'hizliPlaka').length, 1); }
+  hgSon();
+});
 test('Hızlı gönder: plaka ve şoför yazılmadan gönderilmiyor', async () => {
   const giden = hgKur(); await hgDoldur('961'); c("HG.sofor=''"); await c('hgGonder()'); assert.match(c('HG.hata'), /Şoförün/); assert.ok(!giden.some(g => g.islem === 'hizliGonder')); hgSon();
 });
