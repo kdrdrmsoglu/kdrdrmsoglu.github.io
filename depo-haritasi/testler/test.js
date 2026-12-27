@@ -352,6 +352,21 @@ test('Aynı ORBİS dosyası yeniden yüklenince uyarı çıkmıyor; yeni ihale s
   c('veri.orbisOzet=' + JSON.stringify(eski));
 });
 
+test('ORBİS yüklemesi dört listeye içeriğinden ayrılıyor; eksik ve aynı liste yalnız uyarı veriyor', () => {
+  const eski = js('veri.istifler'), ist = (ad, d, y, n) => ({ tur: 'istif', ad, satirlar: Array.from({ length: n }, (_, i) => [d, y + '/' + (i + 1), '', '', '5', '1', '', '9', String(i + 1), d === 'BR' ? '01.12.2026' : '02.12.2026', 'A']) });
+  const sat = (ad, t, n) => ({ tur: 'satis', ad, satirlar: Array.from({ length: n }, (_, i) => ['9', String(i + 1), String(i + 1), String(100 + i), t, 'A', '', '5', '5', '1', '1']) });
+  const ayir = (l, onceki, gun) => js('hkListeAyir(' + JSON.stringify(l) + ',' + JSON.stringify(onceki || null) + ',' + JSON.stringify(gun || '2026-12-27') + ')'), uyari = l => js('hkListeUyarilari(' + JSON.stringify(l) + ')');
+  const BR = ist('a', 'BR', 2026, 9), SD = ist('b', 'SD', 2026, 12), sBR = sat('c', '01.12.2026', 9), sSD = sat('d', '02.12.2026', 12);
+  let r = ayir([sSD, BR, sBR, SD]); assert.deepEqual(r.dosya, { 'istif|BR': ['a'], 'istif|SD': ['b'], 'satis|BR': ['c'], 'satis|SD': ['d'] }); assert.deepEqual(uyari(r), []);
+  r = ayir([BR, SD, sBR, Object.assign({}, SD, { ad: 'b2' })]); assert.deepEqual(uyari(r), ['EKSİK LİSTE: SATIŞ SD YÜKLENMEDİ', 'AYNI LİSTE 2 KEZ YÜKLENDİ: İSTİF DURUM DETAYI SD (b, b2)']);
+  // Eksik olan aynı gün ayrıca yüklenince uyarı kalkar; ertesi gün ya da baştan yüklemede önceki sayılmaz
+  c("veri.istifler=[{id:'P',numara:'3',yil:2026,orbis:{satisTarihi:'02.12.2026',partiNo:'3'}}]");
+  assert.deepEqual(uyari(ayir([sSD], r)), []); assert.equal(uyari(ayir([sSD], r, '2026-12-28')).length, 1); assert.match(uyari(ayir([BR, SD, sBR], ayir([BR, SD, sBR, sSD])))[0], /SATIŞ SD/);
+  // Ayrı yılların dosyaları aynı liste değildir; tanınamayan satış listesi eksik diye yazılmaz
+  assert.deepEqual(uyari(ayir([BR, SD, ist('e', 'SD', 2025, 5), sBR, sSD])), []); c('veri.istifler=[]'); assert.deepEqual(uyari(ayir([sSD, BR, ist('b', 'SD', 2025, 0)])), ['EKSİK LİSTE: İSTİF DURUM DETAYI SD YÜKLENMEDİ', 'SATIŞ BR Mİ SATIŞ SD Mİ ANLAŞILAMADI: d']);
+  c('veri.istifler=' + JSON.stringify(eski));
+});
+
 test('"Pazarlıkta" ve "İhaleden Çıkarıldı" alıcı sayılmıyor; sonraki ihale satılmadıysa eski alıcı da yazılmıyor', () => {
   ['Pazarlıkta', 'PAZARLIKTA', 'İhaleden Çıkarıldı', 'Satılmadı', '', null].forEach(x => assert.equal(js('esSatildi(' + JSON.stringify(x) + ')'), false, x)); ['PAZARCI ORMAN LTD.', 'İPEK KERESTE'].forEach(x => assert.equal(js('esSatildi(' + JSON.stringify(x) + ')'), true, x));
   const eski = { o: js('oturum'), i: js('veri.istifler'), z: js('veri.orbisOzet||null') }, p = (ihaleId, istifNo, kazanan) => ({ ihaleId, istifNo, satisYeri: 'TARAKÇI SD', kazanan, adet: 5, miktar: 2, partiNo: '1', tutar: 1 });
