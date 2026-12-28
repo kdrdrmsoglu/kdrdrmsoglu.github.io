@@ -584,6 +584,10 @@ test('Nakil onayı geri alınıyor; alınamayan istif listede kalıyor', async (
     assert.deepEqual(js("_y.filter(x=>x[0]==='hkGeriAl').map(x=>x[1].anahtar)"), ['A', 'B']); assert.deepEqual(js('HK.geri.l'), ['B']); assert.deepEqual(js('HK.onaylanan.map(x=>x.anahtar)'), ['B']);
   } finally { c('veriYenile=_v; HK.geri=null; HK.onaylanan=null'); geriBitir(); }
 });
+test('Nakledilen görünen istiflerden yalnız tamamı gidenler seçilebiliyor', () => {
+  assert.equal(c("hkEtbGitti({anahtar:'K',sahaKalanAdet:0})"), true); assert.equal(c("hkEtbGitti({anahtar:'K',sahaKalanAdet:26})"), false); assert.equal(c("hkEtbGitti({anahtar:'',sahaKalanAdet:0})"), false);
+  assert.ok(html.includes("k === 'sevkOnaysiz' && hkEtbVar(bol[k]) && (yetki('sil')")); assert.ok(html.includes("etb ? 'hkEtbKaldir' : 'hkOnayla'"));
+});
 
 // Bildirimdeki "Geri al"a basar (sahte ekranda düğme yok, toast yakalanır)
 const geriYakala = () => c("var _t=toast, _geri=null, _yazi=[]; toast=(t,e,g)=>{_yazi.push(t);if(g)_geri=g}"), geriBas = async () => { assert.ok(c('!!_geri'), 'Geri al yok'); await c('Promise.resolve(_geri())'); await new Promise(r => setImmediate(r)); }, geriBirak = () => c('toast=_t');

@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v44 · 28.12.2026',
+  SURUM: 'v45 · 28.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -3785,7 +3785,7 @@ const HK_BOLUMLER = [
   { k: 'tamamiNakledildi', guncel: true, baslik: 'Tamamı nakledildi', simge: '<svg class="smg" aria-hidden="true"><use href="#i-kamyon"/></svg>', renk: '#0072B2', zemin: '#D6E6F5', aciklama: 'ORBİS\'e göre tamamı nakledilmiş ama haritada duruyor. Onaylarsanız haritadan kalkar ve Gidenler arşivine geçer.' },
   { k: 'haritadaYok', baslik: 'Haritada kaydı olmayan istifler', simge: '<svg class="smg" aria-hidden="true"><use href="#i-pin-yok"/></svg>', renk: '#E69F00', zemin: '#FBE7C2', aciklama: 'ORBİS\'e göre depoda ama haritada pini olmayan istifler.' },
   { k: 'kismen', guncel: true, baslik: 'Kısmen nakledildi', simge: '<svg class="smg" aria-hidden="true"><use href="#i-yarim"/></svg>', renk: '#009E73', zemin: '#D2F0E6', aciklama: 'Bir kısmı giden istifler. Kalan miktar son ORBİS listesinden gelir; ondan sonra STOK TAKİP\'e yüklenen ETB\'ler kendiliğinden düşülür.' },
-  { k: 'sevkOnaysiz', guncel: true, baslik: 'Nakledilen görünüyor, ORBİS\'te depoda', simge: '<svg class="smg" aria-hidden="true"><use href="#i-kamyon"/></svg>', renk: '#882255', zemin: '#F2DCE6', aciklama: 'ETB\'si STOK TAKİP\'e yüklenmiş ama ORBİS listesi henüz göstermiyor. Yeni ORBİS listesinde görünmesi beklenir. "Kontrol edin" yazanlarda ORBİS esas alınır.' },
+  { k: 'sevkOnaysiz', guncel: true, baslik: 'Nakledilen görünüyor, ORBİS\'te depoda', simge: '<svg class="smg" aria-hidden="true"><use href="#i-kamyon"/></svg>', renk: '#882255', zemin: '#F2DCE6', aciklama: 'ETB\'si STOK TAKİP\'e yüklenmiş ama ORBİS listesi henüz göstermiyor. Tamamı gidenleri "İstifleri kaldır" ile yeni listeyi beklemeden haritadan kaldırabilirsiniz; depoda kalanı olan istif seçilemez.' },
   { k: 'bilgiEksik', baslik: 'ORBİS listesinde bulunamadı', simge: '?', renk: '#D55E00', zemin: '#F8DCCB', aciklama: 'Haritada var ama yüklenen ORBİS listelerinde yok. Numarayı ve barkod durumunu kontrol edin.' },
   { k: 'ebatEksik', baslik: 'Ebatı eksik', simge: '<svg class="smg" aria-hidden="true"><use href="#i-dosya-soru"/></svg>', renk: '#CC79A7', zemin: '#F6E1EC', aciklama: 'Depoda olan ama ebat dosyası bulunamayan istifler. "Kalan ebatı yok" yazanlarda, kalan parçaların dosyasını DEPODA KALAN - EBATLAR klasörüne koyun.' },
   { k: 'duzeltilen', baslik: 'Yılı ya da barkodu düzeltilen pinler', simge: '✓', renk: '#56B4E9', zemin: '#E1F1FB', aciklama: 'Yılı ya da barkodlu/barkodsuz bilgisi yanlış girilmişti; ORBİS\'e göre kendiliğinden düzeltildi. Bir şey yapmanız gerekmez.' },
@@ -4256,8 +4256,8 @@ function hkGoster() {
         l.map((x, i) => '<tr ' + sat(b.k, i) + '>' + td(no(x)) + td(bk(x)) + td(esc(x.cins)) + td(fmt0(x.adet), 's') + td('<b>' + fmt0(x.kalanAdet) + '</b>', 's') + td('<b>' + fmt3(x.kalanM3) + '</b>', 's') + alici(x) +
           td(esc(sy(x.grup))) + '</tr>').join('');
     } else if (b.k === 'sevkOnaysiz') {
-      h += bas(['İstif', 'Barkod', 'Sahadaki bilgi', 'Sahaya göre kalan', 'ORBİS\'te kalan', 'Alan şirket', 'Ne yapmalı']) + '<tbody>' +
-        l.map((x, i) => '<tr ' + sat(b.k, i) + '>' + td(no(x)) + td(bk(x)) + td(esc(sy(x.grup))) + td('<b>' + (Number(x.sahaKalanAdet) <= 0 ? 'Tamamı nakledildi' : fmt0(x.sahaKalanAdet) + ' adet · ' + fmt3(x.sahaKalanM3) + ' m³') + '</b>') +
+      h += bas([hkEtbVar(l) ? '<input type="checkbox" checked aria-label="Hepsini seç" onchange="document.querySelectorAll(\'.hk-etb\').forEach(x=>{x.checked=this.checked})">' : 'Seç', 'İstif', 'Barkod', 'Sahadaki bilgi', 'Sahaya göre kalan', 'ORBİS\'te kalan', 'Alan şirket', 'Ne yapmalı']) + '<tbody>' +
+        l.map((x, i) => '<tr ' + sat(b.k, i) + '>' + td(hkEtbGitti(x) ? '<input type="checkbox" class="hk-etb" value="' + esc(x.anahtar) + '" checked aria-label="İstif ' + esc(x.yil + ' ' + x.numara) + ' seç">' : '—') + td(no(x)) + td(bk(x)) + td(esc(sy(x.grup))) + td('<b>' + (Number(x.sahaKalanAdet) <= 0 ? 'Tamamı nakledildi' : fmt0(x.sahaKalanAdet) + ' adet · ' + fmt3(x.sahaKalanM3) + ' m³') + '</b>') +
           td(fmt0(x.kalanAdet) + ' adet · ' + fmt3(x.kalanM3) + ' m³') + alici(x) + td(x.sonraSevk ? '<svg class="smg" aria-hidden="true"><use href="#i-saat"/></svg> Yeni ORBİS listesinde görünmesi beklenir' : '<b>⚠ Kontrol edin</b>: ORBİS listesi bu sevkten sonra yüklendiği hâlde görünmüyor') + '</tr>').join('');
     } else if (b.canli) {
       h += bas(['İstif', 'Barkod', 'Kalan bilgisi', 'Depoda kalan', 'Alan şirket', b.k === 'asamaUyari' ? 'Uyuşmazlık' : b.k === 'etbEksik' ? 'Uyarı' : 'Parsel']) + '<tbody>' +
@@ -4336,8 +4336,9 @@ function hkAltGoster() {
     '<div class="ozet-kutu"><div><div class="l">GENEL TOPLAM' + (HK.ara ? ' (ARAMAYA GÖRE)' : '') + '</div><div class="v">' + fmt0(bol[k].length) + (acik.dosya ? ' dosya' : ' istif') + '</div></div>' +
     (acik.dosya || (k === 'orbisteYok' && !t.adet) ? '' : '<div><div class="l">ADET</div><div class="v">' + fmt0(t.adet) + ' adet</div></div><div><div class="l">HACİM</div><div class="v">' + fmt3(t.m3) + ' m³</div></div>') + '</div>') +
     (k === 'ebatEksik' ? '<div class="ek-satir"><span class="note" id="ek-durum" role="status">' + esc(EK.calisiyor ? EK.yazi : ekSonuc()) + '</span><button type="button" class="btn s" id="ek-dugme"' + (EK.calisiyor ? ' disabled' : '') + ' onclick="ebatKontrol(true)"><svg class="smg" aria-hidden="true"><use href="#i-yenile"/></svg> Şimdi kontrol et</button></div>' : '') +
-    (k === 'tamamiNakledildi' ? hkGeriNotu() : '') + hkGoster._tablo(acik) +
-    (k === 'tamamiNakledildi' ? '<div class="btns"><button type="button" class="btn s" onclick="hkOnaylananAc()">' + simge('arsiv') + ' Onaylananlar</button></div>' : '') +
+    (k === 'tamamiNakledildi' || k === 'sevkOnaysiz' ? hkGeriNotu() : '') + hkGoster._tablo(acik) +
+    (k === 'sevkOnaysiz' && hkEtbVar(bol[k]) && (yetki('sil') || (oturum.yetkiler && oturum.yetkiler.kilitli)) ? '<div class="btns"><button type="button" class="btn p" onclick="hkOnayla(true)">' + simge('arsiv') + ' İstifleri kaldır</button></div>' : '') +
+    (k === 'tamamiNakledildi' || k === 'sevkOnaysiz' ? '<div class="btns"><button type="button" class="btn s" onclick="hkOnaylananAc()">' + simge('arsiv') + ' Onaylananlar</button></div>' : '') +
     (k === 'tamamiNakledildi' && bol[k].length ? '<div class="btns"><button type="button" class="btn p" onclick="hkOnayla()"><svg class="smg" aria-hidden="true"><use href="#i-arsiv"/></svg> Seçilenleri onayla ve Gidenler arşivine taşı</button></div>' : '') +
     (k === 'pinsiz' && rolu() === 'yonetici' && bol[k].some(x => x.kaldirilabilir) ? '<div class="btns"><button type="button" class="btn sil" onclick="hkDefterKaldir()"><svg class="smg" aria-hidden="true"><use href="#i-cop"/></svg> Seçilenleri defterden temizle</button></div>' : '') +
     '<div class="btns"><button type="button" class="btn s" onclick="altKapat()">← İstif kontrol paneline dön</button></div>');
@@ -4626,25 +4627,30 @@ function hkHaritayaEkle(k, i) {
 function hkBolumeGit(k) { HK.secili = k; hkGoster(); return false; }
 function hkAraYaz(el) { HK.ara = el.value; kutudaAra(el, () => { const p = el.selectionStart, o = document.activeElement === el; hkGoster(); const b = $('hk-ara'); if (b && o) { b.focus(); try { b.setSelectionRange(p, p); } catch (e) { /* desteklenmiyor */ } } }); }
 
-async function hkOnayla() {
-  const sec = [...document.querySelectorAll('.hk-sec:checked')].map(x => x.value);
-  if (!sec.length) { toast('Onaylanacak istif seçilmedi.', true); return; }
+// ETB'lere göre tamamı giden (depoda kalanı olmayan) istif, ORBİS listesi beklenmeden kaldırılabilir
+const hkEtbGitti = x => !!x.anahtar && Number(x.sahaKalanAdet) <= 0, hkEtbVar = l => l.some(hkEtbGitti);
+// etb: "Nakledilen görünüyor, ORBİS'te depoda" bölümündeki "İstifleri kaldır"
+async function hkOnayla(etb) {
+  let sec = [...document.querySelectorAll((etb ? '.hk-etb' : '.hk-sec') + ':checked')].map(x => x.value);
+  if (!sec.length) { toast(etb ? 'Kaldırılacak istif seçilmedi.' : 'Onaylanacak istif seçilmedi.', true); return; }
   if (rolu() !== 'yonetici' && oturum.yetkiler && oturum.yetkiler.kilitli) { kilitAc(() => hkGoster()); return; }
-  if (!await sor(sec.length + ' istif haritadan kaldırılıp Gidenler arşivine taşınacak. Yanlışlık olursa "Tamamı nakledildi" bölümündeki "Onaylananlar" düğmesinden geri alabilirsiniz. Onaylıyor musunuz?')) return;
+  if (!await sor(sec.length + ' istif haritadan kaldırılıp Gidenler arşivine taşınacak. ' + (etb ? 'ETB\'lere göre bu istiflerin tamamı nakledildi, ORBİS listesi henüz göstermiyor. ' : '') + 'Yanlışlık olursa ' + (etb ? 'bu bölümdeki' : '"Tamamı nakledildi" bölümündeki') + ' "Onaylananlar" düğmesinden geri alabilirsiniz. Onaylıyor musunuz?')) return;
   try {
-    const adlar = veri.istifler.filter(s => s.orbis && sec.includes(s.orbis.anahtar)).map(s => noSade(s.numara)), r = await hkApi('hkOnayla', { anahtarlar: sec });
-    const set = new Set(sec); HK.geri = r.tasinan ? { l: sec, ad: sec.length === 1 && adlar.length ? 'İstif ' + adlar[0] : fmt0(r.tasinan) + ' istif' } : null;
+    const ad = l => veri.istifler.filter(s => s.orbis && l.includes(s.orbis.anahtar)).map(s => noSade(s.numara)), r = await hkApi(etb ? 'hkEtbKaldir' : 'hkOnayla', { anahtarlar: sec }), atlanan = ad(r.atlanan || []);
+    sec = sec.filter(a => !(r.atlanan || []).includes(a));   // sunucudaki güncel ETB'lere göre depoda kalanı olan istif taşınmaz
+    const adlar = ad(sec), set = new Set(sec); HK.geri = r.tasinan ? { l: sec, ad: sec.length === 1 && adlar.length ? 'İstif ' + adlar[0] : fmt0(r.tasinan) + ' istif', etb: !!etb } : null;
     if (HK.rapor) { HK.rapor.tamamiNakledildi = (HK.rapor.tamamiNakledildi || []).filter(x => !set.has(x.anahtar)); hkRaporSakla(); }
     veri.istifler = veri.istifler.filter(s => { const g = s.orbis && set.has(s.orbis.anahtar); if (g) silinenler.set(s.id, Date.now()); return !g; });
-    toast('✓ ' + r.tasinan + ' istif Gidenler arşivine taşındı.', false, HK.geri ? () => HK.geri && hkGeriAl(HK.geri.l) : null);
+    if (!r.tasinan) toast('Hiçbir istif kaldırılmadı.', true); else toast('✓ ' + r.tasinan + ' istif Gidenler arşivine taşındı.', false, HK.geri ? () => HK.geri && hkGeriAl(HK.geri.l) : null);
     hkGoster(); veriYenile(false);
+    if (atlanan.length) await bilgi('Güncel ETB\'lere göre depoda kalanı olduğu için kaldırılmayan ' + atlanan.length + ' istif: ' + atlanan.join(', '));
     if (r.tasinan) await hkEbatSil(sec, HK.rapor && HK.rapor.yil && !/,/.test(HK.rapor.yil) ? HK.rapor.yil : '');
   } catch (e) { if (e.kilitli) { kilitAc(() => hkGoster()); return; } if (!e.oturum) toast(hata(e), true); }
 }
 
 /* Yanlışlıkla verilen nakil onayı geri alınır: istif haritaya döner ve yeniden onay bekler, taşınan ebat dosyaları yerine konur */
 const hkGeriVar = () => yetki('duzenle') || !!(oturum && oturum.yetkiler && oturum.yetkiler.kilitli);
-function hkGeriNotu() { return HK.geri && hkGeriVar() ? '<div class="bilgi-not fav-geri"><span>' + esc(HK.geri.ad) + ' onaylandı, haritadan kalktı.</span><button type="button" class="btn s" onclick="hkGeriAl(HK.geri.l,this)">Geri al</button></div>' : ''; }
+function hkGeriNotu() { return HK.geri && hkGeriVar() ? '<div class="bilgi-not fav-geri"><span>' + esc(HK.geri.ad) + (HK.geri.etb ? '' : ' onaylandı,') + ' haritadan kalktı.</span><button type="button" class="btn s" onclick="hkGeriAl(HK.geri.l,this)">Geri al</button></div>' : ''; }
 async function hkGeriAl(l, d) {
   if (HK.ebatCalisiyor) { toast('Ebat dosyaları taşınıyor. Bitince geri alabilirsiniz.', true); return; }
   if (HK.geriCalisiyor) return;
@@ -4653,15 +4659,15 @@ async function hkGeriAl(l, d) {
   const olan = []; let sorun = '';
   for (const a of l.slice()) { try { await hkApi('hkGeriAl', { anahtar: a }); olan.push(a); } catch (e) { if (e.oturum) { HK.geriCalisiyor = false; return; } sorun = hata(e); if (e.baglanti) break; } }
   HK.geriCalisiyor = false;
-  if (HK.geri) { const k = HK.geri.l.filter(a => olan.indexOf(a) < 0); if (!k.length) HK.geri = null; else if (k.length < HK.geri.l.length) HK.geri = { l: k, ad: fmt0(k.length) + ' istif' }; }
+  if (HK.geri) { const k = HK.geri.l.filter(a => olan.indexOf(a) < 0); if (!k.length) HK.geri = null; else if (k.length < HK.geri.l.length) HK.geri = { l: k, ad: fmt0(k.length) + ' istif', etb: HK.geri.etb }; }
   if (HK.onaylanan) HK.onaylanan = HK.onaylanan.filter(x => olan.indexOf(x.anahtar) < 0);
   if (olan.length) { veri.imza = ''; await veriYenile(false); }
-  if (sorun) toast((olan.length ? fmt0(olan.length) + ' onay geri alındı, kalanı alınamadı: ' : 'Onay geri alınamadı: ') + sorun, true); else toast('✓ ' + fmt0(olan.length) + ' onay geri alındı. İstif haritada, yeniden onay bekliyor.');
+  if (sorun) toast((olan.length ? fmt0(olan.length) + ' onay geri alındı, kalanı alınamadı: ' : 'Onay geri alınamadı: ') + sorun, true); else toast('✓ ' + fmt0(olan.length) + ' istif haritaya döndü, eski bölümünde yeniden bekliyor.');
   if ($('oy-liste')) hkOnaylananCiz(); else if (!yolDisi && pencereYolu.length && pencereYolu[pencereYolu.length - 1].k === 'hk' && !$('pencere').classList.contains('hidden')) hkGoster();
 }
 async function hkOnaylananAc() {
   altKapat(); HK.onaylanan = null; HK.oyAra = '';
-  pencereAc(baslik(simge('arsiv') + ' Onaylananlar') + '<div class="note" style="margin:0 0 8px">Nakli onaylanıp haritadan kalkan istifler, son onaylanan üstte. Geri alınan istif haritaya döner ve yeniden onay bekler.</div><div class="f"><label for="oy-ara">İstif numarası ara</label><input id="oy-ara" type="search" inputmode="numeric" autocomplete="off" oninput="HK.oyAra=this.value;kutudaAra(this,hkOnaylananCiz)"></div><div id="oy-liste"><div class="bilgi-not" role="status">Yükleniyor…</div></div>', true, 'onaylanan', hkOnaylananAc);
+  pencereAc(baslik(simge('arsiv') + ' Onaylananlar') + '<div class="note" style="margin:0 0 8px">Nakli onaylanıp haritadan kalkan istifler, son onaylanan üstte. Geri alınan istif haritaya döner ve eski bölümünde yeniden bekler.</div><div class="f"><label for="oy-ara">İstif numarası ara</label><input id="oy-ara" type="search" inputmode="numeric" autocomplete="off" oninput="HK.oyAra=this.value;kutudaAra(this,hkOnaylananCiz)"></div><div id="oy-liste"><div class="bilgi-not" role="status">Yükleniyor…</div></div>', true, 'onaylanan', hkOnaylananAc);
   try { HK.onaylanan = ((await hkApi('hkArsiv')) || []).filter(x => x.onayli); hkOnaylananCiz(); }
   catch (e) { if (!e.oturum && $('oy-liste')) $('oy-liste').innerHTML = '<div class="uyari">⚠ ' + esc(hata(e)) + '</div><div class="btns"><button type="button" class="btn p" onclick="hkOnaylananAc()">Tekrar dene</button></div>'; }
 }
