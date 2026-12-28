@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v46 · 28.12.2026',
+  SURUM: 'v47 · 28.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -3788,7 +3788,7 @@ const HK_BOLUMLER = [
   { k: 'tamamiNakledildi', guncel: true, baslik: 'Tamamı nakledildi', simge: '<svg class="smg" aria-hidden="true"><use href="#i-kamyon"/></svg>', renk: '#0072B2', zemin: '#D6E6F5', aciklama: 'ORBİS\'e göre tamamı nakledilmiş ama haritada duruyor. Onaylarsanız haritadan kalkar ve Gidenler arşivine geçer.' },
   { k: 'haritadaYok', baslik: 'Haritada kaydı olmayan istifler', simge: '<svg class="smg" aria-hidden="true"><use href="#i-pin-yok"/></svg>', renk: '#E69F00', zemin: '#FBE7C2', aciklama: 'ORBİS\'e göre depoda ama haritada pini olmayan istifler.' },
   { k: 'kismen', guncel: true, baslik: 'Kısmen nakledildi', simge: '<svg class="smg" aria-hidden="true"><use href="#i-yarim"/></svg>', renk: '#009E73', zemin: '#D2F0E6', aciklama: 'Bir kısmı giden istifler. Kalan miktar son ORBİS listesinden gelir; ondan sonra STOK TAKİP\'e yüklenen ETB\'ler kendiliğinden düşülür.' },
-  { k: 'sevkOnaysiz', guncel: true, baslik: 'Nakledilen görünüyor, ORBİS\'te depoda', simge: '<svg class="smg" aria-hidden="true"><use href="#i-kamyon"/></svg>', renk: '#882255', zemin: '#F2DCE6', aciklama: 'ETB\'si STOK TAKİP\'e yüklenmiş ama ORBİS listesi henüz göstermiyor. Tamamı gidenleri "İstifleri kaldır" ile yeni listeyi beklemeden haritadan kaldırabilirsiniz; depoda kalanı olan istif seçilemez.' },
+  { k: 'sevkOnaysiz', guncel: true, baslik: 'Nakledilen görünüyor, ORBİS\'te depoda', simge: '<svg class="smg" aria-hidden="true"><use href="#i-kamyon"/></svg>', renk: '#882255', zemin: '#F2DCE6', aciklama: 'ETB\'lere göre tamamı gitmiş ama ORBİS listesi henüz göstermiyor. "İstifleri kaldır" ile yeni listeyi beklemeden haritadan kaldırabilirsiniz. Bir kısmı gidenler "Kısmen nakledildi" bölümündedir.' },
   { k: 'bilgiEksik', baslik: 'ORBİS listesinde bulunamadı', simge: '?', renk: '#D55E00', zemin: '#F8DCCB', aciklama: 'Haritada var ama yüklenen ORBİS listelerinde yok. Numarayı ve barkod durumunu kontrol edin.' },
   { k: 'ebatEksik', baslik: 'Ebatı eksik', simge: '<svg class="smg" aria-hidden="true"><use href="#i-dosya-soru"/></svg>', renk: '#CC79A7', zemin: '#F6E1EC', aciklama: 'Depoda olan ama ebat dosyası bulunamayan istifler. "Kalan ebatı yok" yazanlarda, kalan parçaların dosyasını DEPODA KALAN - EBATLAR klasörüne koyun.' },
   { k: 'duzeltilen', baslik: 'Yılı ya da barkodu düzeltilen pinler', simge: '✓', renk: '#56B4E9', zemin: '#E1F1FB', aciklama: 'Yılı ya da barkodlu/barkodsuz bilgisi yanlış girilmişti; ORBİS\'e göre kendiliğinden düzeltildi. Bir şey yapmanız gerekmez.' },
@@ -3814,7 +3814,7 @@ function nakilBolumleri() {
   return {
     tamamiNakledildi: l.filter(s => s.orbis && s.orbis.onayBekliyor && s.orbis.anahtar).map(sat),
     kismen: l.filter(s => s.durum === 'yarim').map(s => { const x = sat(s), e = eski[s.id]; x.eskiKalanAdet = e ? e.eskiKalanAdet : ''; x.eskiKalanM3 = e ? e.eskiKalanM3 : ''; return x; }),
-    sevkOnaysiz: l.filter(s => s.saha && s.saha.orbisEski && kay(s, 3) && Number(s.kalanAdet) < Number(kay(s, 3).kalanAdet)).map(s => Object.assign(sat(s), { sahaKalanAdet: Number(s.kalanAdet) || 0, sahaKalanM3: Number(s.kalanHacim) || 0, kalanAdet: kay(s, 3).kalanAdet, kalanM3: kay(s, 3).kalanHacim, sonraSevk: true, durumNotu: 'Yeni ORBİS listesinde görünmesi beklenir' }))
+    sevkOnaysiz: l.filter(s => s.saha && s.saha.orbisEski && kay(s, 3) && Number(kay(s, 3).kalanAdet) > 0 && Number(s.kalanAdet) <= 0).map(s => Object.assign(sat(s), { sahaKalanAdet: Number(s.kalanAdet) || 0, sahaKalanM3: Number(s.kalanHacim) || 0, kalanAdet: kay(s, 3).kalanAdet, kalanM3: kay(s, 3).kalanHacim, sonraSevk: true, durumNotu: 'Yeni ORBİS listesinde görünmesi beklenir' }))
   };
 }
 /* Ebatı eksik: liste ORBİS yüklenirken çıkar. Sonradan eklenen ebatlar "Ebatı eksik" bölümü açılınca (en çok 2 dakikada bir) ya da

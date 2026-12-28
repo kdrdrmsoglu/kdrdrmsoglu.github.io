@@ -63,6 +63,11 @@ test('Kontrol paneli eski rapordan değil güncel istiflerden hesaplanıyor', ()
   const r = js('hkGuncelRapor()'); assert.deepEqual(r.kismen.map(x => [x.numara, x.kalanAdet]), [['6', 7]]); assert.deepEqual(r.tamamiNakledildi.map(x => x.anahtar), ['K7']);
   assert.deepEqual(r.sevkOnaysiz.map(x => [x.numara, x.kalanAdet, x.sahaKalanAdet]), [['5', 39, 0]]); assert.equal(r.ebatEksik.length, 0);
 });
+test('Yarım giden istif yalnız "Kısmen nakledildi"de; "Nakledilen görünüyor"da yalnız tamamı giden var', () => {
+  const s = (id, no, adet, kalan) => ({ id, numara: no, yil: 2026, durum: kalan ? 'yarim' : 'sevk', adet, kalanAdet: kalan, kalanHacim: kalan / 3, saha: { asama: 2, orbisEski: true, kaynaklar: [{ asama: 2, kalanAdet: kalan }, { asama: 3, kalanAdet: adet, kalanHacim: adet / 3 }] }, orbis: { anahtar: 'K' + no } });
+  c('veri.istifler=' + JSON.stringify([s('A', '1888', 106, 26), s('B', '530', 47, 0)])); const r = js('nakilBolumleri()');
+  assert.deepEqual(r.sevkOnaysiz.map(x => x.numara), ['530']); assert.deepEqual(r.kismen.map(x => [x.numara, x.kalanAdet]), [['1888', 26]]);
+});
 test('Kalan yalnız ORBİS ve ETB\'den: bölme planı ve "ETB bekleniyor" yazmıyor', () => {
   c(`veri.istifler=[{id:'A',numara:'5',yil:2026,durum:'yarim',adet:30,hacim:9,kalanAdet:10,kalanHacim:3,orbis:{sonKontrol:'25.12.2026 20:38'},saha:{asama:2,esas:'STOK TAKİP (ETB)',tarih:'26.12.2026 10:00',uyari:'',etbEksik:0,orbisEski:true,kaynaklar:[{asama:2,kaynak:'STOK TAKİP (ETB)',tarih:'26.12.2026 10:00',kalanAdet:10,kalanHacim:3,etbSayisi:1,sevkAdet:20},{asama:3,kaynak:'ORBİS',tarih:'25.12.2026 20:38',kalanAdet:30,kalanHacim:9}]}}]`);
   assert.equal(c('asamaYazisi(asamaBilgisi(veri.istifler[0]))'), "ETB'lere göre · son ETB 26.12.2026 10:00");
