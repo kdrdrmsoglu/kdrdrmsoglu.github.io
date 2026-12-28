@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v47 · 28.12.2026',
+  SURUM: 'v48 · 28.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -870,8 +870,8 @@ td .kopya,.kopya{cursor:copy;border-bottom:1px dotted currentColor}
 }
 @media(min-width:1000px) and (max-width:1150px){.liste-pencere .liste-tbl :is(th,td){padding:6px 4px}.liste-pencere .liste-tbl td.sut-alan{min-width:120px}}
 
-.bolunmemis .sut-depoHacim{display:none!important}
-@media(max-width:700px){.liste-tbl tr.tam td.sut-depoHacim{display:none!important}}
+.bolunmemis .sut-depoHacim,.bolunmemis .sut-depoAdet{display:none!important}
+@media(max-width:700px){.liste-tbl tr.tam td.sut-depoHacim,.liste-tbl tr.tam td.sut-depoAdet{display:none!important}}
 .kln::after{content:" kalan";font-size:.85em}
 
 /* Filtreler: bilgisayarda tam ekran ve iki sütun (parseller sağ üstte), düğmeler altta sabit; telefonda sıra değişmez */
@@ -3604,6 +3604,7 @@ const LISTE_SUTUNLARI = [
   { k: 'hacim', ad: 'Hacim (m³)', sayi: s => Number(esDolu(s).hacim) || 0, d: s => { const h = esDolu(s).hacim; return h !== null && h !== '' && h !== undefined ? fmt3(h) : ''; } },
   { k: 'depoHacim', ad: 'Depoda kalan (m³)', sayi: depodakiHacim, d: s => fmt3(depodakiHacim(s)) },
   { k: 'adet', ad: 'Adet', sayi: s => Number(esDolu(s).adet) || 0, d: s => { const a = esDolu(s).adet; return a ? fmt0(a) : ''; } },
+  { k: 'depoAdet', ad: 'Depoda kalan adet', sayi: depodakiAdet, d: s => fmt0(depodakiAdet(s)) },
   { k: 'parti', ad: 'Parti numarası', d: s => s.esatis ? s.esatis.partiNo || '' : s.orbis && s.orbis.partiNo || '' },
   { k: 'ihale', ad: 'İhale numarası', d: s => s.esatis ? s.esatis.ihaleNo + ' (E-SATIŞ)' : s.orbis && s.orbis.ihaleNo || '' },
   { k: 'alan', ad: 'Alan şirket', d: s => alanSirket(s) + (s.esatis ? ' (E-SATIŞ)' : '') },
@@ -3661,14 +3662,15 @@ function listeAc() {
   listeYenile();
 }
 function listeSutunSec() { const a = $('liste-arac'), p = a.querySelector('.sutun-sec'); if (p) { p.remove(); return; } listeSutunSec._ciz(a); }
-listeSutunSec._ciz = a => a.append(sutunKutusu(LISTE_SUTUNLARI.filter(c => c.k !== 'depoHacim' || listeKalanli(listeSatirlari())).map(c => c.ad), () => yerelOku('listeSutun', []) || [], l => { yerelYaz('listeSutun', l); setTimeout(() => { if (!$('liste-govde')) return; listeAc(); listeSutunSec._ciz($('liste-arac')); }, 0); }));
+listeSutunSec._ciz = a => a.append(sutunKutusu(LISTE_SUTUNLARI.filter(c => !KALAN_SUTUNU[c.k] || listeKalanli(listeSatirlari())).map(c => c.ad), () => yerelOku('listeSutun', []) || [], l => { yerelYaz('listeSutun', l); setTimeout(() => { if (!$('liste-govde')) return; listeAc(); listeSutunSec._ciz($('liste-arac')); }, 0); }));
 function listeSiraSec(v) { const [a, y] = v.split(':'); listeSira = { alan: a, yon: Number(y) }; listeYenile(); }
 function listeHepsiniTemizle() { filtreleriBosalt(); listeAramaTemizle(); $('liste-hizli').innerHTML = listeHizliFiltre(); }
 function listeAramaYaz(el) { listeArama.sutun[el.dataset.k] = el.value; kutudaAra(el, () => listeYenile()); }
 function listeAramaTemizle() { listeArama.genel = ''; listeArama.sutun = {}; document.querySelectorAll('.sut-ara').forEach(i => { i.value = ''; }); if ($('liste-genel')) $('liste-genel').value = ''; listeYenile(); }
-// Listede bölünmüş ya da nakledilmiş istif yoksa "Depoda kalan" sütunu Hacim'in aynısı olur; gösterilmez
-const listeKalanli = l => !l.length || kalanVar(l) || !!(listeArama.sutun.depoHacim || '').trim();
-const listeYazSutunlari = l => listeSutunlari().filter(c => c.k !== 'depoHacim' || kalanVar(l));
+// Listede bölünmüş ya da nakledilmiş istif yoksa "Depoda kalan" sütunları Hacim ve Adet'in aynısı olur; gösterilmez
+const KALAN_SUTUNU = { depoHacim: 1, depoAdet: 1 };
+const listeKalanli = l => !l.length || kalanVar(l) || !!(listeArama.sutun.depoHacim || '').trim() || !!(listeArama.sutun.depoAdet || '').trim();
+const listeYazSutunlari = l => listeSutunlari().filter(c => !KALAN_SUTUNU[c.k] || kalanVar(l));
 function listeYenile(devam) {
   if (!$('liste-govde')) return;
   const telefon = innerWidth <= 700, adim = telefon ? 60 : 1500; listeYenile._n = devam ? (listeYenile._n || adim) + adim : adim;   // telefonda kartlar parça parça gelir
@@ -3681,14 +3683,14 @@ function listeYenile(devam) {
     '<div><div class="l">' + kln + 'HACİM</div><div class="v">' + fmt3(top) + ' m³</div></div><div><div class="l">' + kln + 'ADET</div><div class="v">' + fmt0(adet) + ' adet</div></div>' +
     (kln ? '<div><div class="l">İLK HACİM TOPLAMI</div><div class="v">' + fmt3(hac) + ' m³</div></div>' : '') + '</div>';
   document.querySelector('.liste-tbl').classList.toggle('bolunmemis', !listeKalanli(l));
-  $('liste-sira').querySelectorAll('option[value^="depoHacim:"]').forEach(o => { o.hidden = o.disabled = !listeKalanli(l); });
+  $('liste-sira').querySelectorAll('option[value^="depoHacim:"],option[value^="depoAdet:"]').forEach(o => { o.hidden = o.disabled = !listeKalanli(l); });
   const hucre = (c, s, i) => i === 0 ? '<b>' + kopyaSpan(c.d(s)) + '</b>' + (konumluMu(s) ? '' : ' <svg class="smg" aria-hidden="true"><use href="#i-pin-soru"/></svg>') : c.k === 'satis' ? '<span class="' + (SATIS_GORUNUMU[satisDurumu(s)] || { sinif: '' }).sinif + '">' + satisSimge(satisDurumu(s)) + ' ' + esc(c.d(s)) + '</span>' : c.k === 'parti' || c.k === 'ihale' ? kopyaSpan(c.d(s)) : esc(c.d(s));
   // İlk ekran hemen çizilir, kalan satırlar ekranı dondurmadan arkadan eklenir
   const satir = s => '<tr' + (kalanVar([s]) ? '' : ' class="tam"') + ' onclick="istifDetay(\'' + s.id + '\')">' + sutunlar.map((c, i) => '<td data-b="' + c.ad + '" class="sut-' + c.k + (c.sayi ? ' s' : '') + '">' + hucre(c, s, i) + '</td>').join('') + '</tr>', govde = $('liste-govde'), PARCA = 120, sira = listeYenile._sira = (listeYenile._sira || 0) + 1;
   govde.innerHTML = sinirli.slice(0, PARCA).map(satir).join('');
   const ekle = i => { if (i >= sinirli.length) return; requestAnimationFrame(() => setTimeout(() => { if (sira !== listeYenile._sira || !govde.isConnected) return; govde.insertAdjacentHTML('beforeend', sinirli.slice(i, i + PARCA).map(satir).join('')); ekle(i + PARCA); }, 0)); };
   ekle(PARCA);
-  $('liste-alt').innerHTML = '<tr>' + sutunlar.map((c, i) => c.sayi ? '<td class="s sut-' + c.k + '">' + (c.k === 'adet' ? fmt0 : fmt3)(l.reduce((a, s) => a + c.sayi(s), 0)) + '</td>' : '<td>' + (i ? '' : 'TOPLAM (' + fmt0(l.length) + ')') + '</td>').join('') + '</tr>';
+  $('liste-alt').innerHTML = '<tr>' + sutunlar.map((c, i) => c.sayi ? '<td class="s sut-' + c.k + '">' + (c.k === 'adet' || c.k === 'depoAdet' ? fmt0 : fmt3)(l.reduce((a, s) => a + c.sayi(s), 0)) + '</td>' : '<td>' + (i ? '' : 'TOPLAM (' + fmt0(l.length) + ')') + '</td>').join('') + '</tr>';
   $('liste-cip').innerHTML = filtreCipleri(true); $('liste-bos').classList.toggle('hidden', l.length > 0); $('liste-sira').value = listeSira.alan + ':' + listeSira.yon;
   document.querySelectorAll('.liste-tbl .srt').forEach(b => { const on = b.dataset.k === listeSira.alan, o = b.querySelector('.ok-yon'); o.textContent = on ? (listeSira.yon > 0 ? '▲' : '▼') : '↕'; o.classList.toggle('dolu', on); b.parentElement.setAttribute('aria-sort', on ? (listeSira.yon > 0 ? 'ascending' : 'descending') : 'none'); });
   $('liste-not').innerHTML = l.length > sinirli.length ? fmt0(sinirli.length) + ' / ' + fmt0(l.length) + ' istif gösteriliyor. <button type="button" class="btn s" style="margin-top:6px;width:100%" onclick="listeYenile(true)">Daha fazla göster</button>' : '';
