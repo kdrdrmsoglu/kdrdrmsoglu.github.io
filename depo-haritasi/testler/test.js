@@ -651,6 +651,11 @@ test('Düzenle penceresinde not alanı yok, kaydedince istifin notu kalıyor', a
   } finally { c('document=_d'); geriBitir(); }
 });
 
+test('Uydu karoları birbirinin üstüne taşıyor (arada siyah çizgi kalmasın)', () => {
+  const f = html.slice(html.indexOf('const UYDU_KARO'), html.indexOf('function planGoster('));
+  assert.match(f, /UYDU_KARO = 256 \+ [1-4];/); assert.match(f, /style\.width = t\.style\.height = UYDU_KARO/); assert.match(f, /t\.width = t\.height = Math\.round\(UYDU_KARO \*/); assert.match(f, /std\(ox \+ UYDU_KARO, oy \+ UYDU_KARO\)/);
+});
+
 (async () => {
   for (const [ad, f] of isler) { try { await f(); gecen++; console.log('✓ ' + ad); } catch (e) { kalan.push(ad); console.log('✕ ' + ad + '\n    ' + e.message); } }
   console.log('\n' + gecen + ' geçti, ' + kalan.length + ' kaldı'); process.exit(kalan.length ? 1 : 0);

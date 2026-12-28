@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v45 · 28.12.2026',
+  SURUM: 'v46 · 28.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -2145,12 +2145,15 @@ function uyduDonusumu() {
 }
 const UYDU_KAYMASI_METRE = [-1.6, 7.6];   // ekranda sağa ve aşağı (metre)
 const UYDU_ADRESI = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', UYDU_EN_YAKIN = 18;   // Esri bu bölgede 19'da "Map data not yet available" gösteriyor; daha yakında 18 büyütülür
+// Her uydu karosu sağa ve aşağı 2 piksel taşar: ara yakınlıklarda karoların arasından koyu zemin siyah çizgi gibi görünmesin
+const UYDU_KARO = 256 + 2;
 const UyduIzgara = L.GridLayer.extend({
+  _initTile(t) { L.GridLayer.prototype._initTile.call(this, t); t.style.width = t.style.height = UYDU_KARO + 'px'; },
   createTile(co, bitti) {
-    const t = document.createElement('canvas'), r = Math.min(2, window.devicePixelRatio || 1); t.width = 256 * r; t.height = 256 * r;
+    const t = document.createElement('canvas'); t.width = t.height = Math.round(UYDU_KARO * Math.min(2, window.devicePixelRatio || 1)); const r = t.width / UYDU_KARO;
     const c = t.getContext('2d'), D = uyduDonusumu(), z = co.z, s = Math.pow(2, z - 20), tz = Math.min(z, UYDU_EN_YAKIN), k = Math.pow(2, z - tz);
     const ox = co.x * 256, oy = co.y * 256, std = (x, y) => { const u = x - D.tx * s, v = y - D.ty * s; return [(D.i00 * u + D.i01 * v) / k, (D.i10 * u + D.i11 * v) / k]; };
-    const kose = [std(ox, oy), std(ox + 256, oy), std(ox, oy + 256), std(ox + 256, oy + 256)];
+    const kose = [std(ox, oy), std(ox + UYDU_KARO, oy), std(ox, oy + UYDU_KARO), std(ox + UYDU_KARO, oy + UYDU_KARO)];
     const x0 = Math.floor(Math.min(...kose.map(q => q[0])) / 256), x1 = Math.floor(Math.max(...kose.map(q => q[0])) / 256), y0 = Math.floor(Math.min(...kose.map(q => q[1])) / 256), y1 = Math.floor(Math.max(...kose.map(q => q[1])) / 256);
     let bekleyen = 0; const bit = () => { if (--bekleyen <= 0) bitti(null, t); };
     // Karo (X, Y, tz) haritanın açısıyla çizilir; o yakınlıkta görüntü yoksa bir üst yakınlıktaki karonun ilgili parçası büyütülür
