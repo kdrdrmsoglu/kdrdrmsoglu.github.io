@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>KADRO PUSULASI</title>
+<link rel="icon" href="/favicon.ico">
+<style>
+  html,body{margin:0;height:100%;background:#0f2a1e;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .yk{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;box-sizing:border-box;text-align:center}
+  .yk h1{margin:0;font-size:20px;letter-spacing:.5px}
+  .yk p{margin:0;font-size:15px;color:#d7e6dc;max-width:420px;line-height:1.5}
+  .halka{width:44px;height:44px;border-radius:50%;border:4px solid rgba(255,255,255,.25);border-top-color:#F2C94C;animation:d 1s linear infinite}
+  @keyframes d{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.halka{animation:none;border-top-color:rgba(255,255,255,.25)}}
+  .hata{display:none;border:2px solid #F3B4B4;background:rgba(155,28,28,.35);border-radius:14px;padding:12px 16px;font-weight:700;max-width:420px}
+  button{min-height:48px;padding:0 22px;border-radius:12px;border:2px solid #F2C94C;background:#F2C94C;color:#1c1503;font-size:16px;font-weight:800;cursor:pointer}
+  button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="yk" id="yk" role="status" aria-live="polite">
+  <div class="halka" id="halka" aria-hidden="true"></div>
+  <h1>KADRO PUSULASI</h1>
+  <p id="ykYazi">Açılıyor…</p>
+  <div class="hata" id="ykHata" role="alert"></div>
+  <button type="button" id="ykTekrar" hidden>Yeniden dene</button>
+</div>
+<script>
+(function () {
+  'use strict';
+  var SUNUCU = 'https://script.google.com/macros/s/AKfycbzRoxs7KKErvys_B3pZupfphys6WcxGGoAvaU6g5aiimmJi6NYxtX9EuHZCb3-QRNelcg/exec', ON_EK = 'uyg.kadro-pusulasi.';
+  /* Ekranın içine konan küçük köprü: google.script.run çağrılarını sunucuya fetch ile iletir */
+  function kopru(S, ON) {
+    function cagir(fn, args, ok, hata, uo) {
+      fetch(S, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ kopru: 'cagri', fn: fn, args: args }) })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (j && j.ok) { if (ok) ok(j.sonuc, uo); }
+          else if (hata) hata(new Error((j && j.hata) || 'İşlem yapılamadı.'), uo);
+        }, function () { if (hata) hata(new Error('Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edip yeniden deneyin.'), uo); });
+    }
+    function zincir(ok, hata, uo) {
+      return new Proxy({}, { get: function (_, ad) {
+        if (ad === 'withSuccessHandler') return function (f) { return zincir(f, hata, uo); };
+        if (ad === 'withFailureHandler') return function (f) { return zincir(ok, f, uo); };
+        if (ad === 'withUserObject') return function (o) { return zincir(ok, hata, o); };
+        if (typeof ad !== 'string' || ad === 'then') return undefined;
+        return function () { cagir(ad, Array.prototype.slice.call(arguments), ok, hata, uo); };
+      } });
+    }
+    var q = new URLSearchParams(location.search), parameter = {}, parameters = {};
+    q.forEach(function (v, k) { if (!(k in parameter)) parameter[k] = v; (parameters[k] = parameters[k] || []).push(v); });
+    window.google = window.google || {};
+    window.google.script = {
+      run: zincir(null, null, undefined),
+      url: { getLocation: function (cb) { cb({ parameter: parameter, parameters: parameters, hash: location.hash.replace(/^#/, '') }); } },
+      host: { origin: location.origin, close: function () {}, setHeight: function () {}, setWidth: function () {}, editor: { focus: function () {} } }
+    };
+    /* Her uygulamanın kayıtları ayrı kalsın: tarayıcı depolamasında adlara uygulamanın ön eki eklenir */
+    function kap(asil) {
+      function adlar() { var l = []; for (var i = 0; i < asil.length; i++) { var k = asil.key(i); if (k && k.indexOf(ON) === 0) l.push(k.slice(ON.length)); } return l; }
+      var w = {
+        getItem: function (k) { return asil.getItem(ON + k); },
+        setItem: function (k, v) { asil.setItem(ON + k, String(v)); },
+        removeItem: function (k) { asil.removeItem(ON + k); },
+        clear: function () { adlar().forEach(function (k) { asil.removeItem(ON + k); }); },
+        key: function (i) { var l = adlar(); return i < l.length ? l[i] : null; }
+      };
+      Object.defineProperty(w, 'length', { get: function () { return adlar().length; } });
+      return w;
+    }
+    ['localStorage', 'sessionStorage'].forEach(function (ad) {
+      try { var w = kap(window[ad]); Object.defineProperty(window, ad, { configurable: true, get: function () { return w; } }); } catch (e) { /* olduğu gibi kalır */ }
+    });
+    var ekle = window.addEventListener;
+    window.addEventListener = function (tur, f, s) {
+      if (tur === 'storage' && typeof f === 'function') {
+        var g = function (e) {
+          if (!e.key || e.key.indexOf(ON) !== 0) return;
+          f.call(this, { key: e.key.slice(ON.length), newValue: e.newValue, oldValue: e.oldValue, url: e.url, storageArea: window.localStorage });
+        };
+        return ekle.call(this, tur, g, s);
+      }
+      return ekle.apply(this, arguments);
+    };
+  }
+  var yazi = document.getElementById('ykYazi'), hataK = document.getElementById('ykHata'), tekrar = document.getElementById('ykTekrar'), halka = document.getElementById('halka');
+  function ac() {
+    hataK.style.display = 'none'; tekrar.hidden = true; halka.style.display = ''; yazi.textContent = 'Açılıyor…';
+    var sure = setTimeout(function () { yazi.textContent = 'Bağlantı yavaş, açılıyor…'; }, 8000);
+    fetch(SUNUCU, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ kopru: 'sayfa' }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        clearTimeout(sure);
+        if (!j || !j.ok || typeof j.html !== 'string') throw new Error((j && j.hata) || 'Uygulama ekranı alınamadı.');
+        var ek = '<script>(' + kopru.toString() + ')(' + JSON.stringify(SUNUCU) + ',' + JSON.stringify(ON_EK) + ');<\/script>';
+        var html = /<head[^>]*>/i.test(j.html) ? j.html.replace(/<head[^>]*>/i, function (m) { return m + ek; }) : ek + j.html;
+        document.open(); document.write(html); document.close();
+      })
+      .catch(function (e) {
+        clearTimeout(sure);
+        halka.style.display = 'none'; yazi.textContent = 'Uygulama açılamadı.';
+        hataK.textContent = '⚠ ' + ((e && e.message && !/fetch|JSON|Unexpected/i.test(e.message)) ? e.message : 'Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edin.');
+        hataK.style.display = 'block'; tekrar.hidden = false; tekrar.focus();
+      });
+  }
+  tekrar.addEventListener('click', ac);
+  ac();
+})();
+</script>
+</body>
+</html>

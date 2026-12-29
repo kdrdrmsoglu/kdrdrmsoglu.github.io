@@ -489,13 +489,13 @@
 // Ana ekranda düğmeler ikişerli dizilir; İSTİF BÖLÜCÜ ile DEPO HARİTASI yan yana durur.
 const APPS = [
   { id: 'harita', ay: true, ad: 'DEPO HARİTASI', aciklama: 'Uydu haritasında istifler, ebatlar, yol tarifi ve bölme', kisa: 'İstifler, ebatlar ve yol tarifi', ikon: 'map', girisYok: true, url: 'https://kdrdrmsoglu.github.io/depo-haritasi/' },
-  { id: 'istif', ay: true, ad: 'İSTİF BÖLÜCÜ',     aciklama: 'm³ lü emvalin ebatlarını araçlara bölme (İstif Bölme)', kisa: 'İstif ebatlarını araçlara bölme', ikon: 'truck', girisYok: true, url: 'https://script.google.com/macros/s/AKfycbzaFGeI6Rzo1btbaT8q2UIM4R_DBzXLDHwkaMpNB4u1JiTDwfRKaM7NWTISlI-o8lkWcw/exec' },
-  { id: 'stok',  ay: true, ad: 'STOK TAKİP',     aciklama: 'ETB sevkiyat ve satış deposu stok takibi', kisa: 'Sevkiyat ve satış deposu stoku', ikon: 'package',      url: 'https://script.google.com/macros/s/AKfycbylsvHdpdI7011Ckmr0BLv9Q-IUe0ZgkKeZf36z3DXLmD-YVkb4tsZn9hF5FyRbff3iUw/exec' },
+  { id: 'istif', ay: true, ad: 'İSTİF BÖLÜCÜ',     aciklama: 'm³ lü emvalin ebatlarını araçlara bölme (İstif Bölme)', kisa: 'İstif ebatlarını araçlara bölme', ikon: 'truck', girisYok: true, url: 'https://kdrdrmsoglu.github.io/istif-bolucu/', eskiUrl: 'https://script.google.com/macros/s/AKfycbzaFGeI6Rzo1btbaT8q2UIM4R_DBzXLDHwkaMpNB4u1JiTDwfRKaM7NWTISlI-o8lkWcw/exec' },
+  { id: 'stok',  ay: true, ad: 'STOK TAKİP',     aciklama: 'ETB sevkiyat ve satış deposu stok takibi', kisa: 'Sevkiyat ve satış deposu stoku', ikon: 'package',      url: 'https://kdrdrmsoglu.github.io/stok-takip/', eskiUrl: 'https://script.google.com/macros/s/AKfycbylsvHdpdI7011Ckmr0BLv9Q-IUe0ZgkKeZf36z3DXLmD-YVkb4tsZn9hF5FyRbff3iUw/exec' },
   { id: 'kubaj', ad: 'KÜBAJ CETVELİ', aciklama: 'Uzunluk ve çaptan tomruk hacmi, listeler, Excel ve fotoğraftan ölçme', kisa: 'Uzunluk ve çaptan m³ hesabı', ikon: 'cylinder', girisYok: true, url: 'https://kdrdrmsoglu.github.io/kubaj-cetveli/' },
   { id: 'ebat',  ad: 'İSTİF EBAT DÖNÜŞTÜRÜCÜ', aciklama: 'İstif Ebat Listesi PDF\'lerini şablonlu Excel\'e çevirme', kisa: 'PDF ebat listesini Excel\'e çevirme', ikon: 'file-spreadsheet', girisYok: true, url: 'https://script.google.com/macros/s/AKfycbzUwfI07XbezAyZqEhXRDx75MTqrFFW6gcaEJ8WrFwU5LjWSWB9SV7E5FZuAy3rFD3w/exec' },
   { id: 'kusur', ad: 'ODUN KUSURLARI VE STANDARDİZASYON', aciklama: 'Tomruk sınıfı, kusur ölçümü, kübaj ve ürün standartları', kisa: 'Tomruk sınıfı, kusur ve kübaj', ikon: 'scan-search', url: 'https://kdrdrmsoglu.github.io/odun-kusurlari/' },
-  { id: 'suc',   ay: true, ad: 'SUÇ TUTANAĞI',   aciklama: 'Orman suç zaptı ve adli süreç',            ikon: 'file-warning', url: 'https://script.google.com/macros/s/AKfycbxBkQtoYqFCobKLwga5uIjzMP9kCPWVyjEZP93-NtDOzQGZktjnhUcQivYAis-0unVZKA/exec' },
-  { id: 'kadro', ay: true, ad: 'KADRO PUSULASI', aciklama: 'Norm kadro – mevcut personel karşılaştırma', kisa: 'Norm kadro ve mevcut personel', ikon: 'users',        url: 'https://script.google.com/macros/s/AKfycbzRoxs7KKErvys_B3pZupfphys6WcxGGoAvaU6g5aiimmJi6NYxtX9EuHZCb3-QRNelcg/exec' },
+  { id: 'suc',   ay: true, ad: 'SUÇ TUTANAĞI',   aciklama: 'Orman suç zaptı ve adli süreç',            ikon: 'file-warning', url: 'https://kdrdrmsoglu.github.io/suc-tutanagi/', eskiUrl: 'https://script.google.com/macros/s/AKfycbxBkQtoYqFCobKLwga5uIjzMP9kCPWVyjEZP93-NtDOzQGZktjnhUcQivYAis-0unVZKA/exec' },
+  { id: 'kadro', ay: true, ad: 'KADRO PUSULASI', aciklama: 'Norm kadro – mevcut personel karşılaştırma', kisa: 'Norm kadro ve mevcut personel', ikon: 'users',        url: 'https://kdrdrmsoglu.github.io/kadro-pusulasi/', eskiUrl: 'https://script.google.com/macros/s/AKfycbzRoxs7KKErvys_B3pZupfphys6WcxGGoAvaU6g5aiimmJi6NYxtX9EuHZCb3-QRNelcg/exec' },
 ];
 
 /* ANA YÖNETİCİ GİRİŞİ ayarları
@@ -788,6 +788,8 @@ const ANA_YONETICI = {
   }
   const ISTIF_KAYNAGI = /^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/;
   const uygulama = id => APPS.find(a => a.id === id);
+  // Uygulama sitedeyse mesaj sitenin kendisinden, Google'daysa Google'ın uygulama alanından gelir
+  const uygulamaKaynagi = (app, kaynak) => !!app && (app.url.indexOf(location.origin + '/') === 0 ? kaynak === location.origin : ISTIF_KAYNAGI.test(kaynak));
   const cerceve = id => { const o = open.find(x => x.app.id === id); return o ? o.frame : null; };
   function cercevedenMi(ev, id) {
     const f = cerceve(id); if (!f || !ev.source) return false;
@@ -800,7 +802,7 @@ const ANA_YONETICI = {
     // Ana yönetici: uygulama hazır olunca belgeyi ister (yalnız portalın kendi çerçevelerinden)
     if (m.tip === 'ay-merhaba') {
       const o = open.find(x => x.app.ay && x.frame && cercevedenMi(ev, x.app.id) &&
-        (x.app.url.indexOf(location.origin + '/') === 0 ? ev.origin === location.origin : ISTIF_KAYNAGI.test(ev.origin)));
+        uygulamaKaynagi(x.app, ev.origin));
       if (o) { ayPencereler[o.app.id] = { pencere: ev.source, kaynak: ev.origin }; ayGonder(o.app.id); }
       return;
     }
@@ -808,6 +810,7 @@ const ANA_YONETICI = {
     // DEPO HARİTASI › "Böl": İstif Bölücü o istifin dosyasıyla açılır
     if (ev.origin === location.origin && cercevedenMi(ev, 'harita')) {
       const ia = uygulama('istif');
+      if (m.tip === 'depo-bol' && ia && typeof m.url === 'string' && ia.eskiUrl && m.url.indexOf(ia.eskiUrl + '?') === 0) m.url = ia.url + m.url.slice(ia.eskiUrl.length);   // Depo Haritası Google adresini gönderir
       if (m.tip === 'depo-bol' && ia && typeof m.url === 'string' && m.url.indexOf(ia.url + '?') === 0) {
         const f = cerceve('istif');
         if (f) {
@@ -823,7 +826,7 @@ const ANA_YONETICI = {
     }
 
     // İSTİF BÖLÜCÜ'den gelen mesajlar
-    if (ISTIF_KAYNAGI.test(ev.origin) && cercevedenMi(ev, 'istif')) {
+    if (uygulamaKaynagi(uygulama('istif'), ev.origin) && cercevedenMi(ev, 'istif')) {
       if (m.tip === 'depo-merhaba') {
         try { ev.source.postMessage({ tip: 'depo-portal' }, ev.origin); } catch (e) { /* yoksay */ }
         istifKapisi = { pencere: ev.source, kaynak: ev.origin };
