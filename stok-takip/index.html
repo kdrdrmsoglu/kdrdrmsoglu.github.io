@@ -33,6 +33,26 @@
   var SUNUCU = 'https://script.google.com/macros/s/AKfycbylsvHdpdI7011Ckmr0BLv9Q-IUe0ZgkKeZf36z3DXLmD-YVkb4tsZn9hF5FyRbff3iUw/exec', ON_EK = 'uyg.stok-takip.';
   /* Ekranın içine konan küçük köprü: google.script.run çağrılarını sunucuya fetch ile iletir */
   function kopru(S, ON) {
+    /* Ana yönetici: uygulama portalın içinde değil de kendi sekmesinde açıldıysa, portalda açılmış
+       ana yönetici girişi buradan iletilir (aynı site). Belgenin doğruluğunu yine sunucu denetler. */
+    if (window.top === window) {
+      var asilYerel = window.localStorage, AY_KAYIT = 'portalAnaYonetici';
+      var ayBelge = function () {
+        try {
+          var k = JSON.parse(asilYerel.getItem(AY_KAYIT) || 'null');
+          if (k && /^AY1\.[\w-]+\.[\w-]+$/.test(k.belirtec || '') && Number(k.bitis) > Date.now()) return k.belirtec;
+        } catch (e) { /* yoksay */ }
+        return null;
+      };
+      var aySoyledi = false;
+      var ayIlet = function () { window.postMessage({ tip: 'ay-oturum', belirtec: ayBelge(), gorunum: 'yonetici' }, location.origin); };
+      window.__ayKopru = true;
+      window.addEventListener('message', function (ev) {
+        if (ev.source !== window || ev.origin !== location.origin || !ev.data || ev.data.tip !== 'ay-merhaba') return;
+        aySoyledi = true; ayIlet();
+      });
+      window.addEventListener('storage', function (e) { if (aySoyledi && e.key === AY_KAYIT) ayIlet(); });
+    }
     function cagir(fn, args, ok, hata, uo) {
       fetch(S, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ kopru: 'cagri', fn: fn, args: args }) })
         .then(function (r) { return r.json(); })
@@ -96,7 +116,8 @@
         clearTimeout(sure);
         if (!j || !j.ok || typeof j.html !== 'string') throw new Error((j && j.hata) || 'Uygulama ekranı alınamadı.');
         var ek = '<script>(' + kopru.toString() + ')(' + JSON.stringify(SUNUCU) + ',' + JSON.stringify(ON_EK) + ');<\/script>';
-        var html = /<head[^>]*>/i.test(j.html) ? j.html.replace(/<head[^>]*>/i, function (m) { return m + ek; }) : ek + j.html;
+        var kaynak = j.html.split('if (window.top === window || !(').join('if (!window.__ayKopru && window.top === window || !(');
+        var html = /<head[^>]*>/i.test(kaynak) ? kaynak.replace(/<head[^>]*>/i, function (m) { return m + ek; }) : ek + kaynak;
         document.open(); document.write(html); document.close();
       })
       .catch(function (e) {
