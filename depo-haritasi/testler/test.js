@@ -60,13 +60,12 @@ test('Kontrol paneli eski rapordan değil güncel istiflerden hesaplanıyor', ()
   c(`HK.rapor={tarih:'2026-12-22 00:15:00',tamamiNakledildi:[],kismen:[],ebatEksik:[{yil:'2026',numara:'5',barkod:'Barkodsuz',grup:'Haritada var'}]};
     veri.istifler=[{id:'A',numara:'5',yil:2026,durum:'sevk',adet:39,kalanAdet:0,saha:{asama:2,esas:'STOK TAKİP (ETB)',orbisEski:true,kaynaklar:[{asama:2,kalanAdet:0},{asama:3,kalanAdet:39,kalanHacim:9}]},orbis:{}},
       {id:'B',numara:'.6.',yil:2026,durum:'yarim',adet:20,kalanAdet:7,kalanHacim:2},{id:'C',numara:'7',yil:2026,durum:'sevk',adet:9,orbis:{onayBekliyor:true,anahtar:'K7'}}]`);
-  const r = js('hkGuncelRapor()'); assert.deepEqual(r.kismen.map(x => [x.numara, x.kalanAdet]), [['6', 7]]); assert.deepEqual(r.tamamiNakledildi.map(x => x.anahtar), ['K7']);
-  assert.deepEqual(r.sevkOnaysiz.map(x => [x.numara, x.kalanAdet, x.sahaKalanAdet]), [['5', 39, 0]]); assert.equal(r.ebatEksik.length, 0);
+  const r = js('hkGuncelRapor()'); assert.deepEqual(r.kismen.map(x => [x.numara, x.kalanAdet]), [['6', 7]]); assert.equal(r.ebatEksik.length, 0);
 });
-test('Yarım giden istif yalnız "Kısmen nakledildi"de; "Nakledilen görünüyor"da yalnız tamamı giden var', () => {
+test('Yarım giden istif "Kısmen nakledildi"de; tamamı giden hiçbir bölümde beklemiyor', () => {
   const s = (id, no, adet, kalan) => ({ id, numara: no, yil: 2026, durum: kalan ? 'yarim' : 'sevk', adet, kalanAdet: kalan, kalanHacim: kalan / 3, saha: { asama: 2, orbisEski: true, kaynaklar: [{ asama: 2, kalanAdet: kalan }, { asama: 3, kalanAdet: adet, kalanHacim: adet / 3 }] }, orbis: { anahtar: 'K' + no } });
   c('veri.istifler=' + JSON.stringify([s('A', '1888', 106, 26), s('B', '530', 47, 0)])); const r = js('nakilBolumleri()');
-  assert.deepEqual(r.sevkOnaysiz.map(x => x.numara), ['530']); assert.deepEqual(r.kismen.map(x => [x.numara, x.kalanAdet]), [['1888', 26]]);
+  assert.deepEqual(js('veri.istifler.filter(gidenMi).map(x=>x.numara)'), ['530']); assert.deepEqual(r.kismen.map(x => [x.numara, x.kalanAdet]), [['1888', 26]]);
 });
 test('Kalan yalnız ORBİS ve ETB\'den: bölme planı ve "ETB bekleniyor" yazmıyor', () => {
   c(`veri.istifler=[{id:'A',numara:'5',yil:2026,durum:'yarim',adet:30,hacim:9,kalanAdet:10,kalanHacim:3,orbis:{sonKontrol:'25.12.2026 20:38'},saha:{asama:2,esas:'STOK TAKİP (ETB)',tarih:'26.12.2026 10:00',uyari:'',etbEksik:0,orbisEski:true,kaynaklar:[{asama:2,kaynak:'STOK TAKİP (ETB)',tarih:'26.12.2026 10:00',kalanAdet:10,kalanHacim:3,etbSayisi:1,sevkAdet:20},{asama:3,kaynak:'ORBİS',tarih:'25.12.2026 20:38',kalanAdet:30,kalanHacim:9}]}}]`);
@@ -123,9 +122,9 @@ test('Son ORBİS listesinden düşen istif uyarı veriyor, aynı miktardaki numa
   kur([], [Object.assign({}, D[0], { barkod: 'Barkodlu' })]); assert.deepEqual(not(), []);
   c("yerelYaz('farkGorulen',null);veri.istifler=" + JSON.stringify(eski.v) + ';veri.orbisOzet=' + JSON.stringify(eski.o));
 });
-test('Aynı istif sayımlarda bir kez sayılıyor; taşınan ebat dosyası söyleniyor', () => {
+test('Aynı istif sayımlarda bir kez sayılıyor, fazla ebat dosyası sayılmıyor; taşınan ebat dosyası söyleniyor', () => {
   const x = (no, b) => ({ yil: '2026', numara: no, barkod: b || 'Barkodsuz' });
-  assert.ok(/2 istif ve 1 fazla ebat dosyası/.test(c('hkBakilacak(' + JSON.stringify({ haritadaYok: [x('5')], ebatEksik: [x('5'), x('5', 'Barkodlu')], fazlaEbat: [x('9')] }) + ')')));
+  assert.ok(/2 istif bakılacak/.test(c('hkBakilacak(' + JSON.stringify({ haritadaYok: [x('5')], ebatEksik: [x('5'), x('5', 'Barkodlu')], fazlaEbat: [x('9')] }) + ')')));
   assert.equal(c("yapilacakSay([{l:[{no:'5',yil:2026,bk:false}]},{l:[{no:'5',yil:2026,bk:false},{no:'5',yil:2026,bk:true}]}])"), 2);
   const e = (b, yil) => c("ebatYokYazisi({numara:'190',yil:2026,barkod:'Barkodsuz'}," + JSON.stringify({ tasinan: [{ yil: yil || '2026', barkod: b, ad: '190.xlsx', nakil: true, tarih: '24.12.2026' }] }) + ')');
   assert.ok(/24.12.2026 tarihinde GİDEN EBATLAR/.test(e('Barkodsuz'))); assert.ok(/bulunamadı/.test(e('Barkodlu')) && /bulunamadı/.test(e('Barkodsuz', '2025')));
@@ -589,9 +588,19 @@ test('Nakil onayı geri alınıyor; alınamayan istif listede kalıyor', async (
     assert.deepEqual(js("_y.filter(x=>x[0]==='hkGeriAl').map(x=>x[1].anahtar)"), ['A', 'B']); assert.deepEqual(js('HK.geri.l'), ['B']); assert.deepEqual(js('HK.onaylanan.map(x=>x.anahtar)'), ['B']);
   } finally { c('veriYenile=_v; HK.geri=null; HK.onaylanan=null'); geriBitir(); }
 });
-test('Nakledilen görünen istiflerden yalnız tamamı gidenler seçilebiliyor', () => {
-  assert.equal(c("hkEtbGitti({anahtar:'K',sahaKalanAdet:0})"), true); assert.equal(c("hkEtbGitti({anahtar:'K',sahaKalanAdet:26})"), false); assert.equal(c("hkEtbGitti({anahtar:'',sahaKalanAdet:0})"), false);
-  assert.ok(html.includes("k === 'sevkOnaysiz' && hkEtbVar(bol[k]) && (yetki('sil')")); assert.ok(html.includes("etb ? 'hkEtbKaldir' : 'hkOnayla'"));
+test('Tamamı giden istif onaysız arşive geçiyor; geri alınan ve kısmen giden kalıyor, taşınmayan yeniden istenmiyor', async () => {
+  const s = (a, ek, o) => Object.assign({ id: a, numara: a, yil: 2026, durum: 'sevk', adet: 9, kalanAdet: 0, orbis: Object.assign({ anahtar: a }, o) }, ek);
+  const l = [s('1', {}, { onayBekliyor: true }), s('2', { saha: { orbisEski: true } }), s('3', {}, { onayBekliyor: true, geriAlindi: true }), s('4', { kalanAdet: 4, saha: { orbisEski: true } }), s('5', {}, { onayBekliyor: true })];
+  geriKur(i => ({ sonuc: i === 'hkOtoArsiv' ? { gecen: [{ anahtar: '1', numara: '1' }, { anahtar: '2', numara: '2', etb: true }] } : {} }));
+  try {
+    c('var _v=veriYenile,_vi=veri.istifler; veriYenile=async()=>{}; otoArsiv.denenen=null; otoArsiv._hata=0; veri.istifler=' + JSON.stringify(l)); await c('otoArsiv()'); await c('otoArsiv()');
+    assert.equal(js("_y.filter(x=>x[0]==='hkOtoArsiv').length"), 1); assert.deepEqual(js('veri.istifler.map(x=>x.id)'), ['3', '4', '5']); assert.deepEqual(js('HK.geri.l'), ['1', '2']);
+  } finally { c('veriYenile=_v; veri.istifler=_vi; HK.geri=null; otoArsiv.denenen=null; silinenler.clear()'); geriBitir(); }
+});
+test('İstif kontrol paneli: kalkan bölümler yok, eşleşmeyen istif nedeniyle tek bölümde', () => {
+  assert.deepEqual(js("HK_BOLUMLER.map(b=>b.k)"), ['haritadaYok', 'kismen', 'bilgiEksik', 'ebatEksik', 'duzeltilen', 'orbisteYok', 'numaraDegisen', 'pinsiz']);
+  c("var _r=HK.rapor,_vi=veri.istifler; veri.istifler=[{id:'A',numara:'5',yil:2026}]; HK.rapor={belirsiz:[{haritaId:'A',yil:'2026',numara:'5',barkod:'Barkodsuz',grup:'birden fazla eşi var'},{haritaId:'SILINDI',yil:'2026',numara:'6',barkod:'Barkodsuz',grup:'x'}],bilgiEksik:[{yil:'2026',numara:'7',barkod:'Barkodlu'}]}");
+  try { assert.deepEqual(js('hkGuncelRapor().bilgiEksik.map(x=>[x.numara,x.grup])'), [['5', 'birden fazla eşi var'], ['7', 'Yüklenen ORBİS listelerinde yok.']]); } finally { c('HK.rapor=_r; veri.istifler=_vi'); }
 });
 
 // Bildirimdeki "Geri al"a basar (sahte ekranda düğme yok, toast yakalanır)
