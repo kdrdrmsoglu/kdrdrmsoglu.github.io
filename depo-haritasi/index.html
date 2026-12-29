@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v48 · 28.12.2026',
+  SURUM: 'v49 · 29.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -1679,9 +1679,9 @@ async function basla() {
     else try { const r = await api('oturumKontrol'); oturum.yetkiler = r.yetkiler; yerelYaz('oturum', oturum); return girisSonrasi(false); }
     catch (e) { if (e.baglanti) return girisSonrasi(false); oturum = null; yerelYaz('oturum', null); }
   }
-  // 3) Portal üzerinden İstif Bölücü'den gelen köprü
+  // 3) Portal üzerinden İstif Bölücü'den gelen köprü (portalda ana yönetici girişi açıksa portal girişi taşır)
   const kopru = kopruOku('Bolucu');
-  if (kopru && kopru.rol === 'kullanici') { if (await gecisDene(kopru.anahtar, true)) return; }
+  if (kopru && kopru.rol === 'kullanici' && !portaldaAnaYonetici()) { if (await gecisDene(kopru.anahtar, true)) return; }
 
   ekran('screen-auth'); panelGoster('p-home');
   if (giris === 'user') panelGoster('p-user'); else if (giris === 'admin') panelGoster('p-admin');
@@ -1712,7 +1712,7 @@ async function gecisDene(anahtar, sessiz) {
   } finally { yukleniyor(false); }
 }
 
-function oturumKaydet(r) { oturum = { oturum: r.oturum, ad: r.ad, rol: r.rol, bitis: r.bitis, yetkiler: r.yetkiler }; yerelYaz('oturum', oturum); }
+function oturumKaydet(r) { oturum = { oturum: r.oturum, ad: r.ad, rol: r.rol, bitis: r.bitis, yetkiler: r.yetkiler }; if (r.ay) oturum.ay = true; yerelYaz('oturum', oturum); }
 
 async function girisMisafir() { const b = $('btn-guest'); dugmeMesgul(b, true, 'Giriş yapılıyor…'); try { oturumKaydet(await api('misafirGiris')); await girisSonrasi(true); } catch (e) { authMsg(hata(e)); } finally { dugmeMesgul(b, false); } }
 async function girisKullanici() {
@@ -1783,7 +1783,7 @@ async function girisSonrasi(yeniGiris) {
   const onbellek = yerelOku('veri', null);
   if (onbellek) { veri = onbellek; try { veri.istifler = veri.istifler || []; konumlariOturt(); esatisUygula(); devirUygula(); kuyrukUygula(); haritaVerisiniUygula(); kilitDurumu(); } catch (h) { veri.imza = ''; toast('Kayıtlı veriler gösterilemedi, yenisi alınıyor…', true); } }
   await veriYenile(!onbellek); if (!oturum) return;   // oturum bitmiş: giriş ekranı açılır
-  if (rolu() !== 'kullanici') kopruSil('Harita'); else if (yeniGiris || !kopruOku('Harita')) kopruUret();
+  if (rolu() !== 'kullanici' || oturum.ay) kopruSil('Harita'); else if (yeniGiris || !kopruOku('Harita')) kopruUret();   // ana yönetici oturumunda köprü kurulmaz
   kuyruguGonder(); sayimGonder(); favGonder();
   const ac = yerelOku('acilacakIstif', null);
   if (ac) { yerelYaz('acilacakIstif', null); const kimlik = String(ac).startsWith('ID:') ? String(ac).slice(3) : '', s = kimlik ? veri.istifler.find(x => x.id === kimlik) : istifBul(ac); if (s) { yalnizGoster([s]); if (kimlik && konumluMu(s)) istifSec(s.id); } else toast(kimlik ? 'Etiketteki istif haritada yok. Nakledilmiş ya da silinmiş olabilir.' : ac + ' numaralı istif haritada bulunamadı.', true); }
@@ -1825,10 +1825,38 @@ window.addEventListener('storage', ev => {
   const k = kopruOku('Bolucu'); if (k && k.rol === 'kullanici') gecisDene(k.anahtar, true);
 });
 
+/* ======================= ANA YÖNETİCİ (portal) =======================
+   Portalda Gmail + Telegram koduyla ana yönetici girişi açıksa portal bu sayfaya giriş belgesini gönderir:
+   uygulama şifre sormadan yönetici açılır; portalda "Kullanıcı olarak gör" seçildiyse kullanıcı ekranı açılır.
+   Portalda çıkış yapılınca bu cihazdaki ana yönetici oturumu da kapanır. */
+function portaldaAnaYonetici() {
+  if (window.top === window) return false;
+  try { const k = JSON.parse(localStorage.getItem('portalAnaYonetici') || 'null'); return !!(k && k.bitis > Date.now()); } catch (e) { return false; }
+}
+let ayIstekNo = 0;
+async function anaYoneticiMesaji(m) {
+  const no = ++ayIstekNo;
+  if (!m.belirtec) {   // portalda ana yönetici girişi yok: bu cihazda ana yönetici oturumu varsa kapanır
+    if (oturum && oturum.ay) { oturum = null; yerelYaz('oturum', null); yerelYaz('veri', null); kopruSil(); clearInterval(yenilemeZamani); [navDurdur, canliDur, pencereKapat, kartKapat].forEach(f => { try { f(); } catch (e) { /* yoksay */ } }); ekran('screen-auth'); panelGoster('p-home'); }
+    return;
+  }
+  const gorunum = m.gorunum === 'kullanici' ? 'kullanici' : 'yonetici', rol = gorunum === 'kullanici' ? 'kullanici' : 'yonetici';
+  if (oturum && oturum.ay && oturum.rol === rol && oturum.bitis > Date.now()) return;   // zaten açık
+  try {
+    yukleniyor(true, 'Ana yönetici girişi açılıyor…');
+    const r = await api('anaYoneticiGiris', { belirtec: m.belirtec, gorunum });
+    if (no !== ayIstekNo) return;
+    kopruSil('Bolucu');
+    oturumKaydet(r); await girisSonrasi(true);
+  } catch (e) { toast('Ana yönetici girişi açılamadı: ' + hata(e), true); }
+  finally { yukleniyor(false); }
+}
+
 /* Portal, İstif Bölücü'den "Haritada göster" geldiğinde bu mesajı gönderir */
 window.addEventListener('message', async ev => {
   if (ev.origin !== location.origin) return;
   const m = ev.data || {};
+  if (m.tip === 'ay-oturum' && ev.source === window.top) { anaYoneticiMesaji(m); return; }
   if (m.tip === 'depo-goster') {
     if (!oturum && m.anahtar) { await gecisDene(m.anahtar); }
     const s = istifBul(m.istif);
@@ -7831,6 +7859,7 @@ document.addEventListener('keydown', e => {
 $('pencere').addEventListener('click', e => { if (e.target === $('pencere')) pencereKapat(); });
 window.addEventListener('error', e => console.error(e.error || e.message));
 basla();
+if (window.top !== window) { try { window.top.postMessage({ tip: 'ay-merhaba' }, location.origin); } catch (e) { /* portal yok */ } }
 </script>
 </body>
 </html>
