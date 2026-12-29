@@ -68,11 +68,35 @@
       });
       window.addEventListener('storage', function (e) { if (aySoyledi && e.key === AY_KAYIT) ayIlet(); });
     }
-    function cagir(fn, args, ok, hata, uo) {
-      if (fn === 'anaYoneticiGiris') {
+    /* Cihazda kalan eski oturumu sunucu kabul etmezse ("AUTH") uygulama şifre ekranına düşer. Portalda ana yönetici
+       girişi açıksa belge portaldan yeniden istenir ve uygulama kendiliğinden girer. Aynı eski oturumla giden öbür
+       isteklerin yanıtı da beklenir; geç gelen ret yeni açılan oturumu kapatmasın. Dakikada en çok 3 kez denenir. */
+    var bekleyen = {}, yenilemeler = [], yenileSure = 0, elleCikti = false;
+    var oturumRet = function (m) { return /\bAUTH\b|Oturum süresi doldu|Oturum kapatılmış|oturumu yenilendi/.test(String(m || '')); };
+    var yenile = function (anahtar) {
+      if (elleCikti || !ayBelge()) return;
+      if (!yenileSure) {
+        var simdi = Date.now();
+        yenilemeler = yenilemeler.filter(function (t) { return simdi - t < 60000; });
+        if (yenilemeler.length >= 3) return;
+        yenilemeler.push(simdi);
+      }
+      perdeAc(); clearTimeout(yenileSure);
+      yenileSure = setTimeout(function () { yenileSure = 0; window.top.postMessage({ tip: 'ay-merhaba' }, location.origin); }, bekleyen[anahtar] ? 8000 : 50);
+    };
+    function cagir(fn, args, ok, hata, uo, deneme) {
+      var anahtar = fn !== 'anaYoneticiGiris' && typeof args[0] === 'string' ? args[0] : '';
+      if (fn === 'logout') elleCikti = true;
+      if (anahtar) {
+        var ok1 = ok, hata1 = hata, geldi = function () { if (!--bekleyen[anahtar]) delete bekleyen[anahtar]; };
+        bekleyen[anahtar] = (bekleyen[anahtar] || 0) + 1;
+        ok = function (s, u) { geldi(); if (ok1) ok1(s, u); };
+        hata = function (e, u) { geldi(); if (hata1) hata1(e, u); if (oturumRet(e && e.message)) yenile(anahtar); };
+      }
+      if (fn === 'anaYoneticiGiris' && !deneme) {
         var ok0 = ok, hata0 = hata, bitti = function () { ayIstek--; setTimeout(function () { if (!ayIstek) perdeKapat(); }, 200); };
         ayIstek++; perdeAc();
-        ok = function (s, u) { bitti(); if (ok0) ok0(s, u); };
+        ok = function (s, u) { elleCikti = false; bitti(); if (ok0) ok0(s, u); };
         hata = function (e, u) { bitti(); if (hata0) hata0(e, u); };
       }
       fetch(S, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ kopru: 'cagri', fn: fn, args: args }) })
@@ -80,7 +104,11 @@
         .then(function (j) {
           if (j && j.ok) { if (ok) ok(j.sonuc, uo); }
           else if (hata) hata(new Error((j && j.hata) || 'İşlem yapılamadı.'), uo);
-        }, function () { if (hata) hata(new Error('Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edip yeniden deneyin.'), uo); });
+        }, function () {
+          // Ana yönetici girişinde kısa süreli bağlantı kesintisi: iki kez daha denenir
+          if (fn === 'anaYoneticiGiris' && (deneme || 0) < 2) { perdeAc(); setTimeout(function () { cagir(fn, args, ok, hata, uo, (deneme || 0) + 1); }, 1500); return; }
+          if (hata) hata(new Error('Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edip yeniden deneyin.'), uo);
+        });
     }
     function zincir(ok, hata, uo) {
       return new Proxy({}, { get: function (_, ad) {

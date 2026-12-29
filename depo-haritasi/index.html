@@ -1515,7 +1515,7 @@ async function api(islem, ek, secenek) {
   if (!OKUMA_ISLEMLERI.has(islem)) yonetimYukle._ms = 0;   // bir şey kaydedildi: Yönetim ekranı açılınca yeniden okunur
   let j;
   try { j = await yanit.json(); } catch (e) { throw new Error('Sunucudan beklenmeyen yanıt geldi. Apps Script dağıtımının "Herkes" erişimine açık olduğundan emin olun.'); }
-  if (j.oturumBitti) { oturumBitti(); const err = new Error(j.hata); err.oturum = true; throw err; }
+  if (j.oturumBitti) { if (govde.oturum === (oturum ? oturum.oturum : '')) oturumBitti(); /* eski oturumun geç gelen yanıtı yenisini kapatmaz */ const err = new Error(j.hata); err.oturum = true; throw err; }
   if (!j.ok) { const err = new Error(j.hata || 'İşlem yapılamadı.'); err.yanit = j; err.kilitli = !!j.kilitli; throw err; }
   return j;
 }
@@ -1801,11 +1801,22 @@ async function kopruUret() {
   try { const r = await api('gecisUret', { tur: 'kopru' }); localStorage.setItem('depoKopruHarita', JSON.stringify({ anahtar: r.anahtar, ad: r.ad, rol: r.rol, bitis: r.bitis, kaynak: 'harita' })); } catch (e) { /* önemli değil */ }
 }
 
+/* Portalda ana yönetici girişi açıksa süresi biten oturum şifre sorulmadan yenilenir (dakikada en çok 3 kez) */
+let ayYenilemeler = [];
 function oturumBitti() {
-  toast('Oturum süresi doldu, lütfen tekrar giriş yapın.', true);
+  ayYenilemeler = ayYenilemeler.filter(t => Date.now() - t < 60000);
+  const yenile = portaldaAnaYonetici() && ayYenilemeler.length < 3;
+  if (yenile) { ayYenilemeler.push(Date.now()); yukleniyor(true, 'Ana yönetici girişi açılıyor…'); }
+  else toast('Oturum süresi doldu, lütfen tekrar giriş yapın.', true);
   oturum = null; yerelYaz('oturum', null); kopruSil(); navDurdur(); canliDur(); bosYerAc(false);
   clearInterval(yenilemeZamani);
-  setTimeout(() => { ekran('screen-auth'); panelGoster('p-home'); }, 400);
+  setTimeout(() => {
+    ekran('screen-auth'); panelGoster('p-home');
+    if (!yenile) return;
+    if (window.top === window) { anaYoneticiMesaji({ belirtec: portalBelgesi(), gorunum: 'yonetici' }); return; }
+    window.top.postMessage({ tip: 'ay-merhaba' }, location.origin);
+    setTimeout(() => { if (!oturum) yukleniyor(false); }, 25000);   // portal yanıt vermezse giriş ekranı kullanılabilsin
+  }, 400);
 }
 
 async function cikis() {
