@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v56 · 29.12.2026',
+  SURUM: 'v57 · 29.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -505,6 +505,16 @@ details.is-kutu summary{display:flex;align-items:center;gap:10px;min-height:44px
 .ara-alici{padding:10px 12px 8px;background:var(--tbas);border-bottom:1px solid var(--cizgi);color:var(--baslik);font-weight:800;font-size:.86rem}.ara-alici small{display:block;font-weight:600;font-size:.76rem}.ara-sonuc .ara-alici .btns{margin-top:6px;gap:6px}.ara-sonuc .ara-alici .btn{width:auto;flex:1 1 auto;min-height:44px;padding:0 10px;justify-content:center;text-align:center;font-size:.8rem;border-bottom:1px solid var(--cizgi)}
 .pin-sira{position:absolute;left:-13px;bottom:-9px;min-width:22px;height:20px;padding:0 4px;border-radius:10px;background:#F0E442;color:#10241a;border:1.5px solid #10241a;font-size:11.5px;font-weight:800;display:grid;place-items:center;line-height:1}
 .is-ad{flex:1;min-width:0;font-weight:800;color:var(--forest)}.is-ad small{display:block;font-weight:600;color:#48604f}
+.iki-gec{position:sticky;top:42px;z-index:19;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:-10px -4px 12px;padding:14px 4px 8px;background:var(--zemin)}.iki-gec button{display:flex;align-items:center;gap:9px;min-height:54px;padding:6px 10px;border-radius:13px;border:1.5px solid var(--cizgi);background:var(--dugme);color:var(--ink);font-weight:700;font-size:.92rem;line-height:1.2;text-align:left}.iki-gec small{display:block;font-weight:600;font-size:.78rem;color:var(--muted)}
+.iki-gec .smg{flex:none;box-sizing:border-box;width:36px;height:36px;padding:7px;border-radius:10px;background:#FFD21F;color:#10241a}.iki-gec [data-s=yuk] .smg{background:#0072B2;color:#fff}.iki-gec [aria-current=true]{border:3px solid #D9A400;padding:4.500px 8.500px;background:var(--satir-ust);font-weight:800}.iki-gec [data-s=yuk][aria-current=true]{border-color:#0072B2}
+.yuk-izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:0 12px;align-items:start}.yuk-izgara .is-kutu{padding:12px;margin-bottom:12px}
+.yuk-sec{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;max-width:560px}.yuk-sec .secim{justify-content:center;border-radius:12px;font-size:.95rem}
+.yuk-bas{display:flex;align-items:flex-start;gap:10px;width:100%;min-height:44px;text-align:left;color:inherit}.yuk-bas .is-ad>b{font-size:1.15rem}.yuk-bas .is-ad small{margin-top:2px;overflow-wrap:anywhere}.yuk-m{flex:none;text-align:right;font-weight:800;font-size:1.05rem;font-variant-numeric:tabular-nums;color:var(--baslik)}
+.yuk-l{list-style:none;margin:8px 0 0;padding:0;border-top:1px solid var(--cizgi)}.yuk-l li{border-bottom:1px solid var(--cizgi)}.yuk-ar{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:5px 0;text-align:left;color:var(--ink)}.yuk-ar>span{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:800}.yuk-ar small{display:block;font-weight:600;font-size:.8rem;color:var(--muted)}.yuk-ar>b{flex:none;font-variant-numeric:tabular-nums}.yuk-ar .btn{flex:none;min-height:44px;padding:0 12px;font-size:.84rem}
+.yuk-hal{display:flex;align-items:center;gap:6px;margin-top:9px;font-weight:800;font-size:.9rem;color:var(--ink)}.yuk-hal.bos,.yuk-hal.fazla{padding:7px 10px;border-radius:10px;background:#FFF1C2;border:1px solid #D9A400;color:#4a3700}.yuk-hal.fazla{background:#FDECEC;border-color:#B91C1C;color:#8F1414}.yuk-hal.tam{color:#14633F}.koyu .yuk-hal.tam{color:#7BE0B0}
+.yuk-form{border:1px solid var(--cizgi);border-radius:14px;background:var(--yuzey);padding:12px;margin:12px 0}.yuk-form .alt-baslik{margin:0 0 8px}.yuk-m3{display:flex;gap:8px}.yuk-m3 input{flex:1;min-width:0;font-weight:800;font-size:18px}.yuk-m3 .btn{flex:none;min-height:48px;font-size:.84rem}.yuk-not{min-height:20px;margin-top:5px;font-size:.84rem;font-weight:700;color:var(--muted)}.yuk-not.kotu{color:#A11919}.koyu .yuk-not.kotu{color:#FFC9C9}
+.yuk-l li:last-child{border-bottom:0}@media(max-width:560px){.ozet-kutu.yuk-ozet{grid-template-columns:1fr 1fr}}
+.yuk-dar{max-width:760px;margin:0 auto}
 .is-say{background:var(--forest);color:#fff;border-radius:999px;min-width:34px;text-align:center;padding:4px 10px}
 details.is-kutu[open] summary{margin-bottom:8px}
 .gecmis{list-style:none;margin:0 0 10px;padding:0 0 0 14px;border-left:3px solid var(--forest-3)}
@@ -919,6 +929,8 @@ td .kopya,.kopya{cursor:copy;border-bottom:1px dotted currentColor}
 .menu-satir{--g:var(--g-uygulama);--z:var(--z-uygulama);background:var(--dugme);border:1px solid var(--cizgi);color:var(--ink);width:100%;transition:background-color .17s,color .17s,border-color .17s}
 .menu-satir svg,.menu-satir .smg{flex:none;box-sizing:border-box;width:38px;height:38px;padding:8px;border-radius:10px;background:var(--z);color:var(--g);transition:background-color .17s,color .17s}
 .menu-satir small{color:var(--muted);transition:color .17s}.menu-satir>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.menu-satir[data-k=favori]{--g:#8A5A00}.menu-satir[data-k=yuk]{--g:#0072B2}
+.menu-liste .menu-satir[data-k=favori] svg,.menu-satir.hizli[data-k=favori] svg{background:#FFD21F;color:#10241a}.menu-liste .menu-satir[data-k=yuk] svg,.menu-satir.hizli[data-k=yuk] svg{background:#0072B2;color:#fff}
 .menu-satir.hizli{min-height:70px;font-size:1.04rem}
 .menu-satir.hizli svg{width:44px;height:44px;padding:9px}
 .menu-satir[data-g=istif]{--g:var(--g-istif);--z:var(--z-istif)}.menu-satir[data-g=veri]{--g:var(--g-veri);--z:var(--z-veri)}.menu-satir[data-g=harita]{--g:var(--g-harita);--z:var(--z-harita)}.menu-satir[data-g=yonetim]{--g:var(--g-yonetim);--z:var(--z-yonetim)}
@@ -1093,6 +1105,7 @@ html.koyu{--zemin:#13231B;--yuzey:#1B3026;--tbas:#24402F;--satir1:#1A2E24;--sati
   <symbol id="i-indir" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M4 20h16"/></symbol>
   <symbol id="i-kalem" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></symbol>
   <symbol id="i-kamyon" viewBox="0 0 24 24"><path d="M2 6h12v10H2zM14 10h4l4 3v3h-8z"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></symbol>
+  <symbol id="i-yuklu" viewBox="0 0 24 24"><path d="M1.500 5h13v11.500h-13zM14.500 9h4l4 4v3.500h-8M4.500 9h7M4.500 12.500h7"/><circle cx="6" cy="18" r="2.200"/><circle cx="18" cy="18" r="2.200"/></symbol>
   <symbol id="i-kapi" viewBox="0 0 24 24"><path d="M6 21V3h12v18M3 21h18M14 12h.01"/></symbol>
   <symbol id="i-kaydet" viewBox="0 0 24 24"><path d="M4 4h13l3 3v13H4zM8 4v5h7V4M8 20v-6h8v6"/></symbol>
   <symbol id="i-kilit" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
@@ -1554,7 +1567,7 @@ function sor(yazi, evet, yalnizBilgi, hayir) {
     const k = $('soru'); $('soru-yazi').textContent = yazi; $('soru-evet').textContent = evet || (yalnizBilgi ? 'Tamam' : 'Evet, devam et');
     $('soru-hayir').classList.toggle('hidden', !!yalnizBilgi); $('soru-hayir').textContent = hayir || 'Vazgeç';
     soruBitir = v => { soruBitir = null; k.classList.add('hidden'); if (onceki && onceki.focus && document.contains(onceki)) onceki.focus({ preventScroll: true }); ok(v); };
-    k.classList.toggle('tehlike', !yalnizBilgi && /silinsin|kalıcı olarak|geri yüklensin|kaldırılsın|kaldırılacak|sıfırlansın|eski anahtar çalışmaz|baştan başla/i.test(yazi));
+    k.classList.toggle('tehlike', !yalnizBilgi && /silinsin|kalıcı olarak|geri yüklensin|kaldırılsın|kaldırılacak|favorilerden çıkarılsın|sıfırlansın|eski anahtar çalışmaz|baştan başla/i.test(yazi));
     k.classList.remove('hidden'); $(yalnizBilgi ? 'soru-evet' : 'soru-hayir').focus({ preventScroll: true });
   });
 }
@@ -1809,7 +1822,7 @@ async function girisSonrasi(yeniGiris) {
   if (onbellek) { veri = onbellek; try { veri.istifler = veri.istifler || []; konumlariOturt(); esatisUygula(); devirUygula(); kuyrukUygula(); haritaVerisiniUygula(); kilitDurumu(); } catch (h) { veri.imza = ''; toast('Kayıtlı veriler gösterilemedi, yenisi alınıyor…', true); } }
   await veriYenile(!onbellek); if (!oturum) return;   // oturum bitmiş: giriş ekranı açılır
   if (rolu() !== 'kullanici' || oturum.ay) kopruSil('Harita'); else if (yeniGiris || !kopruOku('Harita')) kopruUret();   // ana yönetici oturumunda köprü kurulmaz
-  kuyruguGonder(); sayimGonder(); favGonder(); setTimeout(hgHazirla, 1000);
+  kuyruguGonder(); sayimGonder(); favGonder(); yukGonder(); setTimeout(hgHazirla, 1000);
   const ac = yerelOku('acilacakIstif', null);
   if (ac) { yerelYaz('acilacakIstif', null); const kimlik = String(ac).startsWith('ID:') ? String(ac).slice(3) : '', s = kimlik ? veri.istifler.find(x => x.id === kimlik) : istifBul(ac); if (s) { yalnizGoster([s]); if (kimlik && konumluMu(s)) istifSec(s.id); } else toast(kimlik ? 'Etiketteki istif haritada yok. Nakledilmiş ya da silinmiş olabilir.' : ac + ' numaralı istif haritada bulunamadı.', true); }
   clearInterval(yenilemeZamani);
@@ -1848,7 +1861,7 @@ async function cikis() {
   // Önce bu telefondaki giriş silinir ve giriş ekranı açılır; internet yavaş olsa da beklenmez
   // Açık pencereler ve yol tarifi oturum silinmeden kapatılır (çıkışta "Cannot read properties of null" uyarısı çıkmasın)
   [navDurdur, canliDur, () => bosYerAc(false), () => tamEkran(false), pencereKapat, kartKapat, () => toplamAcKapa(false)].forEach(f => { try { f(); } catch (e) { /* harita açılmamış olabilir */ } });
-  const eski = oturum; oturum = null; hgUnut(); yerelYaz('oturum', null); yerelYaz('veri', null); kopruSil(); clearInterval(yenilemeZamani);
+  const eski = oturum; oturum = null; hgUnut(); yerelYaz('oturum', null); yerelYaz('veri', null); YK.d.liste = {}; yukSakla(); kopruSil(); clearInterval(yenilemeZamani);
   if (eski) fetch(AYARLAR.SUNUCU_ADRESI, { method: 'POST', body: JSON.stringify({ islem: 'cikis', oturum: eski.oturum }), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, keepalive: true }).catch(() => { });
   ['a-pass', 'u-pass', 'u-kod'].forEach(x => { if ($(x)) $(x).value = ''; });
   cikisHatasiSus = Date.now() + 4000;   // çıkış sırasında yarıda kalan işlerin hatası ekrana yazılmaz
@@ -1875,7 +1888,7 @@ let ayIstekNo = 0;
 async function anaYoneticiMesaji(m) {
   const no = ++ayIstekNo;
   if (!m.belirtec) {   // portalda ana yönetici girişi yok: bu cihazda ana yönetici oturumu varsa kapanır
-    if (oturum && oturum.ay) { oturum = null; hgUnut(); yerelYaz('oturum', null); yerelYaz('veri', null); kopruSil(); clearInterval(yenilemeZamani); [navDurdur, canliDur, pencereKapat, kartKapat].forEach(f => { try { f(); } catch (e) { /* yoksay */ } }); ekran('screen-auth'); panelGoster('p-home'); }
+    if (oturum && oturum.ay) { oturum = null; hgUnut(); yerelYaz('oturum', null); yerelYaz('veri', null); YK.d.liste = {}; yukSakla(); kopruSil(); clearInterval(yenilemeZamani); [navDurdur, canliDur, pencereKapat, kartKapat].forEach(f => { try { f(); } catch (e) { /* yoksay */ } }); ekran('screen-auth'); panelGoster('p-home'); }
     return;
   }
   const gorunum = m.gorunum === 'kullanici' ? 'kullanici' : 'yonetici', rol = gorunum === 'kullanici' ? 'kullanici' : 'yonetici';
@@ -1941,7 +1954,7 @@ async function veriYenile(gosterge) {
   try {
     const r = await api('veriGetir', veri.imza ? { imza: veri.imza } : {}); if (!oturum) return;   // yanıt beklenirken çıkış yapılmış
     if (r.yetkiler) { oturum.yetkiler = r.yetkiler; if (r.ad && r.ad !== oturum.ad) { oturum.ad = r.ad; kimYaz(); } yerelYaz('oturum', oturum); }
-    durumSeridi(false); veriYenile._ms = Date.now(); favAl(r.favoriler, istekAni);
+    durumSeridi(false); veriYenile._ms = Date.now(); favAl(r.favoriler, istekAni); yukAl(r.yuklenecek, istekAni);
     if (r.degismedi) { veri.zaman = r.sunucuZamani; kilitDurumu(); panelTazele(); esatisKartYenile(); sorulacakBak(); otoArsiv(); return; }   // sunucudaki veri elimizdekiyle aynı: liste yeniden indirilmez
     veri = { istifler: silinenleriAyikla(r.istifler, istekAni), yolAgi: r.yolAgi, parseller: r.parseller, girisKapisi: r.girisKapisi, planKoseleri: r.planKoseleri, listeler: r.listeler, disHarita: r.disHarita, googleAnahtar: r.googleAnahtar || '', zaman: r.sunucuZamani, orbisOzet: r.orbisOzet || null, uyarilar: r.uyarilar || [], imza: r.imza || '' }; konumlariOturt(); esatisUygula(); devirUygula();
     yerelYaz('veri', veri);
@@ -2798,7 +2811,7 @@ function araYaz() {
     b.querySelector('.nm').textContent = araAdi(s); b.querySelector('.ay').textContent = araAlti(s);
     b.onclick = () => yalnizGoster([s]);
     const sat = document.createElement('div'); sat.className = 'ara-satir'; sat.appendChild(b);
-    if (personel()) { const y = document.createElement('button'); y.type = 'button'; y.className = 'yildiz'; y.dataset.id = s.id; y.innerHTML = simge('yildiz'); y.onclick = () => { favDegis([s.id], !favMi(s.id)); araYildiz(); }; sat.appendChild(y); }
+    if (personel()) { const y = document.createElement('button'); y.type = 'button'; y.className = 'yildiz'; y.dataset.id = s.id; y.innerHTML = simge('yildiz'); y.onclick = () => { favDegis([s.id], !favMi(s.id)).then(araYildiz); }; sat.appendChild(y); }
     kutu.appendChild(sat);
   });
   araYildiz(); kutu.classList.remove('hidden');
@@ -2810,7 +2823,7 @@ function araYildiz() { document.querySelectorAll('#ara-sonuc .yildiz').forEach(y
 // Klavyedeki mikrofonla söylenince bulunan istif kutunun altında da yazar
 function araGit(l) { const k = sesKlavyeAcik; yalnizGoster(l); if (k) sesBulundu(l[0]); }
 function araIlk() { hemen('ara'); if (!$('ara').value.trim()) { $('ara').blur(); return; } const yerli = araBul($('ara').value.trim()).no.filter(konumluMu); if (yerli.length === 1) araGit(yerli); else { const b = document.querySelector('#ara-sonuc button'); if (b) b.click(); } }
-document.addEventListener('click', e => { if (!e.target.closest('#ara-kutu') && !e.target.closest('#ara-sonuc')) { vazgec('ara'); $('ara-sonuc').classList.add('hidden'); } });
+document.addEventListener('click', e => { if (!e.target.closest('#ara-kutu') && !e.target.closest('#ara-sonuc') && !e.target.closest('#soru')) { vazgec('ara'); $('ara-sonuc').classList.add('hidden'); } });
 
 /* ======================= İSTİF KARTI ======================= */
 function kartKapat() { $('kart').classList.add('hidden'); const eski = secili; secili = null; if (eski) haritaVerisiniUygula(); }
@@ -4991,13 +5004,15 @@ function favHarita() {
   canliOtomatik(); pencereKapat(); yalnizGoster(l.map(x => x.s)); favKur(); bantCiz(); haritaVerisiniUygula();
 }
 function favSakla() { yerelYaz('favori', FAV.d); }
-function favDegis(idler, ekle) {
-  const l = idler.filter(id => favMi(id) !== ekle && !String(id).startsWith('YEREL')); if (!personel()) return;
-  if (!l.length) { if (idler.some(id => String(id).startsWith('YEREL'))) toast('Bu istif henüz kaydedilmedi. Kaydedilince favoriye ekleyebilirsiniz.', true); return; }
-  l.forEach(id => { FAV.d.bekleyen[id] = ekle; }); favSakla();
+async function favDegis(idler, ekle, sormadan) {
+  const l = idler.filter(id => favMi(id) !== ekle && !String(id).startsWith('YEREL')); if (!personel()) return false;
+  if (!l.length) { if (idler.some(id => String(id).startsWith('YEREL'))) toast('Bu istif henüz kaydedilmedi. Kaydedilince favoriye ekleyebilirsiniz.', true); return false; }
   const s = veri.istifler.find(x => x.id === l[0]), ad = l.length === 1 && s ? 'İstif ' + noSade(s.numara) : fmt0(l.length) + ' istif';
-  FAV.son = ekle ? null : { l, ad }; toast(ad + (ekle ? ' favorilere eklendi.' : ' favorilerden çıkarıldı.'), false, () => { favDegis(l, !ekle); const a = veri.istifler.find(x => x.id === secili); if (a && l.indexOf(a.id) >= 0 && !$('kart').classList.contains('hidden')) kartCiz(a); });
-  favTazele(); favGonder();
+  if (!ekle && !sormadan && !await sor(ad + ' favorilerden çıkarılsın mı?' + (l.some(id => yukListe()[id]) ? ' ' + YUK_ADI + ' listesinde kalır.' : ''), 'Favoriden çıkar')) return false;
+  l.forEach(id => { FAV.d.bekleyen[id] = ekle; }); favSakla();
+  const yeni = ekle ? yukEkle(l) : [];
+  FAV.son = ekle ? null : { l, ad }; toast(ad + (ekle ? (yeni.length ? ' favorilere ve yüklenecek istiflere eklendi.' : ' favorilere eklendi.') : ' favorilerden çıkarıldı.'), false, () => { favDegis(l, !ekle, true); if (ekle) yukYaz(yeni.map(id => ({ t: 'kaldir', id }))); const a = veri.istifler.find(x => x.id === secili); if (a && l.indexOf(a.id) >= 0 && !$('kart').classList.contains('hidden')) kartCiz(a); });
+  favTazele(); favGonder(); return true;
 }
 function favTazele() {
   const acikti = yalniz && yalniz.fav; haritaVerisiniUygula(); favCiz();
@@ -5024,14 +5039,14 @@ function favKonum() {
   if (yalniz && yalniz.fav && !nav.aktif) { const eski = yalniz.join(); favKur(); if ((yalniz || []).join() !== eski) haritaVerisiniUygula(); else bantCiz(); }
   favCiz();
 }
-function favDugme(id) { favDegis([id], !favMi(id)); const s = veri.istifler.find(x => x.id === id); if (s && secili === id && !$('kart').classList.contains('hidden')) kartCiz(s); }
+async function favDugme(id) { if (!await favDegis([id], !favMi(id))) return; const s = veri.istifler.find(x => x.id === id); if (s && secili === id && !$('kart').classList.contains('hidden')) kartCiz(s); }
 function favoriAc() {
   FAV.son = null; canliOtomatik();
-  pencereAc(baslik(simge('yildiz') + ' ' + FAVORI_ADI) + '<div id="fav-liste" onpointerdown="FAV.dokunma=Date.now()"></div>', true, 'favori', favoriAc);
+  pencereAc(baslik(HAZIRLIK_ADI) + ikiSekme('favori') + '<div id="fav-liste" onpointerdown="FAV.dokunma=Date.now()"></div>', true, 'favori', favoriAc);
   favCiz(); favGonder();
 }
 function favCiz() {
-  const k = $('fav-liste'); if (!k) return; FAV.cizim = Date.now();
+  const k = $('fav-liste'); if (!k) return; FAV.cizim = Date.now(); ikiSay();
   const l = favSirali(), b = favBaslangic(), bek = Object.keys(FAV.d.bekleyen).length, yerli = l.some(x => x.m !== null), kal = kalanVar(l.map(x => x.s)) ? 'DEPODA KALAN ' : '', kutu = (a, v) => '<div><div class="l">' + a + '</div><div class="v">' + v + '</div></div>';
   k.innerHTML = (FAV.son ? '<div class="bilgi-not fav-geri"><span>' + esc(FAV.son.ad) + ' favorilerden çıkarıldı.</span><button type="button" class="btn s" onclick="favDegis(FAV.son.l,true)">Geri al</button></div>' : '') +
     (!l.length ? '<div class="bilgi-not">Favoride istif yok. Haritada istife dokunup karttaki yıldıza basın ya da aramada istif numarası veya alıcı adı yazıp yıldıza basın.</div>' :
@@ -5042,7 +5057,155 @@ function favCiz() {
       return '<div class="is-kutu"><button type="button" class="fav-bas" onclick="istifDetay(\'' + id + '\',\'favori\')"><b class="is-say">' + (i + 1) + '</b><span class="is-ad">İstif ' + esc(noSade(s.numara)) + (s.yil ? ' · ' + esc(s.yil) : '') + '<small>' + esc([barkodluMu(s) ? 'Barkodlu' : 'Barkodsuz', s._parsel, d.urunCinsi, depodakiAdet(s) ? fmt0(depodakiAdet(s)) + ' adet' : '', depodakiHacim(s) ? fmt3(depodakiHacim(s)) + ' m³' : ''].filter(Boolean).join(' · ')) + '</small>' + (alanSirket(s) ? '<small>' + esc(alanSirket(s)) + '</small>' : '') + '</span><b class="fav-m">' + (m === null ? 'Yeri yok' : esc(mesafeYaz(m)) + (b.kapi ? '<small>kapıdan</small>' : '')) + '</b></button>' +
         '<div class="btns">' + (m !== null && yetki('yolTarifi') && ozellik('yolTarifi') ? '<button type="button" class="btn mavi" onclick="pencereKapat();yolTarifiSec(\'' + id + '\')">' + simge('pusula') + ' Yol tarifi</button>' : '') + (yetki('bol') && ozellik('bol') ? '<button type="button" class="btn tur" onclick="bol(\'' + id + '\')">' + simge('makas') + ' Böl</button>' : '') + '<button type="button" class="btn s" onclick="favDegis([\'' + id + '\'],false)">✓ Bitti, çıkar</button></div></div>'; }).join('') + '</div>');
 }
-async function favHepsiniCikar() { const l = favSirali().map(x => x.s.id); if (await sor(fmt0(l.length) + ' istif favorilerden çıkarılsın mı? Liste ortak olduğu için diğer kullanıcılarda da boşalır. İstif kayıtları değişmez.', 'Hepsini çıkar')) favDegis(l, false); }
+async function favHepsiniCikar() { const l = favSirali().map(x => x.s.id); if (await sor(fmt0(l.length) + ' istif favorilerden çıkarılsın mı? Liste ortak olduğu için diğer kullanıcılarda da boşalır. İstif kayıtları değişmez.', 'Hepsini çıkar')) favDegis(l, false, true); }
+
+/* ======================= YÜKLENECEK İSTİFLER =======================
+   Kâğıda yazılan araç paylaşımının yerini tutar. Favoriye eklenen istif buraya da düşer, favoriden çıkınca kalır; yalnız elle kaldırılır.
+   İstif başına birden çok araç yazılır (plaka, şoför, m³). İstif kayıtlarını değiştirmez. Liste depo kullanıcılarında ortaktır.
+   liste: sunucudaki son hâl · bekleyen: bu cihazda yapılıp henüz gönderilmemiş işler, sırasıyla uygulanır */
+const YUK_ADI = 'Yüklenecek istifler', HAZIRLIK_ADI = 'İş hazırlığı';
+const YK = { d: Object.assign({ liste: {}, bekleyen: [] }, yerelOku('yuk', null) || {}), ms: 0, gidiyor: false, gor: 'istif', id: '', k: '', a: null, taslak: null, yer: {} };
+function yukSakla() { yerelYaz('yuk', YK.d); }
+function yukIsle(L, i) {
+  const x = L[i.id];
+  if (i.t === 'ekle') { if (!x) L[i.id] = Object.assign({ araclar: [] }, i.o); }
+  else if (i.t === 'kaldir') delete L[i.id];
+  else if (x && i.t === 'arac') { const n = x.araclar.findIndex(a => a.k === i.a.k); if (n < 0) x.araclar.push(i.a); else x.araclar[n] = i.a; }
+  else if (x && i.t === 'aracSil') x.araclar = x.araclar.filter(a => a.k !== i.k);
+  return L;
+}
+const yukListe = () => YK.d.bekleyen.reduce(yukIsle, JSON.parse(JSON.stringify(YK.d.liste)));
+const yukM3 = v => Math.round(v * 1000) / 1000;
+// Haritadan kalkan istifin bilgisi eklendiği andaki hâliyle gösterilir (o)
+function yukBilgi(s) { const d = esDolu(s); return { no: noSade(s.numara), yil: s.yil, parsel: s._parsel || '', cins: [d.agacTuru, d.urunCinsi].filter(Boolean).join(' '), alan: alanSirket(s) || '', m3: depodakiHacim(s) }; }
+function yukSatir(id, o) {
+  const s = veri.istifler.find(x => x.id === id && x.durum !== 'sevk') || null, b = s ? yukBilgi(s) : o, verilen = yukM3(o.araclar.reduce((a, x) => a + Number(x.m3), 0));
+  return { id, s, b, araclar: o.araclar, at: o.at || 0, verilen, kalan: yukM3(b.m3 - verilen) };
+}
+const yukSatirlar = () => { const L = yukListe(); return Object.keys(L).map(id => yukSatir(id, L[id])).sort((a, b) => a.at - b.at || trKiyas(a.b.no, b.b.no)); };
+const yukPlakalar = () => AR === HG ? [] : Object.values(yukListe()).flatMap(x => x.araclar).map(a => ({ plaka: a.p, sofor: a.s })).reverse();
+function yukAraclar(l) {
+  const g = new Map();
+  l.forEach(x => x.araclar.forEach(a => { const p = hgPlaka(a.p); if (!g.has(p)) g.set(p, { p: a.p, s: a.s, l: [], m3: 0 }); const y = g.get(p); if (a.s) y.s = a.s; y.l.push({ x, a }); y.m3 = yukM3(y.m3 + Number(a.m3)); }));
+  return [...g.values()].sort((a, b) => trKiyas(a.p, b.p));
+}
+function yukMenuYazisi() { const l = yukSatirlar(), n = yukAraclar(l).length; return l.length ? fmt0(l.length) + ' istif' + (n ? ' · ' + fmt0(n) + ' araç' : '') : 'Araçlara paylaştırın'; }
+function yukYaz(isler) { if (!isler.length || !personel()) return; YK.d.bekleyen.push(...isler); yukSakla(); yukTazele(); yukGonder(); }
+function yukEkle(idler) {
+  const L = yukListe(), at = Date.now(), l = idler.map(id => veri.istifler.find(s => s.id === id)).filter(s => s && !L[s.id]);
+  yukYaz(l.map((s, i) => ({ t: 'ekle', id: s.id, o: Object.assign(yukBilgi(s), { at: at + i }) }))); return l.map(s => s.id);
+}
+async function yukGonder() {
+  const l = YK.d.bekleyen.slice(); if (!l.length || YK.gidiyor || !personel() || !navigator.onLine) return;
+  const bitir = () => { YK.d.bekleyen = YK.d.bekleyen.filter(x => l.indexOf(x) < 0); };
+  YK.gidiyor = true; let tamam = false;
+  try { const r = await api('yuklenecekDegis', { isler: l }); bitir(); YK.d.liste = r.yuklenecek || {}; YK.ms = Date.now(); yukSakla(); yukTazele(); tamam = true; }
+  catch (e) { if (!e.baglanti && !e.oturum) { bitir(); yukSakla(); yukTazele(); toast(hata(e), true); } /* bağlantı yoksa telefonda durur */ }
+  finally { YK.gidiyor = false; }
+  if (tamam) yukGonder();
+}
+function yukAl(l, istekAni) {
+  if (!l || typeof l !== 'object' || !personel()) return;
+  if (!YK.gidiyor && istekAni >= YK.ms && JSON.stringify(l) !== JSON.stringify(YK.d.liste)) { YK.d.liste = l; yukSakla(); yukTazele(); }
+  yukGonder();
+}
+function yukTazele() { yukCiz(); yukUstCiz(); ikiSay(); }   // yazılmakta olan form yerinde kalır
+
+/* ---- Favori istifler ile yüklenecek istifler arasında geçiş: pencere kapanmaz; kaydırma yeri, açık istif ve yarım yazı durur ---- */
+function ikiSekme(k) {
+  const sek = (d, i, ad, n) => '<button type="button" data-s="' + d + '" aria-current="' + (k === d) + '" onclick="ikiGec(\'' + d + '\')">' + simge(i) + '<span>' + ad + '<small>' + fmt0(n) + ' istif</small></span></button>';
+  return '<div class="iki-gec" role="group" aria-label="Liste seçin">' + sek('favori', 'yildiz', FAVORI_ADI, favSirali().length) + sek('yuk', 'yuklu', YUK_ADI, yukSatirlar().length) + '</div>';
+}
+function ikiSay() { const n = { favori: favSirali().length, yuk: yukSatirlar().length }; document.querySelectorAll('.iki-gec button').forEach(b => { b.querySelector('small').textContent = fmt0(n[b.dataset.s]) + ' istif'; }); }
+function ikiGec(k) {
+  const su = $('fav-liste') ? 'favori' : 'yuk', kay = [$('pencere'), $('pencere-ic')]; if (su === k) return;
+  if ($('yuk-form')) YK.taslak = { id: YK.id, k: YK.k, a: YK.a, m3: $('yuk-m3').value }; else if (su === 'yuk') YK.taslak = null;
+  YK.yer[su] = kay.map(e => e.scrollTop);
+  const i = pencereYolu.findIndex(x => /^(favori|yuk|yukistif)$/.test(x.k)); if (i >= 0) pencereYolu.length = i;
+  const y = YK.taslak; YK.don = true;
+  if (k === 'favori') favoriAc(); else if (y) { pencereYolu.push({ k: 'yuk', ac: yukAc }); yukIstifAc(y.id, y.k, y); } else yukAc();
+  YK.don = false; (YK.yer[k] || [0, 0]).forEach((v, n) => { kay[n].scrollTop = v; });
+}
+
+function yukAc() { YK.taslak = null; pencereAc(baslik(HAZIRLIK_ADI) + ikiSekme('yuk') + '<div id="yuk-liste"></div>', true, 'yuk', yukAc); yukCiz(); yukGonder(); }
+const yukYeri = b => [b.cins, b.parsel].filter(Boolean).join(' · ');
+function yukHal(x) {
+  if (!x.s) return '';
+  if (!x.araclar.length) return '<div class="yuk-hal bos">⚠ Araç yazılmadı</div>';
+  if (!x.b.m3) return '<div class="yuk-hal bos">⚠ İstifin m³ bilgisi yok, kalan hesaplanamadı</div>';
+  return x.kalan > 0 ? '<div class="yuk-hal bos">Araçlara verilmeyen: ' + fmt3(x.kalan) + ' m³</div>' : x.kalan < 0 ? '<div class="yuk-hal fazla">⚠ İstiftekinden ' + fmt3(-x.kalan) + ' m³ fazla yazıldı</div>' : '<div class="yuk-hal tam">✓ Tamamı araçlara verildi</div>';
+}
+function yukKart(x) {
+  const id = esc(x.id), ic = '<span class="is-ad"><b>İstif ' + esc(x.b.no) + '</b>' + (x.b.yil ? ' · ' + esc(x.b.yil) : '') + '<small>' + esc(yukYeri(x.b)) + '</small>' + (x.b.alan ? '<small>' + esc(x.b.alan) + '</small>' : '') + '</span>' + (x.b.m3 ? '<span class="yuk-m">' + fmt3(x.b.m3) + ' m³</span>' : '');
+  return '<div class="is-kutu">' + (x.s ? '<button type="button" class="yuk-bas" onclick="yukIstifAc(\'' + id + '\')">' + ic + '</button>' : '<div class="yuk-bas">' + ic + '</div>') +
+    (x.araclar.length ? '<ul class="yuk-l">' + x.araclar.map(a => '<li><div class="yuk-ar"><span>' + esc(a.p) + (a.s ? '<small>' + esc(a.s) + '</small>' : '') + '</span><b>' + fmt3(a.m3) + ' m³</b></div></li>').join('') + '</ul>' : '') + yukHal(x) +
+    '<div class="btns">' + (x.s ? '<button type="button" class="btn p" onclick="yukIstifAc(\'' + id + '\')">' + simge('kamyon') + (x.araclar.length ? ' Araçlar' : ' Araç yaz') + '</button>' : '') + '<button type="button" class="btn d" onclick="yukKaldir([\'' + id + '\'])">' + simge('cop') + ' Kaldır</button></div></div>';
+}
+function yukCiz() {
+  const k = $('yuk-liste'); if (!k) return;
+  const l = yukSatirlar(), ar = yukAraclar(l), var_ = l.filter(x => x.s), yok = l.filter(x => !x.s), kutu = (a, v) => '<div><div class="l">' + a + '</div><div class="v">' + v + '</div></div>', bek = YK.d.bekleyen.length && !navigator.onLine;
+  const sec = (d, ad) => '<button type="button" class="secim' + (YK.gor === d ? ' on' : '') + '" aria-pressed="' + (YK.gor === d) + '" onclick="YK.gor=\'' + d + '\';yukCiz()">' + ad + '</button>';
+  if (!l.length) { k.innerHTML = '<div class="bilgi-not">Listede istif yok. Haritada istife dokunup karttaki yıldıza basın; istif favorilere ve bu listeye eklenir.</div>'; return; }
+  const bos = var_.filter(x => !x.araclar.length).length;
+  k.innerHTML = '<div class="ozet-kutu yuk-ozet">' + kutu('İSTİF', fmt0(l.length)) + kutu('ARAÇ', fmt0(ar.length)) + kutu('ARAÇLARA VERİLEN', fmt3(l.reduce((a, x) => a + x.verilen, 0)) + ' m³') + kutu('VERİLMEYEN', fmt3(var_.reduce((a, x) => a + Math.max(0, x.kalan), 0)) + ' m³') + '</div>' +
+    (bek ? '<div class="uyari">İnternet yok. Yazdıklarınız bu cihazda duruyor, internet gelince gönderilecek.</div>' : '') +
+    '<div class="yuk-sec">' + sec('istif', 'İstife göre') + sec('arac', 'Araca göre') + '</div>' +
+    (YK.gor === 'istif' ? '<div class="yuk-izgara">' + var_.map(yukKart).join('') + '</div>' +
+      (yok.length ? '<div class="alt-baslik" style="margin:8px 0">Haritadan kalkan istifler · ' + fmt0(yok.length) + '</div><div class="note" style="margin:0 0 8px">Bu istifler artık haritada yok. İşi bittiyse listeden kaldırın.</div><div class="yuk-izgara">' + yok.map(yukKart).join('') + '</div>' + (yok.length > 1 ? '<div class="btns"><button type="button" class="btn d" style="flex:0 1 320px" onclick="yukKaldir(yukSatirlar().filter(x=>!x.s).map(x=>x.id))">' + simge('cop') + ' Haritadan kalkanların hepsini kaldır</button></div>' : '') : '')
+    : (bos ? '<div class="yuk-hal bos" style="margin:0 0 12px">⚠ ' + fmt0(bos) + ' istife henüz araç yazılmadı</div>' : '') + (ar.length ? '<div class="yuk-izgara">' + ar.map(g => '<div class="is-kutu"><div class="yuk-bas"><span class="is-ad"><b>' + esc(g.p) + '</b>' + (g.s ? '<small>' + esc(g.s) + '</small>' : '') + '</span><span class="yuk-m">' + fmt3(g.m3) + ' m³<small style="display:block;font-weight:600;font-size:.8rem">' + fmt0(new Set(g.l.map(y => y.x.id)).size) + ' istif</small></span></div><ul class="yuk-l">' +
+        g.l.map(({ x, a }) => { const ic = '<span>İstif ' + esc(x.b.no) + '<small>' + esc(x.s ? yukYeri(x.b) : 'Haritadan kalktı') + '</small></span><b>' + fmt3(a.m3) + ' m³</b>'; return '<li>' + (x.s ? '<button type="button" class="yuk-ar" onclick="yukIstifAc(\'' + esc(x.id) + '\')">' + ic + '</button>' : '<div class="yuk-ar">' + ic + '</div>') + '</li>'; }).join('') + '</ul></div>').join('') + '</div>' : ''));
+}
+async function yukKaldir(idler, don) {
+  const L = yukListe(), l = idler.filter(id => L[id]), n = l.reduce((a, id) => a + L[id].araclar.length, 0); if (!l.length) return;
+  const ad = l.length === 1 ? 'İstif ' + L[l[0]].no : fmt0(l.length) + ' istif';
+  if (!await sor(ad + ' yüklenecek istiflerden kaldırılsın mı?' + (n ? ' Yazılan ' + fmt0(n) + ' araç bilgisi de silinir.' : '') + (l.some(favMi) ? ' Favorilerde kalır.' : ''), 'Kaldır')) return;
+  yukYaz(l.map(id => ({ t: 'kaldir', id }))); if (don) yukAc();
+  toast(ad + ' listeden kaldırıldı.', false, () => yukYaz(l.map(id => ({ t: 'ekle', id, o: L[id] }))));
+}
+
+/* ---- Bir istifin araçları ---- */
+const yukAracBos = () => ({ plaka: '', sofor: '', soforOto: false, soforPlaka: '', soforSira: 0, oneri: { il: '', liste: [], sira: 0 } });
+const yukSu = () => { const o = yukListe()[YK.id]; return o ? yukSatir(YK.id, o) : null; };
+function yukIstifAc(id, k, taslak) {
+  YK.id = id; YK.k = k || ''; YK.a = AR = yukAracBos(); const x = yukSu(), a = x && x.araclar.find(y => y.k === k), s = esc(id); if (!x || !x.s) { yukAc(); return; }
+  if (taslak) YK.a = AR = taslak.a; else if (a) Object.assign(AR, { plaka: a.p, sofor: a.s, soforPlaka: hgPlaka(a.p) });
+  pencereAc(baslik('İstif ' + esc(x.b.no) + (x.b.yil ? ' · ' + esc(x.b.yil) : '')) + ikiSekme('yuk') + '<div class="yuk-dar"><div id="yuk-ust"></div>' +
+    '<form class="yuk-form" id="yuk-form" onsubmit="event.preventDefault();yukKaydet()"><div class="alt-baslik">' + (a ? 'Aracı düzenle' : x.araclar.length ? 'Başka araç yaz' : 'Araç yaz') + '</div>' + hgAracAlani() +
+    '<div class="f"><label for="yuk-m3">Alacağı miktar (m³)</label><div class="yuk-m3"><input id="yuk-m3" inputmode="decimal" autocomplete="off" maxlength="12" value="' + (taslak ? esc(taslak.m3) : a ? fmt3(a.m3) : '') + '" oninput="yukNot()"><button type="button" class="btn s" id="yuk-hepsi" onclick="$(\'yuk-m3\').value=fmt3(yukBosta());yukNot()"></button></div><div class="yuk-not" id="yuk-not" role="status"></div></div>' +
+    '<div class="btns">' + (a ? '<button type="button" class="btn s" onclick="yukIstifAc(\'' + s + '\')">Vazgeç</button>' : '') + '<button type="submit" class="btn p">' + (a ? 'Kaydet' : simge('arti') + ' Aracı ekle') + '</button></div></form>' +
+    '<div class="btns">' + (yetki('ebat') && ozellik('ebat') ? '<button type="button" class="btn s" onclick="ebatAc(\'' + s + '\')">Ebatlar</button>' : '') + (konumluMu(x.s) ? '<button type="button" class="btn s" onclick="pencereKapat();yalnizGoster([veri.istifler.find(x=>x.id===\'' + s + '\')])">' + simge('hedef') + ' İstife git</button>' : '') + '<button type="button" class="btn s" onclick="istifDetay(\'' + s + '\',\'yuk\')">İstif bilgisi</button><button type="button" class="btn d" onclick="yukKaldir([\'' + s + '\'],true)">' + simge('cop') + ' Listeden kaldır</button></div></div>', true, 'yukistif', () => yukIstifAc(id));
+  const il = hgSonOku().il; if (il && hgVar()) hgPlakaAl(il).catch(() => { });
+  yukUstCiz(); if (a && !taslak) $('yuk-form').scrollIntoView({ block: 'nearest' });
+}
+// Düzenlenen satırın ve aynı plakanın eski miktarı boşta sayılır, çünkü yenisi onun yerine geçer
+function yukBosta() { const x = yukSu(); if (!x) return 0; const p = hgPlaka(AR.plaka); return Math.max(0, yukM3(x.araclar.filter(a => a.k === YK.k || hgPlaka(a.p) === p).reduce((t, a) => t + Number(a.m3), x.kalan))); }
+function yukUstCiz() {
+  const k = $('yuk-ust'); if (!k) return; const x = yukSu(), kutu = (a, v) => '<div><div class="l">' + a + '</div><div class="v">' + v + '</div></div>';
+  $('yuk-form').classList.toggle('hidden', !x); if (!x) { k.innerHTML = '<div class="uyari">Bu istif listeden kaldırıldı.</div>'; return; }
+  k.innerHTML = '<div class="note" style="margin:0 0 8px">' + esc([yukYeri(x.b), x.b.alan].filter(Boolean).join(' · ')) + '</div><div class="ozet-kutu">' + kutu(kalanVar(x.s ? [x.s] : []) ? 'DEPODA KALAN' : 'İSTİFTE', x.b.m3 ? fmt3(x.b.m3) + ' m³' : '—') + kutu('ARAÇLARA VERİLEN', fmt3(x.verilen) + ' m³') + kutu('VERİLMEYEN', x.b.m3 ? fmt3(Math.max(0, x.kalan)) + ' m³' : '—') + '</div>' +
+    (x.araclar.length ? '<ul class="yuk-l">' + x.araclar.map(a => '<li><div class="yuk-ar"><span>' + esc(a.p) + (a.s ? '<small>' + esc(a.s) + '</small>' : '') + '</span><b>' + fmt3(a.m3) + ' m³</b><button type="button" class="btn s" onclick="yukIstifAc(\'' + esc(x.id) + '\',\'' + esc(a.k) + '\')" aria-label="' + esc(a.p) + ' düzenle">' + simge('kalem') + '</button><button type="button" class="btn d" onclick="yukAracSil(\'' + esc(a.k) + '\')" aria-label="' + esc(a.p) + ' sil">' + simge('cop') + '</button></div></li>').join('') + '</ul>' : '') +
+    (x.kalan < 0 && x.b.m3 ? '<div class="yuk-hal fazla">⚠ İstiftekinden ' + fmt3(-x.kalan) + ' m³ fazla yazıldı. Yüklenip giden araç varsa silin.</div>' : x.araclar.length && x.b.m3 && !x.kalan ? '<div class="yuk-hal tam">✓ Tamamı araçlara verildi</div>' : '');
+  $('yuk-hepsi').textContent = x.verilen && !YK.k ? 'Kalanın tamamı' : 'Tamamı'; yukNot();
+}
+const yukFazla = v => { const x = yukSu(); return x && x.b.m3 && v > yukBosta() + .0005 ? 'Bu istifte ' + fmt3(yukBosta()) + ' m³ var, ' + fmt3(v) + ' m³ yazdınız.' : ''; };
+function yukNot(yazi) {
+  const e = $('yuk-not'); if (!e) return; const v = sayiOku('yuk-m3'), f = v > 0 ? yukFazla(v) : ''; e.classList.toggle('kotu', !!(yazi || f));
+  e.textContent = yazi || (f ? '⚠ ' + f : v > 0 && yukSu() && yukSu().b.m3 ? 'Bundan sonra kalan: ' + fmt3(yukBosta() - v) + ' m³' : '');
+}
+async function yukKaydet() {
+  const v = sayiOku('yuk-m3'), p = hgBuyuk.plaka(AR.plaka), s = hgBuyuk.sofor(AR.sofor), id = YK.id, k = YK.k;
+  if (!p) { yukNot('Plakayı yazın.'); $('hg-plaka').focus(); return; }
+  if (!(v > 0)) { yukNot('Alacağı miktarı m³ olarak yazın.'); $('yuk-m3').focus(); return; }
+  const f = yukFazla(v); if (f && !await sor(f + ' Yine de yazılsın mı?', 'Yine de yaz', false, 'Düzelt')) { if ($('yuk-m3')) $('yuk-m3').focus(); return; }
+  const x = yukSu(); if (!x || YK.id !== id) return;
+  const ayni = x.araclar.find(a => a.k !== k && hgPlaka(a.p) === hgPlaka(p));
+  if (ayni) { if (!await sor(p + ' bu istifte zaten yazılı (' + fmt3(ayni.m3) + ' m³). Yeni miktar ' + fmt3(v) + ' m³ olarak değiştirilsin mi?', 'Değiştir')) return; if (k) yukYaz([{ t: 'aracSil', id, k }]); }
+  yukYaz([{ t: 'arac', id, a: { k: ayni ? ayni.k : k || yeniNo(), p, s, m3: yukM3(v) } }]); toast(p + ' · ' + fmt3(v) + ' m³ yazıldı.'); yukIstifAc(id);
+}
+async function yukAracSil(k) {
+  const x = yukSu(), id = YK.id, a = x && x.araclar.find(y => y.k === k); if (!a || !await sor(a.p + ' bu istiften kaldırılsın mı? Yazılan ' + fmt3(a.m3) + ' m³ boşa çıkar.', 'Kaldır')) return;
+  yukYaz([{ t: 'aracSil', id, k }]); if (YK.k === k) yukIstifAc(id); toast(a.p + ' kaldırıldı.', false, () => yukYaz([{ t: 'arac', id, a }]));
+}
 
 /* ---- İstif ayrıntı penceresi (listeden ve rapordan açılır; haritadaki bilgi kartı açılmaz) ---- */
 function istifDetay(id, geri) {
@@ -5079,8 +5242,8 @@ function istifDetay(id, geri) {
       '<button class="btn s" onclick="pencereKapat();' + (konumluMu(s) ? 'tasimaSec' : 'konumDegistir') + '(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-pin"/></svg> ' + (konumluMu(s) ? 'Yerini değiştir' : 'Haritaya yerleştir') + '</button>' +
       (yetki('sil') ? '<button class="btn sil" onclick="pencereKapat();istifSil(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-cop"/></svg> Sil</button>' : '') + '</div>' : '') +
     (rolu() === 'kullanici' && oturum.yetkiler && oturum.yetkiler.kilitli ? '<div class="btns"><button class="btn s" onclick="kilitAc()"><svg class="smg" aria-hidden="true"><use href="#i-kilit"/></svg> Düzenlemek ya da silmek için şifre yazın</button></div>' : '') +
-    (personel() ? '<div class="btns"><button class="btn s" onclick="favDegis([\'' + s.id + '\'],' + !favMi(s.id) + ');istifDetay(\'' + s.id + '\',\'' + (geri || '') + '\')">' + simge('yildiz') + (favMi(s.id) ? ' Favoriden çıkar' : ' Favoriye ekle') + '</button><button class="btn s" onclick="gecmisAc(\'' + s.id + '\')">Geçmişi göster</button><button class="btn s" onclick="qrAc(\'' + s.id + '\')">QR etiketi</button></div>' : '') +
-    '<div class="btns">' + (geri === 'favori' ? '<button class="btn s" onclick="favoriAc()">← Favori istiflere dön</button>' : geri === 'is' ? '<button class="btn s" onclick="yapilacaklarAc()">← Bugün yapılacaklara dön</button>' : geri === 'vk' ? '<button class="btn s" onclick="veriKontrolGoster()">← Veri kontrolüne dön</button>' : geri === 'notlar' ? '<button class="btn s" onclick="notlarAc()">← İstif notlarına dön</button>' : geri === 'satilan' ? '<button class="btn s" onclick="satilanAc()">← Satılıp bekleyen istiflere dön</button>' : geri === 'hk' ? '<button class="btn s" onclick="hkGoster()">← İstif kontrol paneline dön</button>' : '<button class="btn s" onclick="listeAc()">← İstif listesine dön</button>') + '</div>';
+    (personel() ? '<div class="btns"><button class="btn s" onclick="favDegis([\'' + s.id + '\'],' + !favMi(s.id) + ').then(t=>t&&istifDetay(\'' + s.id + '\',\'' + (geri || '') + '\'))">' + simge('yildiz') + (favMi(s.id) ? ' Favoriden çıkar' : ' Favoriye ekle') + '</button><button class="btn s" onclick="gecmisAc(\'' + s.id + '\')">Geçmişi göster</button><button class="btn s" onclick="qrAc(\'' + s.id + '\')">QR etiketi</button></div>' : '') +
+    '<div class="btns">' + (geri === 'favori' ? '<button class="btn s" onclick="favoriAc()">← Favori istiflere dön</button>' : geri === 'yuk' ? '<button class="btn s" onclick="yukIstifAc(\'' + s.id + '\')">← Araçlara dön</button>' : geri === 'is' ? '<button class="btn s" onclick="yapilacaklarAc()">← Bugün yapılacaklara dön</button>' : geri === 'vk' ? '<button class="btn s" onclick="veriKontrolGoster()">← Veri kontrolüne dön</button>' : geri === 'notlar' ? '<button class="btn s" onclick="notlarAc()">← İstif notlarına dön</button>' : geri === 'satilan' ? '<button class="btn s" onclick="satilanAc()">← Satılıp bekleyen istiflere dön</button>' : geri === 'hk' ? '<button class="btn s" onclick="hkGoster()">← İstif kontrol paneline dön</button>' : '<button class="btn s" onclick="listeAc()">← İstif listesine dön</button>') + '</div>';
   pencereAc(h, true, 'detay', () => istifDetay(id, geri));
 }
 
@@ -5783,6 +5946,13 @@ const hgBuyuk = {
 };
 const hgAyni = (a, b) => a.kod === b.kod && hgNo(a.no) === hgNo(b.no);
 
+// Plaka ve şoför alanı "Yüklenecek istifler"de de kullanılır; AR o an açık pencerenin bilgisidir (HG ya da YK.a)
+let AR = HG;
+const hgAracAlani = () => '<div class="grid2 hg-arac"><div class="f"><label for="hg-plaka">Plaka</label><div class="hg-oneri-kutu" onfocusout="if(!this.contains(event.relatedTarget))hgOneriKapat()" onkeydown="hgOneriTus(event)"><input id="hg-plaka" autocomplete="off" autocapitalize="characters" lang="en" class="hg-buyuk" maxlength="20" value="' + esc(AR.plaka) + '" oninput="hgPlakaYaz(this)" onfocus="hgOneri()" onblur="this.value=AR.plaka" onkeydown="if(event.key===\'Enter\')$(\'hg-sofor\').focus()">' +
+    '<div class="hg-oneri" id="hg-oneri" role="group" aria-label="Kayıtlı plakalar" onmousedown="event.preventDefault()"></div></div></div>' +
+    '<div class="f"><label for="hg-sofor">Şoförün adı soyadı</label><div class="hg-sofor' + (AR.soforOto ? ' oto' : '') + '" id="hg-sofor-kutu"><input id="hg-sofor" autocomplete="off" autocapitalize="characters" lang="tr" class="hg-buyuk" maxlength="60" value="' + esc(AR.sofor) + '" oninput="AR.sofor=hgBuyuk.sofor(this.value);hgSoforOto(false)" onblur="this.value=AR.sofor" onkeydown="if(event.key===\'Enter\')this.blur()">' +
+    '<button type="button" class="hg-sofor-sil" onclick="hgSoforSil()" aria-label="Şoförü sil, başka şoför yaz" title="Şoförü sil, başka şoför yaz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div></div>';
+
 /* ---- Pencere ---- */
 function hgAc(id) {
   if (!hgVar()) return;
@@ -5795,15 +5965,13 @@ function hgAc(id) {
   const il = hgSonOku().il; if (il) hgPlakaAl(il).catch(() => { });
 }
 function hgCiz() {
+  AR = HG;
   const ust = baslik(simge('gonder') + ' Hızlı gönder');
   if (HG.sonuc) { pencereAc(ust + hgSonucYaz(), false, 'hizligonder', hgCiz); return; }
   pencereAc(ust + '<fieldset id="hg-form" class="hg-form"><legend class="hg-gizli">Araca yüklenen istifler</legend><div id="hg-ekli"></div>' +
     '<div class="f"><label for="hg-no">İstif numarası</label><input id="hg-no" inputmode="numeric" autocomplete="off" maxlength="30" class="hg-no" value="' + esc(HG.ara.no) + '" oninput="hgYaz(this)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();hemen(\'hg-no\')}"></div>' +
     '<div id="hg-bulunan"></div><button type="button" class="btn s hg-arti" id="hg-arti" onclick="hgEkle()">' + simge('arti') + ' Başka istif ekle</button>' +
-    '<div class="grid2 hg-arac"><div class="f"><label for="hg-plaka">Plaka</label><div class="hg-oneri-kutu" onfocusout="if(!this.contains(event.relatedTarget))hgOneriKapat()" onkeydown="hgOneriTus(event)"><input id="hg-plaka" autocomplete="off" autocapitalize="characters" lang="en" class="hg-buyuk" maxlength="20" value="' + esc(HG.plaka) + '" oninput="hgPlakaYaz(this)" onfocus="hgOneri()" onblur="this.value=HG.plaka" onkeydown="if(event.key===\'Enter\')$(\'hg-sofor\').focus()">' +
-    '<div class="hg-oneri" id="hg-oneri" role="group" aria-label="Kayıtlı plakalar" onmousedown="event.preventDefault()"></div></div></div>' +
-    '<div class="f"><label for="hg-sofor">Şoförün adı soyadı</label><div class="hg-sofor' + (HG.soforOto ? ' oto' : '') + '" id="hg-sofor-kutu"><input id="hg-sofor" autocomplete="off" autocapitalize="characters" lang="tr" class="hg-buyuk" maxlength="60" value="' + esc(HG.sofor) + '" oninput="HG.sofor=hgBuyuk.sofor(this.value);hgSoforOto(false)" onblur="this.value=HG.sofor" onkeydown="if(event.key===\'Enter\')this.blur()">' +
-    '<button type="button" class="hg-sofor-sil" onclick="hgSoforSil()" aria-label="Şoförü sil, başka şoför yaz" title="Şoförü sil, başka şoför yaz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div></div></fieldset>' +
+    hgAracAlani() + '</fieldset>' +
     '<div id="hg-alt" class="hg-alt"></div>', false, 'hizligonder', hgCiz);
   hgTazele(); if (!HG.ara.no && !HG.gonderiyor && !HG.bekleyen) setTimeout(() => $('hg-no') && $('hg-no').focus(), 120);
 }
@@ -5906,24 +6074,24 @@ function hgCikar(i) { HG.ekli.splice(i, 1); HG.ikiz = false; HG.hata = ''; hgTaz
 
 /* ---- Plakadan şoför ----
    Kayıt İSTİF BÖLÜCÜ'dedir: harita yalnız sorar, plakayı da şoförü de saklamaz. Cevap yoksa ad elle yazılır, hata gösterilmez. */
-function hgSoforOto(oto) { HG.soforOto = oto; const k = $('hg-sofor-kutu'); if (k) k.classList.toggle('oto', oto); }
-function hgSoforKoy(ad, oto) { HG.sofor = ad; hgSoforOto(oto); const e = $('hg-sofor'); if (e) e.value = ad; }
+function hgSoforOto(oto) { AR.soforOto = oto; const k = $('hg-sofor-kutu'); if (k) k.classList.toggle('oto', oto); }
+function hgSoforKoy(ad, oto) { AR.sofor = ad; hgSoforOto(oto); const e = $('hg-sofor'); if (e) e.value = ad; }
 function hgSoforSil() { const e = $('hg-sofor'); if (e) e.focus(); hgSoforKoy('', false); }
 function hgPlakaYaz(el) {
-  HG.plaka = hgBuyuk.plaka(el.value); hgOneri(); const p = hgPlaka(HG.plaka); if (p === HG.soforPlaka) return;   // yalnız boşluk ya da harf büyüklüğü değişti
-  HG.soforPlaka = p; const sira = ++HG.soforSira; if (HG.soforOto) hgSoforKoy('', false);
-  const k = HG.oneri.liste.find(x => x.sofor && hgPlaka(x.plaka) === p);
-  if (k) { vazgec('hg-sofor'); if (!HG.sofor) hgSoforKoy(k.sofor, true); }   // öneri listesindeki plaka yeniden sorulmaz
+  AR.plaka = hgBuyuk.plaka(el.value); hgOneri(); const p = hgPlaka(AR.plaka); if (p === AR.soforPlaka) return;   // yalnız boşluk ya da harf büyüklüğü değişti
+  AR.soforPlaka = p; const sira = ++AR.soforSira; if (AR.soforOto) hgSoforKoy('', false);
+  const k = yukPlakalar().concat(AR.oneri.liste).find(x => x.sofor && hgPlaka(x.plaka) === p);
+  if (k) { vazgec('hg-sofor'); if (!AR.sofor) hgSoforKoy(k.sofor, true); }   // öneri listesindeki plaka yeniden sorulmaz
   else if (HG_TR_PLAKA.test(p)) sonra('hg-sofor', () => hgSoforSor(p, sira), 300); else vazgec('hg-sofor');
 }
 async function hgSoforSor(p, sira) {
-  if (sira !== HG.soforSira || HG.sofor || !hgVar()) return;
+  const a = AR; if (sira !== AR.soforSira || AR.sofor || !hgVar()) return;
   let ad; try { ad = hgBuyuk.sofor((await hgIstek('hizliSofor', { plaka: p }, 15000)).sofor); } catch (e) { return; }
-  if (ad && sira === HG.soforSira && !HG.sofor) hgSoforKoy(ad, true);   // bu arada plaka değişmediyse ve ad yazılmadıysa
+  if (ad && a === AR && sira === AR.soforSira && !AR.sofor) hgSoforKoy(ad, true);   // bu arada plaka değişmediyse ve ad yazılmadıysa
 }
 // Kayıtlı plaka önerisi: il kodu yazılınca bir kez sorulur, üçüncü harften sonra en son gelen 4 plaka gösterilir. Yalnız bellekte tutulur, çıkışta silinir
 function hgOneriKapat() { const l = $('hg-oneri'); if (l) l.innerHTML = ''; }
-const hgOneriler = () => { const p = hgPlaka(HG.plaka); return p.length < 3 ? [] : HG.oneri.liste.filter(x => { const k = hgPlaka(x.plaka); return k !== p && k.indexOf(p) === 0; }).slice(0, 4); };
+const hgOneriler = () => { const p = hgPlaka(AR.plaka); return p.length < 3 ? [] : yukPlakalar().concat(AR.oneri.liste).filter((x, i, l) => l.findIndex(y => hgPlaka(y.plaka) === hgPlaka(x.plaka)) === i).filter(x => { const k = hgPlaka(x.plaka); return k !== p && k.indexOf(p) === 0; }).slice(0, 4); };
 function hgOneriCiz() {
   const l = $('hg-oneri'); if (!l) return;
   l.innerHTML = document.activeElement === $('hg-plaka') ? hgOneriler().map((x, i) => '<button type="button" onclick="hgOneriSec(' + i + ',!event.detail)"><b>' + esc(x.plaka) + '</b><span>' + esc(x.sofor) + '</span></button>').join('') : '';
@@ -5935,18 +6103,18 @@ function hgPlakaAl(il) {   // bir dakikadan yeni liste yeniden istenmez
   return y.is;
 }
 async function hgOneri() {
-  const il = (hgPlaka(HG.plaka).match(/^\d\d/) || [''])[0]; if (il === HG.oneri.il) { hgOneriCiz(); return; }
-  const sira = HG.oneri.sira + 1; HG.oneri = { il: il, liste: (HG.plakalar[il] || {}).liste || [], sira: sira }; hgOneriCiz(); if (!il || HG.kayitsiz || !hgVar()) return;
+  const il = (hgPlaka(AR.plaka).match(/^\d\d/) || [''])[0]; if (il === AR.oneri.il) { hgOneriCiz(); return; }
+  const a = AR, sira = AR.oneri.sira + 1; AR.oneri = { il: il, liste: (HG.plakalar[il] || {}).liste || [], sira: sira }; hgOneriCiz(); if (!il || HG.kayitsiz || !hgVar()) return;
   let l; try { l = await hgPlakaAl(il); } catch (e) { return; }
-  if (sira !== HG.oneri.sira) return;   // bu arada başka il yazıldı
-  HG.oneri.liste = l; if (l.length) hgSonYaz({ il: il }); hgOneriCiz();
-  const p = hgPlaka(HG.plaka), k = l.find(x => x.sofor && hgPlaka(x.plaka) === p); if (k && !HG.sofor && HG.soforPlaka === p) { vazgec('hg-sofor'); HG.soforSira++; hgSoforKoy(k.sofor, true); }   // liste gelmeden tamamı yazılmış plaka
+  if (a !== AR || sira !== AR.oneri.sira) return;   // bu arada başka il yazıldı
+  AR.oneri.liste = l; if (l.length) hgSonYaz({ il: il }); hgOneriCiz();
+  const p = hgPlaka(AR.plaka), k = l.find(x => x.sofor && hgPlaka(x.plaka) === p); if (k && !AR.sofor && AR.soforPlaka === p) { vazgec('hg-sofor'); AR.soforSira++; hgSoforKoy(k.sofor, true); }   // liste gelmeden tamamı yazılmış plaka
 }
 // Seçilince plaka ve şoför birlikte dolar; elle yazılmış şoför değişmez
 function hgOneriSec(i, klavye) {
   const x = hgOneriler()[i], e = $('hg-plaka'); if (!x) return;
-  vazgec('hg-sofor'); HG.soforSira++; HG.plaka = x.plaka; HG.soforPlaka = hgPlaka(x.plaka); e.value = x.plaka;
-  if (HG.soforOto || !HG.sofor) hgSoforKoy(x.sofor, !!x.sofor);
+  vazgec('hg-sofor'); AR.soforSira++; AR.plaka = x.plaka; AR.soforPlaka = hgPlaka(x.plaka); e.value = x.plaka;
+  if (AR.soforOto || !AR.sofor) hgSoforKoy(x.sofor, !!x.sofor);
   hgOneriKapat(); if (klavye) $('hg-sofor').focus(); else e.blur();
 }
 function hgOneriTus(e) {
@@ -6559,7 +6727,7 @@ function vardiniz() {
   d.innerHTML = '<div class="k"><div class="ik"><svg class="smg" aria-hidden="true"><use href="#i-hedef"/></svg></div><h2>İstife vardınız</h2><p style="color:var(--muted);font-weight:600;margin:0 0 14px">İstif ' + esc(s ? noSade(s.numara) : '') + (nav.depoDisi ? ' (önizleme)' : '') + '</p><div class="btns" style="flex-direction:column">' +
     '<button class="btn p" onclick="vardinizKapat(true)">İstif kartını aç</button>' +
     (s && yetki('bol') ? '<button class="btn tur" onclick="vardinizKapat(false);bol(\'' + s.id + '\')"><svg class="smg" aria-hidden="true"><use href="#i-makas"/></svg> Böl</button>' : '') +
-    (s && personel() && favMi(s.id) ? '<button class="btn s" onclick="favDegis([\'' + s.id + '\'],false);this.remove()">✓ Bitti, favoriden çıkar</button>' : '') +
+    (s && personel() && favMi(s.id) ? '<button class="btn s" onclick="favDegis([\'' + s.id + '\'],false).then(t=>t&&this.remove())">✓ Bitti, favoriden çıkar</button>' : '') +
     '<button class="btn s" onclick="vardinizKapat(false)">Kapat</button></div></div>';
   document.body.appendChild(d);
 }
@@ -6727,10 +6895,10 @@ function bulKapat(varis) {
 function bulHaritada() { const id = bul.id; bulKapat(); if (!nav.aktif) istifeOdaklan(id, !(yalniz && yalniz.fav)); }
 function bulKarta() { const id = bul.id; bulKapat(true); istifeOdaklan(id, true); }
 function bulSirayaGec(id) { bulHazirla(); if (nav.aktif) { navDurdur(true); canliBasla(); } bul.kapali.add(bul.id); if (favMi(bul.id)) bul.gezilen.add(bul.id); bulAc(id); }
-function bulBitti() {
-  const id = bul.id, x = bulSiradaki();
+async function bulBitti() {
+  const id = bul.id; if (!await sor('Bu istif favorilerden çıkarılsın mı?', 'Favoriden çıkar') || bul.id !== id) return; const x = bulSiradaki();
   if (x) bulSirayaGec(x.s.id); else bulKapat(true);
-  favDegis([id], false);
+  favDegis([id], false, true);
 }
 
 /* ======================= PARSEL GÖRÜNÜMÜ VE GİRİŞ KAPISI ======================= */
@@ -7571,9 +7739,10 @@ function menuOgeleri() {
   const yedek = yerelOku('sonYedek', ''), koyu = duzen().tema === 'koyu';
   return [
     { k: 'liste', g: 'istif', p: 1, i: 'liste', ad: 'İstif listesi', bul: 'arama sıralama toplam', alt: fark ? 'ORBİS ile ' + fark + ' fark var' : 'Ara, sırala, topla', ne: 'Bütün istifleri tabloda gösterir; arar, sıralar, toplar ve Excel\'e aktarır.', kirmizi: !!fark, is: () => { if (fark) raporAcik = true; listeAc(); } },
+    P && { k: 'favori', g: 'istif', p: 1, i: 'yildiz', ad: FAVORI_ADI, alt: (n => n ? fmt0(n) + ' istif' : 'Henüz eklenmedi')(favSirali().length), bul: 'bölünecek istifleri buraya ekleyin', ne: 'Favoriye eklenen istifleri yakından uzağa sıralar; işi biten çıkarılır. Liste bütün depo kullanıcılarında ortaktır.', is: () => { YK.taslak = null; favoriAc(); } },
+    P && { k: 'yuk', g: 'istif', p: 1, i: 'yuklu', ad: YUK_ADI, alt: yukMenuYazisi(), bul: 'araç plaka şoför paylaştır iş hazırlığı kamyon', ne: 'Favoriye eklenen istifleri araçlara paylaştırır: plaka, şoför ve m³ yazılır. Liste bütün depo kullanıcılarında ortaktır.', is: yukAc },
     P && { k: 'is', g: 'istif', p: 1, i: 'isler', ad: 'Bugün yapılacaklar', bul: 'ilgilenmenizi bekliyor', alt: isYazisi(is), ne: 'Elle bakılması gereken istifleri tek listede toplar.', is: yapilacaklarAc },
     hgVar() && { k: 'hizligonder', g: 'istif', p: 1, i: 'gonder', ad: 'Hızlı gönder', bul: 'araç plaka şoför mesaj kamyon', alt: 'Aracı Telegram\'a bildirir', ne: 'Araca yüklenen istifleri, plakayı ve şoförü Telegram grubuna gönderir.', is: () => hgAc() },
-    P && { k: 'favori', g: 'istif', p: 1, i: 'yildiz', ad: FAVORI_ADI, alt: (n => n ? fmt0(n) + ' istif' : 'Henüz eklenmedi')(favSirali().length), bul: 'bölünecek istifleri buraya ekleyin', ne: 'Favoriye eklenen istifleri yakından uzağa sıralar; işi biten çıkarılır. Liste bütün depo kullanıcılarında ortaktır.', is: favoriAc },
     P && { k: 'notlar', g: 'istif', p: 1, i: 'not', ad: NOTLAR_ADI, bul: 'açıklama yazı düzenle', alt: (n => n ? fmt0(n) + ' istifte not var' : 'Henüz not yok')(notluIstifler().length), ne: 'İstiflere yazılan bütün notları tek listede gösterir; oradan düzenlenir ya da silinir.', is: () => { NT.ara = ''; NT.yer = 0; notlarAc(); } },
     P && { k: 'satilan', g: 'istif', p: 1, i: 'kamyon', ad: SATILAN_ADI, alt: (n => n ? fmt0(n) + ' istif nakliye bekliyor' : 'Bekleyen istif yok')(satilanSatirlari().length), ne: 'Satılmış ama depodan çıkmamış istifleri alıcıya göre gösterir; en uzun bekleyen üsttedir.', is: () => { SB.ara = ''; SB.acik.clear(); SB.yer = 0; satilanAc(); } },
     P && { k: 'yok', g: 'istif', p: 1, i: 'pin-yok', ad: HARITADA_YOK_ADI, alt: (n => n ? fmt0(n) + ' istifin yeri eksik' : 'Hepsinin yeri işaretli')(yokListesi().length), bul: 'işaretlenmemiş', ne: 'ORBİS\'e göre depoda olup haritada yeri olmayan istifleri gösterir; yanındayken Buradayım ile yeri konur.', is: haritadaYokAc },

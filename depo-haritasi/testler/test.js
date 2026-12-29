@@ -661,7 +661,7 @@ test('Düzenlenen istif Geri al ile önceki bilgilerine dönüyor', async () => 
 });
 test('Favori ve ORBİS farkı uyarısı Geri al ile dönüyor', async () => {
   geriKur(); geriYakala(); try {
-    c("FAV.d={liste:['S1'],bekleyen:{}}; FAV.gidiyor=true; favDegis(['S1'],false)"); assert.equal(c("favMi('S1')"), false); await geriBas(); assert.equal(c("favMi('S1')"), true);
+    c("FAV.d={liste:['S1'],bekleyen:{}}; FAV.gidiyor=true; var _eskiSor=sor; sor=async()=>false"); await c("favDegis(['S1'],false)"); assert.equal(c("favMi('S1')"), true); c('sor=async()=>true'); await c("favDegis(['S1'],false)"); c('sor=_eskiSor'); assert.equal(c("favMi('S1')"), false); await geriBas(); assert.equal(c("favMi('S1')"), true);
     c("yerelYaz('farkGorulen',['x']); farkKapat()"); assert.deepEqual(js("yerelOku('farkGorulen')"), []); await geriBas(); assert.deepEqual(js("yerelOku('farkGorulen')"), ['x']);
   } finally { c("FAV.gidiyor=false; FAV.d={liste:[],bekleyen:{}}; yerelYaz('farkGorulen',null)"); geriBirak(); geriBitir(); }
 });
