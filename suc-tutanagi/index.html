@@ -35,15 +35,30 @@
   function kopru(S, ON) {
     /* Ana yönetici: uygulama portalın içinde değil de kendi sekmesinde açıldıysa, portalda açılmış
        ana yönetici girişi buradan iletilir (aynı site). Belgenin doğruluğunu yine sunucu denetler. */
+    var asilYerel = window.localStorage, AY_KAYIT = 'portalAnaYonetici';
+    var ayBelge = function () {
+      try {
+        var k = JSON.parse(asilYerel.getItem(AY_KAYIT) || 'null');
+        if (k && /^AY1\.[\w-]+=*\.[\w-]+=*$/.test(k.belirtec || '') && Number(k.bitis) > Date.now()) return k.belirtec;
+      } catch (e) { /* yoksay */ }
+      return null;
+    };
+    /* Ana yönetici girişi sürerken uygulamanın şifre ekranı yerine bekleme ekranı görünür */
+    var perde = null, perdeSure = 0, ayIstek = 0;
+    var perdeAc = function () {
+      clearTimeout(perdeSure); perdeSure = setTimeout(perdeKapat, 25000);
+      if (perde) return;
+      perde = document.createElement('div'); perde.setAttribute('role', 'status');
+      perde.style.cssText = 'position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;background:#0f2a1e;color:#fff;font:700 17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+      perde.textContent = 'Ana yönetici girişi açılıyor…';
+      document.documentElement.appendChild(perde);
+    };
+    var perdeKapat = function () { clearTimeout(perdeSure); if (perde) { perde.remove(); perde = null; } };
+    if (ayBelge()) perdeAc();
+    window.addEventListener('message', function (ev) {   // oturum zaten açıksa uygulama yeniden giriş istemez: bekleme ekranı kapanır
+      if (ev.origin === location.origin && ev.data && ev.data.tip === 'ay-oturum') setTimeout(function () { if (!ayIstek) perdeKapat(); }, 300);
+    });
     if (window.top === window) {
-      var asilYerel = window.localStorage, AY_KAYIT = 'portalAnaYonetici';
-      var ayBelge = function () {
-        try {
-          var k = JSON.parse(asilYerel.getItem(AY_KAYIT) || 'null');
-          if (k && /^AY1\.[\w-]+\.[\w-]+$/.test(k.belirtec || '') && Number(k.bitis) > Date.now()) return k.belirtec;
-        } catch (e) { /* yoksay */ }
-        return null;
-      };
       var aySoyledi = false;
       var ayIlet = function () { window.postMessage({ tip: 'ay-oturum', belirtec: ayBelge(), gorunum: 'yonetici' }, location.origin); };
       window.__ayKopru = true;
@@ -54,6 +69,12 @@
       window.addEventListener('storage', function (e) { if (aySoyledi && e.key === AY_KAYIT) ayIlet(); });
     }
     function cagir(fn, args, ok, hata, uo) {
+      if (fn === 'anaYoneticiGiris') {
+        var ok0 = ok, hata0 = hata, bitti = function () { ayIstek--; setTimeout(function () { if (!ayIstek) perdeKapat(); }, 200); };
+        ayIstek++; perdeAc();
+        ok = function (s, u) { bitti(); if (ok0) ok0(s, u); };
+        hata = function (e, u) { bitti(); if (hata0) hata0(e, u); };
+      }
       fetch(S, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ kopru: 'cagri', fn: fn, args: args }) })
         .then(function (r) { return r.json(); })
         .then(function (j) {

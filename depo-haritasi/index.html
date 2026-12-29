@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v49 · 29.12.2026',
+  SURUM: 'v50 · 29.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -1684,6 +1684,7 @@ async function basla() {
   if (kopru && kopru.rol === 'kullanici' && !portaldaAnaYonetici()) { if (await gecisDene(kopru.anahtar, true)) return; }
 
   ekran('screen-auth'); panelGoster('p-home');
+  if (portaldaAnaYonetici()) { yukleniyor(true, 'Ana yönetici girişi açılıyor…'); setTimeout(() => { if (!oturum) yukleniyor(false); }, 25000); }   // giriş belgesi portaldan gelirken şifre ekranı yerine bekleme görünür
   if (giris === 'user') panelGoster('p-user'); else if (giris === 'admin') panelGoster('p-admin');
   try {
     durumBilgisi = await api('durum');
@@ -1829,10 +1830,10 @@ window.addEventListener('storage', ev => {
    Portalda Gmail + Telegram koduyla ana yönetici girişi açıksa portal bu sayfaya giriş belgesini gönderir:
    uygulama şifre sormadan yönetici açılır; portalda "Kullanıcı olarak gör" seçildiyse kullanıcı ekranı açılır.
    Portalda çıkış yapılınca bu cihazdaki ana yönetici oturumu da kapanır. */
-function portaldaAnaYonetici() {
-  if (window.top === window) return false;
-  try { const k = JSON.parse(localStorage.getItem('portalAnaYonetici') || 'null'); return !!(k && k.bitis > Date.now()); } catch (e) { return false; }
+function portalBelgesi() {
+  try { const k = JSON.parse(localStorage.getItem('portalAnaYonetici') || 'null'); return k && k.belirtec && k.bitis > Date.now() ? k.belirtec : null; } catch (e) { return null; }
 }
+function portaldaAnaYonetici() { return !!portalBelgesi(); }
 let ayIstekNo = 0;
 async function anaYoneticiMesaji(m) {
   const no = ++ayIstekNo;
@@ -7860,6 +7861,10 @@ $('pencere').addEventListener('click', e => { if (e.target === $('pencere')) pen
 window.addEventListener('error', e => console.error(e.error || e.message));
 basla();
 if (window.top !== window) { try { window.top.postMessage({ tip: 'ay-merhaba' }, location.origin); } catch (e) { /* portal yok */ } }
+else {   // portalın dışında, kendi sekmesinde açıldı: portaldaki ana yönetici girişi doğrudan okunur
+  const ayKendim = () => anaYoneticiMesaji({ belirtec: portalBelgesi(), gorunum: 'yonetici' });
+  ayKendim(); window.addEventListener('storage', e => { if (e.key === 'portalAnaYonetici') ayKendim(); });
+}
 </script>
 </body>
 </html>

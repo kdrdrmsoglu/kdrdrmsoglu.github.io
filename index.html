@@ -866,10 +866,11 @@ const ANA_YONETICI = {
      Çıkış: bütün uygulamalarda hemen kapanır. Kullanıcı ve misafir girişleri bundan etkilenmez. */
   const AY_KAYIT = 'portalAnaYonetici', AY_GORUNUM = 'portal.ayGorunum';
   const ayPencereler = {};   // uygulama kimliği → { pencere, kaynak } (uygulama "ay-merhaba" deyince kaydedilir)
+  // Sunucunun verdiği belge "=" ile bitebilir (AY1.….…=); desen bunu kabul etmezse belge hemen silinir ve uygulamalar şifre sorar
   function ayOku() {
     try {
       const k = JSON.parse(localStorage.getItem(AY_KAYIT) || 'null');
-      if (k && /^AY1\.[\w-]+\.[\w-]+$/.test(k.belirtec || '') && Number(k.bitis) > Date.now()) return k;
+      if (k && /^AY1\.[\w-]+=*\.[\w-]+=*$/.test(k.belirtec || '') && Number(k.bitis) > Date.now()) return k;
       if (k) localStorage.removeItem(AY_KAYIT);
     } catch (e) { /* yoksay */ }
     return null;
@@ -891,7 +892,7 @@ const ANA_YONETICI = {
   }
   // ANA YÖNETİCİ GİRİŞİ uygulamasından dönüş: #ay=AY1.…
   function ayAdrestenAl() {
-    const m = location.hash.match(/^#ay=(AY1\.[\w-]+\.[\w-]+)$/);
+    const m = location.hash.match(/^#ay=(AY1\.[\w-]+=*\.[\w-]+=*)$/);
     if (!m) return;
     try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { /* yoksay */ }
     let y = null; try { y = ayYukCoz(m[1].split('.')[1]); } catch (e) { y = null; }
