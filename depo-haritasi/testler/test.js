@@ -463,7 +463,7 @@ test('Yeni istif: önceki, bu ve gelecek yıl seçilebilir', () => {
 const hgKur = cevap => {
   const giden = []; ortam.navigator.onLine = true;
   ortam.fetch = async (u, o) => { const g = JSON.parse(o.body); giden.push(g); const y = g.islem === 'hizliGecis' ? { ok: true, bolucuAdresi: 'http://bolucu', gecis: 'G' + giden.length } : (cevap && await cevap(g, giden)) || ({ hizliGiris: { ok: true, oturum: 'B' + giden.length }, hizliHedef: { ok: true, hedefler: ['Sevkiyat'] }, hizliAra: { ok: true, istifler: [{ kod: 'BR|2026', depoAdet: 10, depoM3: 2 }] }, hizliGonder: { ok: true, kayit: 1, eksik: [] } })[g.islem] || { ok: true, degismedi: true }; if (y === 'yok') throw new Error('ağ'); return { json: async () => y }; };
-  c("oturum={rol:'kullanici',oturum:'x',ad:'Deneme',yetkiler:{}}; HG.oturum=''; hgSifirla(); sor=async()=>true; api=async(i,ek)=>(await fetch('',{body:JSON.stringify(Object.assign({islem:i},ek))})).json()"); return giden;
+  c("oturum={rol:'kullanici',oturum:'x',ad:'Deneme',yetkiler:{}}; hgUnut(); hgSifirla(); veri.istifler=[]; yerelYaz('hgSon',null); sor=async()=>true; api=async(i,ek)=>(await fetch('',{body:JSON.stringify(Object.assign({islem:i},ek))})).json()"); return giden;
 };
 const hgDoldur = no => c(`(async()=>{HG.ara.no='${no}';HG.plaka='06 abc 1';HG.sofor='Ad';await hgHedef();await hgAra()})()`), hgSon = () => { ortam.fetch = () => Promise.reject(new Error('ağ')); ortam.navigator.onLine = false; };
 test('Hızlı gönder kullanıcı ve yönetici girişinde çıkıyor, misafir ve şirkette çıkmıyor', () => {
@@ -545,6 +545,40 @@ test('Hızlı gönder: plakanın bir kısmı yazılınca kayıtlı plakalar öne
 });
 test('Hızlı gönder: plaka ve şoför yazılmadan gönderilmiyor', async () => {
   const giden = hgKur(); await hgDoldur('961'); c("HG.sofor=''"); await c('hgGonder()'); assert.match(c('HG.hata'), /Şoförün/); assert.ok(!giden.some(g => g.islem === 'hizliGonder')); hgSon();
+});
+const hgTur = async () => { for (let i = 0; i < 12; i++) await new Promise(o => setImmediate(o)); };
+const HG_YEREL = "veri.istifler=[{id:'a',numara:'.961.',yil:2026,durum:'depoda',adet:12,hacim:3,urunCinsi:'Tomruk',enlem:null},{id:'b',numara:'962',yil:2026,durum:'depoda',adet:5,hacim:1,enlem:null},{id:'c',numara:'963',yil:2026,durum:'sevk',adet:5,hacim:1,enlem:null}]";
+test('Hızlı gönder: haritadaki istif cevap beklenmeden görünür, cevap gelmeden gönderilemez', async () => {
+  let ac; const giden = hgKur(async g => { if (g.islem !== 'hizliAra') return; await new Promise(o => { ac = o; }); return { ok: true, istifler: [{ kod: 'BR|2026', depoAdet: 7, depoM3: 2 }] }; }); c(HG_YEREL);
+  c("HG.plaka='06 abc 1';HG.sofor='Ad';HG.ara.no='961'"); await c('hgHedef()'); c('hgAra()'); await hgTur();
+  assert.deepEqual(js('[HG.secili.kod,HG.secili.depoAdet,HG.secili.yerel]'), ['BR|2026', 12, true]); assert.match(c('hgAltYaz(1)'), /disabled.*Kontrol ediliyor/); await c('hgGonder()');
+  c('HG.ekli.push(HG.secili);HG.secili=null;HG.sira++;HG.ara={no:"",durum:"",liste:[]}'); ac(); await hgTur();
+  assert.deepEqual(js('[HG.ekli[0].depoAdet,HG.ekli[0].yerel||0,HG.ekli[0].sorun||0]'), [7, 0, 0]); assert.ok(!/disabled/.test(c('hgAltYaz(1)'))); assert.ok(!giden.some(g => g.islem === 'hizliGonder')); hgSon();
+});
+test('Hızlı gönder: haritada görünüp depodan çıkmış ya da kontrol edilemeyen istif gönderilemez', async () => {
+  for (const [y, s] of [[{ ok: true, istifler: [{ kod: 'BR|2026', gitti: true }] }, /Depodan çıkmış/], [{ ok: true, istifler: [] }, /bulunamadı/], ['yok', /Kontrol edilemedi/]]) {
+    let ac; const giden = hgKur(async g => { if (g.islem !== 'hizliAra') return; await new Promise(o => { ac = o; }); return y; }); c(HG_YEREL);
+    c("HG.plaka='06 abc 1';HG.sofor='Ad';HG.ara.no='961'"); await c('hgHedef()'); c('hgAra()'); await hgTur(); c('HG.ekli.push(HG.secili);HG.secili=null;HG.sira++;HG.ara={no:"",durum:"",liste:[]}'); ac(); await hgTur();
+    assert.match(c('HG.ekli[0].sorun'), s); assert.match(c('hgAltYaz(1)'), /hg-gonder"[^>]*disabled/); await c('hgGonder()'); assert.ok(!giden.some(g => g.islem === 'hizliGonder')); hgSon();
+  }
+});
+test('Hızlı gönder: cevapta aynı numaradan başka istif çıkarsa kendiliğinden seçim kalkar, dokunulan kalır', async () => {
+  for (const [dokun, b] of [[0, null], [1, 'BR|2026']]) {
+    let ac; hgKur(async g => { if (g.islem !== 'hizliAra') return; await new Promise(o => { ac = o; }); return { ok: true, istifler: [{ kod: 'SD|2026' }, { kod: 'BR|2026' }] }; }); c(HG_YEREL);
+    c("HG.ara.no='961'; hgAra()"); await hgTur(); if (dokun) c('hgSec(0)'); ac(); await hgTur(); assert.equal(c('HG.secili&&HG.secili.kod'), b); hgSon();
+  }
+  hgKur(); c(HG_YEREL); assert.deepEqual(js("hgYerel('963')"), []); hgSon();   // tamamı giden istif haritadan gösterilmez
+});
+test('Hızlı gönder: giriş yalnız son 14 günde kullanan için önceden yapılır, çıkışta unutulur', async () => {
+  const giden = hgKur(), g = () => giden.filter(x => x.islem === 'hizliGiris').length; c('hgHazirla()'); await hgTur(); assert.equal(g(), 0);
+  c("hgSonYaz({t:Date.now()-15*864e5})"); c('hgHazirla()'); await hgTur(); assert.equal(g(), 0);
+  await c('hgHedef()'); assert.equal(g(), 1); assert.deepEqual(js('hgSonOku().grup'), ['Sevkiyat']); c('hgUnut()'); c('hgHazirla()'); await hgTur(); assert.equal(g(), 2); await hgDoldur('961'); assert.equal(g(), 2);
+  c("oturum.ad='Başkası'"); assert.deepEqual(js('hgSonOku()'), {}); hgSon();
+});
+test('Hızlı gönder: öneri listesindeki plakanın şoförü sorulmadan dolar', async () => {
+  const giden = hgKur(g => g.islem === 'hizliPlaka' && { ok: true, plakalar: [{ plaka: '57 EE 307', sofor: 'EMRE DİNCEL' }] });
+  await hgPlakaDene('57'); await hgTur(); await hgPlakaDene('57ee307'); assert.equal(c('HG.sofor'), 'EMRE DİNCEL'); assert.deepEqual(hgSoforSay(giden), []);
+  c('hgSifirla()'); await hgPlakaDene('57'); await hgPlakaDene('57 e'); assert.equal(giden.filter(g => g.islem === 'hizliPlaka').length, 1); assert.equal(c('hgOneriler().length'), 1); c('hgUnut()'); assert.deepEqual(js('HG.plakalar'), {}); hgSon();
 });
 test('Hızlı gönder: en çok 20 istif', async () => {
   hgKur(); await hgDoldur('961'); c("HG.ekli=Array.from({length:19},(_,i)=>({no:String(i),kod:'BR|2026'})); hgEkle()"); assert.equal(c('HG.ekli.length'), 19); c('HG.ekli.pop(); hgEkle()'); assert.equal(c('HG.ekli.length'), 19); hgSon();
