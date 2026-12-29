@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v57 · 29.12.2026',
+  SURUM: 'v58 · 30.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -505,8 +505,8 @@ details.is-kutu summary{display:flex;align-items:center;gap:10px;min-height:44px
 .ara-alici{padding:10px 12px 8px;background:var(--tbas);border-bottom:1px solid var(--cizgi);color:var(--baslik);font-weight:800;font-size:.86rem}.ara-alici small{display:block;font-weight:600;font-size:.76rem}.ara-sonuc .ara-alici .btns{margin-top:6px;gap:6px}.ara-sonuc .ara-alici .btn{width:auto;flex:1 1 auto;min-height:44px;padding:0 10px;justify-content:center;text-align:center;font-size:.8rem;border-bottom:1px solid var(--cizgi)}
 .pin-sira{position:absolute;left:-13px;bottom:-9px;min-width:22px;height:20px;padding:0 4px;border-radius:10px;background:#F0E442;color:#10241a;border:1.5px solid #10241a;font-size:11.5px;font-weight:800;display:grid;place-items:center;line-height:1}
 .is-ad{flex:1;min-width:0;font-weight:800;color:var(--forest)}.is-ad small{display:block;font-weight:600;color:#48604f}
-.iki-gec{position:sticky;top:42px;z-index:19;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:-10px -4px 12px;padding:14px 4px 8px;background:var(--zemin)}.iki-gec button{display:flex;align-items:center;gap:9px;min-height:54px;padding:6px 10px;border-radius:13px;border:1.5px solid var(--cizgi);background:var(--dugme);color:var(--ink);font-weight:700;font-size:.92rem;line-height:1.2;text-align:left}.iki-gec small{display:block;font-weight:600;font-size:.78rem;color:var(--muted)}
-.iki-gec .smg{flex:none;box-sizing:border-box;width:36px;height:36px;padding:7px;border-radius:10px;background:#FFD21F;color:#10241a}.iki-gec [data-s=yuk] .smg{background:#0072B2;color:#fff}.iki-gec [aria-current=true]{border:3px solid #D9A400;padding:4.500px 8.500px;background:var(--satir-ust);font-weight:800}.iki-gec [data-s=yuk][aria-current=true]{border-color:#0072B2}
+.iki-gec{position:sticky;top:42px;z-index:19;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:-10px -4px 12px;padding:14px 4px 8px;background:var(--zemin)}.iki-gec button{display:flex;align-items:center;gap:7px;min-height:44px;padding:4px 8px;border-radius:12px;border:1.5px solid var(--cizgi);background:var(--dugme);color:var(--ink);font-weight:700;font-size:.84rem;line-height:1.15;text-align:left}.iki-gec small{display:block;font-weight:600;font-size:.78rem;color:var(--muted)}
+.iki-gec .smg{flex:none;box-sizing:border-box;width:28px;height:28px;padding:5px;border-radius:8px;background:#FFD21F;color:#10241a}.iki-gec [data-s=yuk] .smg{background:#0072B2;color:#fff}.iki-gec [aria-current=true]{border:3px solid #D9A400;padding:2.500px 6.500px;background:var(--satir-ust);font-weight:800}.iki-gec [data-s=yuk][aria-current=true]{border-color:#0072B2}
 .yuk-izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:0 12px;align-items:start}.yuk-izgara .is-kutu{padding:12px;margin-bottom:12px}
 .yuk-sec{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;max-width:560px}.yuk-sec .secim{justify-content:center;border-radius:12px;font-size:.95rem}
 .yuk-bas{display:flex;align-items:flex-start;gap:10px;width:100%;min-height:44px;text-align:left;color:inherit}.yuk-bas .is-ad>b{font-size:1.15rem}.yuk-bas .is-ad small{margin-top:2px;overflow-wrap:anywhere}.yuk-m{flex:none;text-align:right;font-weight:800;font-size:1.05rem;font-variant-numeric:tabular-nums;color:var(--baslik)}
@@ -515,6 +515,15 @@ details.is-kutu summary{display:flex;align-items:center;gap:10px;min-height:44px
 .yuk-form{border:1px solid var(--cizgi);border-radius:14px;background:var(--yuzey);padding:12px;margin:12px 0}.yuk-form .alt-baslik{margin:0 0 8px}.yuk-m3{display:flex;gap:8px}.yuk-m3 input{flex:1;min-width:0;font-weight:800;font-size:18px}.yuk-m3 .btn{flex:none;min-height:48px;font-size:.84rem}.yuk-not{min-height:20px;margin-top:5px;font-size:.84rem;font-weight:700;color:var(--muted)}.yuk-not.kotu{color:#A11919}.koyu .yuk-not.kotu{color:#FFC9C9}
 .yuk-l li:last-child{border-bottom:0}@media(max-width:560px){.ozet-kutu.yuk-ozet{grid-template-columns:1fr 1fr}}
 .yuk-dar{max-width:760px;margin:0 auto}
+@media(max-width:430px){.iki-gec{grid-template-columns:4fr 5fr}.iki-gec button{font-size:.8rem;gap:6px;padding:4px 6px}.iki-gec [aria-current=true]{padding:2.500px 4.500px}}
+/* İş hazırlığı pencereleri telefonda da ekranın üstüne kadar dayanır */
+@media(max-width:999px){#pencere .sheet:has(>.iki-gec){width:100%;height:100dvh;max-height:100dvh;border-radius:0;padding-top:calc(14px + env(safe-area-inset-top,0px))}}
+/* Yüklenecek istifler: kutular sırayla sarı ve mavi, çerçeve kalın siyah. Yan yana iki kutuda da renkler çapraz gelir */
+.yuk-izgara{grid-template-columns:1fr}@media(min-width:860px){.yuk-izgara{grid-template-columns:1fr 1fr}}@media(min-width:1280px){.yuk-izgara{grid-template-columns:repeat(3,1fr)}}
+.yuk-izgara>.is-kutu{--ink:#10241a;--muted:#2b3a32;--baslik:#10241a;--cizgi:rgba(0,0,0,.38);color:#10241a;background:#A8D8F8;border:3px solid #000}.yuk-izgara>.is-kutu:nth-child(odd){background:#FFE168}
+@media(min-width:860px) and (max-width:1279.98px){.yuk-izgara>.is-kutu:nth-child(4n+3){background:#A8D8F8}.yuk-izgara>.is-kutu:nth-child(4n){background:#FFE168}}
+.yuk-izgara .yuk-hal.bos{background:#fff;border-color:#000;color:#10241a}.yuk-izgara .yuk-hal.tam{color:#0B4A2C}.yuk-izgara .btn{border:1px solid #000}.yuk-izgara .btn.d{background:#fff;color:#A11919}
+.koyu .yuk-izgara>.is-kutu{box-shadow:0 0 0 1px #6E8F7D}
 .is-say{background:var(--forest);color:#fff;border-radius:999px;min-width:34px;text-align:center;padding:4px 10px}
 details.is-kutu[open] summary{margin-bottom:8px}
 .gecmis{list-style:none;margin:0 0 10px;padding:0 0 0 14px;border-left:3px solid var(--forest-3)}
@@ -1017,7 +1026,7 @@ td .kopya,.kopya{cursor:copy;border-bottom:1px dotted currentColor}
 /* Koyu tema. Açık renkli kutular (uyarı, rapor, bölüm kartı) koyu yazıyla aynen kalır. */
 html.koyu{--zemin:#13231B;--yuzey:#1B3026;--tbas:#24402F;--satir1:#1A2E24;--satir2:#1F3529;--satir-ust:#2C4B3A;--baslik:#E3F3EA;--cizgi:#35503F;--dugme:#1B3026;
   --ink:#E6F0EA;--muted:#B4C8BC;--line:#35503F;--paper:#0F1C15;--card:#1B3026;color-scheme:dark}
-.koyu .totals,.koyu .nav-alt,.koyu .ara-sonuc,.koyu .yalniz-bant,.koyu .is-kutu,.koyu .vardiniz .k,.koyu .cizim{background:var(--yuzey);color:var(--ink);border-color:var(--cizgi)}
+.koyu .totals,.koyu .nav-alt,.koyu .ara-sonuc,.koyu .yalniz-bant,.koyu .is-kutu:not(.yuk-izgara>*),.koyu .vardiniz .k,.koyu .cizim{background:var(--yuzey);color:var(--ink);border-color:var(--cizgi)}
 .koyu .ara-sonuc button,.koyu .ara-satir{border-color:var(--cizgi)}.koyu .ara-sonuc .ara-satir .tek{color:#9BD0F2}
 .koyu :is(.fab,.b-btn,.ara-kutu input,.yalniz-bant button,.tot-chip,.mini,.zemin-sec){background:var(--yuzey);color:var(--ink);border-color:var(--cizgi)}
 .koyu :is(.fab.on,.b-btn.p,.secim.on,.zemin-sec.on){background:#2D6A4F;color:#fff;border-color:#6FC79B}
@@ -1033,7 +1042,7 @@ html.koyu{--zemin:#13231B;--yuzey:#1B3026;--tbas:#24402F;--satir1:#1A2E24;--sati
 .koyu :is(.uyari,.rapor,.bilgi-not,.hk-adim,.kalan-kutu,.hk-bolum-ust) .btn.s{background:#EEF3F0;color:#10241a;border-color:#CDDBD2}
 .koyu .rapor .tbl{--yuzey:#FBFDFC;--satir1:#FBFDFC;--satir2:#F0F5F2;--tbas:#E8EFEA;--satir-ust:#DCEBE2;--cizgi:#D3DFD7}
 .koyu .etiket{background:#F4F8F5}.koyu .sat-var{color:#7BE0B0}.koyu .sat-yok{color:#FFB98A}.koyu .sat-yeni{color:#8CCBF5}.koyu .ebat td small{color:var(--muted)}
-.koyu :is(.ozet-kutu>div,.bilgi>div,.secim,.is-kutu,.zemin-sec){border-color:var(--cizgi)}
+.koyu :is(.ozet-kutu>div,.bilgi>div,.secim,.is-kutu:not(.yuk-izgara>*),.zemin-sec){border-color:var(--cizgi)}
 .koyu .menu-satir svg{background:color-mix(in srgb,var(--g) 45%,#13231B);color:color-mix(in srgb,var(--g) 30%,#fff)}.koyu .menu-satir.kirmizi:not([data-k=cikis]):not(:hover) small{color:#FFC9C9}
 .koyu .note a{color:#9BD0F2}.koyu .kalan-kaynak summary{color:#5a4b3a}
 .koyu .kvkk{color:#d9ebdf}.koyu .hk-bolum{background:var(--yuzey)}.koyu .hk-secim button{color:var(--ink)}
@@ -5179,25 +5188,28 @@ function yukIstifAc(id, k, taslak) {
 }
 // Düzenlenen satırın ve aynı plakanın eski miktarı boşta sayılır, çünkü yenisi onun yerine geçer
 function yukBosta() { const x = yukSu(); if (!x) return 0; const p = hgPlaka(AR.plaka); return Math.max(0, yukM3(x.araclar.filter(a => a.k === YK.k || hgPlaka(a.p) === p).reduce((t, a) => t + Number(a.m3), x.kalan))); }
+// Kalan yoksa yeni araç yazılamaz; yazılmış araç düzenlenir ve silinir
+const yukDolu = x => !YK.k && !!x.b.m3 && x.araclar.length > 0 && x.kalan <= 0;
 function yukUstCiz() {
   const k = $('yuk-ust'); if (!k) return; const x = yukSu(), kutu = (a, v) => '<div><div class="l">' + a + '</div><div class="v">' + v + '</div></div>';
-  $('yuk-form').classList.toggle('hidden', !x); if (!x) { k.innerHTML = '<div class="uyari">Bu istif listeden kaldırıldı.</div>'; return; }
+  $('yuk-form').classList.toggle('hidden', !x || yukDolu(x)); if (!x) { k.innerHTML = '<div class="uyari">Bu istif listeden kaldırıldı.</div>'; return; }
   k.innerHTML = '<div class="note" style="margin:0 0 8px">' + esc([yukYeri(x.b), x.b.alan].filter(Boolean).join(' · ')) + '</div><div class="ozet-kutu">' + kutu(kalanVar(x.s ? [x.s] : []) ? 'DEPODA KALAN' : 'İSTİFTE', x.b.m3 ? fmt3(x.b.m3) + ' m³' : '—') + kutu('ARAÇLARA VERİLEN', fmt3(x.verilen) + ' m³') + kutu('VERİLMEYEN', x.b.m3 ? fmt3(Math.max(0, x.kalan)) + ' m³' : '—') + '</div>' +
     (x.araclar.length ? '<ul class="yuk-l">' + x.araclar.map(a => '<li><div class="yuk-ar"><span>' + esc(a.p) + (a.s ? '<small>' + esc(a.s) + '</small>' : '') + '</span><b>' + fmt3(a.m3) + ' m³</b><button type="button" class="btn s" onclick="yukIstifAc(\'' + esc(x.id) + '\',\'' + esc(a.k) + '\')" aria-label="' + esc(a.p) + ' düzenle">' + simge('kalem') + '</button><button type="button" class="btn d" onclick="yukAracSil(\'' + esc(a.k) + '\')" aria-label="' + esc(a.p) + ' sil">' + simge('cop') + '</button></div></li>').join('') + '</ul>' : '') +
-    (x.kalan < 0 && x.b.m3 ? '<div class="yuk-hal fazla">⚠ İstiftekinden ' + fmt3(-x.kalan) + ' m³ fazla yazıldı. Yüklenip giden araç varsa silin.</div>' : x.araclar.length && x.b.m3 && !x.kalan ? '<div class="yuk-hal tam">✓ Tamamı araçlara verildi</div>' : '');
+    (x.kalan < 0 && x.b.m3 ? '<div class="yuk-hal fazla">⚠ İstiftekinden ' + fmt3(-x.kalan) + ' m³ fazla yazıldı. Yüklenip giden araç varsa silin, yoksa bir aracın m³ miktarını azaltın.</div>' : x.araclar.length && x.b.m3 && !x.kalan ? '<div class="yuk-hal tam">✓ Tamamı araçlara verildi</div>' + (YK.k ? '' : '<div class="note" style="margin:4px 0 0">Kalan olmadığı için yeni araç yazılamaz. Yer açmak için bir aracı düzenleyin ya da silin.</div>') : '');
   $('yuk-hepsi').textContent = x.verilen && !YK.k ? 'Kalanın tamamı' : 'Tamamı'; yukNot();
 }
-const yukFazla = v => { const x = yukSu(); return x && x.b.m3 && v > yukBosta() + .0005 ? 'Bu istifte ' + fmt3(yukBosta()) + ' m³ var, ' + fmt3(v) + ' m³ yazdınız.' : ''; };
+// Düzenlenen aracın miktarı artmıyorsa plakası, şoförü ya da miktarı istif fazla yazılmış olsa da düzeltilebilir
+const yukFazla = v => { const x = yukSu(), e = x && x.araclar.find(a => a.k === YK.k); return x && x.b.m3 && v > Math.max(yukBosta(), e ? Number(e.m3) : 0) + .0005 ? 'En çok ' + fmt3(yukBosta()) + ' m³ yazabilirsiniz, ' + fmt3(v) + ' m³ yazdınız.' : ''; };
 function yukNot(yazi) {
   const e = $('yuk-not'); if (!e) return; const v = sayiOku('yuk-m3'), f = v > 0 ? yukFazla(v) : ''; e.classList.toggle('kotu', !!(yazi || f));
-  e.textContent = yazi || (f ? '⚠ ' + f : v > 0 && yukSu() && yukSu().b.m3 ? 'Bundan sonra kalan: ' + fmt3(yukBosta() - v) + ' m³' : '');
+  e.textContent = yazi || (f ? '⚠ ' + f : v > 0 && yukSu() && yukSu().b.m3 && yukBosta() >= v ? 'Bundan sonra kalan: ' + fmt3(yukBosta() - v) + ' m³' : '');
 }
 async function yukKaydet() {
   const v = sayiOku('yuk-m3'), p = hgBuyuk.plaka(AR.plaka), s = hgBuyuk.sofor(AR.sofor), id = YK.id, k = YK.k;
   if (!p) { yukNot('Plakayı yazın.'); $('hg-plaka').focus(); return; }
   if (!(v > 0)) { yukNot('Alacağı miktarı m³ olarak yazın.'); $('yuk-m3').focus(); return; }
-  const f = yukFazla(v); if (f && !await sor(f + ' Yine de yazılsın mı?', 'Yine de yaz', false, 'Düzelt')) { if ($('yuk-m3')) $('yuk-m3').focus(); return; }
-  const x = yukSu(); if (!x || YK.id !== id) return;
+  const x = yukSu(); if (!x || yukDolu(x)) return;
+  if (yukFazla(v)) { yukNot(); $('yuk-m3').focus(); return; }
   const ayni = x.araclar.find(a => a.k !== k && hgPlaka(a.p) === hgPlaka(p));
   if (ayni) { if (!await sor(p + ' bu istifte zaten yazılı (' + fmt3(ayni.m3) + ' m³). Yeni miktar ' + fmt3(v) + ' m³ olarak değiştirilsin mi?', 'Değiştir')) return; if (k) yukYaz([{ t: 'aracSil', id, k }]); }
   yukYaz([{ t: 'arac', id, a: { k: ayni ? ayni.k : k || yeniNo(), p, s, m3: yukM3(v) } }]); toast(p + ' · ' + fmt3(v) + ' m³ yazıldı.'); yukIstifAc(id);
