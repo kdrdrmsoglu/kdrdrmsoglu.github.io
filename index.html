@@ -706,11 +706,11 @@ const ANA_YONETICI = {
 
   function goHome() { current = null; closeTabs(); refreshChrome(); }
 
-  function closeApp(id) {
+  function closeApp(id, sorma) {
     const i = open.findIndex(o => o.app.id === id);
     if (i < 0) return;
     const o = open[i];
-    if (!confirm(o.app.ad + ' kapatılsın mı?\nKaydedilmemiş işler kaybolabilir.')) return;
+    if (!sorma && !confirm(o.app.ad + ' kapatılsın mı?\nKaydedilmemiş işler kaybolabilir.')) return;
     if (o.frame) o.frame.remove();
     delete ayPencereler[id];
     open.splice(i, 1);
@@ -804,6 +804,13 @@ const ANA_YONETICI = {
       const o = open.find(x => x.app.ay && x.frame && cercevedenMi(ev, x.app.id) &&
         uygulamaKaynagi(x.app, ev.origin));
       if (o) { ayPencereler[o.app.id] = { pencere: ev.source, kaynak: ev.origin }; ayGonder(o.app.id); }
+      return;
+    }
+
+    // Ana yönetici girişi açıkken uygulamadan çıkıldı: yalnız o uygulama kapanır, ana ekrana dönülür
+    if (m.tip === 'ay-uygulama-cikis') {
+      const o = open.find(x => x.app.ay && x.frame && cercevedenMi(ev, x.app.id) && uygulamaKaynagi(x.app, ev.origin));
+      if (o && ayOku()) { closeApp(o.app.id, true); toast(o.app.ad + ' kapatıldı. Ana yönetici girişin açık.'); }
       return;
     }
 

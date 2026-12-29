@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v53 · 29.12.2026',
+  SURUM: 'v54 · 29.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -1829,6 +1829,8 @@ async function cikis() {
   ['a-pass', 'u-pass', 'u-kod'].forEach(x => { if ($(x)) $(x).value = ''; });
   cikisHatasiSus = Date.now() + 4000;   // çıkış sırasında yarıda kalan işlerin hatası ekrana yazılmaz
   ekran('screen-auth'); panelGoster('p-home');
+  // Ana yönetici girişi açıkken çıkılınca portal bu uygulamayı kapatıp ana ekrana döner
+  if (window.top !== window && portaldaAnaYonetici()) window.top.postMessage({ tip: 'ay-uygulama-cikis' }, location.origin);
 }
 
 /* Giriş ekranı açıkken İSTİF BÖLÜCÜ'ye kullanıcı girişi yapılırsa burada da kendiliğinden girilir */

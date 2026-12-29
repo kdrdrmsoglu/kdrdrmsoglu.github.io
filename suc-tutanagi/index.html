@@ -86,7 +86,11 @@
     };
     function cagir(fn, args, ok, hata, uo, deneme) {
       var anahtar = fn !== 'anaYoneticiGiris' && typeof args[0] === 'string' ? args[0] : '';
-      if (fn === 'logout') elleCikti = true;
+      if (fn === 'logout') {
+        elleCikti = true;
+        // Ana yönetici girişi açıkken uygulamadan çıkılınca portal bu uygulamayı kapatıp ana ekrana döner
+        if (window.top !== window && ayBelge()) window.top.postMessage({ tip: 'ay-uygulama-cikis' }, location.origin);
+      }
       if (anahtar) {
         var ok1 = ok, hata1 = hata, geldi = function () { if (!--bekleyen[anahtar]) delete bekleyen[anahtar]; };
         bekleyen[anahtar] = (bekleyen[anahtar] || 0) + 1;
@@ -99,7 +103,7 @@
         ok = function (s, u) { elleCikti = false; bitti(); if (ok0) ok0(s, u); };
         hata = function (e, u) { bitti(); if (hata0) hata0(e, u); };
       }
-      fetch(S, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ kopru: 'cagri', fn: fn, args: args }) })
+      fetch(S, { method: 'POST', keepalive: fn === 'logout', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ kopru: 'cagri', fn: fn, args: args }) })
         .then(function (r) { return r.json(); })
         .then(function (j) {
           if (j && j.ok) { if (ok) ok(j.sonuc, uo); }
