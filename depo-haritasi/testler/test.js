@@ -24,6 +24,11 @@ test('Sürüm numaraları birbirini tutuyor', () => {
   assert.equal(sw.match(/ONBELLEK_SURUMU = 'depo-haritasi-v(\d+)'/)[1], s);
   assert.equal(sw.match(/sef-plani\.json\?s=\d+/)[0], html.match(/sef-plani\.json\?s=\d+/)[0]);
 });
+test('İstif listesi: işlem ve filtre düğmeleri açılır kutularda, fark yokken ORBİS bilgisi tek satır', () => {
+  ['liste-hizli', 'liste-islem', 'liste-sutun'].forEach(k => assert.ok(html.includes('class="liste-acilir hidden" id="' + k + '"')));
+  const r = o => c('raporInce(' + JSON.stringify(Object.assign({ ozet: { sonKontrolMs: 1, sonKontrol: '29.12.2026 21:55' }, farkSayisi: 0, kapatilan: 0, haritadaYokSayisi: 0 }, o)) + ')');
+  assert.ok(r({}).includes('ORBİS ile fark yok')); assert.equal(r({ farkSayisi: 1 }), ''); assert.equal(r({ kapatilan: 1 }), ''); assert.equal(r({ ozet: null }), '');
+});
 test('Önbellek listesindeki bütün dosyalar klasörde var', () => {
   [...sw.match(/HAZIR_DOSYALAR = \[([\s\S]*?)\]/)[1].matchAll(/'\.\/([^']*)'/g)].map(m => m[1].split('?')[0]).filter(Boolean).forEach(d => assert.ok(fs.existsSync(path.join(KLASOR, d)), d));
 });
