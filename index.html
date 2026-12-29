@@ -238,6 +238,17 @@
   .ayp-dug button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:12px;font-weight:700;font-size:15px;cursor:pointer;color:#fff;background:var(--surface-card);border:1px solid var(--border-strong)}
   .ayp-dug .ayp-evet{background:#fff;color:#9B1C1C;border-color:#F3B4B4}
   @media (max-width:639px){#ayCikisPencere{width:100vw;max-width:none;margin:auto 0 0;border-width:1px 0 0;border-radius:22px 22px 0 0}}
+  #ayGirisPencere{width:min(440px,calc(100vw - 32px));margin:auto;padding:0;border:1px solid var(--border-strong);border-radius:20px;color:var(--text-primary);background:var(--forest-deep);box-shadow:0 20px 44px -16px rgba(0,0,0,.6)}
+  #ayGirisPencere::backdrop{background:rgba(0,0,0,.55)}
+  @media (max-width:639px){#ayGirisPencere{width:100vw;max-width:none;margin:auto 0 0;border-width:1px 0 0;border-radius:22px 22px 0 0}}
+  .ayp-alan{display:block;margin-top:12px;font-size:13px;font-weight:700;color:#F6E7B0}
+  .ayp-alan input{display:block;width:100%;margin-top:6px;min-height:48px;padding:0 14px;border-radius:12px;font-size:16px;color:#fff;background:rgba(0,0,0,.25);border:1.5px solid var(--border-strong)}
+  .ayp-alan input:focus{outline:3px solid var(--accent-gold);outline-offset:1px}
+  #ayKod{letter-spacing:6px;font-size:22px;text-align:center}
+  .ayp-hata{display:flex;align-items:flex-start;gap:8px;margin-top:12px;padding:10px 12px;border-radius:12px;font-size:14px;font-weight:700;color:#fff;background:rgba(155,28,28,.35);border:1.5px solid #F3B4B4}
+  .ayp-hata[hidden]{display:none}
+  .ayp-dug .ayp-ana{background:var(--accent-gold);color:#1c1503;border-color:var(--accent-gold)}
+  .ayp-dug button:disabled{opacity:.6;cursor:wait}
 
   /* ---------- Kısa bildirim ---------- */
   #toast{position:fixed;z-index:80;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);
@@ -332,6 +343,21 @@
 <div id="tabsShade"></div>
 <div id="tabsPanel" role="dialog" aria-label="Açık uygulamalar"></div>
 <div id="toast" role="status" hidden></div>
+<dialog id="ayGirisPencere" aria-labelledby="ayGirisBaslik">
+  <form class="ayp-ic" id="ayGirisForm" novalidate>
+    <h2 id="ayGirisBaslik">Ana yönetici girişi</h2>
+    <p id="ayGirisYazi"></p>
+    <div id="ayAdim1">
+      <label class="ayp-alan">Gmail adresi<input id="ayEposta" type="email" autocomplete="username" inputmode="email" spellcheck="false"></label>
+      <label class="ayp-alan">Yönetici şifresi<input id="aySifre" type="password" autocomplete="current-password"></label>
+    </div>
+    <div id="ayAdim2" hidden>
+      <label class="ayp-alan">Telegram'a gelen 6 haneli kod<input id="ayKod" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
+    </div>
+    <p id="ayGirisHata" class="ayp-hata" role="alert" hidden></p>
+    <div class="ayp-dug"><button type="submit" class="ayp-ana" id="ayGirisDevam">Devam</button><button type="button" id="ayGirisVazgec">Vazgeç</button></div>
+  </form>
+</dialog>
 <dialog id="ayCikisPencere" aria-labelledby="ayCikisBaslik">
   <div class="ayp-ic">
     <h2 id="ayCikisBaslik">Ana yönetici oturumu kapatılsın mı?</h2>
@@ -930,9 +956,63 @@ const ANA_YONETICI = {
   $('#ayBantDon').addEventListener('click', () => { if (current) ayGorunumDegis(current, 'yonetici'); });
   shade.addEventListener('click', ayMenuKapat);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') ayMenuKapat(); });
-  $('#ayGirisBtn').addEventListener('click', () => {
-    if (!/^https:\/\//.test(ANA_YONETICI.GIRIS_ADRESI)) { toast('Ana yönetici girişi henüz kurulmadı.'); return; }
-    location.href = ANA_YONETICI.GIRIS_ADRESI;
+  /* Giriş: Gmail adresi + yönetici şifresi, sonra Telegram kodu. Doğrulamayı DEPO HARİTASI sunucusu yapar;
+     tarayıcıda Google hesabı açmak gerekmez. */
+  const ayGirisP = $('#ayGirisPencere');
+  let ayBilet = null;
+  function ayGirisHata(m) { const h = $('#ayGirisHata'); h.textContent = m ? '⚠ ' + m : ''; h.hidden = !m; }
+  function ayGirisAdim(ikinci) {
+    $('#ayAdim1').hidden = ikinci; $('#ayAdim2').hidden = !ikinci;
+    $('#ayGirisYazi').textContent = ikinci ? 'Telegram\'a 6 haneli kod gönderildi. Kod 5 dakika geçerli.' : 'Gmail adresini ve yönetici şifreni yaz. Ardından Telegram\'a gelen kodu gireceksin. 10 saat boyunca bütün uygulamalarda yönetici olursun.';
+    $('#ayGirisDevam').textContent = ikinci ? 'Giriş yap' : 'Devam';
+    setTimeout(() => (ikinci ? $('#ayKod') : ($('#ayEposta').value ? $('#aySifre') : $('#ayEposta'))).focus(), 50);
+  }
+  function ayGirisAc() {
+    ayBilet = null; $('#aySifre').value = ''; $('#ayKod').value = ''; ayGirisHata('');
+    ayGirisAdim(false); ayGirisP.showModal();
+  }
+  async function aySunucu(veri) {
+    let j = null;
+    try {
+      const r = await fetch(ANA_YONETICI.CIKIS_SUNUCUSU, { method: 'POST', body: JSON.stringify(veri), headers: { 'Content-Type': 'text/plain;charset=utf-8' } });
+      j = await r.json();
+    } catch (e) { throw new Error('Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip yeniden dene.'); }
+    if (!j || !j.ok) throw new Error((j && j.hata) || 'İşlem yapılamadı.');
+    return j;
+  }
+  $('#ayGirisBtn').addEventListener('click', ayGirisAc);
+  $('#ayGirisVazgec').addEventListener('click', () => { ayBilet = null; ayGirisP.close(); });
+  $('#ayGirisForm').addEventListener('submit', async e => {
+    e.preventDefault(); ayGirisHata('');
+    const dug = $('#ayGirisDevam'); if (dug.disabled) return;
+    dug.disabled = true;
+    try {
+      if (!ayBilet) {
+        const eposta = $('#ayEposta').value.trim(), sifre = $('#aySifre').value;
+        if (!eposta || !sifre) { ayGirisHata('Gmail adresini ve şifreni yaz.'); return; }
+        dug.textContent = 'Kontrol ediliyor…';
+        const r = await aySunucu({ islem: 'ayGirisBaslat', eposta: eposta, sifre: sifre });
+        $('#aySifre').value = ''; ayBilet = r.bilet; ayGirisAdim(true);
+      } else {
+        const kod = $('#ayKod').value.replace(/\D/g, '');
+        if (kod.length !== 6) { ayGirisHata('Telegram\'a gelen 6 haneli kodu yaz.'); return; }
+        dug.textContent = 'Giriş yapılıyor…';
+        const cihaz = ((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || 'Bilinmeyen cihaz') + ' · portal';
+        const r = await aySunucu({ islem: 'ayGirisTamamla', bilet: ayBilet, kod: kod, cihaz: cihaz });
+        ayBilet = null; ayGirisP.close();
+        ayYaz({ belirtec: r.belirtec, bitis: Number(r.bitis), eposta: String(r.eposta || '').slice(0, 80) });
+        try { sessionStorage.removeItem(AY_GORUNUM); } catch (e2) { /* yoksay */ }
+        ayHepsineGonder(); ayCiz();
+        toast('Ana yönetici girişi açıldı. 10 saat boyunca tüm uygulamalarda yöneticisin.');
+      }
+    } catch (err) {
+      const m = (err && err.message) || String(err);
+      if (ayBilet && /süresi doldu|Yeniden giriş/.test(m)) { ayBilet = null; ayGirisAdim(false); }
+      ayGirisHata(m);
+    } finally {
+      dug.disabled = false;
+      if (dug.textContent.slice(-1) === '…') dug.textContent = ayBilet ? 'Giriş yap' : 'Devam';
+    }
   });
   /* ---- Çıkış: bütün uygulamalarda ana yönetici girişi kapanır ---- */
   const ayPencere = $('#ayCikisPencere');
