@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v50 · 29.12.2026',
+  SURUM: 'v51 · 29.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -4137,7 +4137,7 @@ function hkRaporBirlestir(l) {
   if (l.length === 1) return l[0];
   const r = Object.assign({}, l[l.length - 1]);
   r.yil = l.map(x => x.yil).filter(Boolean).join(', ');
-  ['haritadaYok', 'tamamiNakledildi', 'kismen', 'sevkOnaysiz', 'bilgiEksik', 'pinsiz', 'numaraDegisen', 'arsivDoldurulan', 'ebatEksik', 'fazlaEbat', 'arsivlenenler', 'kaldirilanEbat', 'kapsam'].forEach(k => { r[k] = l.flatMap(x => x[k] || []); });
+  ['haritadaYok', 'tamamiNakledildi', 'kismen', 'sevkOnaysiz', 'bilgiEksik', 'pinsiz', 'numaraDegisen', 'arsivDoldurulan', 'ebatEksik', 'fazlaEbat', 'arsivlenenler', 'kaldirilanEbat', 'arsivdenDonen', 'geriKonanEbat', 'kapsam'].forEach(k => { r[k] = l.flatMap(x => x[k] || []); });
   ['duzeltilen', 'belirsiz', 'orbisteYok'].forEach(k => { const g = new Set(); r[k] = l.flatMap(x => x[k] || []).filter(x => !g.has(x.anahtar) && g.add(x.anahtar)); });
   // DEPODA KALAN dosyasının istifi bulunamazsa her yılın kontrolü aynı dosyayı yazar: tek satır kalır
   const dg = new Set(); r.fazlaEbat = r.fazlaEbat.filter(x => { if (!x.kalanEbati || !x.elle) return true; const a = x.id + '|' + x.numara; return !dg.has(a) && !!dg.add(a); });
@@ -4215,8 +4215,9 @@ async function hkYukle_(files) {
       raporlar.push(HK.rapor);
     } catch (e) { if (e.oturum) throw e; toast(yil + ' yılı kontrol edilemedi: ' + hata(e), true); }
   }
+  hkDurum('Harita yeni ORBİS bilgisiyle yenileniyor…');
+  await veriYenile(false);   // beklenir: "Tamamı nakledildi" listesi haritadaki bilgiden çıkar, eski liste onaya sunulmasın
   hkDurum('');
-  veriYenile(false);
   if (!raporlar.length) { if (HK.rapor) { HK.rapor.degisimler = degisen; HK.rapor.listeler = listeler; hkRaporSakla(); } return; }
   HK.rapor = hkRaporBirlestir(raporlar);
   HK.rapor.notlar = notlar; HK.rapor.degisimler = degisen; HK.rapor.listeler = listeler;
@@ -4347,6 +4348,8 @@ function hkGoster() {
   if (r.satisToplam === 0) html += '<div class="note">Satışı olan liste henüz hiç yüklenmedi. Satışı yapılan istiflerin nakil durumu bilinmediği için "Haritada kaydı olmayan istifler" bölümünde gitmiş istifler de görünebilir. Satışı olan listeyi yüklediğinizde kendiliğinden düzelir.</div>';
   if (r.eslesmeyenSatis) html += '<div class="note">Bilgi: kayıtlı satış listelerindeki ' + fmt0(r.eslesmeyenSatis) + ' satır yüklenmiş istif listeleriyle eşleşmedi (çoğu Gidenler arşivindeki ya da listesi yüklenmemiş istiflerdir).</div>';
   if (r.ebatHata) html += '<div class="note">Ebat klasörleri okunamadı, ebat kontrolü yapılmadı: ' + esc(r.ebatHata) + '</div>';
+  if ((r.arsivdenDonen || []).length) html += '<div class="note">✓ Son ORBİS listesinde depoda göründüğü için Gidenler arşivinden kendiliğinden çıkan istifler: ' + esc(r.arsivdenDonen.map(x => x.yil + ' ' + x.numara + (x.pinVar ? '' : ' (haritada işareti yok)')).join(', ')) + '.</div>';
+  if ((r.geriKonanEbat || []).length) html += '<div class="note">✓ Yeniden depoda görünen istiflerin ebat dosyaları eski klasörüne geri konuldu: ' + esc(r.geriKonanEbat.map(x => x.ad).join(', ')) + '.</div>';
   if ((r.arsivDoldurulan || []).length) html += '<div class="note">✓ Gidenler arşivinde boş duran bilgiler ORBİS\'ten dolduruldu: ' + esc(r.arsivDoldurulan.map(x => x.yil + ' ' + x.numara).join(', ')) + '.</div>';
   if (r.silinenPin && !r.pinsiz) html += '<div class="note">Haritadan silinmiş ' + fmt0(r.silinenPin) + ' pinin ortak defterdeki kaydı karşılaştırılmadı.</div>';
   html += '<div class="btns" style="margin-top:12px"><button type="button" class="btn s" onclick="hkExcel()"><svg class="smg" aria-hidden="true"><use href="#i-indir"/></svg> Raporu Excel olarak indir</button><button type="button" class="btn sil" onclick="hkEbatSil(null, \'\')"><svg class="smg" aria-hidden="true"><use href="#i-dosya-sil"/></svg> Giden istiflerin ebatlarını kaldır</button></div>';
@@ -4671,13 +4674,13 @@ async function hkOnayla(etb) {
   if (!await sor(sec.length + ' istif haritadan kaldırılıp Gidenler arşivine taşınacak. ' + (etb ? 'ETB\'lere göre bu istiflerin tamamı nakledildi, ORBİS listesi henüz göstermiyor. ' : '') + 'Yanlışlık olursa ' + (etb ? 'bu bölümdeki' : '"Tamamı nakledildi" bölümündeki') + ' "Onaylananlar" düğmesinden geri alabilirsiniz. Onaylıyor musunuz?')) return;
   try {
     const ad = l => veri.istifler.filter(s => s.orbis && l.includes(s.orbis.anahtar)).map(s => noSade(s.numara)), r = await hkApi(etb ? 'hkEtbKaldir' : 'hkOnayla', { anahtarlar: sec }), atlanan = ad(r.atlanan || []);
-    sec = sec.filter(a => !(r.atlanan || []).includes(a));   // sunucudaki güncel ETB'lere göre depoda kalanı olan istif taşınmaz
+    sec = sec.filter(a => !(r.atlanan || []).includes(a));   // sunucudaki güncel ORBİS listesine ya da ETB'lere göre depoda olan istif taşınmaz
     const adlar = ad(sec), set = new Set(sec); HK.geri = r.tasinan ? { l: sec, ad: sec.length === 1 && adlar.length ? 'İstif ' + adlar[0] : fmt0(r.tasinan) + ' istif', etb: !!etb } : null;
     if (HK.rapor) { HK.rapor.tamamiNakledildi = (HK.rapor.tamamiNakledildi || []).filter(x => !set.has(x.anahtar)); hkRaporSakla(); }
     veri.istifler = veri.istifler.filter(s => { const g = s.orbis && set.has(s.orbis.anahtar); if (g) silinenler.set(s.id, Date.now()); return !g; });
     if (!r.tasinan) toast('Hiçbir istif kaldırılmadı.', true); else toast('✓ ' + r.tasinan + ' istif Gidenler arşivine taşındı.', false, HK.geri ? () => HK.geri && hkGeriAl(HK.geri.l) : null);
     hkGoster(); veriYenile(false);
-    if (atlanan.length) await bilgi('Güncel ETB\'lere göre depoda kalanı olduğu için kaldırılmayan ' + atlanan.length + ' istif: ' + atlanan.join(', '));
+    if (atlanan.length) await bilgi((etb ? 'Güncel ETB\'lere göre depoda kalanı olduğu için' : 'Son ORBİS listesine göre depoda olduğu için') + ' kaldırılmayan ' + atlanan.length + ' istif: ' + atlanan.join(', '));
     if (r.tasinan) await hkEbatSil(sec, HK.rapor && HK.rapor.yil && !/,/.test(HK.rapor.yil) ? HK.rapor.yil : '');
   } catch (e) { if (e.kilitli) { kilitAc(() => hkGoster()); return; } if (!e.oturum) toast(hata(e), true); }
 }
