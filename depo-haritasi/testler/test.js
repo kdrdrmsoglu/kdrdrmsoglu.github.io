@@ -196,7 +196,7 @@ test('Satış durumu ORBİS\'in yedi durumunu aynen gösteriyor', () => {
     ['Yeni istif', 'İhaleye eklendi', 'İhalesi yapıldı, satışı gerçekleşti', 'İhalesi yapıldı, satışı gerçekleşmedi', 'Nakledildi', 'Kısmen nakledildi', 'İhaleden çıkarıldı']);
   assert.equal(c("satisYazisi({orbis:{durum:'Kısmen Nakledildi',satisTarihi:'01.12.2026'}})"), 'Kısmen nakledildi · satış tarihi 01.12.2026');
   assert.equal(g('Yeni İstif', { esatis: { ihaleTarihi: '23.12.2026' } }), 'İhalesi yapıldı, satışı gerçekleşti · 23.12.2026 (kaynak: E-SATIŞ)');
-  assert.equal(c('satisYazisi({})'), 'ORBİS bilgisi yok'); assert.equal(g('Başka Durum'), 'Başka Durum');
+  assert.equal(c('satisYazisi({})'), 'ORBİS verisi yok'); assert.equal(g('Başka Durum'), 'Başka Durum');
 });
 test('Satılıp bekleyen istifler alıcıya göre, en uzun bekleyen üstte', () => {
   const eski = js('veri.istifler'), g = n => { const t = new Date(Date.now() - n * 864e5); return [t.getDate(), t.getMonth() + 1, t.getFullYear()].map(x => String(x).padStart(2, '0')).join('.'); };
