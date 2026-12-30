@@ -568,7 +568,7 @@ test('Hızlı gönder: haritada görünüp depodan çıkmış ya da kontrol edil
 test('Hızlı gönder: cevapta aynı numaradan başka istif çıkarsa kendiliğinden seçim kalkar, dokunulan kalır', async () => {
   for (const [dokun, b] of [[0, null], [1, 'BR|2026']]) {
     let ac; hgKur(async g => { if (g.islem !== 'hizliAra') return; await new Promise(o => { ac = o; }); return { ok: true, istifler: [{ kod: 'SD|2026' }, { kod: 'BR|2026' }] }; }); c(HG_YEREL);
-    c("HG.ara.no='961'; hgAra()"); await hgTur(); if (dokun) c('hgSec(0)'); ac(); await hgTur(); assert.equal(c('HG.secili&&HG.secili.kod'), b); hgSon();
+    c("HG.ara.no='961'; hgAra()"); await hgTur(); if (dokun) c('hgSec(0);HG.secili||hgSec(0)'); ac(); await hgTur(); assert.equal(c('HG.secili&&HG.secili.kod'), b); hgSon();
   }
   hgKur(); c(HG_YEREL); assert.deepEqual(js("hgYerel('963')"), []); hgSon();   // tamamı giden istif haritadan gösterilmez
 });
@@ -596,12 +596,9 @@ test('Sayım işareti kaldırılınca istif listeden çıkıyor, internet yokken
   c("SAYIM.sunucu=[{id:'S1',sonuc:'yanlis',ms:1000}]"); assert.deepEqual(sorunlar(), []);   // sunucu eski işareti yeniden getirse de
   assert.deepEqual(js("sayimOku().bekleyen"), [{ id: 'S1', numara: '4', sonuc: 'kaldir' }]);
 });
-test('Özet: parsel toplamları genel toplamla aynı, parselsizler ve boş parseller de görünür', () => {
-  c("_v=veri;_f=filtre;filtre=bosFiltre();yalniz=null;veri={parseller:[{ad:'A2'},{ad:'A10'},{ad:'B1'}],istifler:[{id:'1',_parsel:'A2',hacim:10,adet:1,durum:'aktif'},{id:'2',_parsel:'A10',hacim:5,adet:1,durum:'aktif'},{id:'3',_parsel:'',hacim:2,adet:1,durum:'aktif'},{id:'4',_parsel:'A2',hacim:9,adet:1,durum:'sevk'}]}");
-  try {
-    assert.deepEqual(js("parselToplamlari([],false).map(g=>[g.ad,g.n,g.m,g.l.map(x=>x.ad+x.n).join()])"), [['A', 2, 15, 'A21,A101'], ['B', 0, 0, 'B10'], ['Parseli belirsiz', 1, 2, 'Parseli belirsiz1']]);
-    c("filtre.parsel=['A2']"); assert.equal(c("parselToplamlari([],true)[0].l[1].n"), 1);   // seçili parsel ötekileri sıfırlamaz
-  } finally { c('veri=_v;filtre=_f'); }
+test('Hızlı gönder: seçim yeniden basınca kalkıyor, cevap gelince kendiliğinden geri seçilmiyor', async () => {
+  hgKur(); await hgDoldur('961'); assert.equal(c('HG.secili.kod'), 'BR|2026'); assert.match(c('hgBulunanYaz()'), /✓ Seçildi/);
+  c('hgSec(HG.ara.liste.findIndex(x=>x.kod===HG.secili.kod))'); assert.equal(c('HG.secili'), null); assert.ok(!/Seçildi/.test(c('hgBulunanYaz()'))); assert.match(c('hgBulunanYaz()'), /hg-sec">Seç</); hgSon();
 });
 test('Sahada sayım: işaretler ve not sırayla geri alınıyor, geçersiz kalanlar listede görünmüyor', async () => {
   sayimKur(); ortam.navigator.onLine = false; c("SAYIM.sunucu=[]; yerelYaz('sayim',{bas:1,sonuc:{S2:{s:'yerinde',ms:5}},bekleyen:[]})");
