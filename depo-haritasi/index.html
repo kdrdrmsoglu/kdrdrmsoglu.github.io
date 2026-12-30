@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v60 · 30.12.2026',
+  SURUM: 'v61 · 30.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -849,8 +849,8 @@ tfoot td{background:var(--satir-ust);color:var(--baslik)}
 .ok-yon{display:inline-block;min-width:.8em;font-size:.72em;opacity:.45}.ok-yon.dolu{opacity:1}
 td .kopya,.kopya{cursor:copy;border-bottom:1px dotted currentColor}
 @media(hover:hover){.kopya:hover{background:var(--tbas);border-radius:4px}}
-@media(min-width:701px){.liste-tbl td.kopya{border-bottom:1px solid var(--cizgi)}.liste-tbl td.sut-numara{white-space:nowrap!important}}
-.liste-toplam b.kopya{border-bottom:0}.btn.liste-ac{display:inline-flex;min-height:32px;min-width:40px;padding:0 9px;margin-left:6px;font-size:.78rem;vertical-align:middle}@media(max-width:700px){.liste-tbl td.kopya{border:0}.btn.liste-ac{min-height:44px;min-width:56px}}
+@media(min-width:701px){.liste-tbl td.kopya{border-bottom:1px solid var(--cizgi)}}
+.liste-toplam b.kopya{border-bottom:0}@media(max-width:700px){.liste-tbl td.kopya{border:0}}
 .tbl-arac{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}
 .btns+.tbl-arac{margin-top:10px}
 .tbl-arac .btn{flex:0 0 auto;min-height:44px;font-size:.84rem;padding:0 14px}
@@ -3806,7 +3806,7 @@ function listeAc() {
     '<div class="tbl liste-tbl"><table><thead><tr>' + sutunlar.map(th).join('') + '</tr></thead><tbody id="liste-govde"></tbody><tfoot id="liste-alt"></tfoot></table></div><div id="liste-bos" class="hidden">' + bosSonuc('Bu aramaya ve filtreye uyan istif yok.', 'listeHepsiniTemizle()') + '</div>' +
     '<div class="note" id="liste-not"></div>' +
     (r.kapatilan ? '<div class="note">Kapatılan ORBİS farkı: ' + r.kapatilan + ' istif. <button type="button" class="btn s" style="display:inline-flex;min-height:44px" onclick="farkGoster()">Yeniden göster</button></div>' : '') +
-    (personel() ? '<div class="note"><svg class="smg" aria-hidden="true"><use href="#i-pin-soru"/></svg> işaretli istifler henüz haritaya yerleştirilmemiştir. Dokunduğunuz her bilgi kopyalanır. Ayrıntılar için istifin yanındaki "Aç" düğmesine basın.</div>' : '');
+    (personel() ? '<div class="note"><svg class="smg" aria-hidden="true"><use href="#i-pin-soru"/></svg> işaretli istifler henüz haritaya yerleştirilmemiştir. Sayılara ve şirket adına dokununca kopyalanır, satırın başka yerine dokununca ayrıntılar açılır.</div>' : '');
   pencereAc(h, 'liste', 'liste', listeAc);
   if (listeFiltreAcik && filtreYanda()) listeAcilir('liste-hizli');
   listeYenile();
@@ -3846,12 +3846,12 @@ function listeYenile(devam) {
   $('filtre-bulunan').innerHTML = '<b>' + fmt0(l.length) + ' istif</b> · ' + fmt3(top) + ' m³ · ' + fmt0(adet) + ' adet';
   document.querySelector('.liste-tbl').classList.toggle('bolunmemis', !listeKalanli(l));
   $('liste-sira').querySelectorAll('option[value^="depoHacim:"],option[value^="depoAdet:"]').forEach(o => { o.hidden = o.disabled = !listeKalanli(l); });
-  const hucre = (c, s, i) => i === 0 ? '<b>' + kopyaSpan(c.d(s)) + '</b> <button type="button" class="btn s liste-ac" onclick="istifDetay(\'' + s.id + '\')" aria-label="' + esc(c.d(s)) + ' numaralı istifin ayrıntılarını aç">Aç</button>' + (konumluMu(s) ? '' : ' <svg class="smg" aria-hidden="true"><use href="#i-pin-soru"/></svg>') : c.k === 'satis' ? '<span class="' + (SATIS_GORUNUMU[satisDurumu(s)] || { sinif: '' }).sinif + '">' + satisSimge(satisDurumu(s)) + ' ' + esc(c.d(s)) + '</span>' : esc(c.d(s));
-  // Dokunulan hücre kopyalanır: durumun başındaki harf ve kaynağı yazan ek kopyaya girmez
-  const kopyaDegeri = (c, s) => c.k === 'durum' ? durumAdi(s) : metin(c.d(s)).replace(/ \(E-SATIŞ\)$/, '');
+  const hucre = (c, s, i) => i === 0 ? '<b>' + kopyaSpan(c.d(s)) + '</b>' + (konumluMu(s) ? '' : ' <svg class="smg" aria-hidden="true"><use href="#i-pin-soru"/></svg>') : c.k === 'satis' ? '<span class="' + (SATIS_GORUNUMU[satisDurumu(s)] || { sinif: '' }).sinif + '">' + satisSimge(satisDurumu(s)) + ' ' + esc(c.d(s)) + '</span>' : esc(c.d(s));
+  // Sayılara ve şirket adına dokununca kopyalanır (kaynağı yazan ek kopyaya girmez); satırın öteki yerleri ayrıntıyı açar
+  const kopyaDegeri = (c, s) => c.sayi || ['yil', 'parti', 'ihale', 'alan'].indexOf(c.k) >= 0 ? metin(c.d(s)).replace(/ \(E-SATIŞ\)$/, '') : '';
   const kopyaOz = (v, sinif) => ' class="' + sinif + (metin(v) ? ' kopya" title="Kopyalamak için dokunun" data-kopya="' + esc(v) : '') + '"';
   // İlk ekran hemen çizilir, kalan satırlar ekranı dondurmadan arkadan eklenir
-  const satir = s => '<tr' + (kalanVar([s]) ? '' : ' class="tam"') + '>' + sutunlar.map((c, i) => '<td data-b="' + c.ad + '"' + kopyaOz(i ? kopyaDegeri(c, s) : '', 'sut-' + c.k + (c.sayi ? ' s' : '')) + '>' + hucre(c, s, i) + '</td>').join('') + '</tr>', govde = $('liste-govde'), PARCA = 120, sira = listeYenile._sira = (listeYenile._sira || 0) + 1;
+  const satir = s => '<tr' + (kalanVar([s]) ? '' : ' class="tam"') + ' onclick="istifDetay(\'' + s.id + '\')">' + sutunlar.map((c, i) => '<td data-b="' + c.ad + '"' + kopyaOz(i ? kopyaDegeri(c, s) : '', 'sut-' + c.k + (c.sayi ? ' s' : '')) + '>' + hucre(c, s, i) + '</td>').join('') + '</tr>', govde = $('liste-govde'), PARCA = 120, sira = listeYenile._sira = (listeYenile._sira || 0) + 1;
   govde.innerHTML = sinirli.slice(0, PARCA).map(satir).join('');
   const ekle = i => { if (i >= sinirli.length) return; requestAnimationFrame(() => setTimeout(() => { if (sira !== listeYenile._sira || !govde.isConnected) return; govde.insertAdjacentHTML('beforeend', sinirli.slice(i, i + PARCA).map(satir).join('')); ekle(i + PARCA); }, 0)); };
   ekle(PARCA);
