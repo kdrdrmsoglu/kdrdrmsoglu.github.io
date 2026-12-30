@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v71 · 30.12.2026',
+  SURUM: 'v72 · 30.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -519,8 +519,12 @@ details.is-kutu summary{display:flex;align-items:center;gap:10px;min-height:44px
 .yuk-l li:last-child{border-bottom:0}@media(max-width:560px){.ozet-kutu.yuk-ozet{grid-template-columns:1fr 1fr}}
 .yuk-dar{max-width:760px;margin:0 auto}.yuk-izgara .is-kutu>.btns>.btn{flex:1 1 0;min-width:0;padding-left:6px;padding-right:6px;white-space:nowrap}.yuk-alt{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-top:8px}.yuk-alt .btn{flex-direction:column;gap:3px;min-height:52px;padding:5px 2px;font-size:.8rem;line-height:1.15}.yuk-dar>.btns>.genis{flex-basis:100%}@media(max-width:600px){.yuk-dar>.btns>.btn:not(.genis){flex:1 1 calc(50% - 8px)}}
 @media(max-width:430px){.iki-gec{grid-template-columns:4fr 5fr}.iki-gec button{font-size:.8rem;gap:6px;padding:4px 6px}.iki-gec [aria-current=true]{padding:2.500px 4.500px}}
-/* İş hazırlığı pencereleri telefonda da ekranın üstüne kadar dayanır */
-@media(max-width:999px){#pencere .sheet:has(>.iki-gec){width:100%;height:100dvh;max-height:100dvh;border-radius:0;padding-top:calc(14px + env(safe-area-inset-top,0px))}}
+/* Telefonda ve tablette bütün pencereler ekranın tamamını kaplar. "Emin misiniz?" soruları, küçük seçim soruları ve haritadaki istif kartı küçük kalır */
+@media(max-width:999px){
+  :is(#pencere,#alt,#pdf-pencere){padding-top:var(--safe-t);background:var(--zemin)}
+  :is(#pencere,#alt,#pdf-pencere)>.sheet{width:100%;max-width:none;height:100%;max-height:none;border-radius:0}
+  .sheet .tbl.ebat{max-height:74dvh}
+}
 /* Yüklenecek istifler: kutular sırayla sarı ve mavi, çerçeve kalın siyah. Yan yana iki kutuda da renkler çapraz gelir */
 .yuk-izgara{grid-template-columns:1fr}@media(min-width:860px){.yuk-izgara{grid-template-columns:1fr 1fr}}@media(min-width:1280px){.yuk-izgara{grid-template-columns:repeat(3,1fr)}}
 .yuk-izgara>.is-kutu{--ink:#10241a;--muted:#2b3a32;--baslik:#10241a;--cizgi:rgba(0,0,0,.38);color:#10241a;background:#A8D8F8;border:3px solid #000}.yuk-izgara>.is-kutu:nth-child(odd){background:#FFE168}
