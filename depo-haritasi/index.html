@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v72 · 30.12.2026',
+  SURUM: 'v73 · 30.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -496,9 +496,13 @@ button.t-title[aria-expanded=true] .ok{transform:rotate(180deg)}
 #soru{z-index:6000;align-items:center;padding:16px}#soru .sheet{border-radius:18px;width:min(460px,100%);max-height:80dvh}
 #soru-yazi{white-space:pre-line;font-weight:600;line-height:1.5;margin-bottom:14px}
 .is-kutu{border:1px solid #c9d8cf;border-radius:13px;background:#f8fbf9;padding:10px 12px;margin-bottom:8px}.is-kutu.sorun{border-color:#D55E00}
-.is-kutu .btns{margin-top:8px}.is-kutu .sayim-btn{display:grid;grid-template-columns:1.25fr .85fr 1fr;gap:8px}.sayim-btn .btn{min-height:58px;padding:0 4px;font-size:.98rem;touch-action:manipulation}.sayim-btn .yok{background:var(--yuzey);color:#A33F00;border:2px solid #D55E00}.koyu .sayim-btn .yok{color:#FFC9A3}.sayim-btn [aria-pressed=true]{outline:3px solid #0072B2;outline-offset:2px}
+.is-kutu .btns{margin-top:8px}.is-kutu .sayim-btn{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sayim-btn .btn{min-height:54px;padding:0 4px;font-size:.98rem;touch-action:manipulation}.sayim-btn .yok{background:var(--yuzey);color:#A33F00;border:2px solid #D55E00}.koyu .sayim-btn .yok{color:#FFC9A3}.sayim-btn [aria-pressed=true]{outline:3px solid #0072B2;outline-offset:2px}
 .sayim-bas{display:flex;align-items:baseline;gap:8px}.sayim-bas b{font-size:1.3rem;font-variant-numeric:tabular-nums}.sayim-bas span{flex:1;color:var(--muted);font-weight:700}.sayim-bas i{flex:none;font-style:normal;font-weight:800;font-variant-numeric:tabular-nums}.is-kutu.enyakin{border:2px solid var(--forest)}.koyu .is-kutu.enyakin{border-color:#6FC79B}.sayim-not{margin-top:4px;padding-left:9px;border-left:3px solid #0072B2;font-size:.9rem;overflow-wrap:anywhere}
 .sayim-son{position:sticky;bottom:calc(-16px - var(--safe-b));z-index:3;display:flex;align-items:center;gap:8px;margin:10px -16px 0;padding:10px 16px calc(12px + var(--safe-b));background:var(--zemin);border-top:1px solid var(--cizgi);box-shadow:0 -6px 18px rgba(0,0,0,.12)}.sayim-son:empty{display:none}.sayim-son>div{flex:1;min-width:0;font-weight:800;line-height:1.3}.sayim-son small{display:block;font-weight:600;color:var(--muted)}.sayim-son .btn{flex:none;min-height:50px;padding:0 14px}.sayim-gec{display:flex;align-items:center;gap:10px}.sayim-gec>div{flex:1;min-width:0;overflow-wrap:anywhere}.sayim-gec .btn{flex:none;min-height:48px;padding:0 14px}#sayim-liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:0 10px}
+.sayim-kim{margin-top:4px;font-weight:700;font-size:.88rem}.os-sekme{margin-bottom:8px}
+.os-iki{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:4px 22px;margin-bottom:12px}.os-satir{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:7px 0;border-bottom:1px solid var(--cizgi);font-variant-numeric:tabular-nums}.os-satir small{grid-column:1/-1;color:var(--muted);font-weight:600;overflow-wrap:anywhere}.os-satir>span:not(.os-cubuk){font-weight:800}
+.os-cubuk{grid-column:1/-1;height:8px;border-radius:999px;background:rgba(127,140,133,.28);overflow:hidden}.os-cubuk i{display:block;height:100%;background:#0072B2;border-radius:999px}.os-ozet{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}.os-ozet small{display:block;color:var(--muted);font-weight:600;font-size:.74rem}
+.os-gecmis{display:block;width:100%;text-align:left;color:inherit;min-height:56px;font:inherit;cursor:pointer}.os-gecmis b,.os-gecmis span{display:block}.os-gecmis span{font-size:.86rem;color:var(--muted);margin-top:2px}.os-dugme{margin-bottom:12px}.os-dugme .btn{flex:1 1 160px}.os-parsel{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:0 16px}.os-parsel .os-satir{align-content:start}.sayim-btn .btn:last-child:nth-child(odd){grid-column:1/-1}
 details.is-kutu summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;list-style:none}details.is-kutu summary::-webkit-details-marker{display:none}
 .fav-izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:0 10px}.fav-bas{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;text-align:left;color:inherit}.fav-m{flex:none;text-align:right;color:var(--forest);font-variant-numeric:tabular-nums}.fav-m small{display:block;font-weight:600;font-size:.72rem}.koyu .fav-m{color:var(--ink)}
 .fav-geri{display:flex;align-items:center;gap:10px;justify-content:space-between}.fav-geri .btn{flex:none}
@@ -1958,11 +1962,11 @@ function oturumBitti() {
 }
 
 async function cikis() {
-  if (yerelOku('kuyruk', []).length && !await sor('Henüz gönderilmemiş değişiklikler var. Çıkış yapılırsa bunlar bu telefonda bekler ve sonraki girişte gönderilir. Çıkılsın mı?')) return;
+  if ((yerelOku('kuyruk', []).length || sayimBekleyen()) && !await sor('Henüz gönderilmemiş değişiklikler var. Çıkış yapılırsa bunlar bu telefonda bekler ve sonraki girişte gönderilir. Çıkılsın mı?')) return;
   // Önce bu telefondaki giriş silinir ve giriş ekranı açılır; internet yavaş olsa da beklenmez
   // Açık pencereler ve yol tarifi oturum silinmeden kapatılır (çıkışta "Cannot read properties of null" uyarısı çıkmasın)
   [navDurdur, canliDur, () => bosYerAc(false), () => tamEkran(false), pencereKapat, kartKapat, () => toplamAcKapa(false)].forEach(f => { try { f(); } catch (e) { /* harita açılmamış olabilir */ } });
-  const eski = oturum; oturum = null; hgUnut(); yerelYaz('oturum', null); yerelYaz('veri', null); YK.d.liste = {}; yukSakla(); kopruSil(); clearInterval(yenilemeZamani);
+  const eski = oturum; oturum = null; hgUnut(); yerelYaz('oturum', null); yerelYaz('veri', null); YK.d.liste = {}; yukSakla(); yerelYaz('sayimOrtak', null); OS.d = null; TK.gecmis = TK.bakilan = null; kopruSil(); clearInterval(yenilemeZamani);
   if (eski) fetch(AYARLAR.SUNUCU_ADRESI, { method: 'POST', body: JSON.stringify({ islem: 'cikis', oturum: eski.oturum }), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, keepalive: true }).catch(() => { });
   ['a-pass', 'u-pass', 'u-kod'].forEach(x => { if ($(x)) $(x).value = ''; });
   cikisHatasiSus = Date.now() + 4000;   // çıkış sırasında yarıda kalan işlerin hatası ekrana yazılmaz
@@ -1989,7 +1993,7 @@ let ayIstekNo = 0;
 async function anaYoneticiMesaji(m) {
   const no = ++ayIstekNo;
   if (!m.belirtec) {   // portalda ana yönetici girişi yok: bu cihazda ana yönetici oturumu varsa kapanır
-    if (oturum && oturum.ay) { oturum = null; hgUnut(); yerelYaz('oturum', null); yerelYaz('veri', null); YK.d.liste = {}; yukSakla(); kopruSil(); clearInterval(yenilemeZamani); [navDurdur, canliDur, pencereKapat, kartKapat].forEach(f => { try { f(); } catch (e) { /* yoksay */ } }); ekran('screen-auth'); panelGoster('p-home'); }
+    if (oturum && oturum.ay) { oturum = null; hgUnut(); yerelYaz('oturum', null); yerelYaz('veri', null); YK.d.liste = {}; yukSakla(); yerelYaz('sayimOrtak', null); OS.d = null; TK.gecmis = TK.bakilan = null; kopruSil(); clearInterval(yenilemeZamani); [navDurdur, canliDur, pencereKapat, kartKapat].forEach(f => { try { f(); } catch (e) { /* yoksay */ } }); ekran('screen-auth'); panelGoster('p-home'); }
     return;
   }
   const gorunum = m.gorunum === 'kullanici' ? 'kullanici' : 'yonetici', rol = gorunum === 'kullanici' ? 'kullanici' : 'yonetici';
@@ -2055,7 +2059,7 @@ async function veriYenile(gosterge) {
   try {
     const r = await api('veriGetir', veri.imza ? { imza: veri.imza } : {}); if (!oturum) return;   // yanıt beklenirken çıkış yapılmış
     if (r.yetkiler) { oturum.yetkiler = r.yetkiler; if (r.ad && r.ad !== oturum.ad) { oturum.ad = r.ad; kimYaz(); } yerelYaz('oturum', oturum); }
-    durumSeridi(false); veriYenile._ms = Date.now(); favAl(r.favoriler, istekAni); yukAl(r.yuklenecek, istekAni);
+    durumSeridi(false); veriYenile._ms = Date.now(); favAl(r.favoriler, istekAni); yukAl(r.yuklenecek, istekAni); osAl({ acik: r.sayim });
     if (r.degismedi) { veri.zaman = r.sunucuZamani; kilitDurumu(); panelTazele(); esatisKartYenile(); sorulacakBak(); otoArsiv(); return; }   // sunucudaki veri elimizdekiyle aynı: liste yeniden indirilmez
     veri = { istifler: silinenleriAyikla(r.istifler, istekAni), yolAgi: r.yolAgi, parseller: r.parseller, girisKapisi: r.girisKapisi, planKoseleri: r.planKoseleri, listeler: r.listeler, disHarita: r.disHarita, googleAnahtar: r.googleAnahtar || '', zaman: r.sunucuZamani, orbisOzet: r.orbisOzet || null, uyarilar: r.uyarilar || [], imza: r.imza || '' }; konumlariOturt(); esatisUygula(); devirUygula();
     yerelYaz('veri', veri);
@@ -5185,7 +5189,7 @@ async function notKaydet() {
   const g = Object.assign({}, s, istifEskisi(id), { not: yeni }); ['_parsel', '_grup', '_hamEnlem', '_hamBoylam'].forEach(k => delete g[k]);
   const sayim = NT.sayim; await istifKaydet(g, 'İstif ' + noSade(s.numara) + (yeni ? ' notu kaydedildi.' : ' notu silindi.'), NT.liste ? 'notlar' : sayim ? 'sayim' : true);
   if (!sayim || !(s = bul()) || metin(s.not).trim() !== yeni) return;
-  const y = sayimOku(); if (y) { sayimIslemYaz(y, { id, tur: 'not', once: simdi, yeni }); yerelYaz('sayim', y); sayimSonCiz(); }
+  const y = sayimOku(); if (y) { sayimIslemYaz(y, { id, tur: 'not', once: simdi, yeni }); sayimYaz(y); sayimSonCiz(); }
 }
 
 /* ======================= FAVORİ İSTİFLER =======================
@@ -5481,7 +5485,7 @@ function yapilacaklar() {
     { k: 'yok', simge: '<svg class="smg" aria-hidden="true"><use href="#i-pin"/></svg>', ad: HARITADA_YOK_ADI, ne: 'Yerini haritada gösterince listeden kalkar.', l: yokListesi().map(x => ({ no: x.numara, yil: x.yil, bk: x.barkod === 'Barkodlu', not: [x.aciklama, x.alan].filter(Boolean).join(' · ') })), git: 'haritadaYokAc()', gitAd: 'Listeyi aç ve haritaya ekle' },
     { k: 'fark', simge: '⚠', ad: 'ORBİS ile uyuşmayan istifler', ne: 'Numarayı, yılı ve barkodu kontrol edin.', l: fark.concat(belirsizGuncel().filter(x => !fark.some(y => y.id === x.haritaId)).map(cs)) },
     { k: 'yersiz', simge: '<svg class="smg" aria-hidden="true"><use href="#i-pin-soru"/></svg>', ad: 'Haritada yeri seçilmemiş istifler', ne: 'Haritada yerine dokunun.', l: veri.istifler.filter(s => !konumluMu(s) && s.durum !== 'sevk').map(s => sat(s, 'Yeri seçilmemiş')) },
-    { k: 'sayim', simge: '<svg class="smg" aria-hidden="true"><use href="#i-ara"/></svg>', ad: 'Sayımda sorun çıkanlar', ne: 'Sayımda bulunamayan istiflerin kaydını kontrol edin. Yanlışlıkla işaretlendiyse işareti kaldırın.', kaldir: true, l: sayimSorunlari().map(x => sat(x.s, (x.sonuc === 'yok' ? 'Sayımda bulunamadı' : 'Sayımda yeri yanlış') + (x.kim ? ' · ' + x.kim : ''))) },
+    { k: 'sayim', simge: '<svg class="smg" aria-hidden="true"><use href="#i-ara"/></svg>', ad: 'Sayımda sorun çıkanlar', ne: 'Sayımda bulunamayan ya da adedi farklı çıkan istiflerin kaydını kontrol edin. Yanlışlıkla işaretlendiyse işareti kaldırın.', kaldir: true, l: sayimSorunlari().map(x => sat(x.s, sayimSorunYazisi(x))) },
     { k: 'etb', simge: '<svg class="smg" aria-hidden="true"><use href="#i-dosya"/></svg>', ad: 'ETB\'si yüklenmemiş istifler', ne: 'ETB\'yi STOK TAKİP\'e yükleyin.', l: c.etbEksik.map(cs) },
     { k: 'uyum', simge: '⚠', ad: 'Kaynakları uyuşmayan istifler', ne: 'ORBİS esas alındı, ETB\'leri kontrol edin.', l: c.asamaUyari.map(cs) }
   ];
@@ -5565,68 +5569,183 @@ async function gecmisAc(id) {
 }
 
 /* ======================= SAHADA SAYIM =======================
-   En yakın istifler sırayla gelir; her biri "Yerinde" ya da "Yok" diye işaretlenir, gerekirse not bırakılır.
+   En yakın istifler sırayla gelir; her biri "Yerinde", "Yok" ya da "Adet farklı" diye işaretlenir, gerekirse not bırakılır.
    Yapılan son işlem altta durur ve geri alınır; öncekiler "Hepsi" penceresindedir. İnternet yokken de çalışır.
-   islem: bu telefonda yapılanlar [{ id, tur: 'isaret' | 'not', once, yeni, ms }] · 'yanlis' eski sayımlardan kalan "yeri yanlış" işaretidir */
-const SAYIM = { izle: null, konum: null, sonDokunma: 0, ara: '', sunucu: [], gidiyor: false, kilit: 0, izinYok: false };
-const sayimOku = () => yerelOku('sayim', null);
+   islem: bu telefonda yapılanlar [{ id, tur: 'isaret' | 'not', once, yeni, ms }] · işaret kodu: yerinde, yok, adet:N (sahada N adet), 'yanlis' eski sayımlardan kalan "yeri yanlış"
+   Yönetici ortak sayım başlattıysa herkes aynı sayıma işaret koyar: sunucudaki işaretler OS.d.l içinde satır satır durur (yalnız yeni satırlar istenir),
+   bu telefondan henüz gitmeyenler üstüne eklenir. Ortak sayımın telefon kaydı kişiye özeldir ('sayimO:' + ad), ortak sayım yokken 'sayim' kullanılır. */
+const SAYIM = { izle: null, konum: null, konumMs: 0, sonDokunma: 0, ara: '', sunucu: [], gidiyor: false, kilit: 0, izinYok: false, sekme: '' };
+const OS = { d: null, ceken: false }, OS_UZAK_METRE = 50;
+const osKim = () => (oturum && oturum.ad) || '';
+function osOku() {
+  const k = osKim(); if (OS.d && OS.d.kim === k) return OS.d;
+  const y = yerelOku('sayimOrtak', null); return OS.d = y && y.kim === k ? y : { kim: k, ben: k, acik: null, sid: '', satir: 0, l: [] };
+}
+const acikSayim = () => personel() ? osOku().acik : null;
+const osAnahtar = () => 'sayimO:' + osKim();
+function sayimOku() {
+  const a = acikSayim(); if (!a) return yerelOku('sayim', null);
+  const y = yerelOku(osAnahtar(), null); return y && y.sid === a.id ? y : { sid: a.id, bas: Date.now(), sonuc: {}, islem: [], bekleyen: (y && y.bekleyen) || [] };   // önceki sayımdan gitmeyen işaretler kendi sayımına gönderilir
+}
+const sayimYaz = y => yerelYaz(acikSayim() ? osAnahtar() : 'sayim', y);
+const sayimBekleyen = () => ['sayim', osAnahtar()].reduce((n, a) => n + ((yerelOku(a, null) || {}).bekleyen || []).length, 0);
 function sayilacaklar() { return veri.istifler.filter(s => konumluMu(s) && s.durum !== 'sevk' && !String(s.id).startsWith('YEREL')); }
+/* İşaretler kişi kişi tutulur, geçerli olan en son konandır. "Yok" denen istife başka biri de "Yok" derse kesinleşir (ikinci).
+   satır: [istif, numara, kim, kod, kayıttaki adet, uzaklık, konum doğruluğu, zaman, ek, sahadaki adet] */
+function osKatla(l, ben, bekleyen) {
+  const m = new Map(), isle = (r, ustte) => {
+    const [id, numara, kim, kod] = r; let x = m.get(id); if (!x) m.set(id, x = { id, k: new Map(), e: null });
+    if (kod === 'kaldir') { x.e = x.k; x.k = new Map(); } else if (kod === 'kaldirGeri') { if (x.e) { x.k = new Map([...x.e, ...x.k]); x.e = null; } } else if (kod === 'geri') x.k.delete(kim);
+    else x.k.set(kim, { kim, kod, numara, beklenen: r[4], uzaklik: r[5], dogruluk: r[6], ms: ustte ? Math.max(r[7], ...[...x.k.values()].map(z => z.ms + 1)) : r[7], ek: r[8], adet: r[9] });
+  };
+  l.forEach(r => isle(r)); (bekleyen || []).forEach(b => isle([b.id, b.numara, ben, b.sonuc, b.beklenen, b.uzaklik, b.dogruluk, b.ms || 0, b.ek, b.adet], true));
+  m.forEach((x, id) => {
+    if (!x.k.size) { m.delete(id); return; }
+    x.son = [...x.k.values()].reduce((a, b) => a.ms > b.ms ? a : b);
+    x.ikinci = x.son.kod === 'yok' ? [...x.k.values()].filter(z => z !== x.son && z.kod === 'yok').map(z => z.kim) : [];
+  });
+  return m;
+}
+function osDurum() { const d = osOku(), y = sayimOku(); return osKatla(d.l, d.ben, d.acik ? y.bekleyen.filter(b => b.sid === d.acik.id) : []); }
+const osUzak = z => typeof z.uzaklik === 'number' && z.uzaklik - (Number(z.dogruluk) || 0) > OS_UZAK_METRE;
+const osParselleri = d => { const b = kucuk(d.ben).trim(), k = Object.keys((d.acik && d.acik.dagitim) || {}).find(x => kucuk(x).trim() === b); return k ? d.acik.dagitim[k] : []; };
+const osZaman = ms => new Date(ms).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace('/', '.');
+// Sunucunun yanıtını işler; sayım başladıysa ya da bittiyse açık ekran ona göre değişir
+function osAl(r) {
+  if (!r || r.acik === undefined || !personel()) return;
+  const d = osOku(), once = d.acik ? d.acik.id : '', simdi = r.acik ? r.acik.id : '';
+  if (r.ben) d.ben = r.ben;
+  if (d.sid !== simdi) { d.sid = simdi; d.satir = 0; d.l = []; }
+  d.acik = r.acik;
+  if (simdi && r.l && r.sid === simdi && (r.bastan || r.ilk === d.satir)) { d.l = r.bastan ? r.l : d.l.concat(r.l); d.satir = r.satir; }
+  yerelYaz('sayimOrtak', d); if (once === simdi) return;
+  SAYIM.sekme = '';
+  if ($('sayim-liste')) {
+    if (simdi) { sayimAc(); toast('Ortak sayım başladı. İşaretler herkesle ortak.'); }
+    else { pencereKapat(); bilgi('Yönetici ortak sayımı bitirdi.' + (sayimBekleyen() ? ' Bu telefonda bekleyen işaretler internet gelince o sayıma eklenir.' : ' İşaretleriniz kaydedildi.')); }
+  } else if (simdi && !once && kucuk(r.acik.baslatan) !== kucuk(d.ben)) toast('Ortak sayım başladı. Katılmak için Menü\'den Sahada sayım\'ı açın.');
+}
+async function osCek() {
+  if (OS.ceken || !personel() || !navigator.onLine) return; OS.ceken = true;
+  try { const d = osOku(); osAl(await api('sayimDurum', { sid: d.sid, son: d.satir })); } catch (e) { /* internet yok: telefondaki son durum görünür */ } finally { OS.ceken = false; }
+  sayimCiz(); takipCiz();
+}
+// Sayım ya da takip ekranı açıkken öteki telefonların işaretleri 20 saniyede bir gelir
+setInterval(() => { if (document.visibilityState !== 'hidden' && personel() && ($('sayim-liste') && acikSayim() || $('takip-ust'))) { osCek(); sayimGonder(); } }, 20000);
+
 function sayimSorunlari() {
-  const y = sayimOku(), m = {};
-  SAYIM.sunucu.forEach(x => { m[x.id] = { sonuc: x.sonuc, ms: x.ms, kim: x.kim }; });
-  if (y) Object.keys(y.sonuc).forEach(id => { if (!m[id] || y.sonuc[id].ms > m[id].ms) m[id] = { sonuc: y.sonuc[id].s, ms: y.sonuc[id].ms }; });
-  if (y) y.bekleyen.forEach(x => { if (x.sonuc === 'kaldir') delete m[x.id]; });   // kaldırılan işaret sunucuya ulaşana kadar da görünmez
-  return Object.keys(m).filter(id => m[id].sonuc === 'yok' || m[id].sonuc === 'yanlis').map(id => ({ s: veri.istifler.find(s => s.id === id), sonuc: m[id].sonuc, ms: m[id].ms, kim: m[id].kim }))
+  const ortak = !!acikSayim(), y = sayimOku(), m = {};
+  SAYIM.sunucu.forEach(x => { m[x.id] = { sonuc: x.sonuc, ms: x.ms, kim: x.kim, beklenen: x.beklenen }; });
+  if (y && !ortak) Object.keys(y.sonuc).forEach(id => { if (!m[id] || y.sonuc[id].ms > m[id].ms) m[id] = { sonuc: y.sonuc[id].s, ms: y.sonuc[id].ms, beklenen: y.sonuc[id].b }; });
+  const kalkan = {};
+  if (y) y.bekleyen.forEach(x => { if (x.sonuc === 'kaldir') { kalkan[x.id] = m[x.id]; delete m[x.id]; } else if (x.sonuc === 'kaldirGeri') { if (kalkan[x.id]) m[x.id] = kalkan[x.id]; } else if (ortak && /^(yerinde|yok|adet:)/.test(x.sonuc)) m[x.id] = { sonuc: x.sonuc, ms: x.ms, beklenen: x.beklenen }; });   // kaldırılan işaret sunucuya ulaşana kadar da görünmez
+  return Object.keys(m).filter(id => /^(yok|yanlis|adet:.*)$/.test(m[id].sonuc)).map(id => Object.assign({ s: veri.istifler.find(s => s.id === id) }, m[id]))
     .filter(x => x.s && x.s.durum !== 'sevk' && !(zamanOku(x.s.degistirme) > x.ms));   // sayımdan sonra düzeltilen istif listeden kalkar
 }
+const sayimSorunYazisi = x => (x.sonuc === 'yok' ? 'Sayımda bulunamadı' : x.sonuc === 'yanlis' ? 'Sayımda yeri yanlış' : 'Sayımda adet farklı: sahada ' + fmt0(x.sonuc.slice(5)) + (Number(x.beklenen) ? ', kayıtta ' + fmt0(x.beklenen) : '')) + (x.kim ? ' · ' + x.kim : '');
 async function sayimSunucudan() { try { SAYIM.sunucu = (await api('sayimListe')).liste || []; } catch (e) { /* eski sunucu ya da internet yok: yalnız bu telefondaki sayım görünür */ } }
 async function sayimAc() {
-  let y = sayimOku(); const onceki = y;
-  if (y && Date.now() - y.bas > 20 * 86400000 && await sor('Önceki sayım ' + new Date(y.bas).toLocaleDateString('tr-TR') + ' tarihinde başlamış. Yeni sayım başlatılsın mı?', 'Yeni sayım başlat')) y = null;
-  if (!y) { y = { bas: Date.now(), sonuc: {}, bekleyen: (sayimOku() || {}).bekleyen || [] }; if (!yerelYaz('sayim', y)) { bilgi('Telefonun hafızası dolu olduğu için sayım başlatılamadı.'); return; } }
+  const ortak = acikSayim(); let y = sayimOku(); const onceki = y;
+  if (!ortak) {
+    if (y && Date.now() - y.bas > 20 * 86400000 && await sor('Önceki sayım ' + new Date(y.bas).toLocaleDateString('tr-TR') + ' tarihinde başlamış. Yeni sayım başlatılsın mı?', 'Yeni sayım başlat')) y = null;
+    if (!y) { y = { bas: Date.now(), sonuc: {}, bekleyen: (sayimOku() || {}).bekleyen || [] }; if (!sayimYaz(y)) { bilgi('Telefonun hafızası dolu olduğu için sayım başlatılamadı.'); return; } }
+  } else if (!sayimYaz(y)) { bilgi('Telefonun hafızası dolu olduğu için sayım açılamadı.'); return; }
   SAYIM.ara = '';
-  pencereAc(baslik('Sahada sayım') + '<div id="sayim-ust"></div><div class="f"><label for="sayim-ara">İstif numarası ara</label><input id="sayim-ara" type="search" inputmode="numeric" autocomplete="off" oninput="SAYIM.ara=this.value;kutudaAra(this,sayimCiz)"></div><div id="sayim-liste" onpointerdown="SAYIM.sonDokunma=Date.now()" ontouchmove="SAYIM.sonDokunma=Date.now()"></div>' +
-    '<div class="btns"><button class="btn s" onclick="sayimYeni()">Sayımı baştan başlat</button><button class="btn s" onclick="pencereKapat()">Kapat</button></div><div id="sayim-son" class="sayim-son" role="status"></div>', true, 'sayim', sayimAc);
-  const o = canli.okuma; if (o && Date.now() - o._ms < 30000) { SAYIM.konum = [o.coords.latitude, o.coords.longitude]; SAYIM.dogruluk = o.coords.accuracy; }
-  sayimCiz(); sayimGonder(); if (onceki && onceki.bas !== y.bas) sayimBasladi(onceki);
+  pencereAc(baslik(ortak ? 'Ortak sayım' : 'Sahada sayım') + '<div id="sayim-ust"></div><div class="f"><label for="sayim-ara">İstif numarası ara</label><input id="sayim-ara" type="search" inputmode="numeric" autocomplete="off" oninput="SAYIM.ara=this.value;kutudaAra(this,sayimCiz)"></div><div id="sayim-liste" onpointerdown="SAYIM.sonDokunma=Date.now()" ontouchmove="SAYIM.sonDokunma=Date.now()"></div>' +
+    '<div class="btns">' + (ortak ? '<button class="btn s" onclick="ksAc()">' + simge('arti') + ' Haritada olmayan istif</button>' : '<button class="btn s" onclick="sayimYeni()">Sayımı baştan başlat</button>') + '<button class="btn s" onclick="pencereKapat()">Kapat</button></div><div id="sayim-son" class="sayim-son" role="status"></div>', true, 'sayim', sayimAc);
+  const o = canli.okuma; if (o && Date.now() - o._ms < 30000) { SAYIM.konum = [o.coords.latitude, o.coords.longitude]; SAYIM.dogruluk = o.coords.accuracy; SAYIM.konumMs = o._ms; }
+  sayimCiz(); sayimGonder(); if (!ortak && onceki && onceki.bas !== y.bas) sayimBasladi(onceki);
   if (navigator.geolocation && SAYIM.izle === null) SAYIM.izle = navigator.geolocation.watchPosition(p => {
-    SAYIM.konum = [p.coords.latitude, p.coords.longitude]; SAYIM.dogruluk = p.coords.accuracy;
+    SAYIM.konum = [p.coords.latitude, p.coords.longitude]; SAYIM.dogruluk = p.coords.accuracy; SAYIM.konumMs = Date.now();
     if (!$('sayim-liste')) return sayimDur();
     const ilk = SAYIM.izinYok || !SAYIM.cizilen; SAYIM.izinYok = false;
     // Dokunurken ya da yerinde dururken liste kaymasın: en az 2 metre yürününce yeniden sıralanır
     if (ilk || Date.now() - SAYIM.sonDokunma > 1500 && Date.now() - (SAYIM.sonCizim || 0) > 1500 && mesafe(SAYIM.cizilen, SAYIM.konum) >= 2) { SAYIM.kilit = Date.now() + 400; sayimCiz(); }
   }, e => { if (e.code === 1) { SAYIM.izinYok = true; sayimCiz(); } }, { enableHighAccuracy: true, maximumAge: 2000 });
+  osCek();
 }
 function sayimDur() { if (SAYIM.izle !== null) { navigator.geolocation.clearWatch(SAYIM.izle); SAYIM.izle = null; } }
+function sayimSekme(k) { SAYIM.sekme = k; SAYIM.ara = ''; const a = $('sayim-ara'); if (a) a.value = ''; sayimCiz(); }
 function sayimCiz() {
   const y = sayimOku(); if (!y || !$('sayim-liste')) return; SAYIM.sonCizim = Date.now(); SAYIM.cizilen = SAYIM.konum;
-  const hepsi = sayilacaklar(), n = hepsi.filter(s => y.sonuc[s.id]).length, say = k => hepsi.filter(s => y.sonuc[s.id] && y.sonuc[s.id].s === k).length, q = noSade(SAYIM.ara), k = SAYIM.konum, yakin = k && depoyaUzaklik(k) <= AYARLAR.DEPO_DISI_METRE;
-  const l = hepsi.filter(s => q ? noSade(s.numara) === q : !y.sonuc[s.id]).map(s => ({ s, m: yakin ? mesafe(k, [Number(s.enlem), Number(s.boylam)]) : null })).sort((a, b) => yakin ? a.m - b.m : trKiyas(noSade(a.s.numara), noSade(b.s.numara))).slice(0, 8);
-  $('sayim-ust').innerHTML = '<div class="ozet-kutu"><div><div class="l">SAYILAN</div><div class="v">' + fmt0(n) + ' / ' + fmt0(hepsi.length) + '</div></div><div><div class="l">YERİNDE</div><div class="v">' + fmt0(say('yerinde')) + '</div></div><div><div class="l">YOK</div><div class="v">' + fmt0(say('yok')) + '</div></div>' + (say('yanlis') ? '<div><div class="l">YERİ YANLIŞ</div><div class="v">' + fmt0(say('yanlis')) + '</div></div>' : '') + '</div>' +
-    '<div class="note" style="margin:0 0 8px">' + (yakin ? 'En yakın istifler üstte. Konum yaklaşık ' + fmt0(Math.round(SAYIM.dogruluk || 0)) + ' metre doğrulukta.' : k ? 'Depodan uzaktasınız, istifler numara sırasında.' : SAYIM.izinYok ? 'Konum izni kapalı, istifler numara sırasında. Yakındakileri görmek için telefonun ayarlarından konuma izin verin.' : 'Konum bekleniyor, istifler numara sırasında.') + (y.bekleyen.length ? ' · ' + fmt0(y.bekleyen.length) + ' işaret gönderilmeyi bekliyor.' : '') + '</div>';
+  const d = osOku(), ortak = d.acik, D = ortak ? osDurum() : null, isaret = id => D ? (D.get(id) || {}).son : y.sonuc[id] && { kod: y.sonuc[id].s, kim: '' };
+  const hepsi = sayilacaklar(), say = f => hepsi.filter(s => { const o = isaret(s.id); return o && f(o, s); }).length, n = say(() => true), q = noSade(SAYIM.ara), k = SAYIM.konum, yakin = k && depoyaUzaklik(k) <= AYARLAR.DEPO_DISI_METRE;
+  const benim = ortak ? osParselleri(d) : [], bende = s => benim.indexOf(s._grup) >= 0, ikinciMi = s => { const x = D && D.get(s.id); return !!x && x.son.kod === 'yok' && !x.ikinci.length; }, ikinci = ortak ? hepsi.filter(s => ikinciMi(s) && D.get(s.id).son.kim !== d.ben) : [];
+  if (SAYIM.sekme === 'ben' && !benim.length || SAYIM.sekme === 'ikinci' && !ortak) SAYIM.sekme = '';
+  const sekme = SAYIM.sekme || (benim.length ? 'ben' : 'hepsi'), kalan = hepsi.filter(s => !isaret(s.id));
+  const l = (q ? hepsi.filter(s => noSade(s.numara) === q) : sekme === 'ikinci' ? ikinci : sekme === 'ben' ? kalan.filter(bende) : kalan).map(s => ({ s, m: yakin ? mesafe(k, [Number(s.enlem), Number(s.boylam)]) : null })).sort((a, b) => yakin ? a.m - b.m : trKiyas(noSade(a.s.numara), noSade(b.s.numara))).slice(0, 8);
+  const kutu = (ad, v) => '<div><div class="l">' + ad + '</div><div class="v">' + v + '</div></div>', dug = (kod, ad) => '<button type="button" class="secim' + (sekme === kod ? ' on' : '') + '" aria-pressed="' + (sekme === kod) + '" onclick="sayimSekme(\'' + kod + '\')">' + (sekme === kod ? '✓ ' : '') + ad + '</button>';
+  const yok = say(o => o.kod === 'yok'), farkli = say(o => /^adet:/.test(o.kod)), yanlis = say(o => o.kod === 'yanlis');
+  $('sayim-ust').innerHTML = '<div class="ozet-kutu">' + kutu('SAYILAN', fmt0(n) + ' / ' + fmt0(hepsi.length)) +
+    (ortak ? kutu('BENİM SAYDIĞIM', fmt0(hepsi.filter(s => D.has(s.id) && D.get(s.id).k.has(d.ben)).length)) + (benim.length ? kutu('PARSELLERİMDE', fmt0(hepsi.filter(s => bende(s) && D.has(s.id)).length) + ' / ' + fmt0(hepsi.filter(bende).length)) : '') : kutu('YERİNDE', fmt0(say(o => o.kod === 'yerinde')))) +
+    kutu('YOK', fmt0(yok)) + (farkli ? kutu('ADET FARKLI', fmt0(farkli)) : '') + (yanlis ? kutu('YERİ YANLIŞ', fmt0(yanlis)) : '') + '</div>' +
+    (ortak ? '<div class="secim-grup os-sekme">' + (benim.length ? dug('ben', 'Benim parsellerim (' + fmt0(kalan.filter(bende).length) + ')') : '') + dug('hepsi', (benim.length ? 'Bütün depo (' : 'Sayılacaklar (') + fmt0(kalan.length) + ')') + dug('ikinci', 'İkinci kontrol (' + fmt0(ikinci.length) + ')') + '</div>' : '') +
+    '<div class="note" style="margin:0 0 8px">' + (benim.length && sekme === 'ben' ? 'Size verilen: ' + esc(benim.join(', ')) + '. ' : sekme === 'ikinci' ? 'Başkasının bulamadığı istifler. Bir de siz bakın. ' : '') + (yakin ? 'En yakın istifler üstte. Konum yaklaşık ' + fmt0(Math.round(SAYIM.dogruluk || 0)) + ' metre doğrulukta.' : k ? 'Depodan uzaktasınız, istifler numara sırasında.' : SAYIM.izinYok ? 'Konum izni kapalı, istifler numara sırasında. Yakındakileri görmek için telefonun ayarlarından konuma izin verin.' : 'Konum bekleniyor, istifler numara sırasında.') + (y.bekleyen.length ? ' · ' + fmt0(y.bekleyen.length) + ' işaret gönderilmeyi bekliyor.' : '') + '</div>';
   const notlu = yetki('duzenle') || !!(oturum && oturum.yetkiler && oturum.yetkiler.kilitli);
   $('sayim-liste').innerHTML = l.length ? l.map(({ s, m }, i) => {
-    const o = y.sonuc[s.id], id = esc(s.id), n = metin(s.not).trim(), d = (kod, ad, sinif) => '<button type="button" class="btn ' + sinif + '" aria-pressed="' + !!(o && o.s === kod) + '" onclick="sayimBas(\'' + id + '\',\'' + kod + '\')">' + ad + '</button>';
+    const o = isaret(s.id), benimki = D ? ((D.get(s.id) || { k: new Map() }).k.get(d.ben) || {}).kod : o && o.kod, ik = ortak && ikinciMi(s) && o.kim !== d.ben, id = esc(s.id), n = metin(s.not).trim(), adetli = /^adet:/.test(benimki || '');
+    const b = (kod, ad, sinif) => '<button type="button" class="btn ' + sinif + '" aria-pressed="' + (benimki === kod) + '" onclick="sayimBas(\'' + id + '\',\'' + kod + '\')">' + ad + '</button>';
     return '<div class="is-kutu' + (yakin && !q && !i ? ' enyakin' : '') + '"><div class="sayim-bas"><b>' + esc(noSade(s.numara)) + '</b><span>' + esc(s.yil || '') + (s._parsel ? ' · ' + esc(s._parsel) : '') + '</span>' + (m !== null ? '<i>' + (!q && !i ? 'En yakın · ' : '') + esc(mesafeYaz(m)) + '</i>' : '') + '</div>' +
       '<div>' + [barkodluMu(s) ? '■ Barkodlu' : '□ Barkodsuz', esc(s.agacTuru || ''), depodakiAdet(s) ? fmt0(depodakiAdet(s)) + ' adet' : ''].filter(Boolean).join(' · ') + '</div>' + (n ? '<div class="sayim-not">' + esc(n) + '</div>' : '') +
-      '<div class="btns sayim-btn">' + d('yerinde', '✓ Yerinde', 'p') + d('yok', '✕ Yok', 'yok') + (notlu ? '<button type="button" class="btn s" onclick="notDuzenle(\'' + id + '\')">' + simge('not') + (n ? ' Notu aç' : ' Not bırak') + '</button>' : '') + '</div>' +
-      (o ? '<div class="btns"><button type="button" class="btn s" onclick="sayimIsaretKaldir(\'' + id + '\')">' + esc(SAYIM_ADI[o.s]) + ' işareti var · kaldır</button></div>' : '') + '</div>'; }).join('')
-    : '<div class="bilgi-not">' + (q ? 'Bu numarada sayılacak istif yok.' : '✓ Bütün istifler sayıldı. Sorunlu olanlar "Bugün yapılacaklar" listesinde.') + '</div>';
+      (o && ortak ? '<div class="sayim-kim">' + esc(sayimAdi(o.kod)) + ' · ' + esc(o.kim) + ' · ' + osZaman(o.ms) + '</div>' : '') +
+      '<div class="btns sayim-btn">' + b('yerinde', ik ? '✓ Buldum' : '✓ Yerinde', 'p') + b('yok', ik ? '✕ Ben de bulamadım' : '✕ Yok', 'yok') + '<button type="button" class="btn s" aria-pressed="' + adetli + '" onclick="adetSor(\'' + id + '\')">≠ Adet farklı</button>' + (notlu ? '<button type="button" class="btn s" onclick="notDuzenle(\'' + id + '\')">' + simge('not') + (n ? ' Notu aç' : ' Not bırak') + '</button>' : '') + '</div>' +
+      (benimki ? '<div class="btns"><button type="button" class="btn s" onclick="sayimIsaretKaldir(\'' + id + '\')">' + esc(sayimAdi(benimki)) + ' işareti var · kaldır</button></div>' : '') + '</div>'; }).join('')
+    : '<div class="bilgi-not">' + (q ? 'Bu numarada sayılacak istif yok.' + (ortak ? ' Sahada duruyorsa "Haritada olmayan istif" düğmesiyle yazın.' : '') : sekme === 'ikinci' ? '✓ İkinci kez bakılacak istif yok.' : sekme === 'ben' && kalan.length ? '✓ Size verilen parseller bitti. Yardım etmek için "Bütün depo" düğmesine basın.' : '✓ Bütün istifler sayıldı. Sorunlu olanlar "Bugün yapılacaklar" listesinde.') + '</div>';
   sayimSonCiz();
 }
-const SAYIM_ADI = { yerinde: '✓ Yerinde', yok: '✕ Yok', yanlis: '↔ Yeri yanlış' };
+const SAYIM_ADI = { yerinde: '✓ Yerinde', yok: '✕ Yok', yanlis: '↔ Yeri yanlış', kayitsiz: 'Haritada olmayan istif' };
+const sayimAdi = kod => /^adet:/.test(kod) ? '≠ Adet farklı: ' + fmt0(kod.slice(5)) : SAYIM_ADI[kod] || '';
 // Liste yeni kaymışsa parmak yanlış istife denk gelebilir: çok hızlı ikinci dokunuş sayılmaz
 function sayimBas(id, kod) { if (Date.now() < SAYIM.kilit) return; SAYIM.kilit = Date.now() + 400; sayimIsaretle(id, kod); }
+/* Sahada sayılan adet kayıttakinden farklıysa yazılır; aynıysa istif "Yerinde" sayılır */
+function adetSor(id) {
+  if (Date.now() < SAYIM.kilit) return; const s = veri.istifler.find(x => x.id === id); if (!s) return; const n = depodakiAdet(s), once = sayimIsareti(id);
+  altAc(altBaslik('İstif ' + esc(noSade(s.numara)) + ' · Adet') + '<div class="note" style="margin:0 0 10px">' + (n ? 'Kayıtta ' + fmt0(n) + ' adet var. ' : 'Kayıtta adet yok. ') + 'İstif kaydı değişmez, fark sayım sonucuna yazılır.</div><div id="ad-hata" class="f-err"></div>' +
+    '<div class="f"><label for="ad-sayi">Sahada kaç adet var?</label><input id="ad-sayi" inputmode="numeric" maxlength="6" autocomplete="off" value="' + (/^adet:/.test(once) ? once.slice(5) : '') + '" onkeydown="if(event.key===\'Enter\')adetYaz(\'' + esc(id) + '\')"></div>' +
+    '<div class="btns"><button type="button" class="btn s" onclick="altKapat()">Vazgeç</button><button type="button" class="btn p" onclick="adetYaz(\'' + esc(id) + '\')">Kaydet</button></div>');
+  setTimeout(() => $('ad-sayi') && $('ad-sayi').focus(), 100);
+}
+function adetYaz(id) {
+  const v = $('ad-sayi').value.replace(/[.\s]/g, ''), s = veri.istifler.find(x => x.id === id), e = $('ad-hata');
+  if (!/^\d{1,6}$/.test(v) || !Number(v)) { e.textContent = 'Adedi rakamla yazın. İstif hiç yoksa "Yok" düğmesine basın.'; e.className = 'f-err show'; return; }
+  altKapat(); if (!s) return; const ayni = Number(v) === Number(depodakiAdet(s)); sayimIsaretle(id, ayni ? 'yerinde' : 'adet:' + Number(v)); if (ayni) toast('Adet kayıttakiyle aynı, istif yerinde sayıldı.');
+}
+/* Sahada olup haritada olmayan istif: numarası ve yeriyle sayıma yazılır, haritaya istif eklemez */
+function ksAc() {
+  const k = SAYIM.konum && Date.now() - SAYIM.konumMs < 120000 ? SAYIM.konum : null, p = k && (veri.parseller || []).find(x => noktaIcinde(k, x.noktalar)), no = noSade(SAYIM.ara), adlar = (veri.parseller || []).map(x => x.ad).sort(trKiyas);
+  altAc(altBaslik('Haritada olmayan istif') + '<div class="note" style="margin:0 0 10px">Yalnız sayıma yazılır, haritaya istif eklemez.' + (k ? ' Durduğunuz yer de kaydedilir.' : ' Konum alınamadı, parseli seçin.') + '</div><div id="ks-hata" class="f-err"></div>' +
+    '<div class="f"><label for="ks-no">İstif numarası</label><input id="ks-no" inputmode="numeric" maxlength="30" autocomplete="off" value="' + esc(no) + '"></div><div class="f"><label for="ks-adet">Adet (biliniyorsa)</label><input id="ks-adet" inputmode="numeric" maxlength="6" autocomplete="off"></div>' +
+    '<div class="f"><label for="ks-parsel">Parsel</label><select id="ks-parsel"><option value="">Parsel dışı</option>' + adlar.map(a => '<option' + (p && p.ad === a ? ' selected' : '') + '>' + esc(a) + '</option>').join('') + '</select></div>' +
+    '<div class="f"><label for="ks-not">Not (numara okunmuyorsa neye benzediğini yazın)</label><textarea id="ks-not" rows="3" maxlength="300"></textarea></div>' +
+    '<div class="btns"><button type="button" class="btn s" onclick="altKapat()">Vazgeç</button><button type="button" class="btn p" id="ks-btn" onclick="ksYaz(this)">Kaydet</button></div>');
+  ksAc._konum = k;
+}
+async function ksYaz(b) {
+  const numara = noSade($('ks-no').value), adet = $('ks-adet').value.replace(/[.\s]/g, ''), parsel = $('ks-parsel').value, not = $('ks-not').value.trim(), e = $('ks-hata'), hataYaz = t => { e.textContent = t; e.className = 'f-err show'; };
+  if (!numara && !not) return hataYaz('İstif numarasını yazın. Okunmuyorsa not bırakın.'); if (adet && !/^\d{1,6}$/.test(adet)) return hataYaz('Adedi rakamla yazın.');
+  const a = acikSayim(); if (!a) return; b.disabled = true;
+  if (numara) {
+    const v = sayilacaklar().filter(s => noSade(s.numara) === numara), z = [...osDurum().values()].find(x => x.son.kod === 'kayitsiz' && noSade(x.son.numara) === numara);
+    const soru = z ? 'Bu numarayı ' + z.son.kim + ' zaten yazmış.' : v.length ? 'Bu numarada haritada istif var: ' + v.map(s => [numara, s.yil, s._grup, barkodluMu(s) ? 'barkodlu' : 'barkodsuz'].filter(Boolean).join(' · ')).join(' ve ') + '.' : '';
+    if (soru && !await sor(soru + ' Yine de haritada olmayan istif olarak yazılsın mı?', 'Yine de yaz')) { b.disabled = false; return; }
+  }
+  const y = sayimOku(), k = ksAc._konum, id = 'KS_' + yeniNo(); if (!acikSayim() || y.sid !== a.id) { altKapat(); return; }
+  y.bekleyen = y.bekleyen.concat([{ id, numara, sonuc: 'kayitsiz', sid: a.id, ms: Date.now(), adet: adet ? Number(adet) : '', ek: { parsel, enlem: k ? k[0] : '', boylam: k ? k[1] : '', not } }]); sayimIslemYaz(y, { id, tur: 'isaret', once: '', yeni: 'kayitsiz' });
+  if (!sayimYaz(y)) { b.disabled = false; return hataYaz('Telefonun hafızası dolu olduğu için kaydedilemedi.'); }
+  altKapat(); SAYIM.ara = ''; if ($('sayim-ara')) $('sayim-ara').value = ''; toast((numara ? 'İstif ' + numara : 'İstif') + ' sayıma yazıldı.'); sayimCiz(); sayimSaat();
+}
 /* Geri alınabilecek işlemler, yeniden eskiye. Yalnız hâlâ geçerli olanlar: başka yerden değişen ya da zaten geri alınan görünmez */
 function sayimIslemleri() {
-  const y = sayimOku(); if (!y) return []; const gor = {}, r = [];
-  const simdi = (x, s) => x.tur === 'not' ? metin(s.not).trim() : (y.sonuc[x.id] || {}).s || '';
-  (y.islem || []).slice().reverse().forEach(x => { const a = x.tur + x.id, s = veri.istifler.find(i => i.id === x.id); if (!s || gor[a] || simdi(x, s) !== x.yeni) return; gor[a] = 1; r.push(Object.assign({ s }, x)); });
-  Object.keys(y.sonuc).forEach(id => { const s = veri.istifler.find(i => i.id === id); if (s && !gor['isaret' + id]) r.push({ s, id, tur: 'isaret', once: '', yeni: y.sonuc[id].s, ms: y.sonuc[id].ms }); });
+  const y = sayimOku(); if (!y) return []; const gor = {}, r = [], ben = osOku().ben, D = acikSayim() ? osDurum() : null;
+  const benimki = id => D ? (D.get(id) ? D.get(id).k.get(ben) : null) : y.sonuc[id] && { kod: y.sonuc[id].s, ms: y.sonuc[id].ms };
+  const bul = id => veri.istifler.find(i => i.id === id) || (D && D.has(id) && String(id).startsWith('KS_') ? { id, numara: D.get(id).son.numara || 'numarasız', yil: '' } : null);
+  const simdi = (x, s) => x.tur === 'not' ? metin(s.not).trim() : (benimki(x.id) || {}).kod || '';
+  (y.islem || []).slice().reverse().forEach(x => { const a = x.tur + x.id, s = bul(x.id); if (!s || gor[a] || simdi(x, s) !== x.yeni) return; gor[a] = 1; r.push(Object.assign({ s }, x)); });
+  (D ? [...D.keys()] : Object.keys(y.sonuc)).forEach(id => { const b = benimki(id), s = b && !gor['isaret' + id] && bul(id); if (s) r.push({ s, id, tur: 'isaret', once: '', yeni: b.kod, ms: b.ms }); });
   return r.sort((a, b) => b.ms - a.ms);
 }
 function sayimIslemYaz(y, x) { y.islem = (y.islem || []).concat([Object.assign({ ms: Date.now() }, x)]).slice(-600); }
-const sayimIslemAdi = x => x.tur === 'not' ? (x.yeni ? 'Not: ' + x.yeni : 'Not silindi') : SAYIM_ADI[x.yeni];
+const sayimIslemAdi = x => x.tur === 'not' ? (x.yeni ? 'Not: ' + x.yeni : 'Not silindi') : sayimAdi(x.yeni);
 function sayimSonCiz() {
   const l = sayimIslemleri(), x = l[0], e = $('sayim-son'), dugme = z => '<button type="button" class="btn p" onclick="sayimIslemGeri(\'' + z.tur + '\',\'' + esc(z.id) + '\',this)">↶ Geri al</button>', kisa = v => v.length > 40 ? v.slice(0, 40) + '…' : v;
   if (e) e.innerHTML = x ? '<div><small>Son işlem</small>' + esc(noSade(x.s.numara)) + ' · ' + esc(kisa(sayimIslemAdi(x))) + '</div>' + (l.length > 1 ? '<button type="button" class="btn s" onclick="sayimGecmisAc()">Hepsi (' + fmt0(l.length) + ')</button>' : '') + dugme(x) : '';
@@ -5639,69 +5758,274 @@ function sayimGecmisAc() {
 async function sayimIslemGeri(tur, id, d) {
   const x = sayimIslemleri().find(z => z.tur === tur && z.id === id); if (!x) { sayimCiz(); sayimSonCiz(); return; }
   if (d) d.disabled = true;
-  const y = sayimOku(); y.islem = (y.islem || []).filter(z => !(z.tur === tur && z.id === id && z.ms >= x.ms)); yerelYaz('sayim', y); SAYIM.sonDokunma = Date.now();
+  const y = sayimOku(); y.islem = (y.islem || []).filter(z => !(z.tur === tur && z.id === id && z.ms >= x.ms)); sayimYaz(y); SAYIM.sonDokunma = Date.now();
   if (tur === 'isaret') await sayimGeriKoy([[id, x.once]]);
   else { const g = Object.assign({}, x.s, istifEskisi(id), { not: x.once }); ['_parsel', '_grup', '_hamEnlem', '_hamBoylam'].forEach(a => delete g[a]); await istifKaydet(g, 'İstif ' + noSade(x.s.numara) + (x.once ? ' notu önceki hâline döndü.' : ' notu geri alındı.'), 'sayim', false, true);
-    const s = veri.istifler.find(z => z.id === id); if (s && metin(s.not).trim() === x.yeni) { const z = sayimOku(); sayimIslemYaz(z, { id, tur, once: x.once, yeni: x.yeni, ms: x.ms }); yerelYaz('sayim', z); } }   // kaydedilemediyse geri alma düğmesi kalır
+    const s = veri.istifler.find(z => z.id === id); if (s && metin(s.not).trim() === x.yeni) { const z = sayimOku(); sayimIslemYaz(z, { id, tur, once: x.once, yeni: x.yeni, ms: x.ms }); sayimYaz(z); } }   // kaydedilemediyse geri alma düğmesi kalır
   sayimSonCiz();
 }
-// İstifin şu anki işareti; geri almada bu hâle dönülür ('' = işaret yok)
+// İstifin şu anki işareti (ortak sayımda bu kişinin işareti); geri almada bu hâle dönülür ('' = işaret yok)
 function sayimIsareti(id) {
+  if (acikSayim()) { const x = osDurum().get(id), b = x && x.k.get(osOku().ben); return b ? b.kod : ''; }
   const y = sayimOku() || { sonuc: {}, bekleyen: [] }, b = y.bekleyen.find(x => x.id === id), k = SAYIM.sunucu.find(x => x.id === id);
   const v = b ? b.sonuc : y.sonuc[id] && !(k && k.ms > y.sonuc[id].ms) ? y.sonuc[id].s : k ? k.sonuc : ''; return v === 'kaldir' ? '' : v;
 }
+// Gönderilecek işaret. Ortak sayımda hangi sayıma ait olduğu, ne zaman ve istiften kaç metre uzakta konduğu da yazılır
+function sayimKaydi(id, kod, kendi) {
+  const s = veri.istifler.find(x => x.id === id), a = acikSayim(), r = { id, numara: s ? noSade(s.numara) : '', sonuc: kod }, isaret = /^(yerinde|yok|adet:)/.test(kod);
+  if (isaret && s && depodakiAdet(s)) r.beklenen = depodakiAdet(s); if (!a) return r;
+  r.sid = a.id; r.ms = Date.now();
+  if (kendi && s && SAYIM.konum && Date.now() - SAYIM.konumMs < 120000) { r.uzaklik = Math.round(mesafe(SAYIM.konum, [Number(s.enlem), Number(s.boylam)])); r.dogruluk = Math.round(SAYIM.dogruluk || 0); }
+  return r;
+}
+// Ortak sayımda her adım sırayla gider (kaldırma ve geri alma bir öncekine bakar); ortak sayım yokken istifin yalnız son işareti yeter
+function bekleyeneKoy(y, k) { y.bekleyen = (k.sid ? y.bekleyen : y.bekleyen.filter(x => x.id !== k.id || x.sid)).concat([k]); }
 async function sayimGeriKoy(l) {   // l: [[istif kimliği, önceki işaret]]
-  const y = sayimOku() || { bas: Date.now(), sonuc: {}, bekleyen: [] };
+  const y = sayimOku() || { bas: Date.now(), sonuc: {}, bekleyen: [] }, ortak = !!acikSayim();
   l.forEach(([id, kod]) => {
-    const s = veri.istifler.find(x => x.id === id); if (kod) y.sonuc[id] = { s: kod, ms: Date.now() }; else delete y.sonuc[id];
-    y.bekleyen = y.bekleyen.filter(x => x.id !== id).concat([{ id, numara: s ? noSade(s.numara) : '', sonuc: kod || 'kaldir' }]);
+    if (!ortak) { if (kod) y.sonuc[id] = { s: kod, ms: Date.now() }; else delete y.sonuc[id]; }
+    const k = sayimKaydi(id, kod || (ortak ? 'geri' : 'kaldir'), true); if (!ortak) delete k.beklenen;
+    bekleyeneKoy(y, k);
   });
-  if (!yerelYaz('sayim', y)) { bilgi('Cihazın hafızası dolu olduğu için geri alınamadı.'); return; }
+  if (!sayimYaz(y)) { bilgi('Cihazın hafızası dolu olduğu için geri alınamadı.'); return; }
   toast('Geri alındı.'); sayimCiz(); await sayimGonder(); sayimEkraniTazele();
 }
-function sayimEkraniTazele() { if (!yolDisi && pencereYolu.length && pencereYolu[pencereYolu.length - 1].k === 'is' && !$('pencere').classList.contains('hidden')) yapilacaklarAc(); }
+function sayimEkraniTazele() { takipCiz(true); if (!yolDisi && pencereYolu.length && pencereYolu[pencereYolu.length - 1].k === 'is' && !$('pencere').classList.contains('hidden')) yapilacaklarAc(); }
+function sayimSaat() { clearTimeout(SAYIM.saat); SAYIM.saat = setTimeout(sayimGonder, 4000); }
 function sayimIsaretle(id, kod) {
-  const y = sayimOku(), s = veri.istifler.find(x => x.id === id); if (!y || !s) return;
-  const onceki = sayimIsareti(id); if (onceki === kod && (y.sonuc[id] || {}).s === kod) return;
-  SAYIM.sonDokunma = Date.now(); y.sonuc[id] = { s: kod, ms: Date.now() };
-  y.bekleyen = y.bekleyen.filter(x => x.id !== id).concat([{ id, numara: noSade(s.numara), sonuc: kod }]); sayimIslemYaz(y, { id, tur: 'isaret', once: onceki, yeni: kod });
-  if (!yerelYaz('sayim', y)) { bilgi('Telefonun hafızası dolu olduğu için bu işaret saklanamadı.'); return; }
-  sayimCiz(); clearTimeout(SAYIM.saat); SAYIM.saat = setTimeout(sayimGonder, 4000);
+  const y = sayimOku(), s = veri.istifler.find(x => x.id === id), ortak = !!acikSayim(); if (!y || !s) return;
+  const onceki = sayimIsareti(id); if (onceki === kod && (ortak || (y.sonuc[id] || {}).s === kod) && !(ortak && osDurum().get(id).son.kod !== kod)) return;
+  SAYIM.sonDokunma = Date.now(); const k = sayimKaydi(id, kod, true); if (!ortak) y.sonuc[id] = Object.assign({ s: kod, ms: Date.now() }, /^adet:/.test(kod) ? { b: k.beklenen } : {});
+  bekleyeneKoy(y, k); sayimIslemYaz(y, { id, tur: 'isaret', once: onceki, yeni: kod });
+  if (!sayimYaz(y)) { bilgi('Telefonun hafızası dolu olduğu için bu işaret saklanamadı.'); return; }
+  if (osUzak(k)) toast('İstif ' + noSade(s.numara) + ' yaklaşık ' + mesafeYaz(k.uzaklik) + ' uzaktan işaretlendi. Yönetici bunu görür.');
+  sayimCiz(); sayimSaat();
 }
-// Yanlışlıkla konan işareti geri alır: istif sayılmamış olur, istif kaydı değişmez
-function sayimKaldir(idler) {
+// Yanlışlıkla konan işareti geri alır: istif sayılmamış olur, istif kaydı değişmez. Ortak sayımda herkesin o istifteki işareti kalkar
+function sayimKaldir(idler, kod) {
   const y = sayimOku() || { bas: Date.now(), sonuc: {}, bekleyen: [] };
-  idler.forEach(id => { delete y.sonuc[id]; const s = veri.istifler.find(x => x.id === id); y.bekleyen = y.bekleyen.filter(x => x.id !== id).concat([{ id, numara: s ? noSade(s.numara) : '', sonuc: 'kaldir' }]); });
-  if (!yerelYaz('sayim', y)) { bilgi('Cihazın hafızası dolu olduğu için işaret kaldırılamadı.'); return false; }
-  SAYIM.sunucu = SAYIM.sunucu.filter(x => idler.indexOf(x.id) < 0); SAYIM.sonDokunma = Date.now();
-  clearTimeout(SAYIM.saat); SAYIM.saat = setTimeout(sayimGonder, 4000); return true;
+  idler.forEach(id => { delete y.sonuc[id]; const k = sayimKaydi(id, kod || 'kaldir'); bekleyeneKoy(y, k); });
+  if (!sayimYaz(y)) { bilgi('Cihazın hafızası dolu olduğu için işaret kaldırılamadı.'); return false; }
+  if (!kod || kod === 'kaldir') SAYIM.sunucu = SAYIM.sunucu.filter(x => idler.indexOf(x.id) < 0); SAYIM.sonDokunma = Date.now();
+  sayimSaat(); return true;
 }
 async function sayimListedenKaldir(idler, d) {
-  const onceki = idler.map(id => [id, sayimIsareti(id)]);
+  const ortak = !!acikSayim(), onceki = idler.map(id => [id, sayimIsareti(id)]), eski = SAYIM.sunucu.filter(x => idler.indexOf(x.id) >= 0);
   if (d) d.disabled = true;
   if (!sayimKaldir(idler)) { if (d) d.disabled = false; return; }
   await sayimGonder();
   const kaldi = (sayimOku() || { bekleyen: [] }).bekleyen.some(x => idler.indexOf(x.id) >= 0);
-  toast((idler.length > 1 ? fmt0(idler.length) + ' işaret kaldırıldı.' : 'İşaret kaldırıldı.') + (kaldi ? ' İnternet gelince diğer cihazlardan da kalkar.' : ''), false, () => sayimGeriKoy(onceki));
+  toast((idler.length > 1 ? fmt0(idler.length) + ' işaret kaldırıldı.' : 'İşaret kaldırıldı.') + (kaldi ? ' İnternet gelince diğer cihazlardan da kalkar.' : ''), false, async () => {
+    if (!ortak || !acikSayim()) return sayimGeriKoy(onceki);
+    if (!sayimKaldir(idler, 'kaldirGeri')) return; SAYIM.sunucu = SAYIM.sunucu.concat(eski); toast('Geri alındı.'); sayimCiz(); await sayimGonder(); sayimEkraniTazele(); });
   sayimEkraniTazele();
 }
 async function sayimTumunuKaldir(d) {
   const l = sayimSorunlari().map(x => x.s.id); if (!l.length) return;
-  if (await sor('Sayımda konan ' + fmt0(l.length) + ' işaret temizlensin mi? İstif kayıtları ve yerleri değişmez.', 'Tümünü temizle')) sayimListedenKaldir(l, d);
+  if (await sor('Sayımda konan ' + fmt0(l.length) + ' işaret temizlensin mi? İstif kayıtları ve yerleri değişmez.' + (acikSayim() ? ' Bu istifler süren ortak sayımda yeniden sayılacaklara döner.' : ''), 'Tümünü temizle')) sayimListedenKaldir(l, d);
 }
 function sayimIsaretKaldir(id) {
-  const s = veri.istifler.find(x => x.id === id); if (!s) return; const onceki = sayimIsareti(id); if (!sayimKaldir([id])) return;
+  const s = veri.istifler.find(x => x.id === id); if (!s) return; const onceki = sayimIsareti(id); if (!sayimKaldir([id], acikSayim() ? 'geri' : 'kaldir')) return;
   toast('İstif ' + noSade(s.numara) + ': işaret kaldırıldı.', false, () => sayimGeriKoy([[id, onceki]])); sayimCiz();
 }
 async function sayimGonder() {
-  const y = sayimOku(); if (SAYIM.gidiyor || !y || !y.bekleyen.length || !personel() || !navigator.onLine) return;
-  SAYIM.gidiyor = true; const giden = y.bekleyen.slice(0, 500);
-  try { await api('sayimKaydet', { kayitlar: giden }); const z = sayimOku(); if (z) { z.bekleyen = z.bekleyen.filter(x => !giden.some(g => g.id === x.id && g.sonuc === x.sonuc)); yerelYaz('sayim', z); sayimCiz(); } }
-  catch (e) { /* işaretler telefonda durur, sonra yeniden gönderilir */ } finally { SAYIM.gidiyor = false; }
+  if (SAYIM.gidiyor || !personel() || !navigator.onLine) return;
+  SAYIM.gidiyor = true; let gitti = false;
+  try {
+    for (const a of ['sayim', osAnahtar()]) {
+      const y = yerelOku(a, null); if (!y || !y.bekleyen || !y.bekleyen.length) continue;
+      const giden = y.bekleyen.slice(0, 500), t = Date.now(), d = osOku(), ek = d.acik || a !== 'sayim' ? { durum: { sid: d.sid, son: d.satir } } : {};
+      const r = await api('sayimKaydet', Object.assign({ kayitlar: giden.map(x => { const k = Object.assign({}, x); if (k.ms) { k.yas = Math.max(0, t - k.ms); delete k.ms; } return k; }) }, ek)); gitti = true;
+      const z = yerelOku(a, null); if (z) { z.bekleyen = z.bekleyen.filter(x => !giden.some(g => g.id === x.id && g.sonuc === x.sonuc && g.ms === x.ms)); yerelYaz(a, z); }
+      osAl(r); sayimCiz(); takipCiz();
+    }
+  } catch (e) { gitti = false; /* işaretler telefonda durur, sonra yeniden gönderilir */ } finally { SAYIM.gidiyor = false; }
+  if (gitti && sayimBekleyen()) sayimSaat();   // gönderirken konan işaretler
 }
-async function sayimYeni() { if (!(await sor('Sayım baştan başlasın mı? Bu telefondaki işaretler silinir. İstif kayıtları değişmez.', 'Baştan başlat'))) return; const y = sayimOku() || {}; yerelYaz('sayim', { bas: Date.now(), sonuc: {}, bekleyen: y.bekleyen || [] }); sayimCiz(); sayimBasladi(y); }
+async function sayimYeni() { if (!(await sor('Sayım baştan başlasın mı? Bu telefondaki işaretler silinir. İstif kayıtları değişmez.', 'Baştan başlat'))) return; const y = sayimOku() || {}; sayimYaz({ bas: Date.now(), sonuc: {}, bekleyen: y.bekleyen || [] }); sayimCiz(); sayimBasladi(y); }
 // Yeni sayımda silinen işaretler geri konabilir; arada konan yeni işaretler korunur
-function sayimBasladi(eski) { if (!Object.keys(eski.sonuc || {}).length) return; toast('Sayım baştan başladı.', false, () => { const z = sayimOku() || {}; yerelYaz('sayim', { bas: eski.bas, sonuc: Object.assign({}, eski.sonuc, z.sonuc), islem: (eski.islem || []).concat(z.islem || []), bekleyen: z.bekleyen || [] }); toast('Önceki sayım geri geldi.'); sayimCiz(); }); }
+function sayimBasladi(eski) { if (!Object.keys(eski.sonuc || {}).length) return; toast('Sayım baştan başladı.', false, () => { if (acikSayim()) return; const z = sayimOku() || {}; sayimYaz({ bas: eski.bas, sonuc: Object.assign({}, eski.sonuc, z.sonuc), islem: (eski.islem || []).concat(z.islem || []), bekleyen: z.bekleyen || [] }); toast('Önceki sayım geri geldi.'); sayimCiz(); }); }
+
+/* ======================= SAYIM TAKİBİ (YÖNETİCİ) =======================
+   Ortak sayımı başlatır, parselleri kişilere paylaştırır, ilerlemeyi ve sorunları gösterir, bitirir. Biten sayımlar o günkü istif listesiyle saklanır;
+   işaretleri yine sunucudaki satırlardan hesaplanır, bu yüzden sonradan gelen işaret de sayılır. İstif kayıtlarını değiştirmez. */
+const TK = { acik: '', gecmis: null, hata: '', bakilan: null, kiyas: null, kisiler: null, dagitim: {}, kisi: '' };
+const osSatir = s => ({ id: s.id, no: noSade(s.numara), yil: s.yil || '', parsel: s._grup || 'Parsel dışı', cins: [s.agacTuru, s.urunCinsi].filter(Boolean).join(' '), bk: barkodluMu(s) ? 'Barkodlu' : 'Barkodsuz', adet: Number(depodakiAdet(s)) || 0, hacim: Number(depodakiHacim(s)) || 0, alan: metin(s.orbis && s.orbis.alan) });
+/** İstif listesiyle işaretleri birleştirir. Ekran, Excel ve geçmiş sayım aynı sonucu kullanır */
+function osRapor(istifler, D, dagitim) {
+  const l = istifler.map(i => Object.assign({}, i, { x: D.get(i.id) || null })), tur = f => l.filter(i => i.x && f(i.x.son.kod)), var_ = new Set(l.map(i => i.id)), kisi = {}, parsel = {}, gorevli = {};
+  Object.keys(dagitim || {}).forEach(k => dagitim[k].forEach(p => (gorevli[p] = gorevli[p] || []).push(k)));
+  const kisiAl = k => kisi[k] || (kisi[k] = { ad: k, n: 0, yok: 0, adet: 0, kayitsiz: 0, uzak: 0, konumsuz: 0, son: 0 });
+  D.forEach((x, id) => x.k.forEach(z => { const ks = z.kod === 'kayitsiz'; if (!ks && !var_.has(id)) return; const k = kisiAl(z.kim); k.son = Math.max(k.son, z.ms); if (ks) { k.kayitsiz++; return; } k.n++; if (z.kod === 'yok') k.yok++; else if (/^adet:/.test(z.kod)) k.adet++; if (osUzak(z)) k.uzak++; else if (typeof z.uzaklik !== 'number') k.konumsuz++; }));
+  l.forEach(i => { const p = parsel[i.parsel] || (parsel[i.parsel] = { ad: i.parsel, top: 0, n: 0, hacim: 0, gorevli: gorevli[i.parsel] || [] }); p.top++; p.hacim += i.hacim; if (i.x) p.n++; });
+  const uzak = []; l.forEach(i => i.x && i.x.k.forEach(z => { if (osUzak(z)) uzak.push({ i, z }); }));
+  return { l, sayilan: l.filter(i => i.x), yerinde: tur(k => k === 'yerinde' || k === 'yanlis'), yok: tur(k => k === 'yok'), adet: tur(k => /^adet:/.test(k)), sayilmayan: l.filter(i => !i.x), uzak: uzak.sort((a, b) => b.z.uzaklik - a.z.uzaklik), kayitsiz: [...D.values()].filter(x => x.son.kod === 'kayitsiz'),
+    cikan: [...D.values()].filter(x => x.son.kod !== 'kayitsiz' && !var_.has(x.id)).length, kisi: Object.values(kisi).sort((a, b) => b.n - a.n || trKiyas(a.ad, b.ad)), parsel: Object.values(parsel).sort((a, b) => trKiyas(a.ad, b.ad)) };
+}
+const osHacim = l => l.reduce((a, i) => a + i.hacim, 0), osCanliRapor = () => osRapor(sayilacaklar().map(osSatir), osDurum(), (acikSayim() || {}).dagitim), osYuzde = (n, t) => t ? Math.floor(n * 100 / t) : 0;
+const osTarih = ms => ms ? new Date(ms).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+function osUst(R) {
+  const kutu = (ad, n, alt) => '<div><div class="l">' + ad + '</div><div class="v">' + n + '</div>' + (alt ? '<small>' + alt + '</small>' : '') + '</div>', m3 = l => fmt3(osHacim(l)) + ' m³', bekler = R.yok.filter(i => !i.x.ikinci.length).length;
+  const cubuk = (n, t) => '<span class="os-cubuk" aria-hidden="true"><i style="width:' + osYuzde(n, t) + '%"></i></span>';
+  return '<div class="ozet-kutu os-ozet">' + kutu('SAYILAN', fmt0(R.sayilan.length) + ' / ' + fmt0(R.l.length), '%' + osYuzde(R.sayilan.length, R.l.length) + ' · ' + m3(R.sayilan)) + kutu('YERİNDE', fmt0(R.yerinde.length), m3(R.yerinde)) +
+    kutu('BULUNAMAYAN', fmt0(R.yok.length), R.yok.length ? (bekler ? fmt0(bekler) + ' istif ikinci kontrol bekliyor' : 'İkinci kontrolü yapıldı') : m3(R.yok)) + kutu('ADEDİ FARKLI', fmt0(R.adet.length), m3(R.adet)) + kutu('HARİTADA OLMAYAN', fmt0(R.kayitsiz.length), 'sahada bulundu') + kutu('SAYILMAYAN', fmt0(R.sayilmayan.length), m3(R.sayilmayan)) + '</div>' +
+    '<div class="os-iki"><div><div class="alt-baslik">KİŞİLER</div>' + (R.kisi.length ? R.kisi.map(k => '<div class="os-satir"><b>' + esc(k.ad) + '</b><span>' + fmt0(k.n) + ' istif</span><small>' + [k.yok ? fmt0(k.yok) + ' yok' : '', k.adet ? fmt0(k.adet) + ' adedi farklı' : '', k.kayitsiz ? fmt0(k.kayitsiz) + ' haritada olmayan' : '', k.uzak ? '⚠ ' + fmt0(k.uzak) + ' uzaktan işaret' : '', k.konumsuz ? fmt0(k.konumsuz) + ' konumsuz işaret' : '', 'son işaret ' + osZaman(k.son)].filter(Boolean).join(' · ') + '</small></div>').join('') : '<div class="note">Henüz işaret koyan yok.</div>') + '</div>' +
+    '<div><div class="alt-baslik">PARSELLER</div><div class="os-parsel">' + R.parsel.map(p => '<div class="os-satir"><b>' + (p.n === p.top ? '✓ ' : '') + esc(p.ad) + '</b><span>' + fmt0(p.n) + ' / ' + fmt0(p.top) + '</span>' + cubuk(p.n, p.top) + (p.gorevli.length ? '<small>' + esc(p.gorevli.join(', ')) + '</small>' : '') + '</div>').join('') + '</div></div></div>' +
+    (R.cikan ? '<div class="note" style="margin:6px 0">Sayıldıktan sonra haritadan çıkan ' + fmt0(R.cikan) + ' istif toplamlara girmez.</div>' : '');
+}
+// Bölümler: k, ad, açıklama, sayı, tablo başlıkları ve satırları. Satır: [hücreler…]; id verilirse satıra basınca istif açılır
+function osBolumler(R) {
+  const temel = i => [i.no, i.yil, i.parsel], kim = z => z.kim + ' · ' + osZaman(z.ms), orbisteki = new Set(yokListesi().map(x => noSade(x.numara)));
+  return [
+    { k: 'yok', ad: 'Bulunamayanlar', ne: '"Yok" denen istifler. İkinci bir kişi de bulamazsa kesinleşir.', b: ['İstif', 'Yıl', 'Parsel', 'Cins', 'Adet', 'Hacim (m³)', 'Bulamayan', 'İkinci kontrol'], l: R.yok.map(i => ({ id: i.id, kaldir: true, h: temel(i).concat([i.cins, i.adet, i.hacim, kim(i.x.son), i.x.ikinci.length ? '✓ ' + i.x.ikinci.join(', ') + ' da bulamadı' : 'Bekliyor']) })) },
+    { k: 'adet', ad: 'Adedi farklı olanlar', ne: 'Sahada sayılan adet kayıttakinden farklı.', b: ['İstif', 'Yıl', 'Parsel', 'Cins', 'Kayıttaki adet', 'Sahadaki adet', 'Fark', 'Hacim (m³)', 'Sayan'], l: R.adet.map(i => { const a = osKayitAdet(i), n = Number(i.x.son.kod.slice(5)); return { id: i.id, kaldir: true, h: temel(i).concat([i.cins, a, n, a ? (n > a ? '+' : '') + fmt0(n - a) : '—', i.hacim, kim(i.x.son)]) }; }) },
+    { k: 'ks', ad: 'Haritada olmayan istifler', ne: 'Sahada bulundu ama haritada yeri yok.', b: ['İstif', 'Parsel', 'Adet', 'Not', 'Yazan', 'ORBİS listesi'], l: R.kayitsiz.map(x => { const e = x.son.ek || {}; return { ks: x.id, konum: e.enlem ? [e.enlem, e.boylam] : null, kaldir: true, h: [x.son.numara || 'Okunmuyor', e.parsel || 'Parsel dışı', x.son.adet || '', e.not || '', kim(x.son), x.son.numara && orbisteki.has(noSade(x.son.numara)) ? '✓ ORBİS\'te var, haritaya eklenebilir' : 'ORBİS\'in eksik listesinde yok'] }; }) },
+    { k: 'uzak', ad: 'Uzaktan konan işaretler', ne: 'İstiften ' + OS_UZAK_METRE + ' metreden uzakta işaretlendi (konum payı düşülür).', b: ['İstif', 'Yıl', 'Parsel', 'İşaret', 'İşaretleyen', 'Uzaklık'], l: R.uzak.map(({ i, z }) => ({ id: i.id, h: temel(i).concat([sayimAdi(z.kod), kim(z), mesafeYaz(z.uzaklik)]) })) },
+    { k: 'kalan', ad: 'Sayılmayanlar', ne: 'Henüz kimsenin işaretlemediği istifler.', b: ['İstif', 'Yıl', 'Parsel', 'Cins', 'Adet', 'Hacim (m³)', 'Görevli'], l: R.sayilmayan.map(i => ({ id: i.id, h: temel(i).concat([i.cins, i.adet, i.hacim, ((R.parsel.find(p => p.ad === i.parsel) || {}).gorevli || []).join(', ')]) })) }
+  ];
+}
+// İşaret konduğu andaki kayıt adedi; o yoksa listedeki adet
+const osKayitAdet = i => Number(i.x.son.beklenen) || i.adet;
+function osTablo(x, canli) {
+  const kal = canli && x.l.some(r => r.kaldir), yaz = (v, b) => typeof v === 'number' ? (/m³/.test(b) ? fmt3(v) : /Yıl/.test(b) ? v : fmt0(v)) : esc(v);
+  return x.l.length ? '<div class="tbl"><table><thead><tr>' + x.b.map(b => '<th>' + b + '</th>').join('') + (kal || x.k === 'ks' ? '<th></th>' : '') + '</tr></thead><tbody>' + x.l.map(r => '<tr' + (r.id && canli ? ' onclick="istifDetay(\'' + esc(r.id) + '\')"' : '') + '>' + r.h.map((v, j) => '<td>' + (j ? yaz(v, x.b[j]) : '<b>' + esc(v) + '</b>') + '</td>').join('') +
+    (kal || x.k === 'ks' ? '<td>' + (r.konum ? '<button type="button" class="btn s" onclick="event.stopPropagation();ksGoster(' + Number(r.konum[0]) + ',' + Number(r.konum[1]) + ',\'' + esc(encodeURIComponent(r.h[0])) + '\')">Haritada göster</button> ' : '') + (kal ? '<button type="button" class="btn s" aria-label="İstif ' + esc(r.h[0]) + ' işaretini kaldır" onclick="event.stopPropagation();sayimListedenKaldir([\'' + esc(r.id || r.ks) + '\'],this)">İşareti kaldır</button>' : '') + '</td>' : '') + '</tr>').join('') + '</tbody></table></div>' : '<div class="bilgi-not">✓ Bu bölümde istif yok.</div>';
+}
+function osBolumHtml(l) { return l.map(x => '<details class="is-kutu os-bolum" data-k="' + x.k + '" ontoggle="takipBolum(this)"><summary><span class="is-ad">' + esc(x.ad) + '<small>' + esc(x.ne) + '</small></span><b class="is-say">' + fmt0(x.l.length) + '</b></summary><div class="os-ic"></div></details>').join(''); }
+const takipRaporu = () => TK.bakilan ? TK.bakilan.R : osCanliRapor();
+function takipBolum(e) {
+  const ic = e.querySelector('.os-ic'); if (!e.open) { ic.innerHTML = ''; delete e.dataset.iz; return; }
+  const x = osBolumler(takipRaporu()).find(b => b.k === e.dataset.k), iz = JSON.stringify(x.l); if (e.dataset.iz === iz) return;
+  e.dataset.iz = iz; ic.innerHTML = osTablo(x, !TK.bakilan); tabloKart(ic);
+}
+// Yeni işaret gelince yalnız değişen yerler yenilenir; açık bölüm kapanmaz, tabloda arama yapılıyorsa ona dokunulmaz
+function takipCiz(zorla) {
+  const u = $('takip-ust'); if (!u || TK.bakilan) return; const a = acikSayim(); if (!!a !== (u.dataset.acik === '1')) { takipAc(); return; } if (!a) return;
+  const R = osCanliRapor(), h = osUst(R); if (u._h !== h) { u.innerHTML = h; u._h = h; }
+  osBolumler(R).forEach(x => { const e = document.querySelector('.os-bolum[data-k="' + x.k + '"]'); if (!e) return; const s = e.querySelector('.is-say'), n = fmt0(x.l.length); if (s.textContent !== n) s.textContent = n; if (e.open && (zorla === true || ![...e.querySelectorAll('input')].some(z => z.value || z === document.activeElement))) takipBolum(e); });
+}
+function takipAc() {
+  if (rolu() !== 'yonetici') return; const a = acikSayim(); TK.bakilan = null;
+  pencereAc(baslik('Sayım takibi') + (a ? '<div class="note" style="margin:0 0 8px">' + osTarih(a.bas) + ' tarihinde ' + esc(a.baslatan) + ' başlattı. Ekran 20 saniyede bir yenilenir.</div>' +
+    '<div class="btns os-dugme"><button type="button" class="btn s" onclick="dagitAc()">' + simge('kisiler') + ' Parselleri paylaştır</button><button type="button" class="btn s" onclick="sayimExcel(this)">' + simge('indir') + ' Excel\'e aktar</button><button type="button" class="btn p" onclick="sayimBitir(this)">Sayımı bitir</button></div>'
+    : '<div class="bilgi-not">Süren ortak sayım yok. Başlatınca herkes kendi hesabıyla aynı sayıma işaret koyar; birinin saydığı istif ötekilerde de sayılmış görünür.</div><div class="btns"><button type="button" class="btn p" onclick="sayimBaslat(this)">Ortak sayım başlat</button></div>') +
+    '<div id="takip-ust" data-acik="' + (a ? 1 : 0) + '"></div>' + (a ? osBolumHtml(osBolumler(osCanliRapor())) : '') + '<div class="alt-baslik" style="margin-top:14px">GEÇMİŞ SAYIMLAR</div><div id="takip-gecmis"></div>', true, 'takip', takipAc);
+  takipCiz(); gecmisCiz(); gecmisCek(); if (a) osCek();
+}
+async function sayimYonet(is, ek, d) {
+  if (d) dugmeMesgul(d, true);
+  try { const r = await api('sayimYonet', Object.assign({ is }, ek)); osAl(r); return true; }
+  catch (e) { if (!e.oturum) toast(hata(e), true); if (!e.oturum) osCek(); return false; } finally { if (d && d.isConnected) dugmeMesgul(d, false); }
+}
+async function sayimBaslat(d) {
+  if (!await sor('Ortak sayım başlasın mı? Depo kullanıcılarının Sahada sayım ekranı bu sayıma geçer. İstif kayıtları değişmez.', 'Başlat')) return;
+  if (await sayimYonet('baslat', {}, d)) { takipAc(); toast('Ortak sayım başladı. İsterseniz parselleri paylaştırın.'); }
+}
+async function sayimBitir(d) {
+  dugmeMesgul(d, true, 'Hazırlanıyor…'); await sayimGonder(); await osCek(); if (d.isConnected) dugmeMesgul(d, false);
+  const a = acikSayim(); if (!a) return; const R = osCanliRapor(), b = R.yok.filter(i => !i.x.ikinci.length).length;
+  if (!R.l.length) { toast('İstif listesi yüklenmedi. Önce eşitleyin.', true); return; }
+  if (!await sor('Sayım bitirilsin mi?\n\n' + fmt0(R.l.length) + ' istifin ' + fmt0(R.sayilan.length) + ' tanesi sayıldı.' + (R.sayilmayan.length ? '\n' + fmt0(R.sayilmayan.length) + ' istif sayılmadı.' : '') + (b ? '\n' + fmt0(b) + ' istif ikinci kontrol bekliyor.' : '') + '\n\nSonuç geçmiş sayımlarda saklanır, gerekirse yeniden açılır.', 'Sayımı bitir')) return;
+  if (!await sayimYonet('bitir', { sid: a.id, istifler: R.l.map(i => [i.id, i.no, i.yil, i.parsel, i.cins, i.bk, i.adet, i.hacim, i.alan]) }, d)) return;
+  TK.gecmis = null; toast('Sayım bitti.', false, () => sayimYenidenAc(a.id)); await gecmisCek(); await gecmisAc(a.id);
+}
+async function sayimYenidenAc(sid, d) { if (await sayimYonet('ac', { sid }, d)) { TK.gecmis = null; takipAc(); toast('Sayım yeniden açıldı.', false); } }
+async function gecmisCek() {
+  try { TK.gecmis = (await api('sayimGecmis')).liste || []; TK.hata = ''; } catch (e) { if (e.oturum) return; TK.hata = hata(e); }
+  gecmisCiz();
+}
+function gecmisCiz() {
+  const e = $('takip-gecmis'); if (!e) return; const l = (TK.gecmis || []).filter(x => !x.silindi), s = (TK.gecmis || []).filter(x => x.silindi);
+  e.innerHTML = (TK.hata ? '<div class="uyari">⚠ ' + esc(TK.hata) + ' <button type="button" class="btn s" onclick="gecmisCek()">Tekrar Dene</button></div>' : !TK.gecmis ? '<div class="note">Yükleniyor…</div>' : l.length ? l.map(x => '<button type="button" class="is-kutu os-gecmis" onclick="gecmisAc(\'' + esc(x.id) + '\')"><b>' + osTarih(x.bas) + ' – ' + osTarih(x.bitis) + '</b><span>' + fmt0(x.yerinde + x.yok + x.adet) + ' / ' + fmt0(x.toplam) + ' istif sayıldı · ' + fmt0(x.yok) + ' bulunamadı · ' + fmt0(x.adet) + ' adedi farklı · ' + fmt0(x.kayitsiz) + ' haritada olmayan</span></button>').join('') : '<div class="note">Henüz biten sayım yok.</div>') +
+    (s.length ? '<details class="is-kutu"><summary><span class="is-ad">Silinen sayımlar</span><b class="is-say">' + fmt0(s.length) + '</b></summary>' + s.map(x => '<div class="sayim-gec"><div>' + osTarih(x.bas) + '</div><button type="button" class="btn s" onclick="gecmisSil(\'' + esc(x.id) + '\',true,this)">Geri al</button></div>').join('') + '</details>' : '');
+}
+async function gecmisOku(sid) {
+  const r = await api('sayimDurum', { gecmis: true, sid }), D = osKatla(r.l || [], ''), x = (TK.gecmis || []).find(z => z.id === sid) || {};
+  const l = (r.istifler || []).map(i => ({ id: i[0], no: noSade(i[1]), yil: i[2], parsel: i[3], cins: i[4], bk: i[5], adet: Number(i[6]) || 0, hacim: Number(i[7]) || 0, alan: i[8] }));
+  return { sid, x, R: osRapor(l, D, {}) };
+}
+async function gecmisAc(sid) {
+  yukleniyor(true, 'Sayım yükleniyor…'); let b;
+  try { b = await gecmisOku(sid); } catch (e) { if (!e.oturum) toast(hata(e), true); return; } finally { yukleniyor(false); }
+  const oteki = (TK.gecmis || []).filter(z => !z.silindi && z.id !== sid), once = oteki.filter(z => z.bas < b.x.bas)[0];
+  TK.bakilan = b; TK.kiyas = null;
+  pencereAc(baslik('Sayım · ' + osTarih(b.x.bas).slice(0, 10)) + '<div class="note" style="margin:0 0 8px">' + esc(b.x.baslatan || '') + ' başlattı, ' + osTarih(b.x.bitis) + ' tarihinde ' + esc(b.x.bitiren || '') + ' bitirdi.</div>' +
+    '<div class="btns os-dugme"><button type="button" class="btn s" onclick="sayimExcel(this)">' + simge('indir') + ' Excel\'e aktar</button>' + (acikSayim() ? '' : '<button type="button" class="btn s" onclick="sayimYenidenAc(\'' + esc(sid) + '\',this)">Yeniden aç</button>') + '<button type="button" class="btn d" onclick="gecmisSil(\'' + esc(sid) + '\',false,this)">' + simge('cop') + ' Sil</button></div>' +
+    '<div id="takip-ust" data-acik="2">' + osUst(b.R) + '</div>' + osBolumHtml(osBolumler(b.R)) +
+    '<div class="alt-baslik" style="margin-top:14px">ÖNCEKİ SAYIMLA KARŞILAŞTIRMA</div>' + (oteki.length ? '<div class="f"><label for="kiyas-sec">Karşılaştırılan sayım</label><select id="kiyas-sec" onchange="kiyasCiz(this.value)"><option value="">Seçin…</option>' + oteki.map(z => '<option value="' + esc(z.id) + '"' + (once && z.id === once.id ? ' selected' : '') + '>' + osTarih(z.bas) + '</option>').join('') + '</select></div><div id="kiyas"></div>' : '<div class="note">Karşılaştırılacak başka sayım yok.</div>'), true, 'takipg', () => gecmisAc(sid));
+  if (once) kiyasCiz(once.id);
+}
+async function gecmisSil(sid, geri, d) {
+  if (!geri && !await sor('Bu geçmiş sayım silinsin mi? İstif kayıtları değişmez. "Silinen sayımlar" bölümünden geri alınır.', 'Sil')) return;
+  if (!await sayimYonet(geri ? 'silGeri' : 'sil', { sid }, d)) return;
+  takipAc(); toast(geri ? 'Sayım geri alındı.' : 'Sayım silindi.', false, geri ? null : () => gecmisSil(sid, true));
+}
+/** İki sayım arasında sonucu değişen istifler; aynı kalan "yok"lar da yazılır */
+function osKiyas(yeni, eski) {
+  const E = new Map(eski.l.map(i => [i.id, i])), Y = new Set(yeni.l.map(i => i.id)), grup = i => !i.x ? 'Sayılmadı' : i.x.son.kod === 'yok' ? 'Bulunamadı' : /^adet:/.test(i.x.son.kod) ? 'Adedi farklı' : 'Yerinde', l = [];
+  yeni.l.forEach(i => { const e = E.get(i.id); if (!e) return; const a = grup(e), b = grup(i); if (a === b && b !== 'Bulunamadı' || a === 'Sayılmadı' && b === 'Yerinde') return;
+    l.push({ i, once: a, simdi: b, ne: a === b ? 'Yine bulunamadı' : b === 'Bulunamadı' ? 'Bu sayımda kayboldu' : a === 'Bulunamadı' && b !== 'Sayılmadı' ? 'Bu sayımda bulundu' : b === 'Sayılmadı' ? 'Bu sayımda sayılmadı' : 'Sonucu değişti' }); });
+  const sira = ['Bu sayımda kayboldu', 'Yine bulunamadı', 'Bu sayımda bulundu', 'Sonucu değişti', 'Bu sayımda sayılmadı'];
+  return { l: l.sort((a, b) => sira.indexOf(a.ne) - sira.indexOf(b.ne) || trKiyas(a.i.no, b.i.no)), giren: yeni.l.filter(i => !E.has(i.id)), cikan: eski.l.filter(i => !Y.has(i.id)) };
+}
+async function kiyasCiz(sid) {
+  const e = $('kiyas'), b = TK.bakilan; TK.kiyas = null; if (!e || !b) return; if (!sid) { e.innerHTML = ''; return; }
+  e.innerHTML = '<div class="note">Yükleniyor…</div>'; let o; try { o = await gecmisOku(sid); } catch (h) { if (!h.oturum && e.isConnected) e.innerHTML = '<div class="uyari">⚠ ' + esc(hata(h)) + ' <button type="button" class="btn s" onclick="kiyasCiz(\'' + esc(sid) + '\')">Tekrar Dene</button></div>'; return; }
+  if (!e.isConnected || TK.bakilan !== b || $('kiyas-sec').value !== sid) return;
+  const K = TK.kiyas = osKiyas(b.R, o.R), say = n => fmt0(K.l.filter(x => x.ne === n).length);
+  e.innerHTML = '<div class="ozet-kutu">' + [['KAYBOLAN', say('Bu sayımda kayboldu')], ['YİNE BULUNAMAYAN', say('Yine bulunamadı')], ['BULUNAN', say('Bu sayımda bulundu')], ['YENİ GİREN', fmt0(K.giren.length)], ['DEPODAN ÇIKAN', fmt0(K.cikan.length)]].map(([a, v]) => '<div><div class="l">' + a + '</div><div class="v">' + v + '</div></div>').join('') + '</div>' +
+    (K.l.length ? '<div class="tbl"><table><thead><tr><th>İstif</th><th>Yıl</th><th>Parsel</th><th>Önceki sayım</th><th>Bu sayım</th><th>Değişim</th></tr></thead><tbody>' + K.l.map(x => '<tr><td><b>' + esc(x.i.no) + '</b></td><td>' + esc(x.i.yil) + '</td><td>' + esc(x.i.parsel) + '</td><td>' + x.once + '</td><td>' + x.simdi + '</td><td>' + x.ne + '</td></tr>').join('') + '</tbody></table></div>' : '<div class="bilgi-not">✓ İki sayımda da olan istiflerin sonucu aynı.</div>');
+  tabloKart(e);
+}
+function ksGoster(enlem, boylam, no) { pencereKapat(); harita.setView([enlem, boylam], Math.max(harita.getZoom(), 20)); L.popup().setLatLng([enlem, boylam]).setContent('<b>' + esc(decodeURIComponent(no)) + '</b><br>Sayımda bulundu, haritada yok').openOn(harita); }
+
+/* Excel: her sonuç ayrı sayfada, m³ toplamlarıyla */
+function sayimSayfalari(R, K) {
+  const temel = i => [i.no, i.yil, i.bk, i.parsel, i.cins, i.adet, i.hacim], bas = ['İstif numarası', 'Yıl', 'Barkod', 'Parsel', 'Cins', 'Adet', 'Hacim (m³)'], kim = z => [z.kim, osTarih(z.ms), typeof z.uzaklik === 'number' ? mesafeYaz(z.uzaklik) + (osUzak(z) ? ' (uzaktan)' : '') : 'Konum yok'], kb = ['İşaretleyen', 'Zaman', 'İstife uzaklık'];
+  const s = [
+    { ad: 'Özet', ozet: true, ekTopla: /sayısı/, satirlar: [['Sonuç', 'İstif sayısı', 'Hacim (m³)']].concat([['Yerinde', R.yerinde], ['Bulunamayan', R.yok], ['Adedi farklı', R.adet], ['Sayılmayan', R.sayilmayan]].map(([a, l]) => [a, l.length, osHacim(l)])) },
+    { ad: 'Sayılan (yerinde)', satirlar: [bas.concat(kb)].concat(R.yerinde.map(i => temel(i).concat(kim(i.x.son)))) },
+    { ad: 'Bulunamayan', satirlar: [bas.concat(kb, 'İkinci kontrol')].concat(R.yok.map(i => temel(i).concat(kim(i.x.son), i.x.ikinci.length ? i.x.ikinci.join(', ') + ' da bulamadı' : 'Yapılmadı'))) },
+    { ad: 'Adedi farklı', satirlar: [['İstif numarası', 'Yıl', 'Barkod', 'Parsel', 'Cins', 'Kayıttaki adet', 'Sahadaki adet', 'Fark', 'Hacim (m³)'].concat(kb)].concat(R.adet.map(i => { const a = osKayitAdet(i), n = Number(i.x.son.kod.slice(5)); return [i.no, i.yil, i.bk, i.parsel, i.cins, a, n, n - a, i.hacim].concat(kim(i.x.son)); })) },
+    { ad: 'Sayılmayan', satirlar: [bas].concat(R.sayilmayan.map(temel)) },
+    { ad: 'Haritada olmayan', satirlar: [['İstif numarası', 'Parsel', 'Adet', 'Not', 'Yazan', 'Zaman', 'Enlem', 'Boylam']].concat(R.kayitsiz.map(x => { const e = x.son.ek || {}; return [x.son.numara || 'Okunmuyor', e.parsel || 'Parsel dışı', Number(x.son.adet) || '', e.not || '', x.son.kim, osTarih(x.son.ms), Number(e.enlem) || '', Number(e.boylam) || '']; })) },
+    { ad: 'Parseller', ozet: true, ekTopla: /sayısı|Sayılan|Kalan/, satirlar: [['Parsel', 'İstif sayısı', 'Sayılan', 'Kalan', 'Hacim (m³)', 'Görevli']].concat(R.parsel.map(p => [p.ad, p.top, p.n, p.top - p.n, p.hacim, p.gorevli.join(', ')])) },
+    { ad: 'Kişiler', toplamsiz: true, satirlar: [['Kişi', 'İşaretlediği istif', 'Yok dediği', 'Adedi farklı dediği', 'Haritada olmayan', 'Uzaktan işaret', 'Konumsuz işaret', 'Son işaret']].concat(R.kisi.map(k => [k.ad, k.n, k.yok, k.adet, k.kayitsiz, k.uzak, k.konumsuz, osTarih(k.son)])) }
+  ];
+  if (K) s.push({ ad: 'Önceki sayımla fark', toplamsiz: true, satirlar: [['İstif numarası', 'Yıl', 'Parsel', 'Önceki sayım', 'Bu sayım', 'Değişim']].concat(K.l.map(x => [x.i.no, x.i.yil, x.i.parsel, x.once, x.simdi, x.ne]), K.giren.map(i => [i.no, i.yil, i.parsel, '—', '—', 'Yeni giren']), K.cikan.map(i => [i.no, i.yil, i.parsel, '—', '—', 'Depodan çıkan'])) });
+  return s;
+}
+async function sayimExcel(d) {
+  dugmeMesgul(d, true);
+  try { await excelHazirla(); if (!TK.bakilan) await osCek(); excelYaz(excelAdi(), sayimSayfalari(takipRaporu(), TK.bakilan ? TK.kiyas : null)); toast('Sayım raporu Excel dosyasına indirildi.'); } catch (e) { toast(hata(e), true); } finally { if (d.isConnected) dugmeMesgul(d, false); }
+}
+
+/* Parselleri paylaştırma: kişi seçilir, parsellerine dokunulur. Bir parsel birden çok kişiye verilebilir */
+async function dagitAc() {
+  const a = acikSayim(); if (!a) return; yukleniyor(true, 'Kullanıcılar yükleniyor…');
+  try { TK.kisiler = (await api('sayimDurum', { kisiler: true })).kisiler || []; } catch (e) { if (!e.oturum) toast(hata(e), true); return; } finally { yukleniyor(false); }
+  TK.dagitim = JSON.parse(JSON.stringify(a.dagitim || {})); TK.kisi = TK.kisiler[0] || '';
+  pencereAc(baslik('Parselleri paylaştır') + '<div class="note" style="margin:0 0 8px">Önce kişiyi seçin, sonra parsellerine dokunun. Herkes önce kendi parsellerini görür, isterse bütün depoya geçer.</div><div id="dagit"></div>' +
+    '<div class="btns"><button type="button" class="btn s" onclick="pencereGeri()">Vazgeç</button><button type="button" class="btn p" onclick="dagitKaydet(this)">Kaydet</button></div>'); dagitCiz();
+}
+function dagitCiz() {
+  const e = $('dagit'); if (!e) return; const D = TK.dagitim, say = {}, benim = D[TK.kisi] || []; sayilacaklar().forEach(s => { const p = s._grup || 'Parsel dışı'; say[p] = (say[p] || 0) + 1; });
+  const adlar = [...new Set((veri.parseller || []).map(p => p.ad).concat(Object.keys(say)))].filter(p => say[p]).sort(trKiyas), grup = {}; adlar.forEach(p => { const g = p === 'Parsel dışı' ? p : p[0] + ' parseli'; (grup[g] = grup[g] || []).push(p); });
+  const secim = (on, yazi, is) => '<button type="button" class="secim' + (on ? ' on' : '') + '" aria-pressed="' + on + '" onclick="' + is + '">' + (on ? '✓ ' : '') + yazi + '</button>', kod = v => "'" + esc(encodeURIComponent(v).replace(/'/g, '%27')) + "'";
+  const bos = adlar.filter(p => !Object.keys(D).some(k => D[k].indexOf(p) >= 0));
+  e.innerHTML = '<div class="alt-baslik">KİŞİ</div><div class="secim-grup">' + TK.kisiler.map(k => secim(k === TK.kisi, esc(k) + ((D[k] || []).length ? ' · ' + fmt0(D[k].length) + ' parsel' : ''), 'dagitKisi(' + kod(k) + ')')).join('') + '</div>' +
+    Object.keys(grup).map(g => { const hepsi = grup[g].every(p => benim.indexOf(p) >= 0); return '<div class="alt-baslik">' + esc(g.toLocaleUpperCase('tr-TR')) + '</div><div class="secim-grup">' + (grup[g].length > 1 ? secim(hepsi, 'Hepsi', 'dagitSec(' + kod(grup[g].join('|')) + ',' + !hepsi + ')') : '') + grup[g].map(p => { const on = benim.indexOf(p) >= 0, b = Object.keys(D).filter(k => k !== TK.kisi && D[k].indexOf(p) >= 0); return secim(on, esc(p) + ' · ' + fmt0(say[p]) + (b.length ? ' <small>(' + esc(b.join(', ')) + ')</small>' : ''), 'dagitSec(' + kod(p) + ',' + !on + ')'); }).join('') + '</div>'; }).join('') +
+    '<div class="' + (bos.length ? 'uyari' : 'bilgi-not') + '">' + (bos.length ? '⚠ Kimseye verilmeyen: ' + esc(bos.join(', ')) : '✓ Bütün parseller paylaştırıldı.') + '</div>';
+}
+function dagitKisi(k) { TK.kisi = decodeURIComponent(k); dagitCiz(); }
+function dagitSec(p, ekle) {
+  const l = decodeURIComponent(p).split('|'), b = (TK.dagitim[TK.kisi] || []).filter(x => l.indexOf(x) < 0); if (ekle) b.push(...l);
+  if (b.length) TK.dagitim[TK.kisi] = b.sort(trKiyas); else delete TK.dagitim[TK.kisi]; dagitCiz();
+}
+async function dagitKaydet(d) {
+  const a = acikSayim(); if (!a) return; const once = a.dagitim || {}; if (!await sayimYonet('dagit', { sid: a.id, dagitim: TK.dagitim }, d)) return;
+  takipAc(); toast('Parseller paylaştırıldı.', false, async () => { if (await sayimYonet('dagit', { sid: a.id, dagitim: once })) { takipCiz(); toast('Önceki paylaştırma geri geldi.'); } });
+}
 
 /* ======================= QR ETİKETİ =======================
    Etiketi okutan telefon o istifin kartını açar (giriş yapılmış olmalıdır). */
@@ -8126,7 +8450,8 @@ function menuOgeleri() {
     P && { k: 'satilan', g: 'istif', p: 1, i: 'kamyon', ad: SATILAN_ADI, alt: (n => n ? fmt0(n) + ' istif nakliye bekliyor' : 'Bekleyen istif yok')(satilanSatirlari().length), ne: 'Satılmış ama depodan çıkmamış istifleri alıcıya göre gösterir; en uzun bekleyen üsttedir.', is: () => { SB.ara = ''; SB.acik.clear(); SB.yer = 0; satilanAc(); } },
     P && { k: 'yok', g: 'istif', p: 1, i: 'pin-yok', ad: HARITADA_YOK_ADI, alt: (n => n ? fmt0(n) + ' istifin yeri eksik' : 'Hepsinin yeri işaretli')(yokListesi().length), bul: 'işaretlenmemiş', ne: 'ORBİS\'e göre depoda olup haritada yeri olmayan istifleri gösterir; yanındayken Buradayım ile yeri konur.', is: haritadaYokAc },
     P && { k: 'devirl', g: 'istif', p: 1, i: 'takvim', ad: DEVIR_ADI, alt: 'ORBİS\'e göre', ne: 'Devir olan ve yıl bitince devir olacak istifleri ORBİS\'e göre belirleyip listeler; Excel\'e aktarır.', is: () => { DV.sec = DV.ara = ''; devirAc(); } },
-    P && { k: 'sayim', g: 'istif', p: 1, i: 'yuru', ad: 'Sahada sayım', bul: 'yakındaki istifleri işaretleyin', alt: 'Yerinde kontrol', ne: 'Depoda gezerken en yakın istifleri sırayla getirir; yerinde ya da yok diye işaretler, not bırakırsınız.', is: sayimAc },
+    P && { k: 'sayim', g: 'istif', p: 1, i: 'yuru', ad: 'Sahada sayım', bul: 'yakındaki istifleri işaretleyin ortak sayım', alt: acikSayim() ? 'Ortak sayım sürüyor' : 'Yerinde kontrol', ne: 'Depoda gezerken en yakın istifleri sırayla getirir; yerinde, yok ya da adedi farklı diye işaretler, not bırakırsınız.', is: () => { SAYIM.sekme = ''; sayimAc(); } },
+    Y && { k: 'takip', g: 'istif', p: 1, i: 'kisiler', ad: 'Sayım takibi', bul: 'ortak sayım başlat bitir paylaştır geçmiş rapor', alt: acikSayim() ? 'Ortak sayım sürüyor' : 'Ortak sayım başlatın', ne: 'Ortak sayımı başlatır, parselleri paylaştırır; kimin ne saydığını, eksikleri ve geçmiş sayımları gösterir.', is: takipAc },
     P && { k: 'panel', g: 'veri', p: 1, i: 'tablo', ad: 'İstif kontrol paneli', alt: etb ? etb + ' istifin ETB\'si eksik' : 'ORBİS, E-Satış, ETB', ne: 'ORBİS, E-Satış ve ETB bilgilerini karşılaştırıp bölüm bölüm gösterir.', is: hkAc },
     P && { k: 'degisen', g: 'veri', p: 1, i: 'saat', ad: DEGISEN_ADI, alt: degisimler().length ? degisenOzet(degisimler()[0]) : 'Yeni yüklemede dolar', ne: 'Son ORBİS yüklemelerinde satılan, depodan çıkan ve yeni giren istifleri gösterir.', is: () => { DG.i = 0; degisenAc(); } },
     P && { k: 'orbis', g: 'veri', p: 1, i: 'yukle', ad: 'ORBİS Excel yükle', alt: 'Son yükleme: ' + (oz.sonKontrol || 'henüz yok'), ne: 'ORBİS\'ten indirdiğiniz listeleri yükler ve haritayı günceller.', is: orbisYukleAc },
@@ -8425,7 +8750,7 @@ function sifreGoz(kok) {
 const sifreGizle = () => document.querySelectorAll('.sifre-kap').forEach(k => { const g = k.querySelector('input'); if (g.type === 'text') k.querySelector('.sifre-goz').click(); });
 
 /* ---- Sunucu 10 saniyede yanıt vermezse. Okuma isteği yeniden denenebilir; kayıt isteği iki kez yazılmasın diye yalnız beklenir. ---- */
-const OKUMA_ISLEMLERI = new Set(['durum', 'oturumKontrol', 'veriGetir', 'yonetimBilgisi', 'telegramYoneticiKontrol', 'kayitlar', 'copKutusu', 'ebatDosyalari', 'bolDosyalari', 'hizliGecis', 'esatisOzet', 'istifGecmisi', 'yanlisYilListe', 'hkRaporAl', 'sayimListe', 'tgGecmis', 'tgOzetOnizle', 'tgBotSina', 'plakaListe']);
+const OKUMA_ISLEMLERI = new Set(['durum', 'oturumKontrol', 'veriGetir', 'yonetimBilgisi', 'telegramYoneticiKontrol', 'kayitlar', 'copKutusu', 'ebatDosyalari', 'bolDosyalari', 'hizliGecis', 'esatisOzet', 'istifGecmisi', 'yanlisYilListe', 'hkRaporAl', 'sayimListe', 'sayimDurum', 'sayimGecmis', 'tgGecmis', 'tgOzetOnizle', 'tgBotSina', 'plakaListe']);
 function gecikmeAc(tekrar) {
   const bekliyor = $('loading').style.display === 'flex' || document.querySelector('button[data-mesgul]') || !$('screen-auth').classList.contains('hidden'); if (!bekliyor) return;   // arka plandaki yenilemede uyarı çıkmaz
   const g = $('gecikme'); g.innerHTML = '<span role="status">' + (tekrar ? 'Bağlantı gecikti. Sunucu henüz yanıt vermedi.' : 'Bağlantı gecikti. İşlem sunucuda sürüyor, lütfen bekleyin.') + '</span>';

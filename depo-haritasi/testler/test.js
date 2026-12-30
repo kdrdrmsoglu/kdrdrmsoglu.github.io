@@ -594,6 +594,24 @@ test('Hızlı gönder: en çok 20 istif', async () => {
   hgKur(); await hgDoldur('961'); c("HG.ekli=Array.from({length:19},(_,i)=>({no:String(i),kod:'BR|2026'})); hgEkle()"); assert.equal(c('HG.ekli.length'), 19); c('HG.ekli.pop(); hgEkle()'); assert.equal(c('HG.ekli.length'), 19); hgSon();
 });
 
+/* Ortak sayım */
+test('Ortak sayım: herkesin işareti birleşiyor, ikinci "Yok" kesinleştiriyor, geri alma yalnız kişinin işaretini kaldırıyor', () => {
+  const son = (l, b) => js('[...osKatla(' + JSON.stringify(l) + ",'Ali'," + JSON.stringify(b || []) + ').values()].map(x=>[x.id,x.son.kim,x.son.kod,x.ikinci])'), r = (id, kim, kod, ms) => [id, '1', kim, kod, 20, 5, 5, ms, null, ''];
+  assert.deepEqual(son([r('S1', 'Ali', 'yok', 1), r('S1', 'Veli', 'yok', 2)]), [['S1', 'Veli', 'yok', ['Ali']]]);
+  assert.deepEqual(son([r('S1', 'Ali', 'yok', 1), r('S1', 'Veli', 'yok', 2), r('S1', 'Veli', 'geri', 3)]), [['S1', 'Ali', 'yok', []]]);
+  assert.deepEqual(son([r('S1', 'Ali', 'yok', 5), r('S1', 'Veli', 'yerinde', 2)]), [['S1', 'Ali', 'yok', []]]);   // geç gelen eski işaret yenisinin yerine geçmez
+  assert.deepEqual(son([r('S1', 'Ali', 'yok', 1), r('S1', 'K', 'kaldir', 2)]), []); assert.equal(son([r('S1', 'Ali', 'yok', 1), r('S1', 'K', 'kaldir', 2), r('S1', 'K', 'kaldirGeri', 3)]).length, 1);
+  assert.deepEqual(son([r('S1', 'Veli', 'yok', 9e15)], [{ id: 'S1', numara: '1', sonuc: 'yerinde', ms: 5 }]), [['S1', 'Ali', 'yerinde', []]]);   // telefonun saati geri olsa da
+});
+test('Ortak sayım: işaretler doğru sayıma ve kişiye yazılıyor, kişisel sayım bozulmuyor', async () => {
+  sayimKur(); ortam.navigator.onLine = false; c("SAYIM.sunucu=[]; yerelYaz('sayim',{bas:1,sonuc:{S2:{s:'yerinde',ms:5}},bekleyen:[]}); OS.d=null; osAl({acik:{id:'Sabc123',bas:1,baslatan:'K',dagitim:{a:['A1']}},ben:'A'})");
+  try {
+    c("sayimIsaretle('S1','adet:7')"); assert.deepEqual(js("sayimOku().bekleyen.map(x=>[x.id,x.sonuc,x.sid])"), [['S1', 'adet:7', 'Sabc123']]); assert.deepEqual(js("yerelOku('sayim').bekleyen"), []); assert.deepEqual(js('osParselleri(osOku())'), ['A1']);
+    c("oturum.ad='B'"); assert.equal(js('acikSayim()'), null); c("oturum.ad='A'"); assert.equal(c('sayimBekleyen()'), 1);   // aynı telefondaki başka kişi bu işaretleri kendi adıyla göndermez
+    c("osAl({acik:null})"); assert.equal(c('sayimOku().sonuc.S2.s'), 'yerinde'); assert.equal(c('sayimBekleyen()'), 1);
+  } finally { c("osAl({acik:null}); yerelYaz(osAnahtar(),null); yerelYaz('sayimOrtak',null); OS.d=null"); }
+});
+
 /* Sayım işaretini geri alma */
 const sayimKur = () => { c("oturum={rol:'kullanici',oturum:'x',ad:'A',yetkiler:{}}; veri=Object.assign(veri||{},{istifler:[{id:'S1',numara:'.4.',yil:2027,enlem:41,boylam:34},{id:'S2',numara:'5',yil:2027,enlem:41,boylam:34}]}); SAYIM.sunucu=[{id:'S1',sonuc:'yanlis',ms:1000,kim:'K'},{id:'S2',sonuc:'yok',ms:1000,kim:'K'}]; SAYIM.gidiyor=false; yerelYaz('sayim',null)"); };
 const sorunlar = () => js('sayimSorunlari().map(x=>x.s.id)');
