@@ -709,6 +709,18 @@ test('Uydu karoları birbirinin üstüne taşıyor (arada siyah çizgi kalmasın
   assert.match(f, /UYDU_KARO = 256 \+ [1-4];/); assert.match(f, /style\.width = t\.style\.height = UYDU_KARO/); assert.match(f, /t\.width = t\.height = Math\.round\(UYDU_KARO \*/); assert.match(f, /std\(ox \+ UYDU_KARO, oy \+ UYDU_KARO\)/);
 });
 
+test('Filtre: kısmen nakledilen satışta değil durumdadır, satış değişince durum temizlenir, ORBİS verisi olmayanlar ayrı seçilir', () => {
+  c('_v=veri;_h=haritaVerisiniUygula;haritaVerisiniUygula=()=>{}');
+  try {
+    c("veri=Object.assign({},_v,{istifler:[{id:1,numara:'1',yil:2026,barkod:'Barkodlu',durum:'yarim',agacTuru:'Kayın',adet:5,hacim:2,orbis:{durum:'İhalesi yapıldı, satışı gerçekleşti',nakil:'Kısmen nakledildi'}},{id:2,numara:'2',yil:2026,barkod:'Barkodsuz',durum:'devir',agacTuru:'Göknar',adet:5,hacim:3,orbis:{durum:'İhalesi yapıldı, satışı gerçekleşmedi'}},{id:3,numara:'3',yil:2027,barkod:'Barkodsuz',durum:'aktif',agacTuru:'Göknar',adet:5,hacim:4}]});filtre=bosFiltre()");
+    assert.equal(c("satisGrubu(veri.istifler[0])===SATIS_VAR"), true);
+    c("filtre.satis=[SATIS_VAR];filtre.durum=['yarim']"); assert.equal(c("gorunenler().map(s=>s.id).join()"), '1');
+    c("filtreDegis('satis',SATIS_YOK)"); assert.equal(c("filtre.durum.length+':'+gorunenler().map(s=>s.id).join()"), '0:2'); assert.equal(c("filtreAnaSatirlar().includes('katman-durum')"), false);
+    c("filtre=bosFiltre();filtreDegis('durum',ORBIS_YOK)"); assert.equal(c("gorunenler().map(s=>s.id).join()"), '3');
+    assert.equal(c("excelTumuSayfalari(veri.istifler).map(s=>s.ad).join('|')"), 'Tümü|Satışı gerçekleşti|Satışı gerçekleşmedi|Yeni istif|Kısmen nakledilenler|Devir istifleri|ORBİS verisi yok|Özet|Cinslere göre özet');
+  } finally { c('veri=_v;haritaVerisiniUygula=_h;filtre=bosFiltre()'); }
+});
+
 (async () => {
   for (const [ad, f] of isler) { try { await f(); gecen++; console.log('✓ ' + ad); } catch (e) { kalan.push(ad); console.log('✕ ' + ad + '\n    ' + e.message); } }
   console.log('\n' + gecen + ' geçti, ' + kalan.length + ' kaldı'); process.exit(kalan.length ? 1 : 0);
