@@ -538,12 +538,12 @@ test('Hızlı gönder: geç kalan şoför cevabı ve hata yok sayılıyor, biten
 });
 test('Hızlı gönder: plakanın bir kısmı yazılınca kayıtlı plakalar öneriliyor', async () => {
   const L = [['57 EE 307', 'EMRE DİNCEL'], ['57 EE 12', 'A B'], ['57 EK 1', 'C D'], ['57 EA 1', 'E F'], ['57 EB 1', 'G H'], ['57 AB 1', 'I J']].map(([plaka, sofor]) => ({ plaka, sofor }));
-  const giden = hgKur(g => g.islem === 'hizliPlaka' ? { ok: true, plakalar: g.bas === '57' ? L : [] } : g.islem === 'hizliSofor' && { ok: true, sofor: '' }), say = () => giden.filter(g => g.islem === 'hizliPlaka').map(g => g.bas), l = () => js('hgOneriler().map(x=>x.plaka)');
-  await hgPlakaDene('5'); assert.deepEqual(say(), []); await hgPlakaDene('57'); assert.deepEqual(say(), ['57']); assert.deepEqual(l(), []);
-  await hgPlakaDene('57 e'); assert.deepEqual(l(), ['57 EE 307', '57 EE 12', '57 EK 1', '57 EA 1']); await hgPlakaDene('57ee3'); assert.deepEqual(l(), ['57 EE 307']); assert.deepEqual(say(), ['57']);
+  const giden = hgKur(g => g.islem === 'plakaListe' ? { ok: true, plakalar: L } : g.islem === 'hizliSofor' && { ok: true, sofor: '' }), say = () => giden.filter(g => g.islem === 'plakaListe').length, l = () => js('hgOneriler().map(x=>x.plaka)');
+  await hgPlakaDene('5'); assert.equal(say(), 0); await hgPlakaDene('57'); await hgTur(); assert.equal(say(), 1); assert.equal(l().length, 4); await hgPlakaDene('ek'); assert.deepEqual(l(), ['57 EK 1']);
+  await hgPlakaDene('57 e'); assert.deepEqual(l(), ['57 EE 307', '57 EE 12', '57 EK 1', '57 EA 1']); await hgPlakaDene('57ee3'); assert.deepEqual(l(), ['57 EE 307']); assert.equal(say(), 1);
   c('hgOneriSec(0)'); assert.deepEqual(js('[HG.plaka,HG.sofor,HG.soforOto]'), ['57 EE 307', 'EMRE DİNCEL', true]); assert.deepEqual(l(), []); assert.deepEqual(hgSoforSay(giden), []);
   await hgPlakaDene('57 ek'); assert.equal(c('HG.sofor'), ''); c("HG.sofor='ELLE'; hgSoforOto(false); hgOneriSec(0)"); assert.deepEqual(js('[HG.plaka,HG.sofor,HG.soforOto]'), ['57 EK 1', 'ELLE', false]);
-  for (const y of [{ ok: false, hata: 'İstek geçersiz.' }, 'yok']) { const g = hgKur(x => x.islem === 'hizliPlaka' && y); await hgPlakaDene('57 e'); await hgPlakaDene('57 ee'); assert.deepEqual(l(), []); assert.equal(c('HG.hata'), ''); assert.equal(g.filter(x => x.islem === 'hizliPlaka').length, 1); }
+  for (const y of [{ ok: false, hata: 'İstek geçersiz.' }, 'yok']) { const g = hgKur(x => x.islem === 'plakaListe' && y); await hgPlakaDene('57 e'); await hgPlakaDene('57 ee'); assert.deepEqual(l(), []); assert.equal(c('HG.hata'), ''); assert.equal(g.filter(x => x.islem === 'plakaListe').length, 1); }
   hgSon();
 });
 test('Hızlı gönder: plaka ve şoför yazılmadan gönderilmiyor', async () => {
@@ -579,9 +579,16 @@ test('Hızlı gönder: giriş yalnız son 14 günde kullanan için önceden yap�
   c("oturum.ad='Başkası'"); assert.deepEqual(js('hgSonOku()'), {}); hgSon();
 });
 test('Hızlı gönder: öneri listesindeki plakanın şoförü sorulmadan dolar', async () => {
-  const giden = hgKur(g => g.islem === 'hizliPlaka' && { ok: true, plakalar: [{ plaka: '57 EE 307', sofor: 'EMRE DİNCEL' }] });
+  const giden = hgKur(g => g.islem === 'plakaListe' && { ok: true, plakalar: [{ plaka: '57 EE 307', sofor: 'EMRE DİNCEL' }] });
   await hgPlakaDene('57'); await hgTur(); await hgPlakaDene('57ee307'); assert.equal(c('HG.sofor'), 'EMRE DİNCEL'); assert.deepEqual(hgSoforSay(giden), []);
-  c('hgSifirla()'); await hgPlakaDene('57'); await hgPlakaDene('57 e'); assert.equal(giden.filter(g => g.islem === 'hizliPlaka').length, 1); assert.equal(c('hgOneriler().length'), 1); c('hgUnut()'); assert.deepEqual(js('HG.plakalar'), {}); hgSon();
+  c('hgSifirla()'); await hgPlakaDene('57'); await hgPlakaDene('57 e'); assert.equal(giden.filter(g => g.islem === 'plakaListe').length, 1); assert.equal(c('hgOneriler().length'), 1); c('hgUnut()'); assert.deepEqual(js('HG.plakalar.liste'), []); hgSon();
+});
+test('Plaka önerisi: liste cihazda durur, başkasına gösterilmez, çıkışta silinir', async () => {
+  let ac = null; const giden = hgKur(async g => { if (g.islem !== 'plakaListe') return; if (ac) await new Promise(o => { ac = o; }); return { ok: true, plakalar: [{ plaka: '57 AC 307', sofor: 'EMRE DİNCEL' }] }; });
+  c('hgPlakaHazirla()'); await hgTur(); assert.equal(giden.filter(g => g.islem === 'plakaListe').length, 1);
+  c("HG.plakaKim='';hgSifirla()"); ac = () => { }; c("hgPlakaYaz({value:'57ac'})"); assert.deepEqual(js('hgOneriler().map(x=>x.plaka)'), ['57 AC 307']);   // yeniden açılışta cevap beklenmez
+  c("_ad=oturum.ad;oturum.ad='Başkası'"); assert.deepEqual(js('hgPlakalar().liste'), []); c('oturum.ad=_ad'); assert.equal(js('hgPlakalar().liste.length'), 1);
+  c('hgUnut()'); assert.ok(!Object.values(depo).some(d => /EMRE/.test(d))); hgSon();
 });
 test('Hızlı gönder: en çok 20 istif', async () => {
   hgKur(); await hgDoldur('961'); c("HG.ekli=Array.from({length:19},(_,i)=>({no:String(i),kod:'BR|2026'})); hgEkle()"); assert.equal(c('HG.ekli.length'), 19); c('HG.ekli.pop(); hgEkle()'); assert.equal(c('HG.ekli.length'), 19); hgSon();
