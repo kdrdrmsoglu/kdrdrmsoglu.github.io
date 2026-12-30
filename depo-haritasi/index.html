@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v63 · 30.12.2026',
+  SURUM: 'v64 · 30.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -310,14 +310,15 @@ button.t-title[aria-expanded=true] .ok{transform:rotate(180deg)}
 .tot-chip svg{width:22px;height:22px;flex:none}
 /* Açılan özet: telefonda ikişerli, bilgisayarda tek sırada durum kartları */
 .totals.ac{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;max-height:100%;overflow-y:auto}
-.totals .tot-main,.totals .yok-chip{grid-column:1/-1}
+.totals .tot-main{grid-column:1/-1}
+.oz-parsel{grid-column:1/-1;min-width:0}.oz-parsel>b{display:block;margin:2px 2px 6px;font-size:.88rem;color:var(--baslik)}.oz-gruplar{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}.oz-grup{border:1px solid var(--cizgi);border-radius:13px;background:var(--yuzey);color:var(--ink);min-width:0}.oz-grup[open]{grid-column:1/-1}.oz-grup summary{display:flex;align-items:center;gap:8px;min-height:52px;padding:7px 11px;cursor:pointer;list-style:none;line-height:1.25;font-size:.88rem}.oz-grup summary::-webkit-details-marker{display:none}.oz-grup summary::after{content:'▾';margin-left:auto;color:var(--baslik)}.oz-grup[open] summary::after{content:'▴'}.oz-grup summary b{display:block;font-size:1rem;color:var(--baslik)}.oz-ic{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:6px;padding:0 8px 8px}.oz-p{min-height:46px;padding:5px 10px;border:1px solid var(--cizgi);border-radius:11px;background:var(--zemin);color:var(--ink);text-align:left;font-size:.8rem;line-height:1.25;font-variant-numeric:tabular-nums}.oz-p b{display:block;font-size:.92rem;color:var(--baslik)}.oz-p[aria-pressed=true]{border-color:var(--forest-3);box-shadow:inset 0 0 0 2px var(--forest-3)}.oz-p.bos{opacity:.65}
 .totals .tot-main{padding:9px 14px;line-height:1.3}.totals .tot-main .l{font-size:.78rem}.totals .tot-main .v{font-size:1.2rem}
 .totals .tot-chip{gap:10px;padding:9px 12px;font-size:.88rem;line-height:1.25;overflow-wrap:break-word;transition:border-color .17s,box-shadow .17s}
 .totals .tot-chip b{display:block;font-size:1.15rem;font-weight:800;color:var(--baslik)}.totals .tot-chip small{font-size:.82rem}.totals .tot-chip svg{width:28px;height:28px}
 .totals .tot-chip[aria-pressed=true]{border-color:var(--forest-3);box-shadow:inset 0 0 0 1px var(--forest-3)}
 @media(hover:hover){.totals .tot-chip:hover{border-color:var(--forest-3);box-shadow:0 2px 8px rgba(0,0,0,.16)}}
 @media(max-width:480px){.totals .tot-chip{gap:8px;padding:8px 9px}.totals .tot-chip svg{width:24px;height:24px}}
-@media(min-width:900px){.totals.ac{grid-template-columns:repeat(5,1fr)}.totals .yok-chip{grid-column:auto}.totals .tot-chip:last-child:nth-child(5){grid-column:span 2}}
+@media(min-width:900px){.totals.ac{grid-template-columns:repeat(4,1fr)}.oz-gruplar{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}}
 
 /* ---------- Harita ---------- */
 #map{flex:1;min-height:0;background:#e9efe9;z-index:1}
@@ -495,7 +496,9 @@ button.t-title[aria-expanded=true] .ok{transform:rotate(180deg)}
 #soru{z-index:6000;align-items:center;padding:16px}#soru .sheet{border-radius:18px;width:min(460px,100%);max-height:80dvh}
 #soru-yazi{white-space:pre-line;font-weight:600;line-height:1.5;margin-bottom:14px}
 .is-kutu{border:1px solid #c9d8cf;border-radius:13px;background:#f8fbf9;padding:10px 12px;margin-bottom:8px}.is-kutu.sorun{border-color:#D55E00}
-.is-kutu .btns{margin-top:8px}.is-kutu .sayim-btn{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.sayim-btn .btn{padding:0 4px;font-size:.88rem}#sayim-liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:0 10px}
+.is-kutu .btns{margin-top:8px}.is-kutu .sayim-btn{display:grid;grid-template-columns:1.25fr .85fr 1fr;gap:8px}.sayim-btn .btn{min-height:58px;padding:0 4px;font-size:.98rem;touch-action:manipulation}.sayim-btn .yok{background:var(--yuzey);color:#A33F00;border:2px solid #D55E00}.koyu .sayim-btn .yok{color:#FFC9A3}.sayim-btn [aria-pressed=true]{outline:3px solid #0072B2;outline-offset:2px}
+.sayim-bas{display:flex;align-items:baseline;gap:8px}.sayim-bas b{font-size:1.3rem;font-variant-numeric:tabular-nums}.sayim-bas span{flex:1;color:var(--muted);font-weight:700}.sayim-bas i{flex:none;font-style:normal;font-weight:800;font-variant-numeric:tabular-nums}.is-kutu.enyakin{border:2px solid var(--forest)}.koyu .is-kutu.enyakin{border-color:#6FC79B}.sayim-not{margin-top:4px;padding-left:9px;border-left:3px solid #0072B2;font-size:.9rem;overflow-wrap:anywhere}
+.sayim-son{position:sticky;bottom:calc(-16px - var(--safe-b));z-index:3;display:flex;align-items:center;gap:8px;margin:10px -16px 0;padding:10px 16px calc(12px + var(--safe-b));background:var(--zemin);border-top:1px solid var(--cizgi);box-shadow:0 -6px 18px rgba(0,0,0,.12)}.sayim-son:empty{display:none}.sayim-son>div{flex:1;min-width:0;font-weight:800;line-height:1.3}.sayim-son small{display:block;font-weight:600;color:var(--muted)}.sayim-son .btn{flex:none;min-height:50px;padding:0 14px}.sayim-gec{display:flex;align-items:center;gap:10px}.sayim-gec>div{flex:1;min-width:0;overflow-wrap:anywhere}.sayim-gec .btn{flex:none;min-height:48px;padding:0 14px}#sayim-liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:0 10px}
 details.is-kutu summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;list-style:none}details.is-kutu summary::-webkit-details-marker{display:none}
 .fav-izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:0 10px}.fav-bas{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;text-align:left;color:inherit}.fav-m{flex:none;text-align:right;color:var(--forest);font-variant-numeric:tabular-nums}.fav-m small{display:block;font-weight:600;font-size:.72rem}.koyu .fav-m{color:var(--ink)}
 .fav-geri{display:flex;align-items:center;gap:10px;justify-content:space-between}.fav-geri .btn{flex:none}
@@ -637,7 +640,6 @@ tfoot td{position:sticky;bottom:0;background:#e9f3ec;font-weight:800}
 .menu-satir.kirmizi{background:#fdecec;border:2px solid #b91c1c;color:#8f1414}.menu-satir.kirmizi small{color:#8f1414}
 .fark-rozet{position:absolute;right:-4px;top:-4px;background:#b91c1c;color:#fff;border:2px solid #fff;border-radius:999px;font-size:.62rem;font-weight:800;padding:1px 5px;line-height:1.3}
 #btn-menu{position:relative}
-.yok-chip{border:2px solid #D55E00!important;background:#fff4ec!important}
 .liste-tbl th{vertical-align:top}.liste-tbl th .srt{font:inherit;font-weight:800;color:var(--forest);white-space:nowrap;padding:0;display:block;margin-bottom:4px}
 .sut-ara{width:100%;min-width:70px;font-size:.78rem;padding:4px 6px;border:1px solid #c9d8cf;border-radius:7px;font-weight:500}
 /* İstif listesi: bilgisayarda geniş pencere, sağa sola kaydırmadan bütün sütunlar */
@@ -906,7 +908,8 @@ td .kopya,.kopya{cursor:copy;border-bottom:1px dotted currentColor}
 .katman .katman{margin:10px 0 0;border-style:dashed;border-left-style:solid}.katman .katman>.katman-ad::before{counter-increment:none;content:'↳'}.filtre-devir{margin:8px 0 0}
 /* Bilgisayarda filtre soldan açılır: harita (ya da liste) daralır, üstü örtülmez ve kullanılmaya devam eder */
 @media(min-width:1000px){
-  body:has(#pencere:not(.hidden)>:is(.filtre-pencere,.menu-pencere)) #screen-map{left:440px}
+  body:has(#pencere:not(.hidden)>:is(.filtre-pencere,.menu-pencere)) :is(#screen-map,#kart){left:440px}
+  body:has(#pencere:not(.hidden)>:is(.filtre-pencere,.menu-pencere)) :is(#toast,#gecikme){left:calc(50% + 220px)}
   #pencere:has(>:is(.filtre-pencere,.menu-pencere)){right:auto;width:440px;background:none;align-items:stretch}
   #pencere .sheet:is(.filtre-pencere,.menu-pencere){width:100%;height:100dvh;max-height:100dvh;padding:16px 16px 18px;border-right:1px solid var(--cizgi);box-shadow:8px 0 26px rgba(0,0,0,.18);animation:filtreYan .2s ease}
   #pencere .sheet.menu-pencere h3{margin:-16px -4px 8px;padding:12px 4px 8px}
@@ -922,6 +925,8 @@ td .kopya,.kopya{cursor:copy;border-bottom:1px dotted currentColor}
   #liste-hizli .filtre-bulunan{background:var(--zemin)}
   #pencere .sheet.liste-pencere:has(#liste-hizli:not(.hidden)){padding-left:464px;animation:none}
 }
+.sheet h3 .yan-gizle{margin-left:auto;flex:none;width:auto;min-height:44px;padding:0 14px;border-radius:10px;background:var(--tbas);border:1px solid var(--cizgi);color:var(--baslik);font-weight:800;font-size:.9rem}.filtre-kapa{width:auto;padding:0 14px;font-weight:800;font-size:.9rem}
+@media(max-width:480px){.sayim-btn .smg{display:none}}
 @media(max-width:999px){.filtre-bulunan{display:none}}
 .filtre-pencere .katman-bas{text-transform:uppercase}.liste-filtre .katman-bas{font-size:.84rem;letter-spacing:.3px;margin:0 0 14px}.liste-filtre .katman-bas::after{content:':'}.liste-filtre .filtre-durum{margin-top:14px}.liste-filtre details>div{margin-top:10px}
 .filtre-alan .f{margin:0 0 12px}
@@ -1071,8 +1076,8 @@ html.koyu{--zemin:#13231B;--yuzey:#1B3026;--tbas:#24402F;--satir1:#1A2E24;--sati
 .koyu .is-ad,.koyu .is-ad small,.koyu .gecmis time,.koyu .gecmis small,.koyu .sw small{color:var(--muted)}.koyu .is-ad{color:var(--baslik)}
 .koyu .status{background:#0F1C15;color:var(--ink);border-color:var(--cizgi)}
 .koyu .card h2{color:var(--baslik)}.koyu .adm-gezinti button.on{background:#2D6A4F;border-color:#6FC79B}
-.koyu :is(.uyari,.rapor,.bilgi-not,.hk-adim,.hk-kart,.kalan-kutu,.hk-bolum-ust,.f-err,.yok-chip,.hk-cip,.secim-acik){--ink:#10241a;--muted:#3f5548;--baslik:#1B4332;--forest:#1B4332;color:#10241a}
-.koyu .hk-bolum-ust span{color:#10241a}.koyu .tot-chip.yok-chip small{color:#3f5548}
+.koyu :is(.uyari,.rapor,.bilgi-not,.hk-adim,.hk-kart,.kalan-kutu,.hk-bolum-ust,.f-err,.hk-cip,.secim-acik){--ink:#10241a;--muted:#3f5548;--baslik:#1B4332;--forest:#1B4332;color:#10241a}
+.koyu .hk-bolum-ust span{color:#10241a}
 .koyu :is(.uyari,.rapor,.bilgi-not,.hk-adim,.kalan-kutu,.hk-bolum-ust) .btn.s{background:#EEF3F0;color:#10241a;border-color:#CDDBD2}
 .koyu .rapor .tbl{--yuzey:#FBFDFC;--satir1:#FBFDFC;--satir2:#F0F5F2;--tbas:#E8EFEA;--satir-ust:#DCEBE2;--cizgi:#D3DFD7}
 .koyu .etiket{background:#F4F8F5}.koyu .sat-var{color:#7BE0B0}.koyu .sat-yok{color:#FFB98A}.koyu .sat-yeni{color:#8CCBF5}.koyu .ebat td small{color:var(--muted)}
@@ -1566,7 +1571,7 @@ function toast(t, err, geri) {   // geri: bildirimde "Geri al" düğmesi çıkar
   clearTimeout(toast._h); toast._h = setTimeout(() => x.style.display = 'none', geri ? 8000 : err ? 6500 : 3600);
 }
 function yukleniyor(acik, t) { $('loading').style.display = acik ? 'flex' : 'none'; if (t) $('loading-text').textContent = t; }
-function ekran(id) { ['screen-auth', 'screen-map', 'screen-admin'].forEach(s => $(s).classList.toggle('hidden', s !== id)); if (id === 'screen-map' && harita) setTimeout(() => harita.invalidateSize(), 60); }
+function ekran(id) { ['screen-auth', 'screen-map', 'screen-admin'].forEach(s => $(s).classList.toggle('hidden', s !== id)); if (id !== 'screen-map' && yanPencere()) pencereKapat(); else if (id === 'screen-map') setTimeout(yanAc, 0); if (id === 'screen-map' && harita) setTimeout(() => harita.invalidateSize(), 60); }
 function yerelOku(k, v) { try { const x = localStorage.getItem(DEPO + k); return x ? JSON.parse(x) : v; } catch (e) { return v; } }
 function yerelYaz(k, v) { try { if (v === null) localStorage.removeItem(DEPO + k); else localStorage.setItem(DEPO + k, JSON.stringify(v)); return true; } catch (e) { return false; /* yer yok */ } }
 // Oturumun rolü; çıkış yapıldıysa boş (çıkıştan sonra kapanan pencereler hata vermesin)
@@ -2699,6 +2704,23 @@ function haritaVerisiniUygula() {
   if (secili && !$('kart').classList.contains('hidden')) { const x = veri.istifler.find(i => i.id === secili); if (x) kartCiz(x); else kartKapat(); }
 }
 
+/* Özet'teki parsel toplamları: A, B, C, D kapalı durur, dokununca parselleri açılır. Parsele dokununca haritada yalnız o parsel kalır.
+   Sayılar öteki filtrelere uyar; parselsiz istifler de yazılır ki toplam üstteki toplamla aynı olsun. */
+const ozAcik = new Set(), PARSELSIZ = 'Parseli belirsiz';
+function parselToplamlari(gor, secim) {
+  const t = {}, grup = {}; (veri.parseller || []).forEach(p => { t[p.ad] = { ad: p.ad, n: 0, m: 0 }; });
+  (yalniz ? gor : veri.istifler.filter(s => filtreUyar(s, 'parsel'))).forEach(s => { if (!secim && s.durum === 'sevk') return; const ad = s._parsel || PARSELSIZ, x = t[ad] = t[ad] || { ad, n: 0, m: 0 }; x.n++; x.m += depodakiHacim(s); });
+  Object.values(t).forEach(x => { const g = x.ad === PARSELSIZ ? x.ad : (x.ad.match(/^\D+/) || [x.ad])[0].trim(), k = grup[g] = grup[g] || { ad: g, n: 0, m: 0, l: [] }; k.n += x.n; k.m += x.m; k.l.push(x); });
+  return Object.values(grup).map(g => (g.l.sort((a, b) => trKiyas(a.ad, b.ad)), g)).sort((a, b) => (a.ad === PARSELSIZ) - (b.ad === PARSELSIZ) || trKiyas(a.ad, b.ad));
+}
+function ozetParselCiz(kutu, gor, secim) {
+  if (!(veri.parseller || []).length || !rolu() || rolu() === 'misafir') return;
+  const e = document.createElement('div'); e.className = 'oz-parsel';
+  const yaz = x => fmt0(x.n) + ' istif · ' + fmt0(Math.round(x.m)) + ' m³', dugme = x => { const on = filtre.parsel.indexOf(x.ad) >= 0; return '<button type="button" class="oz-p' + (x.n ? '' : ' bos') + '" aria-pressed="' + on + '" onclick="ozetParselSec(\'' + esc(x.ad) + '\')"><b>' + (on ? '✓ ' : '') + esc(x.ad) + '</b>' + yaz(x) + '</button>'; };
+  e.innerHTML = '<b>Parsel toplamları</b><div class="oz-gruplar">' + parselToplamlari(gor, secim).map(g => '<details class="oz-grup" data-g="' + esc(g.ad) + '"' + (ozAcik.has(g.ad) ? ' open' : '') + ' ontoggle="ozAcik[this.open?\'add\':\'delete\'](this.dataset.g)"><summary><span><b>' + esc(g.ad.length === 1 ? g.ad + ' parseli' : g.ad) + '</b>' + yaz(g) + '</span></summary><div class="oz-ic">' + g.l.map(dugme).join('') + '</div></details>').join('') + '</div>';
+  kutu.appendChild(e);
+}
+function ozetParselSec(ad) { yalnizKapat(); filtre.parsel = filtre.parsel.indexOf(ad) >= 0 ? [] : [ad]; haritaVerisiniUygula(); }
 function toplamCiz(gor) {
   const say = {}, hac = {};
   Object.keys(AYARLAR.DURUM_GORUNUMU).forEach(k => { say[k] = 0; hac[k] = 0; });
@@ -2725,17 +2747,7 @@ function toplamCiz(gor) {
     c.onclick = () => { yalnizKapat(); { const i = filtre.durum.indexOf(k); if (i >= 0) filtre.durum.splice(i, 1); else filtre.durum = [k]; } haritaVerisiniUygula(); };
     kutu.appendChild(c);
   });
-  // ORBİS'e göre depoda olup haritada pini olmayan istifler
-  const oz = veri.orbisOzet;
-  if (oz && oz.sonKontrolMs) {
-    const yok = haritadaYokGuncel();
-    const c = document.createElement('button'); c.type = 'button'; c.className = 'tot-chip yok-chip';
-    const hac = yok.liste.reduce((a, x) => a + (Number(x.hacim) || 0), 0);
-    c.setAttribute('aria-label', 'ORBİS\'e göre depoda olup haritada pini olmayan ' + yok.sayi + ' istif. Listeyi açmak için dokunun.');
-    c.innerHTML = YOK_SIMGE + '<span>' + HARITADA_YOK_ADI + '<b>' + fmt0(yok.sayi) + ' istif</b><small>ORBİS\'e göre · ' + fmt3(hac) + ' m³</small></span>';
-    c.onclick = () => { toplamAcKapa(false); haritadaYokAc(); };
-    kutu.appendChild(c);
-  }
+  ozetParselCiz(kutu, gor, secim);
 }
 /* Sunucudan gelen eski adlı yazıları (ortak defterdeki "Yarım", "Haritada yok" gibi) ekranda yeni adlarla gösterir.
    Defterdeki kayıtlar değişmez; diğer uygulamalar aynı değerleri okumaya devam eder. */
@@ -3041,7 +3053,18 @@ function pencereAc(html, genis, k, ac) {
   if (k) { const i = pencereYolu.findIndex(x => x.k === k); if (i >= 0) pencereYolu.length = i; pencereYolu.push({ k, ac }); } yolDisi = !k;
   p.innerHTML = html; tabloKart(p); sifreGoz(p); $('pencere').classList.remove('hidden'); haritayiTut();
 }
-function pencereKapat() { sesDur(); pencereYolu.length = 0; sayimDur(); if (hizli.izle !== null) hizliKapat(); altKapat(); $('pencere').classList.add('hidden'); $('pencere-ic').innerHTML = ''; haritayiTut(); }
+function pencereKapat() { sesDur(); pencereYolu.length = 0; sayimDur(); if (hizli.izle !== null) hizliKapat(); altKapat(); $('pencere').classList.add('hidden'); $('pencere-ic').innerHTML = ''; haritayiTut(); setTimeout(yanAc, 0); }
+/* Bilgisayarda Menü ya da Filtreler solda sabit durur: başka pencere kapanınca geri gelir. "Gizle" denince kapanır, Menü ya da
+   Filtreler düğmesine basılınca yeniden sabitlenir. Seçim bu bilgisayarda hatırlanır ('menu', 'filtre' ya da 'gizli'). */
+const yanPencere = () => filtreYanda() && !$('pencere').classList.contains('hidden') && !!document.querySelector('#pencere-ic:is(.menu-pencere,.filtre-pencere)');
+function yanAc() {
+  if (!filtreYanda() || !oturum || rolu() === 'misafir' || !harita || $('screen-map').classList.contains('hidden') || !$('pencere').classList.contains('hidden')) return;
+  const k = yerelOku('yan', 'menu'); if (k === 'filtre') filtreAc(true); else if (k !== 'gizli') menuAc(true);
+}
+function yanGizle() { yerelYaz('yan', 'gizli'); pencereKapat(); }
+function yanBaslik(t, k) { if (!filtreYanda()) return baslik(t); yerelYaz('yan', k); return '<h3><span class="bas-yazi">' + t + '</span><button type="button" class="yan-gizle" onclick="yanGizle()">« Gizle</button></h3>'; }
+// Sabit duran menüdeki sayılar haritayla birlikte yenilenir
+function yanTazele() { if (!yanPencere() || !$('menu-ara')) return; menuOgeleri().forEach(x => document.querySelectorAll('#pencere-ic [data-k="' + x.k + '"] small').forEach(e => { if (e.textContent !== x.alt) e.textContent = x.alt; })); }
 function pencereGeri() {
   const h = pencereYolu[pencereYolu.length - (yolDisi ? 1 : 2)]; if (!h) { pencereKapat(); return; }
   sayimDur(); if (hizli.izle !== null) hizliKapat(); altGizle(); h.ac();
@@ -3499,7 +3522,7 @@ function duzenlemeGeri(eski) {
 }
 function istifEskisi(id) { const s = id && veri.istifler.find(x => x.id === id); if (!s) return null; const e = { id }; ISTIF_ALANLARI.forEach(k => { e[k] = s[k]; }); if (konumluMu(s)) [e.enlem, e.boylam] = hamYer(s); return e; }
 // Kaydedince form kapanır. İstif notlarından gelindiyse listeye dönülür; kullanıcı bu arada başka pencereye geçtiyse o pencereye dokunulmaz
-function kayitPenceresi(pencere, dugme) { if (pencere === 'notlar') { if (dugme && dugme.isConnected) notlarAc(); } else if (pencere) pencereKapat(); }
+function kayitPenceresi(pencere, dugme) { if (pencere === 'notlar' || pencere === 'sayim') { if (dugme && dugme.isConnected) pencere === 'sayim' ? sayimAc() : notlarAc(); } else if (pencere) pencereKapat(); }
 async function istifKaydet(g, mesaj, pencere, zorla, geri) {
   const eskisi = geri ? null : istifEskisi(g.id);
   const b = $('if-kaydet'); dugmeMesgul(b, true, 'Kaydediliyor…');
@@ -3510,7 +3533,8 @@ async function istifKaydet(g, mesaj, pencere, zorla, geri) {
     if (i >= 0) veri.istifler[i] = r.istif; else veri.istifler.push(r.istif);
     yerelYaz('veri', veri);
     kayitPenceresi(pencere, b);
-    toast(mesaj, false, duzenlemeGeri(eskisi));
+    toast(mesaj, false, pencere === 'sayim' ? null : duzenlemeGeri(eskisi));
+    if (pencere === 'sayim' || $('sayim-liste')) { haritaVerisiniUygula(); sayimCiz(); return; }
     if (pencere === 'notlar' || $('nt-liste')) { haritaVerisiniUygula(); notlarCiz(); return; }
     secili = r.istif.id; haritaVerisiniUygula(); istifSec(r.istif.id);
   } catch (e) {
@@ -3520,8 +3544,8 @@ async function istifKaydet(g, mesaj, pencere, zorla, geri) {
       // İnternet yok: değişiklik telefonda bekler
       if (!g.id) g.id = 'YEREL' + Date.now();
       const i = veri.istifler.findIndex(x => x.id === g.id); if (i >= 0) veri.istifler[i] = g; else veri.istifler.push(g);
-      kayitPenceresi(pencere, b); haritaVerisiniUygula(); notlarCiz();
-      if (bekleyeneAl(g, 'Değişiklik telefonda bekliyor, bağlantı gelince gönderilecek.') && eskisi) toast('Değişiklik telefonda bekliyor, bağlantı gelince gönderilecek.', false, duzenlemeGeri(eskisi)); if (navigator.onLine && !sunucuYok) kuyruguGonder();
+      kayitPenceresi(pencere, b); haritaVerisiniUygula(); notlarCiz(); sayimCiz();
+      if (bekleyeneAl(g, 'Değişiklik telefonda bekliyor, bağlantı gelince gönderilecek.') && eskisi && pencere !== 'sayim') toast('Değişiklik telefonda bekliyor, bağlantı gelince gönderilecek.', false, duzenlemeGeri(eskisi)); if (navigator.onLine && !sunucuYok) kuyruguGonder();
     } else if (e.kilitli) { kilitAc(() => istifKaydet(g, mesaj, false, zorla, geri)); }
     else if (!e.oturum) { const err = $('if-hata'); if (err && pencere) { err.textContent = hata(e); err.className = 'f-err show'; } else toast(hata(e), true); }
   } finally { dugmeMesgul(b, false); }
@@ -3753,9 +3777,9 @@ function filtreIc() {
       '<div class="note" style="margin:4px 0 0">ORBİS\'e göre depoda olan ama haritada pini olmayan istifler. Son ORBİS yüklemesi: ' + esc(veri.orbisOzet.sonKontrol) + '.</div>' : '') +
     (personel() && filtreDegerleri('kaynak').length > 1 ? '<div class="filtre-kaynak">' + filtreSatiri('kaynak', 'Kaynak', ['Sizin haritanız', 'Dış harita']) + '</div>' : '') + '</div>' + (filtreYanda() ? '' : '<div class="filtre-sutun">' + cins + '</div>') + '</div>';
 }
-function filtreAc() {
-  yalnizKapat();
-  pencereAc(baslik('<svg class="smg" aria-hidden="true"><use href="#i-' + (filtreYanda() ? 'suzgec' : 'ara') + '"/></svg> Filtreler') + '<div id="filtre-ic">' + filtreIc() + '</div>' +
+function filtreAc(kendi) {   // kendi: yan bölüm kendiliğinden geri geliyor, haritada seçilen istifler bozulmaz
+  if (kendi !== true) yalnizKapat();
+  pencereAc(yanBaslik('<svg class="smg" aria-hidden="true"><use href="#i-' + (filtreYanda() ? 'suzgec' : 'ara') + '"/></svg> Filtreler', 'filtre') + '<div id="filtre-ic">' + filtreIc() + '</div>' +
     '<div class="btns"><button class="btn s" onclick="filtreTemizle()">Filtreleri temizle</button><button class="btn p harita-goster" onclick="pencereKapat()">Haritada göster</button></div>', 'filtre');
 }
 function filtreDegis(alan, d) {
@@ -3767,7 +3791,7 @@ function filtreDegis(alan, d) {
 }
 // Açık istif listesini yeniler; haritanın filtre paneli haritayla birlikte yenilenir (filtrePaneli)
 function filtreEkrani() { if ($('liste-govde')) { listeFiltreCiz(); listeYenile(); } }
-function filtrePaneli() { const e = $('filtre-ic'); if (e) e.innerHTML = filtreIc(); }
+function filtrePaneli() { yanTazele(); const e = $('filtre-ic'); if (e) e.innerHTML = filtreIc(); }
 function filtreleriBosalt() { filtre = bosFiltre(); $('ara').value = ''; haritaVerisiniUygula(); }
 function filtreTemizle() { filtreleriBosalt(); filtreEkrani(); }
 
@@ -3809,7 +3833,7 @@ function listeSatirlari() {
 let listeDigerAcik = false;
 function listeHizliFiltre() {
   const diger = ['parsel', 'alan'].filter(a => filtre[a].length).length;
-  return '<div class="liste-filtre"><div class="filtre-bulunan"><span id="filtre-bulunan"></span><button type="button" class="btn s" onclick="listeHepsiniTemizle()">Temizle</button><button type="button" class="x filtre-kapa" onclick="listeAcilir(\'liste-hizli\')" aria-label="Filtreyi kapat">✕</button></div>' + filtreAnaSatirlar() + filtreCinsSatirlari() +
+  return '<div class="liste-filtre"><div class="filtre-bulunan"><span id="filtre-bulunan"></span><button type="button" class="btn s" onclick="listeHepsiniTemizle()">Temizle</button><button type="button" class="x filtre-kapa" onclick="listeAcilir(\'liste-hizli\')" aria-label="Filtreyi gizle">« Gizle</button></div>' + filtreAnaSatirlar() + filtreCinsSatirlari() +
     '<details class="katman-diger"' + (listeDigerAcik || diger ? ' open' : '') + ' ontoggle="listeDigerAcik=this.open"><summary>Parsel, alan şirket' + (diger ? ' (' + diger + ' seçili)' : '') + '</summary>' +
     filtreSatiri('parsel', 'Parsel', filtreDegerleri('parsel')) + filtreAlanSecimi() + '</details></div>';
 }
@@ -5057,9 +5081,9 @@ function notlarCiz() {
 }
 // Listeden de istif kartındaki "Not bırak"tan da açılır; kaydedince açıldığı yere dönülür. Not yazarak ya da sesle bırakılır
 function notDuzenle(id) {
-  if (!yetki('duzenle')) { if (oturum.yetkiler && oturum.yetkiler.kilitli) kilitAc(() => { notlarAc(); notDuzenle(id); }); return; }
+  if (!yetki('duzenle')) { if (oturum.yetkiler && oturum.yetkiler.kilitli) { const sy = !!$('sayim-liste'); kilitAc(() => { if (sy) sayimAc(); else notlarAc(); notDuzenle(id); }); } return; }
   const s = veri.istifler.find(x => x.id === id); if (!s) { toast('Bu istif artık haritada yok.', true); notlarCiz(); return; }
-  NT.liste = !!$('nt-liste'); if (NT.liste) NT.yer = $('pencere-ic').scrollTop; NT.id = id; NT.ilk = metin(s.not).trim();
+  NT.liste = !!$('nt-liste'); NT.sayim = !!$('sayim-liste'); if (NT.liste) NT.yer = $('pencere-ic').scrollTop; NT.id = id; NT.ilk = metin(s.not).trim();
   pencereAc(baslik(simge('not') + ' İstif ' + esc(noSade(s.numara)) + (s.yil ? ' · ' + esc(s.yil) : '') + ' · Not') + '<div id="if-hata" class="f-err"></div>' +
     '<div class="f"><label for="nt-yazi">Not</label><textarea id="nt-yazi" maxlength="500" rows="5">' + esc(s.not || '') + '</textarea><div class="ses-satir">' + (SES_TANIMA || SES_TELEFON ? '<button type="button" class="btn s" id="nt-ses" aria-pressed="false" onclick="sesBaslat(notDinle,\'nt-yazi\')">' + simge('mikrofon') + ' Sesle bırak</button>' : '') + '<span class="ses-durum" id="nt-durum" role="status"></span></div></div>' +
     '<div class="btns"><button type="button" class="btn s" onclick="pencereGeri()">Vazgeç</button>' + (NT.ilk ? '<button type="button" class="btn d" onclick="$(\'nt-yazi\').value=\'\';notKaydet()">' + simge('cop') + ' Notu sil</button>' : '') + '<button type="button" class="btn p" id="if-kaydet" onclick="notKaydet()">Kaydet</button></div>');
@@ -5074,7 +5098,9 @@ async function notKaydet() {
   // Yazarken arkadan gelen listeyle not değiştiyse başkasının yazdığı sorulmadan silinmez
   if (simdi !== NT.ilk) { if (!await sor('Siz yazarken bu not değişti. Şimdiki not:\n\n' + (simdi || '(boş)') + '\n\nYerine sizin yazdığınız kaydedilsin mi?')) return; s = bul(); if (!s || NT.id !== id) return; }
   const g = Object.assign({}, s, istifEskisi(id), { not: yeni }); ['_parsel', '_grup', '_hamEnlem', '_hamBoylam'].forEach(k => delete g[k]);
-  return istifKaydet(g, 'İstif ' + noSade(s.numara) + (yeni ? ' notu kaydedildi.' : ' notu silindi.'), NT.liste ? 'notlar' : true);
+  const sayim = NT.sayim; await istifKaydet(g, 'İstif ' + noSade(s.numara) + (yeni ? ' notu kaydedildi.' : ' notu silindi.'), NT.liste ? 'notlar' : sayim ? 'sayim' : true);
+  if (!sayim || !(s = bul()) || metin(s.not).trim() !== yeni) return;
+  const y = sayimOku(); if (y) { sayimIslemYaz(y, { id, tur: 'not', once: simdi, yeni }); yerelYaz('sayim', y); sayimSonCiz(); }
 }
 
 /* ======================= FAVORİ İSTİFLER =======================
@@ -5364,7 +5390,7 @@ function yapilacaklar() {
     { k: 'yok', simge: '<svg class="smg" aria-hidden="true"><use href="#i-pin"/></svg>', ad: HARITADA_YOK_ADI, ne: 'Yerini haritada gösterince listeden kalkar.', l: yokListesi().map(x => ({ no: x.numara, yil: x.yil, bk: x.barkod === 'Barkodlu', not: [x.aciklama, x.alan].filter(Boolean).join(' · ') })), git: 'haritadaYokAc()', gitAd: 'Listeyi aç ve haritaya ekle' },
     { k: 'fark', simge: '⚠', ad: 'ORBİS ile uyuşmayan istifler', ne: 'Numarayı, yılı ve barkodu kontrol edin.', l: fark.concat(belirsizGuncel().filter(x => !fark.some(y => y.id === x.haritaId)).map(cs)) },
     { k: 'yersiz', simge: '<svg class="smg" aria-hidden="true"><use href="#i-pin-soru"/></svg>', ad: 'Haritada yeri seçilmemiş istifler', ne: 'Haritada yerine dokunun.', l: veri.istifler.filter(s => !konumluMu(s) && s.durum !== 'sevk').map(s => sat(s, 'Yeri seçilmemiş')) },
-    { k: 'sayim', simge: '<svg class="smg" aria-hidden="true"><use href="#i-ara"/></svg>', ad: 'Sayımda sorun çıkanlar', ne: 'Yeri yanlışsa taşıyın, yoksa kaydını kontrol edin. Yanlışlıkla işaretlendiyse işareti kaldırın.', kaldir: true, l: sayimSorunlari().map(x => sat(x.s, (x.sonuc === 'yok' ? 'Sayımda bulunamadı' : 'Sayımda yeri yanlış') + (x.kim ? ' · ' + x.kim : ''))) },
+    { k: 'sayim', simge: '<svg class="smg" aria-hidden="true"><use href="#i-ara"/></svg>', ad: 'Sayımda sorun çıkanlar', ne: 'Sayımda bulunamayan istiflerin kaydını kontrol edin. Yanlışlıkla işaretlendiyse işareti kaldırın.', kaldir: true, l: sayimSorunlari().map(x => sat(x.s, (x.sonuc === 'yok' ? 'Sayımda bulunamadı' : 'Sayımda yeri yanlış') + (x.kim ? ' · ' + x.kim : ''))) },
     { k: 'etb', simge: '<svg class="smg" aria-hidden="true"><use href="#i-dosya"/></svg>', ad: 'ETB\'si yüklenmemiş istifler', ne: 'ETB\'yi STOK TAKİP\'e yükleyin.', l: c.etbEksik.map(cs) },
     { k: 'uyum', simge: '⚠', ad: 'Kaynakları uyuşmayan istifler', ne: 'ORBİS esas alındı, ETB\'leri kontrol edin.', l: c.asamaUyari.map(cs) }
   ];
@@ -5448,8 +5474,10 @@ async function gecmisAc(id) {
 }
 
 /* ======================= SAHADA SAYIM =======================
-   En yakın istifler sırayla gelir; her biri "Yerinde", "Yok" ya da "Yeri yanlış" diye işaretlenir. İnternet yokken de çalışır. */
-const SAYIM = { izle: null, konum: null, sonDokunma: 0, ara: '', sunucu: [], gidiyor: false };
+   En yakın istifler sırayla gelir; her biri "Yerinde" ya da "Yok" diye işaretlenir, gerekirse not bırakılır.
+   Yapılan son işlem altta durur ve geri alınır; öncekiler "Hepsi" penceresindedir. İnternet yokken de çalışır.
+   islem: bu telefonda yapılanlar [{ id, tur: 'isaret' | 'not', once, yeni, ms }] · 'yanlis' eski sayımlardan kalan "yeri yanlış" işaretidir */
+const SAYIM = { izle: null, konum: null, sonDokunma: 0, ara: '', sunucu: [], gidiyor: false, kilit: 0, izinYok: false };
 const sayimOku = () => yerelOku('sayim', null);
 function sayilacaklar() { return veri.istifler.filter(s => konumluMu(s) && s.durum !== 'sevk' && !String(s.id).startsWith('YEREL')); }
 function sayimSorunlari() {
@@ -5466,25 +5494,65 @@ async function sayimAc() {
   if (y && Date.now() - y.bas > 20 * 86400000 && await sor('Önceki sayım ' + new Date(y.bas).toLocaleDateString('tr-TR') + ' tarihinde başlamış. Yeni sayım başlatılsın mı?', 'Yeni sayım başlat')) y = null;
   if (!y) { y = { bas: Date.now(), sonuc: {}, bekleyen: (sayimOku() || {}).bekleyen || [] }; if (!yerelYaz('sayim', y)) { bilgi('Telefonun hafızası dolu olduğu için sayım başlatılamadı.'); return; } }
   SAYIM.ara = '';
-  pencereAc(baslik('Sahada sayım') + '<div id="sayim-ust"></div><div class="f"><label for="sayim-ara">İstif numarası ara</label><input id="sayim-ara" type="search" inputmode="numeric" autocomplete="off" oninput="SAYIM.ara=this.value;kutudaAra(this,sayimCiz)"></div><div id="sayim-liste"></div>' +
-    '<div class="btns"><button class="btn s" onclick="sayimYeni()">Sayımı baştan başlat</button><button class="btn s" onclick="pencereKapat()">Kapat</button></div>', true, 'sayim', sayimAc);
+  pencereAc(baslik('Sahada sayım') + '<div id="sayim-ust"></div><div class="f"><label for="sayim-ara">İstif numarası ara</label><input id="sayim-ara" type="search" inputmode="numeric" autocomplete="off" oninput="SAYIM.ara=this.value;kutudaAra(this,sayimCiz)"></div><div id="sayim-liste" onpointerdown="SAYIM.sonDokunma=Date.now()" ontouchmove="SAYIM.sonDokunma=Date.now()"></div>' +
+    '<div class="btns"><button class="btn s" onclick="sayimYeni()">Sayımı baştan başlat</button><button class="btn s" onclick="pencereKapat()">Kapat</button></div><div id="sayim-son" class="sayim-son" role="status"></div>', true, 'sayim', sayimAc);
+  const o = canli.okuma; if (o && Date.now() - o._ms < 30000) { SAYIM.konum = [o.coords.latitude, o.coords.longitude]; SAYIM.dogruluk = o.coords.accuracy; }
   sayimCiz(); sayimGonder(); if (onceki && onceki.bas !== y.bas) sayimBasladi(onceki);
   if (navigator.geolocation && SAYIM.izle === null) SAYIM.izle = navigator.geolocation.watchPosition(p => {
     SAYIM.konum = [p.coords.latitude, p.coords.longitude]; SAYIM.dogruluk = p.coords.accuracy;
     if (!$('sayim-liste')) return sayimDur();
-    if (Date.now() - SAYIM.sonDokunma > 2500 && Date.now() - (SAYIM.sonCizim || 0) > 3000) sayimCiz();   // dokunurken liste kaymasın
-  }, () => { }, { enableHighAccuracy: true, maximumAge: 5000 });
+    const ilk = SAYIM.izinYok || !SAYIM.cizilen; SAYIM.izinYok = false;
+    // Dokunurken ya da yerinde dururken liste kaymasın: en az 2 metre yürününce yeniden sıralanır
+    if (ilk || Date.now() - SAYIM.sonDokunma > 1500 && Date.now() - (SAYIM.sonCizim || 0) > 1500 && mesafe(SAYIM.cizilen, SAYIM.konum) >= 2) { SAYIM.kilit = Date.now() + 400; sayimCiz(); }
+  }, e => { if (e.code === 1) { SAYIM.izinYok = true; sayimCiz(); } }, { enableHighAccuracy: true, maximumAge: 2000 });
 }
 function sayimDur() { if (SAYIM.izle !== null) { navigator.geolocation.clearWatch(SAYIM.izle); SAYIM.izle = null; } }
 function sayimCiz() {
-  const y = sayimOku(); if (!y || !$('sayim-liste')) return; SAYIM.sonCizim = Date.now();
+  const y = sayimOku(); if (!y || !$('sayim-liste')) return; SAYIM.sonCizim = Date.now(); SAYIM.cizilen = SAYIM.konum;
   const hepsi = sayilacaklar(), n = hepsi.filter(s => y.sonuc[s.id]).length, say = k => hepsi.filter(s => y.sonuc[s.id] && y.sonuc[s.id].s === k).length, q = noSade(SAYIM.ara), k = SAYIM.konum, yakin = k && depoyaUzaklik(k) <= AYARLAR.DEPO_DISI_METRE;
   const l = hepsi.filter(s => q ? noSade(s.numara) === q : !y.sonuc[s.id]).map(s => ({ s, m: yakin ? mesafe(k, [Number(s.enlem), Number(s.boylam)]) : null })).sort((a, b) => yakin ? a.m - b.m : trKiyas(noSade(a.s.numara), noSade(b.s.numara))).slice(0, 8);
-  $('sayim-ust').innerHTML = '<div class="ozet-kutu"><div><div class="l">SAYILAN</div><div class="v">' + fmt0(n) + ' / ' + fmt0(hepsi.length) + '</div></div><div><div class="l">YERİNDE</div><div class="v">' + fmt0(say('yerinde')) + '</div></div><div><div class="l">YOK</div><div class="v">' + fmt0(say('yok')) + '</div></div><div><div class="l">YERİ YANLIŞ</div><div class="v">' + fmt0(say('yanlis')) + '</div></div></div>' +
-    '<div class="note" style="margin:0 0 8px">' + (yakin ? 'En yakın istifler üstte. Konum yaklaşık ' + fmt0(Math.round(SAYIM.dogruluk || 0)) + ' metre doğrulukta.' : k ? 'Depodan uzaktasınız, istifler numara sırasında.' : 'Konum bekleniyor, istifler numara sırasında.') + (y.bekleyen.length ? ' · ' + fmt0(y.bekleyen.length) + ' işaret gönderilmeyi bekliyor.' : '') + '</div>';
-  $('sayim-liste').innerHTML = l.length ? l.map(({ s, m }) => { const o = y.sonuc[s.id], d = (kod, ad) => '<button type="button" class="btn ' + (o && o.s === kod ? 'p' : 's') + '" aria-pressed="' + !!(o && o.s === kod) + '" onclick="sayimIsaretle(\'' + esc(s.id) + '\',\'' + kod + '\')">' + (o && o.s === kod ? '● ' : '') + ad + '</button>';
-    return '<div class="is-kutu"><b>İstif ' + esc(noSade(s.numara)) + ' · ' + esc(s.yil || '') + '</b><div>' + (barkodluMu(s) ? '■ Barkodlu' : '□ Barkodsuz') + (s._parsel ? ' · ' + esc(s._parsel) : '') + (depodakiAdet(s) ? ' · ' + fmt0(depodakiAdet(s)) + ' adet' : '') + (m !== null ? ' · ' + esc(mesafeYaz(m)) : '') + '</div><div class="btns sayim-btn">' + d('yerinde', '✓ Yerinde') + d('yok', '✕ Yok') + d('yanlis', '↔ Yeri yanlış') + '</div>' + (o ? '<div class="btns"><button type="button" class="btn s" onclick="sayimIsaretKaldir(\'' + esc(s.id) + '\')">İşareti kaldır</button></div>' : '') + '</div>'; }).join('')
+  $('sayim-ust').innerHTML = '<div class="ozet-kutu"><div><div class="l">SAYILAN</div><div class="v">' + fmt0(n) + ' / ' + fmt0(hepsi.length) + '</div></div><div><div class="l">YERİNDE</div><div class="v">' + fmt0(say('yerinde')) + '</div></div><div><div class="l">YOK</div><div class="v">' + fmt0(say('yok')) + '</div></div>' + (say('yanlis') ? '<div><div class="l">YERİ YANLIŞ</div><div class="v">' + fmt0(say('yanlis')) + '</div></div>' : '') + '</div>' +
+    '<div class="note" style="margin:0 0 8px">' + (yakin ? 'En yakın istifler üstte. Konum yaklaşık ' + fmt0(Math.round(SAYIM.dogruluk || 0)) + ' metre doğrulukta.' : k ? 'Depodan uzaktasınız, istifler numara sırasında.' : SAYIM.izinYok ? 'Konum izni kapalı, istifler numara sırasında. Yakındakileri görmek için telefonun ayarlarından konuma izin verin.' : 'Konum bekleniyor, istifler numara sırasında.') + (y.bekleyen.length ? ' · ' + fmt0(y.bekleyen.length) + ' işaret gönderilmeyi bekliyor.' : '') + '</div>';
+  const notlu = yetki('duzenle') || !!(oturum && oturum.yetkiler && oturum.yetkiler.kilitli);
+  $('sayim-liste').innerHTML = l.length ? l.map(({ s, m }, i) => {
+    const o = y.sonuc[s.id], id = esc(s.id), n = metin(s.not).trim(), d = (kod, ad, sinif) => '<button type="button" class="btn ' + sinif + '" aria-pressed="' + !!(o && o.s === kod) + '" onclick="sayimBas(\'' + id + '\',\'' + kod + '\')">' + ad + '</button>';
+    return '<div class="is-kutu' + (yakin && !q && !i ? ' enyakin' : '') + '"><div class="sayim-bas"><b>' + esc(noSade(s.numara)) + '</b><span>' + esc(s.yil || '') + (s._parsel ? ' · ' + esc(s._parsel) : '') + '</span>' + (m !== null ? '<i>' + (!q && !i ? 'En yakın · ' : '') + esc(mesafeYaz(m)) + '</i>' : '') + '</div>' +
+      '<div>' + [barkodluMu(s) ? '■ Barkodlu' : '□ Barkodsuz', esc(s.agacTuru || ''), depodakiAdet(s) ? fmt0(depodakiAdet(s)) + ' adet' : ''].filter(Boolean).join(' · ') + '</div>' + (n ? '<div class="sayim-not">' + esc(n) + '</div>' : '') +
+      '<div class="btns sayim-btn">' + d('yerinde', '✓ Yerinde', 'p') + d('yok', '✕ Yok', 'yok') + (notlu ? '<button type="button" class="btn s" onclick="notDuzenle(\'' + id + '\')">' + simge('not') + (n ? ' Notu aç' : ' Not bırak') + '</button>' : '') + '</div>' +
+      (o ? '<div class="btns"><button type="button" class="btn s" onclick="sayimIsaretKaldir(\'' + id + '\')">' + esc(SAYIM_ADI[o.s]) + ' işareti var · kaldır</button></div>' : '') + '</div>'; }).join('')
     : '<div class="bilgi-not">' + (q ? 'Bu numarada sayılacak istif yok.' : '✓ Bütün istifler sayıldı. Sorunlu olanlar "Bugün yapılacaklar" listesinde.') + '</div>';
+  sayimSonCiz();
+}
+const SAYIM_ADI = { yerinde: '✓ Yerinde', yok: '✕ Yok', yanlis: '↔ Yeri yanlış' };
+// Liste yeni kaymışsa parmak yanlış istife denk gelebilir: çok hızlı ikinci dokunuş sayılmaz
+function sayimBas(id, kod) { if (Date.now() < SAYIM.kilit) return; SAYIM.kilit = Date.now() + 400; sayimIsaretle(id, kod); }
+/* Geri alınabilecek işlemler, yeniden eskiye. Yalnız hâlâ geçerli olanlar: başka yerden değişen ya da zaten geri alınan görünmez */
+function sayimIslemleri() {
+  const y = sayimOku(); if (!y) return []; const gor = {}, r = [];
+  const simdi = (x, s) => x.tur === 'not' ? metin(s.not).trim() : (y.sonuc[x.id] || {}).s || '';
+  (y.islem || []).slice().reverse().forEach(x => { const a = x.tur + x.id, s = veri.istifler.find(i => i.id === x.id); if (!s || gor[a] || simdi(x, s) !== x.yeni) return; gor[a] = 1; r.push(Object.assign({ s }, x)); });
+  Object.keys(y.sonuc).forEach(id => { const s = veri.istifler.find(i => i.id === id); if (s && !gor['isaret' + id]) r.push({ s, id, tur: 'isaret', once: '', yeni: y.sonuc[id].s, ms: y.sonuc[id].ms }); });
+  return r.sort((a, b) => b.ms - a.ms);
+}
+function sayimIslemYaz(y, x) { y.islem = (y.islem || []).concat([Object.assign({ ms: Date.now() }, x)]).slice(-600); }
+const sayimIslemAdi = x => x.tur === 'not' ? (x.yeni ? 'Not: ' + x.yeni : 'Not silindi') : SAYIM_ADI[x.yeni];
+function sayimSonCiz() {
+  const l = sayimIslemleri(), x = l[0], e = $('sayim-son'), dugme = z => '<button type="button" class="btn p" onclick="sayimIslemGeri(\'' + z.tur + '\',\'' + esc(z.id) + '\',this)">↶ Geri al</button>', kisa = v => v.length > 40 ? v.slice(0, 40) + '…' : v;
+  if (e) e.innerHTML = x ? '<div><small>Son işlem</small>' + esc(noSade(x.s.numara)) + ' · ' + esc(kisa(sayimIslemAdi(x))) + '</div>' + (l.length > 1 ? '<button type="button" class="btn s" onclick="sayimGecmisAc()">Hepsi (' + fmt0(l.length) + ')</button>' : '') + dugme(x) : '';
+  const g = $('sayim-gecmis');
+  if (g) g.innerHTML = l.length ? l.slice(0, 300).map(z => '<div class="is-kutu sayim-gec"><div><b>İstif ' + esc(noSade(z.s.numara)) + (z.s.yil ? ' · ' + esc(z.s.yil) : '') + '</b><div>' + esc(sayimIslemAdi(z)) + '</div><small class="note">' + new Date(z.ms).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + '</small></div>' + dugme(z) + '</div>').join('') : '<div class="bilgi-not">Geri alınacak işlem kalmadı.</div>';
+}
+function sayimGecmisAc() {
+  pencereAc(baslik('Yaptığım işlemler') + '<div class="note" style="margin:0 0 8px">Bu telefonda yapılanlar, en yenisi üstte. Geri alınan istif yeniden sayılacaklar listesine döner.</div><div id="sayim-gecmis"></div>', true); sayimSonCiz();
+}
+async function sayimIslemGeri(tur, id, d) {
+  const x = sayimIslemleri().find(z => z.tur === tur && z.id === id); if (!x) { sayimCiz(); sayimSonCiz(); return; }
+  if (d) d.disabled = true;
+  const y = sayimOku(); y.islem = (y.islem || []).filter(z => !(z.tur === tur && z.id === id && z.ms >= x.ms)); yerelYaz('sayim', y); SAYIM.sonDokunma = Date.now();
+  if (tur === 'isaret') await sayimGeriKoy([[id, x.once]]);
+  else { const g = Object.assign({}, x.s, istifEskisi(id), { not: x.once }); ['_parsel', '_grup', '_hamEnlem', '_hamBoylam'].forEach(a => delete g[a]); await istifKaydet(g, 'İstif ' + noSade(x.s.numara) + (x.once ? ' notu önceki hâline döndü.' : ' notu geri alındı.'), 'sayim', false, true);
+    const s = veri.istifler.find(z => z.id === id); if (s && metin(s.not).trim() === x.yeni) { const z = sayimOku(); sayimIslemYaz(z, { id, tur, once: x.once, yeni: x.yeni, ms: x.ms }); yerelYaz('sayim', z); } }   // kaydedilemediyse geri alma düğmesi kalır
+  sayimSonCiz();
 }
 // İstifin şu anki işareti; geri almada bu hâle dönülür ('' = işaret yok)
 function sayimIsareti(id) {
@@ -5503,11 +5571,10 @@ async function sayimGeriKoy(l) {   // l: [[istif kimliği, önceki işaret]]
 function sayimEkraniTazele() { if (!yolDisi && pencereYolu.length && pencereYolu[pencereYolu.length - 1].k === 'is' && !$('pencere').classList.contains('hidden')) yapilacaklarAc(); }
 function sayimIsaretle(id, kod) {
   const y = sayimOku(), s = veri.istifler.find(x => x.id === id); if (!y || !s) return;
-  const onceki = sayimIsareti(id);
+  const onceki = sayimIsareti(id); if (onceki === kod && (y.sonuc[id] || {}).s === kod) return;
   SAYIM.sonDokunma = Date.now(); y.sonuc[id] = { s: kod, ms: Date.now() };
-  y.bekleyen = y.bekleyen.filter(x => x.id !== id).concat([{ id, numara: noSade(s.numara), sonuc: kod }]);
+  y.bekleyen = y.bekleyen.filter(x => x.id !== id).concat([{ id, numara: noSade(s.numara), sonuc: kod }]); sayimIslemYaz(y, { id, tur: 'isaret', once: onceki, yeni: kod });
   if (!yerelYaz('sayim', y)) { bilgi('Telefonun hafızası dolu olduğu için bu işaret saklanamadı.'); return; }
-  toast('İstif ' + noSade(s.numara) + ': ' + { yerinde: 'yerinde', yok: 'yok', yanlis: 'yeri yanlış' }[kod] + '.', false, () => sayimGeriKoy([[id, onceki]]));
   sayimCiz(); clearTimeout(SAYIM.saat); SAYIM.saat = setTimeout(sayimGonder, 4000);
 }
 // Yanlışlıkla konan işareti geri alır: istif sayılmamış olur, istif kaydı değişmez
@@ -5543,7 +5610,7 @@ async function sayimGonder() {
 }
 async function sayimYeni() { if (!(await sor('Sayım baştan başlasın mı? Bu telefondaki işaretler silinir. İstif kayıtları değişmez.', 'Baştan başlat'))) return; const y = sayimOku() || {}; yerelYaz('sayim', { bas: Date.now(), sonuc: {}, bekleyen: y.bekleyen || [] }); sayimCiz(); sayimBasladi(y); }
 // Yeni sayımda silinen işaretler geri konabilir; arada konan yeni işaretler korunur
-function sayimBasladi(eski) { if (!Object.keys(eski.sonuc || {}).length) return; toast('Sayım baştan başladı.', false, () => { const z = sayimOku() || {}; yerelYaz('sayim', { bas: eski.bas, sonuc: Object.assign({}, eski.sonuc, z.sonuc), bekleyen: z.bekleyen || [] }); toast('Önceki sayım geri geldi.'); sayimCiz(); }); }
+function sayimBasladi(eski) { if (!Object.keys(eski.sonuc || {}).length) return; toast('Sayım baştan başladı.', false, () => { const z = sayimOku() || {}; yerelYaz('sayim', { bas: eski.bas, sonuc: Object.assign({}, eski.sonuc, z.sonuc), islem: (eski.islem || []).concat(z.islem || []), bekleyen: z.bekleyen || [] }); toast('Önceki sayım geri geldi.'); sayimCiz(); }); }
 
 /* ======================= QR ETİKETİ =======================
    Etiketi okutan telefon o istifin kartını açar (giriş yapılmış olmalıdır). */
@@ -7906,7 +7973,7 @@ function menuOgeleri() {
     P && { k: 'satilan', g: 'istif', p: 1, i: 'kamyon', ad: SATILAN_ADI, alt: (n => n ? fmt0(n) + ' istif nakliye bekliyor' : 'Bekleyen istif yok')(satilanSatirlari().length), ne: 'Satılmış ama depodan çıkmamış istifleri alıcıya göre gösterir; en uzun bekleyen üsttedir.', is: () => { SB.ara = ''; SB.acik.clear(); SB.yer = 0; satilanAc(); } },
     P && { k: 'yok', g: 'istif', p: 1, i: 'pin-yok', ad: HARITADA_YOK_ADI, alt: (n => n ? fmt0(n) + ' istifin yeri eksik' : 'Hepsinin yeri işaretli')(yokListesi().length), bul: 'işaretlenmemiş', ne: 'ORBİS\'e göre depoda olup haritada yeri olmayan istifleri gösterir; yanındayken Buradayım ile yeri konur.', is: haritadaYokAc },
     P && { k: 'devirl', g: 'istif', p: 1, i: 'takvim', ad: DEVIR_ADI, alt: 'ORBİS\'e göre', ne: 'Devir olan ve yıl bitince devir olacak istifleri ORBİS\'e göre belirleyip listeler; Excel\'e aktarır.', is: () => { DV.sec = DV.ara = ''; devirAc(); } },
-    P && { k: 'sayim', g: 'istif', p: 1, i: 'yuru', ad: 'Sahada sayım', bul: 'yakındaki istifleri işaretleyin', alt: 'Yerinde kontrol', ne: 'Depoda gezerken istifleri yerinde, yok ya da yeri yanlış diye işaretletir.', is: sayimAc },
+    P && { k: 'sayim', g: 'istif', p: 1, i: 'yuru', ad: 'Sahada sayım', bul: 'yakındaki istifleri işaretleyin', alt: 'Yerinde kontrol', ne: 'Depoda gezerken en yakın istifleri sırayla getirir; yerinde ya da yok diye işaretler, not bırakırsınız.', is: sayimAc },
     P && { k: 'panel', g: 'veri', p: 1, i: 'tablo', ad: 'İstif kontrol paneli', alt: etb ? etb + ' istifin ETB\'si eksik' : 'ORBİS, E-Satış, ETB', ne: 'ORBİS, E-Satış ve ETB bilgilerini karşılaştırıp bölüm bölüm gösterir.', is: hkAc },
     P && { k: 'degisen', g: 'veri', p: 1, i: 'saat', ad: DEGISEN_ADI, alt: degisimler().length ? degisenOzet(degisimler()[0]) : 'Yeni yüklemede dolar', ne: 'Son ORBİS yüklemelerinde satılan, depodan çıkan ve yeni giren istifleri gösterir.', is: () => { DG.i = 0; degisenAc(); } },
     P && { k: 'orbis', g: 'veri', p: 1, i: 'yukle', ad: 'ORBİS Excel yükle', alt: 'Son yükleme: ' + (oz.sonKontrol || 'henüz yok'), ne: 'ORBİS\'ten indirdiğiniz listeleri yükler ve haritayı günceller.', is: orbisYukleAc },
@@ -7936,12 +8003,12 @@ function hizliSecili(l) {
   const var_ = (l || menuOgeleri()).map(x => x.k), ilk = rolu() === 'yonetici' ? ['liste', 'orbis', 'yedek'] : personel() ? ['liste', 'orbis', 'sayim'] : ['liste', 'parsel'];
   const s = (duzen().hizli || []).filter(k => var_.indexOf(k) >= 0).slice(0, 3); return s.length >= 2 ? s : ilk.filter(k => var_.indexOf(k) >= 0);
 }
-function menuAc() {
+function menuAc(kendi) {
   if (!oturum || rolu() === 'misafir') return;
-  toplamAcKapa(false); $('ara-sonuc').classList.add('hidden');
+  if (kendi !== true) { toplamAcKapa(false); $('ara-sonuc').classList.add('hidden'); }
   const l = menuOgeleri(), hizliK = hizliSecili(l);
   const satir = (x, h) => '<button type="button" class="menu-satir' + (h ? ' hizli' : '') + (x.kirmizi ? ' kirmizi' : '') + (x.ic && !h ? ' ic hidden' : '') + '" data-g="' + x.g + '" data-k="' + x.k + '" data-ne="' + esc(x.ne) + '" data-ara="' + esc(kucuk(x.k === 'yonetim' ? x.ad : x.ad + ' ' + x.alt + ' ' + x.ne + ' ' + (x.bul || ''))) + '" onclick="menuIs(\'' + x.k + '\')">' + simge(x.i) + '<span>' + esc(x.ad) + '<small>' + esc(x.alt) + '</small></span></button>';
-  pencereAc(baslik('Menü') + '<div class="menu-hizli" aria-label="Hızlı işlemler">' + hizliK.map(k => satir(l.find(x => x.k === k), true)).join('') + '</div>' +
+  pencereAc(yanBaslik('Menü', 'menu') + '<div class="menu-hizli" aria-label="Hızlı işlemler">' + hizliK.map(k => satir(l.find(x => x.k === k), true)).join('') + '</div>' +
     '<div class="menu-alt"><input type="search" class="menu-ara" id="menu-ara" placeholder="Menüde ara…" aria-label="Menüde ara" autocomplete="off" oninput="kutudaAra(this,menuSuz)" onkeydown="if(event.key===\'Enter\')menuIlk()"></div>' +
     '<div class="menu-ipucu" id="menu-ipucu" role="status">Bir düğmenin üzerine gelin, ne işe yaradığı burada yazar.</div>' +
     MENU_GRUPLARI.map(([g, ad]) => { const s = l.filter(x => x.g === g && hizliK.indexOf(x.k) < 0); return s.length ? '<div class="menu-grup' + (s.every(x => x.ic) ? ' hidden' : '') + '"><b>' + ad + '</b><div class="menu-liste">' + s.map(x => satir(x)).join('') + '</div></div>' : ''; }).join('') +
@@ -8237,7 +8304,7 @@ document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   if (bul.id) bulKapat();
   else if (!$('alt').classList.contains('hidden')) altKapat();
-  else if (!$('pencere').classList.contains('hidden')) pencereGeri();
+  else if (!$('pencere').classList.contains('hidden') && !yanPencere()) pencereGeri();
   else if (!$('screen-admin').classList.contains('hidden')) yonetimGeri();
   else if ($('totals').classList.contains('ac')) toplamAcKapa(false);
   else if (!$('kart').classList.contains('hidden')) kartKapat();

@@ -593,6 +593,24 @@ test('Sayım işareti kaldırılınca istif listeden çıkıyor, internet yokken
   c("SAYIM.sunucu=[{id:'S1',sonuc:'yanlis',ms:1000}]"); assert.deepEqual(sorunlar(), []);   // sunucu eski işareti yeniden getirse de
   assert.deepEqual(js("sayimOku().bekleyen"), [{ id: 'S1', numara: '4', sonuc: 'kaldir' }]);
 });
+test('Özet: parsel toplamları genel toplamla aynı, parselsizler ve boş parseller de görünür', () => {
+  c("_v=veri;_f=filtre;filtre=bosFiltre();yalniz=null;veri={parseller:[{ad:'A2'},{ad:'A10'},{ad:'B1'}],istifler:[{id:'1',_parsel:'A2',hacim:10,adet:1,durum:'aktif'},{id:'2',_parsel:'A10',hacim:5,adet:1,durum:'aktif'},{id:'3',_parsel:'',hacim:2,adet:1,durum:'aktif'},{id:'4',_parsel:'A2',hacim:9,adet:1,durum:'sevk'}]}");
+  try {
+    assert.deepEqual(js("parselToplamlari([],false).map(g=>[g.ad,g.n,g.m,g.l.map(x=>x.ad+x.n).join()])"), [['A', 2, 15, 'A21,A101'], ['B', 0, 0, 'B10'], ['Parseli belirsiz', 1, 2, 'Parseli belirsiz1']]);
+    c("filtre.parsel=['A2']"); assert.equal(c("parselToplamlari([],true)[0].l[1].n"), 1);   // seçili parsel ötekileri sıfırlamaz
+  } finally { c('veri=_v;filtre=_f'); }
+});
+test('Sahada sayım: işaretler ve not sırayla geri alınıyor, geçersiz kalanlar listede görünmüyor', async () => {
+  sayimKur(); ortam.navigator.onLine = false; c("SAYIM.sunucu=[]; yerelYaz('sayim',{bas:1,sonuc:{S2:{s:'yerinde',ms:5}},bekleyen:[]})");
+  const isl = () => js("sayimIslemleri().map(x=>x.tur+x.id+':'+x.once+'>'+x.yeni)");
+  assert.deepEqual(isl(), ['isaretS2:>yerinde']);   // eski sürümde konan işaret de geri alınabilir
+  c("sayimIsaretle('S1','yerinde')"); await new Promise(r => setTimeout(r, 3)); c("sayimIsaretle('S1','yok')");
+  assert.deepEqual(isl(), ['isaretS1:yerinde>yok', 'isaretS2:>yerinde']);
+  await c("sayimIslemGeri('isaret','S1')"); assert.deepEqual(isl()[0], 'isaretS1:>yerinde'); assert.equal(c("sayimOku().sonuc.S1.s"), 'yerinde');
+  await c("sayimIslemGeri('isaret','S1')"); assert.deepEqual(isl(), ['isaretS2:>yerinde']); assert.equal(c("sayimOku().sonuc.S1"), undefined);
+  c("veri.istifler[0].not='ıslak'; _y=sayimOku(); sayimIslemYaz(_y,{id:'S1',tur:'not',once:'',yeni:'ıslak'}); yerelYaz('sayim',_y)"); assert.equal(isl()[0], 'notS1:>ıslak');
+  c("veri.istifler[0].not='başkası yazdı'"); assert.deepEqual(isl(), ['isaretS2:>yerinde']);
+});
 test('Sayım işareti kaldırma sunucuya gidiyor; yeniden işaretlenen istif yine görünüyor', async () => {
   sayimKur(); ortam.navigator.onLine = true; c("var _g=[]; var _api=api; api=async(i,ek)=>{_g.push([i,ek]);return {}}");
   try {
@@ -647,8 +665,8 @@ const geriYakala = () => c("var _t=toast, _geri=null, _yazi=[]; toast=(t,e,g)=>{
 test('Sayım işareti bildirimdeki Geri al ile önceki hâline dönüyor', async () => {
   sayimKur(); ortam.navigator.onLine = false; geriYakala(); try {
     c("yerelYaz('sayim',{bas:1,sonuc:{},bekleyen:[]}); SAYIM.sunucu=[{id:'S2',sonuc:'yok',ms:1000}]");
-    c("sayimIsaretle('S1','yanlis')"); assert.deepEqual(sorunlar().sort(), ['S1', 'S2']); await geriBas(); assert.deepEqual(sorunlar(), ['S2']);
-    c("sayimIsaretle('S2','yerinde')"); assert.deepEqual(sorunlar(), []); await geriBas(); assert.deepEqual(js('sayimSorunlari().map(x=>x.sonuc)'), ['yok']);
+    c("sayimIsaretle('S1','yok')"); assert.deepEqual(sorunlar().sort(), ['S1', 'S2']); await c("sayimIslemGeri('isaret','S1')"); assert.deepEqual(sorunlar(), ['S2']);
+    c("sayimIsaretle('S2','yerinde')"); assert.deepEqual(sorunlar(), []); await c("sayimIslemGeri('isaret','S2')"); assert.deepEqual(js('sayimSorunlari().map(x=>x.sonuc)'), ['yok']);
     await c("sayimListedenKaldir(['S2'])"); assert.deepEqual(sorunlar(), []); await geriBas(); assert.deepEqual(js('sayimSorunlari().map(x=>x.sonuc)'), ['yok']);
     c('var _s=sor; sor=async()=>true'); await c('sayimYeni()'); assert.deepEqual(js('sayimOku().sonuc'), {}); await geriBas(); assert.equal(c('sayimOku().sonuc.S2.s'), 'yok'); c('sor=_s');
   } finally { geriBirak(); }
