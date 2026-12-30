@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v70 · 30.12.2026',
+  SURUM: 'v71 · 30.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -7769,6 +7769,9 @@ function kullaniciSirketAc(k) {
 function sirketSec(ad, not, bastaki, dugme, bosYazi, bitince) {
   const secili = new Set(bastaki), liste = ((yonetim && yonetim.sirketListesi) || []).slice();
   secili.forEach(a => { if (!liste.some(x => x.ad === a)) liste.push({ ad: a, eski: true }); });
+  // Sayı: şu an haritada duran istifler. Ad, sunucunun şirket kullanıcısına istif seçtiği gibi karşılaştırılır (sirketNorm_)
+  const norm = a => metin(a).replace(/\s+/g, ' ').trim().toLocaleUpperCase('tr-TR'), adet = {};
+  sayilacaklar().forEach(s => { const a = norm(s.orbis && s.orbis.alan); if (a) adet[a] = (adet[a] || 0) + 1; });
   liste.sort((a, b) => secili.has(b.ad) - secili.has(a.ad) || a.ad.localeCompare(b.ad, 'tr'));
   pencereAc(baslik(ad) + '<div class="note" style="margin:0 0 8px">' + not + '</div>' +
     '<div class="f" style="margin-bottom:8px"><input id="ss-ara" type="search" autocomplete="off" placeholder="Şirket ara" aria-label="Şirket ara"></div>' +
@@ -7777,7 +7780,7 @@ function sirketSec(ad, not, bastaki, dugme, bosYazi, bitince) {
   const satirlar = liste.map(x => {
     const lb = document.createElement('label'); lb.className = 'sirket-satir'; lb.innerHTML = '<input type="checkbox"><b></b><small></small>';
     const g = lb.firstChild; g.checked = secili.has(x.ad); g.onchange = () => { if (g.checked) secili.add(x.ad); else secili.delete(x.ad); say(); };
-    lb.children[1].textContent = x.ad; lb.children[2].textContent = x.eski ? 'Listede yok' : fmt0(x.istif) + ' istif'; l.append(lb);
+    lb.children[1].textContent = x.ad; lb.children[2].textContent = x.eski ? 'Listede yok' : fmt0(adet[norm(x.ad)] || 0) + ' istif'; l.append(lb);
     return [lb, kucuk(x.ad)];
   });
   const bos = document.createElement('div'); l.append(bos);
