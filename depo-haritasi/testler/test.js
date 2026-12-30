@@ -721,6 +721,12 @@ test('Filtre: kısmen nakledilen satışta değil durumdadır, satış değişin
   } finally { c('veri=_v;haritaVerisiniUygula=_h;filtre=bosFiltre()'); }
 });
 
+test('Filtre: ürün cinsi nevi, sınıf, boy ve kalınlığa ayrılıyor', () => {
+  const g = u => c('(x=>[x.nevi,x.sinif,x.olcu].join("|"))(urunParcala({urunCinsi:' + JSON.stringify(u) + '}))');
+  assert.equal(g('Tomruk (3.Sn.Nb.Kl.)'), 'Tomruk|3. sınıf|Normal boy, kalın'); assert.equal(g('Tomruk (3.Sn.Kb.İn.)'), 'Tomruk|3. sınıf|Kısa boy, ince');
+  assert.equal(g('Tomruk (3.Sn.Kb.Paç.)'), 'Tomruk|3. sınıf|Kısa boy, Paç'); assert.equal(g('Kağıtlık Odun'), 'Kağıtlık Odun||'); assert.equal(g('Kağıtlık odun'), 'Kağıtlık Odun||'); assert.equal(g(''), 'Belirtilmemiş||');
+});
+
 (async () => {
   for (const [ad, f] of isler) { try { await f(); gecen++; console.log('✓ ' + ad); } catch (e) { kalan.push(ad); console.log('✕ ' + ad + '\n    ' + e.message); } }
   console.log('\n' + gecen + ' geçti, ' + kalan.length + ' kaldı'); process.exit(kalan.length ? 1 : 0);
