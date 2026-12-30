@@ -205,6 +205,9 @@ test('Satılıp bekleyen istifler alıcıya göre, en uzun bekleyen üstte', () 
     S('5', 'Yeni İstif', '', null), S('6', 'İhalesi Yapıldı - Satışı Gerçekleşmedi', '', null), S('7', VAR, 'A LTD', 99, { durum: 'sevk' }), S('8', 'Yeni İstif', '', null, { esatis: { kazanan: 'C LTD', onayTarihi: g(0) } })]));
   const l = js('satilanGruplari("")'); assert.deepEqual(l.map(x => [x.ad, x.gun, x.l.map(y => y.no).join()]), [['B LTD', 90, '2,3'], ['A LTD', 40, '4,1'], ['C LTD', 0, '8']]);
   assert.equal(l[1].adet, 14); assert.equal(l[1].m3, 7); assert.equal(js('satilanGruplari("c ltd")').length, 1); assert.equal(js('satilanTablosu()').length, 6);
+  assert.deepEqual(js("(t=>[t.l,t.top])(satilanSirketTablosu(satilanGruplari('')))"), [[['B LTD', 2, 20, 10], ['A LTD', 2, 14, 7], ['C LTD', 1, 10, 5]], ['Toplam', 5, 44, 22]]);
+  c('sbTarihSec(1)'); assert.deepEqual(js('satilanGruplari("").map(x=>x.ad+x.l.length)'), ['A LTD1', 'C LTD1']);   // son 7 gün: bugün satılan da, 3 gün önce satılan da var
+  c("SB.bas='';SB.bit=sbAraliklar()[2][1]"); assert.deepEqual(js('satilanGruplari("").map(x=>x.ad+x.l.length)'), ['B LTD1', 'A LTD1']); assert.equal(js('satilanTablosu()').length, 3); c("SB.bas=SB.bit=''");
   c('veri.istifler=' + JSON.stringify(eski));
 });
 test('Boş yerler: iki sıralı parselde boşluk ve sığacak istif sayısı', () => {
