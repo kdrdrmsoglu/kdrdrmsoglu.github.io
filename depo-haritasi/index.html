@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v78 · 31.12.2026',
+  SURUM: 'v79 · 31.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -2914,7 +2914,7 @@ function araBul(q) {
 /* ---- Şirket süzgeci ----
    Şirket adı aranınca o şirketin istifleri satışa, tam ya da yarım oluşuna ve en çok m³'ü hangi boydaysa ona göre ayrılır. Her satırda bir seçim yapılır, satırlar birlikte
    uygulanır, seçili düğmeye yeniden basınca seçim kalkar. Harita ve şerit hep aynı istifleri sayar: haritada yeri olan, nakledilmemiş istifler.
-   Boylar ebat dosyalarından okunur; istif değişmedikçe bir hafta cihazda saklanır. Dosyası olmayan ya da okunamayan istif "Ebadı yok" altında görünür. */
+   Boylar sunucunun hazır listesinden tek istekte gelir (boyListeAl). Listede olmayan istifin ebat dosyası eskisi gibi açılır; istif değişmedikçe bir hafta cihazda saklanır. Dosyası olmayan ya da okunamayan istif "Ebadı yok" altında görünür. */
 const suz = { k: '', satis: null, istif: null, boy: null };   // k: aliciSade ile yazılmış şirket adı
 const BOYLAR = Object.assign({ d: yerelOku('boylar', null) || {} }, { calisan: '', hata: false, biten: 0, top: 0 });
 const boyImza = s => [noSade(s.numara), s.yil, barkodluMu(s) ? 1 : 0, s.durum, s.durum === 'yarim' ? depodakiAdet(s) : ''].join('|');
@@ -2944,7 +2944,7 @@ function suzSatirlari(k, serit) {
   }
   return satir('satis', 'Satış', degerler('satis').sort((a, b) => satisSira(a) - satisSira(b)), satisKisa) + satir('istif', 'İstif', ['Tam', 'Yarım'], d => d) + boy;
 }
-const boyDurumu = () => 'Boylar okunuyor… ' + fmt0(BOYLAR.biten) + ' / ' + fmt0(BOYLAR.top);
+const boyDurumu = () => boyListeIstek ? 'Boylar alınıyor…' : 'Boylar okunuyor… ' + fmt0(BOYLAR.biten) + ' / ' + fmt0(BOYLAR.top);
 function suzKur() { const k = suz.k; yalniz = suzHepsi(k).filter(s => suzUyar(s)).map(s => s.id); yalniz.sirket = k; }
 function suzCiz() {
   const l = gorunenler(), ilk = suzHepsi(suz.k)[0], e = document.activeElement, odak = e && e.closest && e.closest('#harita-cip') ? e.dataset.suz : '';
@@ -2962,11 +2962,26 @@ function suzAc(k, alan, d) {
   suzKur(); if (boyGoster()) boylariOku(k); haritaVerisiniUygula();
   const l = gorunenler(); if (l.length) istiflereBak(l);
 }
+// Dosya adı yalnız bu istife mi ait (birden çok istifin ortak dosyası sayılmaz)
+const boyTek = (d, s) => { const no = Number(noSade(s.numara)); return new Set((String(d.ad || '').replace(/\.(xlsx|xls)$/i, '').replace(/\(\d+\)/g, '').match(/\d+/g) || []).map(Number).filter(n => n !== Number(s.yil) || n === no)).size === 1; };
+const boyDosyalari = (s, l) => { const yarim = s.durum === 'yarim', x = { yil: s.yil, numara: s.numara, barkod: barkodluMu(s) ? 'Barkodlu' : 'Barkodsuz', grup: yarim ? 'Yarım' : '' }; return l.filter(d => ebatUygun(x, d) && boyTek(d, s) && (yarim || !/DEPODA KALAN/i.test(d.klasor || ''))); };
+// Sunucudaki hazır listeyi alır (10 dakikada bir) ve bütün istiflere uygular. Alınamazsa boylar eski yolla okunur.
+let boyListeZaman = 0, boyListeIstek = null;
+function boyListeAl() {
+  if (boyListeIstek || Date.now() - boyListeZaman < 600000) return boyListeIstek;
+  return boyListeIstek = api('boyListe', {}, { sure: 130000 }).then(r => { boyListeUygula(r.dosyalar || []); }).catch(() => { /* eski yolla okunur */ }).finally(() => { boyListeZaman = Date.now(); boyListeIstek = null; });
+}
+function boyListeUygula(l) {
+  const m = new Map(); l.forEach(d => new Set((String(d.ad).match(/\d+/g) || []).map(Number)).forEach(n => { if (!m.has(n)) m.set(n, []); m.get(n).push(d); }));
+  veri.istifler.forEach(s => {
+    if (s.durum === 'sevk') return; const u = boyDosyalari(s, m.get(Number(noSade(s.numara))) || []), tutan = u.find(d => !ebatFarki(s, d, [d]));
+    // Toplamı tutmayan kalan dosyası yeni değişmiş olabilir: o istifin dosyasına doğrudan bakılır
+    const b = tutan ? tutan.boy : s.durum !== 'yarim' && u.length ? u[0].boy : 0; if (b) BOYLAR.d[s.id] = { i: boyImza(s), b, t: Date.now() };
+  });
+}
 // Bir istifin ebat dosyasını bulur: yarım istifte kalan dosyası, tam istifte kendi yıl ve barkod klasöründeki dosya; birden çok istifin ortak dosyası sayılmaz
 async function boyBul(s) {
-  const yarim = s.durum === 'yarim', x = { yil: s.yil, numara: s.numara, barkod: barkodluMu(s) ? 'Barkodlu' : 'Barkodsuz', grup: yarim ? 'Yarım' : '' }, no = Number(noSade(s.numara));
-  const tek = d => new Set((String(d.ad || '').replace(/\.(xlsx|xls)$/i, '').replace(/\(\d+\)/g, '').match(/\d+/g) || []).map(Number).filter(n => n !== Number(s.yil) || n === no)).size === 1;
-  const l = ((await api('ebatDosyalari', { numara: s.numara }, { sure: 130000 })).dosyalar || []).filter(d => ebatUygun(x, d) && tek(d) && (yarim || !/DEPODA KALAN/i.test(d.klasor || '')));
+  const yarim = s.durum === 'yarim', l = boyDosyalari(s, (await api('ebatDosyalari', { numara: s.numara }, { sure: 130000 })).dosyalar || []);
   let yedek = 0;
   for (const d of l) {
     try { const e = await ebatVerisi(d, 130000), b = enCokBoy(e); if (!ebatFarki(s, d, e)) return b; yedek = yedek || b; }
@@ -2976,15 +2991,17 @@ async function boyBul(s) {
 }
 async function boylariOku(k) {
   if (BOYLAR.calisan === k) return;
-  const l = suzHepsi(k).filter(s => boyOkunan(s) === null); if (!l.length) return;
+  const bekleyen = () => suzHepsi(k).filter(s => boyOkunan(s) === null); let l = bekleyen(); if (!l.length) return;
   const surer = () => BOYLAR.calisan === k && yalniz && yalniz.sirket === k, ciz = () => { if (!surer()) return; if (suz.boy !== null) haritaVerisiniUygula(); else bantCiz(); };
   Object.assign(BOYLAR, { calisan: k, hata: false, biten: 0, top: l.length }); bantCiz();
+  await boyListeAl(); if (BOYLAR.calisan !== k) return;
+  l = bekleyen(); BOYLAR.top = l.length; if (l.length) ciz();
   let i = 0, sorun = null, son = Date.now();
   const isci = async () => { while (i < l.length && !sorun && surer()) { const s = l[i++];
     try { const b = await boyBul(s); BOYLAR.d[s.id] = { i: boyImza(s), b, t: Date.now() }; } catch (e) { sorun = e; break; }
     if (!surer()) break;
     BOYLAR.biten++; const e = $('boy-durum'); if (Date.now() - son > 1500) { son = Date.now(); ciz(); } else if (e) e.textContent = boyDurumu(); } };
-  try { await excelHazirla(); await Promise.all([isci(), isci(), isci(), isci()]); } catch (e) { sorun = e; }
+  try { if (l.length) await excelHazirla(); await Promise.all([isci(), isci(), isci(), isci()]); } catch (e) { sorun = e; }
   const var_ = new Set(veri.istifler.map(s => s.id)); Object.keys(BOYLAR.d).forEach(x => { if (!var_.has(x)) delete BOYLAR.d[x]; }); yerelYaz('boylar', BOYLAR.d);
   if (BOYLAR.calisan !== k) return;   // başka şirkete geçildi
   const acik = surer(); BOYLAR.calisan = ''; BOYLAR.hata = !!sorun; if (sorun && sorun.oturum) return;
@@ -3015,7 +3032,7 @@ function araYaz() {
   ust.textContent = 'Arama sonucu: ' + (gruplar.length > cinsSay ? fmt0(gruplar.length - cinsSay) + ' alıcı · ' : '') + (cinsSay ? fmt0(cinsSay) + ' cins · ' : '') + bul.length + ' istif' + (rolu() === 'misafir' || !bul.length ? '' : ' · ' + fmt3(bul.reduce((a, s) => a + depodakiHacim(s), 0)) + ' m³ · ' + fmt0(bul.reduce((a, s) => a + depodakiAdet(s), 0)) + ' adet');
   kutu.appendChild(ust);
   if (!bul.length) { const d = document.createElement('div'); d.style.padding = '12px'; d.innerHTML = bosSonuc(rolu() === 'misafir' ? 'Bu numarayla ya da cinsle istif bulunamadı.' : 'Bu numarayla, alıcı adıyla ya da cinsle istif bulunamadı.', "$('ara').value='';araYaz()"); kutu.appendChild(d); }
-  araYaz._g = gruplar;
+  araYaz._g = gruplar; if (boyGoster() && gruplar.some(x => x.k)) boyListeAl();   // şirket seçilince hazır olsun
   (gruplar.length ? gruplar.flatMap((x, i) => x.l.map((s, j) => [s, j ? -1 : i])) : bul.map(s => [s, -1])).slice(0, gruplar.length ? 200 : 30).forEach(([s, i]) => {
     if (i >= 0) {
       const x = gruplar[i], d = document.createElement('div'); d.className = 'ara-alici';
@@ -8926,7 +8943,7 @@ function sifreGoz(kok) {
 const sifreGizle = () => document.querySelectorAll('.sifre-kap').forEach(k => { const g = k.querySelector('input'); if (g.type === 'text') k.querySelector('.sifre-goz').click(); });
 
 /* ---- Sunucu 10 saniyede yanıt vermezse. Okuma isteği yeniden denenebilir; kayıt isteği iki kez yazılmasın diye yalnız beklenir. ---- */
-const OKUMA_ISLEMLERI = new Set(['durum', 'oturumKontrol', 'veriGetir', 'yonetimBilgisi', 'telegramYoneticiKontrol', 'kayitlar', 'copKutusu', 'ebatDosyalari', 'bolDosyalari', 'hizliGecis', 'esatisOzet', 'istifGecmisi', 'yanlisYilListe', 'hkRaporAl', 'sayimListe', 'sayimDurum', 'sayimGecmis', 'tgGecmis', 'tgOzetOnizle', 'tgBotSina', 'plakaListe']);
+const OKUMA_ISLEMLERI = new Set(['boyListe', 'durum', 'oturumKontrol', 'veriGetir', 'yonetimBilgisi', 'telegramYoneticiKontrol', 'kayitlar', 'copKutusu', 'ebatDosyalari', 'bolDosyalari', 'hizliGecis', 'esatisOzet', 'istifGecmisi', 'yanlisYilListe', 'hkRaporAl', 'sayimListe', 'sayimDurum', 'sayimGecmis', 'tgGecmis', 'tgOzetOnizle', 'tgBotSina', 'plakaListe']);
 function gecikmeAc(tekrar) {
   const bekliyor = $('loading').style.display === 'flex' || document.querySelector('button[data-mesgul]') || !$('screen-auth').classList.contains('hidden'); if (!bekliyor) return;   // arka plandaki yenilemede uyarı çıkmaz
   const g = $('gecikme'); g.innerHTML = '<span role="status">' + (tekrar ? 'Bağlantı gecikti. Sunucu henüz yanıt vermedi.' : 'Bağlantı gecikti. İşlem sunucuda sürüyor, lütfen bekleyin.') + '</span>';

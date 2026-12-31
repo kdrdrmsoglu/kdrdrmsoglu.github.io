@@ -251,6 +251,13 @@ test('Şirket süzgeci: satış, tam ya da yarım ve en çok m³ olan boy birlik
   assert.equal(c('boyOkunan(veri.istifler[2])'), null); c('veri.istifler[1].kalanAdet=3'); assert.equal(c('boyOkunan(veri.istifler[1])'), null);   // istif değişince boy yeniden okunur
   c("BOYLAR.d={};Object.assign(suz,{k:'',boy:null,istif:null,satis:null});oturum.rol='kullanici';veri.istifler=" + JSON.stringify(eski));
 });
+test('Hazır boy listesi: doğru dosya seçiliyor, ortak ya da başka yılın dosyası alınmıyor', () => {
+  const eski = js('veri.istifler'), S = (id, ek) => Object.assign({ id, numara: id, yil: 2026, durum: 'aktif', enlem: 41.95, boylam: 34.76, adet: 10, hacim: 5 }, ek), F = (ad, klasor, boy, adet, m3) => ({ ad, klasor, boy, adet, m3 });
+  c("oturum={rol:'kullanici',yetkiler:{ebat:true}};BOYLAR.d={};veri.istifler=" + JSON.stringify([S('1'), S('2', { durum: 'yarim', kalanAdet: 4, kalanHacim: 2 }), S('3'), S('4'), S('5', { durum: 'yarim', kalanAdet: 4, kalanHacim: 2 })]));
+  c('boyListeUygula(' + JSON.stringify([F('1.xlsx', '2025 EBATLAR', 9, 10, 5), F('1.xlsx', '2026 Yılı Barkodlu (1-500)', 8, 10, 5), F('1 2026.xlsx', '2026 EBATLAR', 3, 10, 5), F('2.xlsx', '2026 EBATLAR', 7, 10, 5), F('2 KALAN.xlsx', 'DEPODA KALAN - EBATLAR', 2.5, 4, 2), F('3-4.xlsx', '2026 EBATLAR', 4, 20, 10), F('4.xlsx', '2026 EBATLAR', 6, 9, 5), F('5 KALAN.xlsx', 'DEPODA KALAN - EBATLAR', 4, 6, 3)]) + ')');
+  assert.deepEqual(js('veri.istifler.map(boyOkunan)'), [3, 2.5, null, 6, null]);
+  c("BOYLAR.d={};oturum.rol='kullanici';veri.istifler=" + JSON.stringify(eski));
+});
 test('Favoriler yakından uzağa sıralanıyor, yeri olmayan sonda', () => {
   const eski = js('veri.istifler'); c("oturum={rol:'kullanici',yetkiler:{}};veri.istifler=[{id:'U',numara:'1',enlem:41.9512,boylam:34.7605},{id:'Y',numara:'2',enlem:41.9506,boylam:34.7605},{id:'N',numara:'3',enlem:null,boylam:null},{id:'X',numara:'4',enlem:41.9505,boylam:34.7605}]");
   c("FAV.d={liste:['U','Y','N','SİLİNMİŞ'],bekleyen:{}};canli.okuma={_ms:Date.now(),coords:{latitude:41.9505,longitude:34.7605}}"); const l = () => js('favSirali().map(x=>x.s.id)');
