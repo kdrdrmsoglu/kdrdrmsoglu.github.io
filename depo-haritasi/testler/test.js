@@ -241,6 +241,16 @@ test('Alıcı adıyla arama: Türkçe harf farkı yok, nakledilen ve misafir har
   c("oturum.rol='misafir'"); assert.deepEqual(a('orman'), []);
   c("oturum.rol='kullanici';veri.istifler=" + JSON.stringify(eski));
 });
+test('Şirket süzgeci: satış, tam ya da yarım ve en çok m³ olan boy birlikte uygulanır', () => {
+  assert.equal(c('enCokBoy([{boy:2,m3:5},{boy:2.5,m3:4},{boy:3,m3:3},{boy:3,m3:4},{boy:4,m3:1}])'), 3);
+  const eski = js('veri.istifler'), S = (id, ek, d) => Object.assign({ id, numara: id, yil: 2026, durum: 'aktif', enlem: 41.95, boylam: 34.76, adet: 10, hacim: 5, orbis: { alan: 'ÇINAR İNŞAAT', durum: d || 'İhalesi yapıldı, satışı gerçekleşti' } }, ek);
+  c("oturum={rol:'kullanici',yetkiler:{ebat:true}};veri.istifler=" + JSON.stringify([S('1'), S('2', { durum: 'yarim', kalanAdet: 4 }), S('3', {}, 'İhalesi yapıldı, satışı gerçekleşmedi'), S('4', { durum: 'sevk' }), S('5', { enlem: null })]));
+  const b = o => { c('Object.assign(suz,{k:"cinar insaat",satis:null,istif:null,boy:null},' + JSON.stringify(o) + ');suzKur()'); const r = js('yalniz.slice()').join(); c('yalniz=null'); return r; }, V = c('SATIS_VAR');
+  c("veri.istifler.forEach((s,i)=>{if(i<2)BOYLAR.d[s.id]={i:boyImza(s),b:[3,2.5][i],t:Date.now()}})");
+  assert.deepEqual([b({}), b({ satis: V }), b({ satis: V, istif: 'Yarım' }), b({ istif: 'Tam' }), b({ boy: 3 }), b({ boy: 2.5, istif: 'Tam' })], ['1,2,3', '1,2', '2', '1,3', '1', '']);
+  assert.equal(c('boyOkunan(veri.istifler[2])'), null); c('veri.istifler[1].kalanAdet=3'); assert.equal(c('boyOkunan(veri.istifler[1])'), null);   // istif değişince boy yeniden okunur
+  c("BOYLAR.d={};Object.assign(suz,{k:'',boy:null,istif:null,satis:null});oturum.rol='kullanici';veri.istifler=" + JSON.stringify(eski));
+});
 test('Favoriler yakından uzağa sıralanıyor, yeri olmayan sonda', () => {
   const eski = js('veri.istifler'); c("oturum={rol:'kullanici',yetkiler:{}};veri.istifler=[{id:'U',numara:'1',enlem:41.9512,boylam:34.7605},{id:'Y',numara:'2',enlem:41.9506,boylam:34.7605},{id:'N',numara:'3',enlem:null,boylam:null},{id:'X',numara:'4',enlem:41.9505,boylam:34.7605}]");
   c("FAV.d={liste:['U','Y','N','SİLİNMİŞ'],bekleyen:{}};canli.okuma={_ms:Date.now(),coords:{latitude:41.9505,longitude:34.7605}}"); const l = () => js('favSirali().map(x=>x.s.id)');

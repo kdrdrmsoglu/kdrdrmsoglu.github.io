@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v77 · 31.12.2026',
+  SURUM: 'v78 · 31.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -1062,6 +1062,14 @@ td .kopya,.kopya{cursor:copy;border-bottom:1px dotted currentColor}
 @media(max-width:480px){.gosterge{gap:4px 5px;padding:5px 7px;max-width:calc(100% - 20px)}}
 /* Boş yerler görünümü: parsel baloncukları ve plandaki adlar yerine doluluk rengi ve yazısı görünür */
 .bos-yer .p-balon,.bos-yer .gosterge,.bos-yer #map .dp-t{display:none}
+.yalniz-bant.suz{padding:8px;max-width:620px;max-height:46vh;overflow:auto}.yalniz-bant.suz #yalniz-yazi{order:-2;flex:1 1 0;min-width:0;padding-left:4px}.yalniz-bant.suz>button{order:-1}.yalniz-bant.suz .cipler{flex:1 1 100%;display:grid;gap:6px}
+#yalniz-yazi small{display:block;font-weight:600;font-size:.78rem}
+.suz-satir{display:flex;gap:6px;align-items:center}.suz-satir>b{flex:0 0 44px;font-size:.8rem;color:var(--baslik)}.suz-dugme{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.suz-dugme small{font-weight:600;font-size:.78rem}
+.ara-alici .suz-satir{margin:6px 0}
+:is(.yalniz-bant,.koyu .yalniz-bant,.ara-sonuc) .suz-dugme .secim{width:auto;min-height:44px;padding:0 10px;gap:4px;font-size:.8rem;border:1px solid #b9ccbf;border-radius:999px;background:var(--yuzey);color:var(--ink);font-weight:700}
+:is(.yalniz-bant,.koyu .yalniz-bant,.ara-sonuc) .suz-dugme .secim.on{background:var(--forest);border-color:var(--forest);color:#fff}.koyu .suz-dugme .secim.on{background:#2D6A4F!important}
+.suz-dugme .secim:disabled{opacity:.45}
+@media(max-width:700px){.yalniz-bant.suz{right:10px;padding:6px}}
 .yalniz-bant.bos-bant{border-color:var(--forest-3);padding:6px 5px 6px 12px;max-width:560px}.yalniz-bant.bos-bant.ac{display:block}.bos-bant button{float:right;margin-left:8px}
 @media(max-width:700px){.yalniz-bant.bos-bant{right:10px}}
 .bos-bant>div{font-weight:600;font-size:.76rem;line-height:1.35}.bos-bant b{font-size:.88rem;font-weight:800}
@@ -1349,7 +1357,7 @@ html.koyu{--zemin:#13231B;--yuzey:#1B3026;--tbas:#24402F;--satir1:#1A2E24;--sati
       <button type="button" class="ara-ses" id="ara-ses" onclick="sesliAraAc()" aria-label="Sesli arama" title="Sesli arama"><svg class="smg" aria-hidden="true"><use href="#i-mikrofon"/></svg></button>
       <button type="button" class="ara-yalniz hidden" id="ara-yalniz" onclick="araYalniz()" aria-label="Haritada sadece yazdığım istifi göster"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Sadece bu</button>
     </div>
-    <div class="yalniz-bant" id="yalniz-bant" role="status"><span id="yalniz-yazi"></span><span class="cipler" id="harita-cip"></span><button type="button" onclick="seridiKapat()">Tümünü göster</button></div>
+    <div class="yalniz-bant" id="yalniz-bant" role="status"><span id="yalniz-yazi"></span><span class="cipler" id="harita-cip"></span><button type="button" id="yalniz-kapat" onclick="seridiKapat()">Tümünü göster</button></div>
     <div class="yalniz-bant bos-bant" id="bos-bant" role="status"><button type="button" onclick="bosYerAc(false)">Kapat</button><div id="bos-yazi"></div></div>
     <div class="ara-sonuc hidden" id="ara-sonuc"></div>
     <div class="ara-sonuc ses-serit hidden" id="ses-serit" role="status"></div>
@@ -2240,7 +2248,8 @@ function yalnizGoster(l) {
 // Dönük haritada istiflerin hepsi, arama kutusu ve düğmelerin dışında kalan alana sığar
 function istiflereBak(l) {
   const a = (harita.getBearing ? harita.getBearing() : 0) * Math.PI / 180, crs = harita.options.crs, b = harita.getSize(), alta = document.documentElement.classList.contains('duzen-alt');
-  const pay = { sol: 45, sag: 85, ust: alta ? 110 : 170, alt: alta ? 140 : 45 }, r = l.map(s => crs.latLngToPoint(L.latLng(Number(s.enlem), Number(s.boylam)), 0)).map(q => [q.x * Math.cos(a) - q.y * Math.sin(a), q.x * Math.sin(a) + q.y * Math.cos(a)]);
+  const pay = { sol: 45, sag: 85, ust: alta ? 110 : 170, alt: alta ? 140 : 45 }, bant = yalniz && yalniz.sirket ? $('yalniz-bant') : null, r = l.map(s => crs.latLngToPoint(L.latLng(Number(s.enlem), Number(s.boylam)), 0)).map(q => [q.x * Math.cos(a) - q.y * Math.sin(a), q.x * Math.sin(a) + q.y * Math.cos(a)]);
+  if (bant) pay.ust = Math.min(b.y * .6, bant.offsetTop + bant.offsetHeight + 50);
   const x = r.map(q => q[0]), y = r.map(q => q[1]), x0 = Math.min(...x), x1 = Math.max(...x), y0 = Math.min(...y), y1 = Math.max(...y);
   const sig = Math.min(Math.max(60, b.x - pay.sol - pay.sag) / Math.max(x1 - x0, 1e-9), Math.max(60, b.y - pay.ust - pay.alt) / Math.max(y1 - y0, 1e-9)), z = Math.max(harita.getMinZoom(), Math.min(20, Math.floor(Math.log2(sig) * 4) / 4)), k = Math.pow(2, z);
   const ox = (x0 + x1) / 2 - (pay.sol - pay.sag) / 2 / k, oy = (y0 + y1) / 2 - (pay.ust - pay.alt) / 2 / k;
@@ -2254,10 +2263,11 @@ function yalnizKapat(uzaklas) {
   if (uzaklas) tumHarita();
 }
 // Filtre açıkken de şerit görünür; böylece harita boş kalınca nedeni hemen anlaşılır
-function seridiKapat() { if (yalniz && yalniz.fav) { yalnizKapat(true); return; } if (yalniz) { istifleriGoster(true); return; } filtre = bosFiltre(); haritaVerisiniUygula(); }
+function seridiKapat() { if (yalniz && (yalniz.fav || yalniz.sirket)) { yalnizKapat(true); return; } if (yalniz) { istifleriGoster(true); return; } filtre = bosFiltre(); haritaVerisiniUygula(); }
 function bantCiz() {
   // Aramayla tek istif gösterilirken şerit çıkmaz (aramayı silmek ya da "İstifleri göster" yeter); yalnızca filtre açıkken görünür
-  const fs = filtreSayisi(); $('yalniz-bant').classList.toggle('ac', yalniz ? !!yalniz.fav : fs > 0);
+  const fs = filtreSayisi(); const sz = !!(yalniz && yalniz.sirket); $('yalniz-bant').classList.toggle('ac', yalniz ? !!yalniz.fav || sz : fs > 0); $('yalniz-bant').classList.toggle('suz', sz); $('yalniz-kapat').textContent = sz ? 'Kapat' : 'Tümünü göster';
+  if (sz) suzCiz();
   if (yalniz && yalniz.fav) { const y = favSirali()[0]; $('harita-cip').innerHTML = '<button type="button" class="cip" onclick="favoriAc()">Listeyi aç</button>'; $('yalniz-yazi').textContent = fmt0(yalniz.length) + ' favori istif' + (y ? ' · en yakın ' + noSade(y.s.numara) + ', ' + mesafeYaz(y.m) : ''); }
   if (!yalniz && fs) { const n = gorunenler().length; $('harita-cip').innerHTML = filtreCipleri(); $('yalniz-yazi').textContent = (n ? fmt0(n) + ' istif görünüyor' : 'uyan istif yok'); }
 }
@@ -2732,7 +2742,7 @@ function isaretIkonu(s) { return L.divIcon({ html: pinHtml(s, s.id === secili, s
 function isaretKaldir(m) { if (m._tek) harita.removeLayer(m); else kume.removeLayer(m); }
 function haritaVerisiniUygula() {
   if (!harita) return;
-  if (yalniz && yalniz.fav) favKur();
+  if (yalniz && yalniz.fav) favKur(); else if (yalniz && yalniz.sirket) suzKur();
   const s = planSinirlari();
   planSiniriKoy(s);
   if (parselAcik && !harita.hasLayer(parselKatmani)) parselKatmani.addTo(harita);
@@ -2847,7 +2857,7 @@ const aliciSade = ezberle(v => kucuk(v).replace(/[ığüşöçâîû]/g, h => 'i
 function araAlici(q) {
   const k = aliciSade(q).split(' ').filter(Boolean); if (rolu() === 'misafir' || !/[a-z]{2}/.test(k.join(' '))) return [];
   const g = new Map();
-  veri.istifler.forEach(s => { const ad = metin(alanSirket(s)).replace(/\s+/g, ' ').trim(), n = aliciSade(ad); if (!ad || s.durum === 'sevk' || !k.every(x => n.indexOf(x) >= 0)) return; if (!g.has(n)) g.set(n, { ad, l: [] }); g.get(n).l.push(s); });
+  veri.istifler.forEach(s => { const ad = metin(alanSirket(s)).replace(/\s+/g, ' ').trim(), n = aliciSade(ad); if (!ad || s.durum === 'sevk' || !k.every(x => n.indexOf(x) >= 0)) return; if (!g.has(n)) g.set(n, { ad, k: n, l: [] }); g.get(n).l.push(s); });
   return [...g.values()].map(x => { x.l.sort((a, b) => trKiyas(noSade(a.numara), noSade(b.numara))); return x; }).sort((a, b) => trKiyas(a.ad, b.ad));
 }
 /* Söylenen ya da yazılan cümleyi çözer: "istif kırk iki" 42, "iki bin yirmi altı dokuz yüz yetmiş iki" 2026 yılının 972'si, "dokuz yedi iki" 972 olur. */
@@ -2901,6 +2911,85 @@ function araBul(q) {
   const no = araEslesen(q); if (no.length) return { no, gruplar: [] };
   const gruplar = araAlici(q).concat(araCins(q)); return gruplar.length ? { no: [], gruplar } : { no: araSozNo(q), gruplar };
 }
+/* ---- Şirket süzgeci ----
+   Şirket adı aranınca o şirketin istifleri satışa, tam ya da yarım oluşuna ve en çok m³'ü hangi boydaysa ona göre ayrılır. Her satırda bir seçim yapılır, satırlar birlikte
+   uygulanır, seçili düğmeye yeniden basınca seçim kalkar. Harita ve şerit hep aynı istifleri sayar: haritada yeri olan, nakledilmemiş istifler.
+   Boylar ebat dosyalarından okunur; istif değişmedikçe bir hafta cihazda saklanır. Dosyası olmayan ya da okunamayan istif "Ebadı yok" altında görünür. */
+const suz = { k: '', satis: null, istif: null, boy: null };   // k: aliciSade ile yazılmış şirket adı
+const BOYLAR = Object.assign({ d: yerelOku('boylar', null) || {} }, { calisan: '', hata: false, biten: 0, top: 0 });
+const boyImza = s => [noSade(s.numara), s.yil, barkodluMu(s) ? 1 : 0, s.durum, s.durum === 'yarim' ? depodakiAdet(s) : ''].join('|');
+// En çok m³'ü olan boy; 0: ebat dosyası yok ya da okunamadı; null: henüz bakılmadı
+function boyOkunan(s) { const x = BOYLAR.d[s.id]; return x && x.i === boyImza(s) && Date.now() - x.t < (x.b ? 7 * 864e5 : 36e5) ? x.b : null; }
+function enCokBoy(satirlar) {
+  const m = new Map(); satirlar.forEach(x => m.set(x.boy, (m.get(x.boy) || 0) + x.m3));
+  return [...m].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0][0];
+}
+const SUZ_OKU = { satis: satisGrubu, istif: s => s.durum === 'yarim' ? 'Yarım' : 'Tam', boy: boyOkunan };
+const suzHepsi = k => veri.istifler.filter(s => s.durum !== 'sevk' && konumluMu(s) && aliciSade(metin(alanSirket(s))) === k);
+const suzUyar = (s, haric) => Object.keys(SUZ_OKU).every(a => a === haric || suz[a] === null || SUZ_OKU[a](s) === suz[a]);
+const boyGoster = () => yetki('ebat') && ozellik('ebat');
+function suzSatirlari(k, serit) {
+  const hepsi = suzHepsi(k), ayni = suz.k === k && serit; if (!hepsi.length) return '';
+  const satir = (alan, ad, degerler, etiket, ek) => {
+    const l = ayni ? hepsi.filter(s => suzUyar(s, alan)) : hepsi;
+    return '<div class="suz-satir" role="group" aria-label="' + ad + '"' + (alan === 'boy' ? ' title="İstifin en çok m³ olan boyu"' : '') + '><b>' + ad + '</b><div class="suz-dugme">' + degerler.map(d => { const on = ayni && suz[alan] === d, n = l.filter(s => SUZ_OKU[alan](s) === d).length;
+      return '<button type="button" class="secim' + (on ? ' on' : '') + '" aria-pressed="' + on + '"' + (n || on ? '' : ' disabled') + ' data-suz="' + esc(alan + d) + '" onclick="suzAc(' + esc(JSON.stringify(k)) + ',\'' + alan + '\',' + esc(JSON.stringify(d)) + ')">' + (on ? '✓ ' : '') + esc(etiket(d)) + ' <small>(' + fmt0(n) + ')</small></button>'; }).join('') + (ek || '') + '</div></div>';
+  };
+  const degerler = a => [...new Set(hepsi.map(SUZ_OKU[a]).filter(d => d !== null).concat(ayni && suz[a] !== null ? [suz[a]] : []))];
+  let boy = '';
+  if (boyGoster()) {
+    const kalan = hepsi.filter(s => boyOkunan(s) === null).length, okunuyor = serit && BOYLAR.calisan === k;
+    boy = satir('boy', 'Boy', degerler('boy').sort((a, b) => !a - !b || a - b), b => b ? b.toLocaleString('tr-TR') + ' m' : 'Ebadı yok',
+      okunuyor ? '<small id="boy-durum">' + boyDurumu() + '</small>' : kalan ? '<button type="button" class="secim" data-suz="boyoku" onclick="' + (serit ? 'boylariOku' : 'suzAc') + '(' + esc(JSON.stringify(k)) + ')">' + (kalan === hepsi.length ? 'Boylara bak' : 'Kalan ' + fmt0(kalan) + ' istife bak') + '</button>' + (serit && BOYLAR.hata ? '<small>Bağlantı koptu.</small>' : '') : '');
+  }
+  return satir('satis', 'Satış', degerler('satis').sort((a, b) => satisSira(a) - satisSira(b)), satisKisa) + satir('istif', 'İstif', ['Tam', 'Yarım'], d => d) + boy;
+}
+const boyDurumu = () => 'Boylar okunuyor… ' + fmt0(BOYLAR.biten) + ' / ' + fmt0(BOYLAR.top);
+function suzKur() { const k = suz.k; yalniz = suzHepsi(k).filter(s => suzUyar(s)).map(s => s.id); yalniz.sirket = k; }
+function suzCiz() {
+  const l = gorunenler(), ilk = suzHepsi(suz.k)[0], e = document.activeElement, odak = e && e.closest && e.closest('#harita-cip') ? e.dataset.suz : '';
+  $('yalniz-yazi').innerHTML = esc(ilk ? metin(alanSirket(ilk)).replace(/\s+/g, ' ').trim() : 'Bu şirketin istifi kalmadı') + '<small>' + (l.length ? fmt0(l.length) + ' istif · ' + fmt3(l.reduce((a, s) => a + depodakiHacim(s), 0)) + ' m³' : 'Uyan istif yok') + '</small>';
+  $('harita-cip').innerHTML = suzSatirlari(suz.k, true);
+  if (odak) { const y = [...$('harita-cip').querySelectorAll('button')].find(x => x.dataset.suz === odak); if (y) y.focus({ preventScroll: true }); }
+}
+// Şirketi haritada açar; alan ve d verilirse o düğmeye basılmış demektir
+function suzAc(k, alan, d) {
+  if (!suzHepsi(k).length) { toast('Bu şirketin haritada yeri olan istifi yok.', true); return; }
+  if (suz.k !== k || !(yalniz && yalniz.sirket)) Object.assign(suz, { k, satis: null, istif: null, boy: null });
+  if (alan) suz[alan] = suz[alan] === d ? null : d;
+  vazgec('ara'); clearTimeout(araZaman); araBiten = $('ara').value; $('ara-sonuc').classList.add('hidden'); if (document.activeElement === $('ara')) $('ara').blur();
+  $('kart').classList.add('hidden'); secili = null; if (hepsiAcik) istifleriGoster(false);
+  suzKur(); if (boyGoster()) boylariOku(k); haritaVerisiniUygula();
+  const l = gorunenler(); if (l.length) istiflereBak(l);
+}
+// Bir istifin ebat dosyasını bulur: yarım istifte kalan dosyası, tam istifte kendi yıl ve barkod klasöründeki dosya; birden çok istifin ortak dosyası sayılmaz
+async function boyBul(s) {
+  const yarim = s.durum === 'yarim', x = { yil: s.yil, numara: s.numara, barkod: barkodluMu(s) ? 'Barkodlu' : 'Barkodsuz', grup: yarim ? 'Yarım' : '' }, no = Number(noSade(s.numara));
+  const tek = d => new Set((String(d.ad || '').replace(/\.(xlsx|xls)$/i, '').replace(/\(\d+\)/g, '').match(/\d+/g) || []).map(Number).filter(n => n !== Number(s.yil) || n === no)).size === 1;
+  const l = ((await api('ebatDosyalari', { numara: s.numara }, { sure: 130000 })).dosyalar || []).filter(d => ebatUygun(x, d) && tek(d) && (yarim || !/DEPODA KALAN/i.test(d.klasor || '')));
+  let yedek = 0;
+  for (const d of l) {
+    try { const e = await ebatVerisi(d, 130000), b = enCokBoy(e); if (!ebatFarki(s, d, e)) return b; yedek = yedek || b; }
+    catch (e) { if (e.oturum || e.baglanti) throw e; }
+  }
+  return yarim && ikizler(s).length ? 0 : yedek;   // kalan dosyasında yıl yazmaz: aynı numaralı başka istif varsa tutmayan dosya kullanılmaz
+}
+async function boylariOku(k) {
+  if (BOYLAR.calisan === k) return;
+  const l = suzHepsi(k).filter(s => boyOkunan(s) === null); if (!l.length) return;
+  const surer = () => BOYLAR.calisan === k && yalniz && yalniz.sirket === k, ciz = () => { if (!surer()) return; if (suz.boy !== null) haritaVerisiniUygula(); else bantCiz(); };
+  Object.assign(BOYLAR, { calisan: k, hata: false, biten: 0, top: l.length }); bantCiz();
+  let i = 0, sorun = null, son = Date.now();
+  const isci = async () => { while (i < l.length && !sorun && surer()) { const s = l[i++];
+    try { const b = await boyBul(s); BOYLAR.d[s.id] = { i: boyImza(s), b, t: Date.now() }; } catch (e) { sorun = e; break; }
+    if (!surer()) break;
+    BOYLAR.biten++; const e = $('boy-durum'); if (Date.now() - son > 1500) { son = Date.now(); ciz(); } else if (e) e.textContent = boyDurumu(); } };
+  try { await excelHazirla(); await Promise.all([isci(), isci(), isci(), isci()]); } catch (e) { sorun = e; }
+  const var_ = new Set(veri.istifler.map(s => s.id)); Object.keys(BOYLAR.d).forEach(x => { if (!var_.has(x)) delete BOYLAR.d[x]; }); yerelYaz('boylar', BOYLAR.d);
+  if (BOYLAR.calisan !== k) return;   // başka şirkete geçildi
+  const acik = surer(); BOYLAR.calisan = ''; BOYLAR.hata = !!sorun; if (sorun && sorun.oturum) return;
+  if (acik) haritaVerisiniUygula();
+}
 const araAdi = s => 'İstif ' + noSade(s.numara) + (s.yil ? ' · ' + s.yil : '') + ' · ' + (barkodluMu(s) ? 'Barkodlu' : 'Barkodsuz') + (konumluMu(s) ? '' : ' (haritaya yerleştirilmemiş)');
 const araAlti = s => [durumAdi(s), esDolu(s).agacTuru, esDolu(s).urunCinsi, esDolu(s).hacim !== null && esDolu(s).hacim !== '' && esDolu(s).hacim !== undefined ? fmt3(depodakiHacim(s)) + ' m³' : 'hacim girilmemiş', s._parsel].filter(Boolean).join(' · ');
 let araZaman = null;
@@ -2930,7 +3019,7 @@ function araYaz() {
   (gruplar.length ? gruplar.flatMap((x, i) => x.l.map((s, j) => [s, j ? -1 : i])) : bul.map(s => [s, -1])).slice(0, gruplar.length ? 200 : 30).forEach(([s, i]) => {
     if (i >= 0) {
       const x = gruplar[i], d = document.createElement('div'); d.className = 'ara-alici';
-      d.innerHTML = esc(x.ad) + '<small>' + fmt0(x.l.length) + ' istif · ' + fmt3(x.l.reduce((a, y) => a + depodakiHacim(y), 0)) + ' m³</small><div class="btns"><button type="button" class="btn p" onclick="yalnizGoster(araYaz._g[' + i + '].l)">Haritada göster</button>' + (personel() ? '<button type="button" class="btn s" onclick="favDegis(araYaz._g[' + i + '].l.map(y=>y.id),true);araYildiz()">Tümünü favoriye ekle</button>' : '') + '</div>';
+      d.innerHTML = esc(x.ad) + '<small>' + fmt0(x.l.length) + ' istif · ' + fmt3(x.l.reduce((a, y) => a + depodakiHacim(y), 0)) + ' m³</small>' + (x.k && gruplar.length === cinsSay + 1 ? suzSatirlari(x.k, false) : '') + '<div class="btns"><button type="button" class="btn p" onclick="' + (x.k ? 'suzAc(araYaz._g[' + i + '].k)' : 'yalnizGoster(araYaz._g[' + i + '].l)') + '">Haritada göster</button>' + (personel() ? '<button type="button" class="btn s" onclick="favDegis(araYaz._g[' + i + '].l.map(y=>y.id),true);araYildiz()">Tümünü favoriye ekle</button>' : '') + '</div>';
       kutu.appendChild(d);
     }
     const b = document.createElement('button'); b.type = 'button';
