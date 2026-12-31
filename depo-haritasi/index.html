@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v75 · 31.12.2026',
+  SURUM: 'v76 · 31.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -8856,6 +8856,7 @@ function kisayolYazdir() {
   const p = ustPencere(), t = p && [...p.querySelectorAll('.tbl>table')].find(x => x.dataset.donat && gorunur(x)); if (t) tabloYazdir(t); return !!t;
 }
 function kisayolTusu(e) {
+  if (!e.key) return false;   // tarayıcının kayıtlı bilgiyi kutuya doldurması tuşsuz bir olay gönderir
   if (e.defaultPrevented || e.isComposing || !oturum || rolu() === 'misafir' || soruBitir || bul.id || $('loading').style.display === 'flex' || !$('screen-auth').classList.contains('hidden')) return false;
   const g = e.target && e.target.closest ? e.target : document.body, t = e.key.length === 1 ? e.key.toLowerCase() : e.key, yazi = yaziKutusu(g), haritada = !$('screen-map').classList.contains('hidden');
   if (e.altKey) { if (t !== 'ArrowLeft' || e.ctrlKey || !ustPencere()) return false; if (!$('alt').classList.contains('hidden')) altKapat(); else pencereGeri(); return true; }
@@ -8884,7 +8885,7 @@ function kisayolTusu(e) {
   if (t === 'm') { menuAc(); $('menu-ara').focus(); return true; }
   if (t === 't') { tumHarita(); return true; }
   if (t === 'h' && hgVar()) { menuIs('hizligonder'); return true; }
-  if (t === 'a') { const b = [$('btn-ekle'), $('btn-kilit')].find(gorunur); if (b) b.click(); return !!b; }
+  if (t === 'a') { const b = [$('fab-arti'), $('btn-kilit')].find(gorunur); if (b) b.click(); return !!b; }
   return false;
 }
 document.addEventListener('keydown', e => { if (kisayolTusu(e)) e.preventDefault(); });

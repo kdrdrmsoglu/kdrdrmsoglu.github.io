@@ -776,6 +776,7 @@ test('Filtre: Ctrl ile barkod, satış ve durumda birden çok seçenek seçiliyo
     c("filtreDegis('alan','X');filtreDegis('alan','Y')"); assert.deepEqual(js('filtre.alan'), ['Y']);
   } finally { c('veri=_v;haritaVerisiniUygula=_h;filtre=bosFiltre();filtreSon={}'); }
 });
+test('Klavye: tuş adı olmayan olay (otomatik doldurma) hata vermiyor', () => { assert.equal(c('kisayolTusu({})'), false); });
 test('Filtre: ürün cinsi nevi, sınıf, boy ve kalınlığa ayrılıyor', () => {
   const g = u => c('(x=>[x.nevi,x.sinif,x.olcu].join("|"))(urunParcala({urunCinsi:' + JSON.stringify(u) + '}))');
   assert.equal(g('Tomruk (3.Sn.Nb.Kl.)'), 'Tomruk|3. sınıf|Normal boy, kalın'); assert.equal(g('Tomruk (3.Sn.Kb.İn.)'), 'Tomruk|3. sınıf|Kısa boy, ince');
