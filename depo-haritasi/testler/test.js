@@ -735,7 +735,7 @@ test('Yazarken başkasının değiştirdiği not sorulmadan ezilmiyor', async ()
 test('"Bulunduğum yere taşı" yalnız "Yerini değiştir" penceresinde', () => {
   assert.equal((html.match(/konumaTasi\(\\''/g) || []).length, 1);
   const f = html.slice(html.indexOf('function tasimaSec('), html.indexOf('const sur = '));
-  assert.match(f, /pencereKapat\(\);konumaTasi/); assert.doesNotMatch(f, /konumDegistir\(id\)/);
+  assert.match(f, /onclick="konumaTasi/); assert.doesNotMatch(f, /konumDegistir\(id\)/);
 });
 
 test('Düzenle penceresinde not alanı yok, kaydedince istifin notu kalıyor', async () => {
@@ -777,6 +777,21 @@ test('Filtre: Ctrl ile barkod, satış ve durumda birden çok seçenek seçiliyo
   } finally { c('veri=_v;haritaVerisiniUygula=_h;filtre=bosFiltre();filtreSon={}'); }
 });
 test('Klavye: tuş adı olmayan olay (otomatik doldurma) hata vermiyor', () => { assert.equal(c('kisayolTusu({})'), false); });
+test('Konum: tek akış paylaşılıyor, yerinde dururken ortalanıyor, yürürken son konum geçerli', () => {
+  c("_D=Date.now;_t=1e12;Date.now=()=>_t;_ac=0;_kap=0;navigator.geolocation={watchPosition:(o,h)=>{_o=o;_h2=h;return ++_ac},clearWatch(){_kap++}};_ver=(la,lo,a,h)=>_o({coords:{latitude:la,longitude:lo,accuracy:a,speed:h===undefined?0:h,heading:null},timestamp:_t})");
+  try {
+    c("_a=[];_1=konumIzle(p=>_a.push(1));_2=konumIzle(p=>_a.push(2))"); assert.equal(c('_ac'), 1);
+    c("_ver(41.95,34.761,5)"); assert.deepEqual(js('_a'), [1, 2]); assert.equal(c('konumSimdi().net'), false); assert.equal(c('konumDurumu(konumSimdi()).tur'), 'bekle');
+    c("_t+=3000;_ver(41.95001,34.761,5)"); assert.equal(c('konumSimdi().net'), true); assert.ok(Math.abs(c('konumSimdi().n[0]') - 41.950005) < 1e-6); assert.equal(c('konumSimdi().m'), 5);
+    c("_t+=1000;_ver(41.95002,34.761,5,1.3)"); assert.equal(c('konumSimdi().n[0]'), 41.95002);
+    c("_t+=1000;_ver(41.96,34.77,400)"); assert.equal(c('konumSimdi().n[0]'), 41.95002);   // birden kabalaşan konum hemen kullanılmaz
+    c("konumBirak(_1)"); assert.equal(c('_kap'), 0); c("konumBirak(_2)"); assert.equal(c('_kap'), 1); assert.equal(c('konumKaynak.w'), null);
+    c("_k=m=>({n:[41.95,34.761],m,ms:_t,net:true})"); assert.deepEqual([4, 12, 22, 60, 900].map(m => c('konumDurumu(_k(' + m + ')).tur')), ['iyi', 'iyi', 'zayif', 'kotu', 'kotu']);
+    assert.equal(c("konumDurumu({n:[41.98,34.8],m:4,ms:_t,net:true}).tur"), 'kotu'); assert.equal(c("konumDurumu(null,true).baslik"), 'Konum izni kapalı');
+    c("_t+=20001;konumKaynak.bas=_t-1000"); assert.equal(c("konumDurumu({n:[41.95,34.761],m:4,ms:_t-16000,net:true}).tur"), 'bekle');
+    c("_iz=0;konumIzle(()=>{},e=>_iz=e.code);_h2({code:1})"); assert.equal(c('_iz'), 1); assert.equal(c('konumKaynak.w===null&&!konumKaynak.dinleyen.size'), true);
+  } finally { c("Date.now=_D;delete navigator.geolocation;konumKaynak.gecmis=[];konumKaynak.dinleyen.clear();konumKaynak.w=null;konumKaynak.son=null"); }
+});
 test('Filtre: ürün cinsi nevi, sınıf, boy ve kalınlığa ayrılıyor', () => {
   const g = u => c('(x=>[x.nevi,x.sinif,x.olcu].join("|"))(urunParcala({urunCinsi:' + JSON.stringify(u) + '}))');
   assert.equal(g('Tomruk (3.Sn.Nb.Kl.)'), 'Tomruk|3. sınıf|Normal boy, kalın'); assert.equal(g('Tomruk (3.Sn.Kb.İn.)'), 'Tomruk|3. sınıf|Kısa boy, ince');
