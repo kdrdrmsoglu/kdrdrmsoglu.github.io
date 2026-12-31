@@ -810,6 +810,19 @@ test('Filtre: kısmen nakledilen satışta değil durumdadır, satış değişin
   } finally { c('veri=_v;haritaVerisiniUygula=_h;filtre=bosFiltre()'); }
 });
 
+test('Satış no: tam numarayla bulunuyor, istif numarasıyla karışmıyor', () => {
+  const eski = js('veri.istifler'); c("oturum={rol:'yonetici',ad:'A',oturum:'x',yetkiler:{}};veri.istifler=[['a','972','4512'],['b','4512','9'],['c','5','4512'],['d','6','']].map(([id,numara,satisNo])=>({id,numara,yil:2026,durum:'aktif',enlem:41,boylam:34,orbis:{satisNo,satisTarihi:'28.12.2026',alan:'X'}}))");
+  const bul = q => js('(r=>[r.no.map(s=>s.id),r.gruplar.map(g=>g.l.map(s=>s.id))])(araBul(' + JSON.stringify(q) + '))');
+  assert.deepEqual(bul('4512'), [['b'], [['c', 'a']]]); assert.deepEqual(bul('Satış no 4512'), [[], [['c', 'a']]]); assert.deepEqual(bul('451'), [[], []]); assert.deepEqual(bul('satış no 972'), [[], []]); assert.deepEqual(bul('972'), [['a'], []]);
+  c('veri.istifler=' + JSON.stringify(eski));
+});
+test('Devir filtresi: olan ve olmayan, aynı yılın ikisi birlikte seçilmiyor', () => {
+  const eski = js('veri.istifler'), y = c('BUGUN_YIL'), a = y - 1 + '', b = y - 2 + '';
+  c('filtre=bosFiltre();veri.istifler=' + JSON.stringify([['a', y - 1, ''], ['b', y - 2, ''], ['c', y, ''], ['d', y - 1, '28.12.' + a], ['e', y - 1, '01.01.' + y]].map(([id, yil, t]) => ({ id, numara: id, yil, durum: id === 'e' ? 'yarim' : 'aktif', orbis: { satisTarihi: t } }))));
+  const sec = l => c('filtre.devir=' + JSON.stringify(l) + ';veri.istifler.filter(s=>filtreUyar(s)).map(s=>s.id).join("")');
+  assert.equal(sec([a + '+']), 'ae'); assert.equal(sec([a + '-']), 'bcd'); assert.equal(sec([a + '+', b + '+']), 'abe'); assert.equal(sec([a + '-', b + '-']), 'cd');
+  c("filtreDegis('devir','" + a + "+')"); assert.deepEqual(js('filtre.devir'), [b + '-', a + '+']); c('filtre=bosFiltre();veri.istifler=' + JSON.stringify(eski));
+});
 test('Filtre: Ctrl ile barkod, satış ve durumda birden çok seçenek seçiliyor, Shift aralığı seçiyor', () => {
   c("_v=veri;_h=haritaVerisiniUygula;haritaVerisiniUygula=()=>{};filtre=bosFiltre();filtreSon={}");
   try {
