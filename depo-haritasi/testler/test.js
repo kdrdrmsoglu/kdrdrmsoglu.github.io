@@ -664,7 +664,7 @@ test('Sayım işareti kaldırma sunucuya gidiyor; yeniden işaretlenen istif yin
 });
 
 /* Yer değiştirmeyi ve nakil onayını geri alma */
-const geriKur = f => { c("oturum={rol:'yonetici',oturum:'x',ad:'A',yetkiler:{}}; kuyrukYaz([]); yerelYaz('eskiYerler',null); veri=Object.assign(veri||{},{parseller:[],istifler:[{id:'S1',numara:'4',yil:2027,enlem:41,boylam:34}]}); var _a2=api; var _y=[];"); ortam._f = f || (() => ({})); c("api=async(i,ek)=>{_y.push([i,ek]);if(i==='istifKaydet'){const r=_f(i,ek);if(r&&r.hata)throw r.hata;return {istif:Object.assign({},ek.istif)}}const r=_f(i,ek);if(r&&r.hata)throw r.hata;return r}"); };
+const geriKur = f => { ortam.navigator.onLine = true; c("oturum={rol:'yonetici',oturum:'x',ad:'A',yetkiler:{}}; kuyrukYaz([]); yerelYaz('eskiYerler',null); veri=Object.assign(veri||{},{parseller:[],istifler:[{id:'S1',numara:'4',yil:2027,enlem:41,boylam:34}]}); var _a2=api; var _y=[];"); ortam._f = f || (() => ({})); c("api=async(i,ek)=>{_y.push([i,ek]);if(i==='istifKaydet'){const r=_f(i,ek);if(r&&r.hata)throw r.hata;return {istif:Object.assign({},ek.istif)}}const r=_f(i,ek);if(r&&r.hata)throw r.hata;return r}"); };
 const geriBitir = () => c('api=_a2; kuyrukYaz([])');
 test('Taşınan istif eski yerine geri alınıyor; sonra yeniden taşındıysa eski kayıt kullanılmıyor', async () => {
   geriKur(); try {
@@ -677,8 +677,37 @@ test('Taşınan istif eski yerine geri alınıyor; sonra yeniden taşındıysa e
 test('Parsele oturtulmuş istif geri alınınca gösterilen değil kayıtlı eski yerine dönüyor', async () => {
   geriKur(); try { c('Object.assign(veri.istifler[0],{_hamEnlem:41.1,_hamBoylam:34.1})'); await c('hizliTasi(veri.istifler[0],[41.5,34.5])'); assert.deepEqual(js('yerelOku("eskiYerler").S1.eski'), [41.1, 34.1]); } finally { geriBitir(); }
 });
-test('Kaydedilemeyen yer değişikliği geri alma kaydı bırakmıyor', async () => {
-  geriKur(() => ({ hata: new Error('olmadı') })); try { await c('hizliTasi(veri.istifler[0],[41.5,34.5])'); assert.equal(c('veri.istifler[0].enlem'), 41); assert.equal(c('yerelOku("eskiYerler",null)'), null); } finally { geriBitir(); }
+const reddet = y => ({ hata: Object.assign(new Error('olmadı'), { yanit: y || {} }) }), kopuk = () => ({ hata: Object.assign(new Error('ağ'), { baglanti: true }) });
+test('Sunucunun kabul etmediği yer değişikliği kaybolmuyor, karar bekliyor', async () => {
+  geriKur(() => reddet()); try { await c('hizliTasi(veri.istifler[0],[41.5,34.5])'); assert.equal(c('veri.istifler[0].enlem'), 41.5); const q = js('kuyruk()'); assert.equal(q.length, 1); assert.equal(q[0].sorun, 'olmadı'); assert.equal(q[0].ek.istif.enlem, 41.5); } finally { geriBitir(); }
+});
+test('Not ve düzenleme beklemeden görünüyor; yanıt gelene kadar telefonda duruyor', async () => {
+  geriKur(); try {
+    c("var _ver; api=(i,ek)=>{_y.push([i,ek]);return new Promise(r=>{_ver=()=>r({istif:Object.assign({},ek.istif,{degistirme:'t'+_y.length})})})}");
+    c("veri.istifler[0].degistirme='t0'; istifKaydet(Object.assign({},veri.istifler[0],{not:'bir'}),'ok')"); assert.equal(c('veri.istifler[0].not'), 'bir'); assert.equal(js('kuyruk()')[0].ek.istif.not, 'bir');
+    // ilk kayıt yoldayken yapılan ikinci değişiklik de gider ve kendi kaydımızla çakışmaz
+    c("istifKaydet(Object.assign({},veri.istifler[0],{not:'iki'}),'ok')"); assert.equal(js('kuyruk()').length, 2); assert.equal(c('_y.length'), 1);
+    c('_ver()'); await new Promise(r => setImmediate(r)); assert.equal(c('veri.istifler[0].not'), 'iki'); assert.equal(c('_y.length'), 2); assert.deepEqual(js('[_y[1][1].istif.not,_y[1][1].istif.degistirme]'), ['iki', 't1']);
+    c('_ver()'); await new Promise(r => setImmediate(r)); assert.equal(js('kuyruk()').length, 0); assert.deepEqual(js('[veri.istifler[0].not,veri.istifler[0].degistirme]'), ['iki', 't2']);
+  } finally { geriBitir(); }
+});
+test('Kaydederken bağlantı koparsa değişiklik bekleyen kayıtlarda kalıyor', async () => {
+  geriKur(kopuk); try { await c("istifKaydet(Object.assign({},veri.istifler[0],{not:'yeni'}),'ok')"); const q = js('kuyruk()'); assert.equal(q.length, 1); assert.equal(q[0].ek.istif.not, 'yeni'); assert.ok(!q[0].sorun && !q[0].hemen); assert.equal(c('veri.istifler[0].not'), 'yeni'); } finally { geriBitir(); }
+});
+test('Haritada olan başka bir numara yazılırsa sunucunun sorusu bekleniyor', () => {
+  geriKur(); try { c("veri.istifler.push({id:'S2',numara:'5',yil:2027,enlem:41,boylam:34},{id:'S3',numara:'4',yil:2026,enlem:41,boylam:34})");
+    assert.equal(c("arkadaKaydedilir(Object.assign({},veri.istifler[0],{numara:'5'}))"), -1); assert.equal(c("arkadaKaydedilir(Object.assign({},veri.istifler[0],{numara:'6'}))"), 0); assert.equal(c("arkadaKaydedilir(Object.assign({},veri.istifler[0],{not:'x'}))"), 0); assert.equal(c("arkadaKaydedilir({numara:'9'})"), -1); } finally { geriBitir(); }
+});
+test('Kayıttan önce istenmiş eski liste yeni bilginin üstüne yazmıyor', () => {
+  geriKur(); try { c("sonKayitlar.clear(); sonKayitYaz(Object.assign({},veri.istifler[0],{not:'yeni'})); veri.imza='a'; sonKayitlariKoru(Date.now()-5000)"); assert.deepEqual(js('[veri.istifler[0].not,veri.imza]'), ['yeni', '']);
+    c("veri.istifler[0].not='daha yeni'; sonKayitlariKoru(Date.now()+1)"); assert.equal(c('veri.istifler[0].not'), 'daha yeni'); assert.equal(c('sonKayitlar.size'), 0); } finally { geriBitir(); }
+});
+test('Hazır ebatlar: doğru dosyalar bulunuyor, çıkışta siliniyor', () => {
+  const eski = js('veri.istifler'); c("oturum={rol:'kullanici',ad:'A',oturum:'x',yetkiler:{ebat:true}};veri.istifler=[{id:'S1',numara:'972',yil:2026,durum:'aktif',enlem:41,boylam:34,adet:5,hacim:1.5}];BOYLAR.d={}");
+  c("hazirKur(7,[['a',1,'972.xlsx','2026 EBATLAR',[20,3,2,500,25,4,3,1000]],['b',2,'1972.xlsx','X',[20,3,1,1]],['c',3,'972 KALAN.xls','DEPODA KALAN',0]])");
+  assert.deepEqual(js('hazirDosyalar(veri.istifler[0]).map(d=>d.id)'), ['c', 'a']); assert.equal(c("hazirVar({id:'a',zaman:1})"), true); assert.equal(c("hazirVar({id:'a',zaman:2})"), false); assert.equal(c("hazirVar({id:'c',zaman:3})"), false);
+  assert.deepEqual(js('hazirSatirlar(HAZIR.l[0][4])'), [{ cap: 20, boy: 3, adet: 2, m3: .5 }, { cap: 25, boy: 4, adet: 3, m3: 1 }]); assert.equal(c('boyOkunan(veri.istifler[0])'), 4);
+  c("oturum.ad='B'"); assert.deepEqual(js('hazirDosyalar(veri.istifler[0])'), []); c('hazirUnut();BOYLAR.d={}'); assert.equal(c('HAZIR.l.length'), 0); c('veri.istifler=' + JSON.stringify(eski));
 });
 test('Nakil onayı geri alınıyor; alınamayan istif listede kalıyor', async () => {
   geriKur((i, ek) => i === 'hkGeriAl' && ek.anahtar === 'B' ? { hata: new Error('Arşivde bu istif bulunamadı.') } : { sonuc: { ok: true } });

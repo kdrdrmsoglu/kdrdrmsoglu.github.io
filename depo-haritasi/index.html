@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v79 · 31.12.2026',
+  SURUM: 'v80 · 31.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -1660,9 +1660,12 @@ function yetki(ad) { if (!oturum) return false; if (oturum.rol === 'yonetici') r
 function ozellik(ad) { const o = oturum && oturum.yetkiler && oturum.yetkiler.ozellikler; return !o || o[ad] !== false; }
 
 /* ======================= SUNUCU ======================= */
+const GIRIS_ISLEMLERI = new Set(['misafirGiris', 'kullaniciGiris', 'yoneticiGiris', 'kodDogrula', 'gecisKullan', 'anaYoneticiGiris']);
+let girisVerisi = null;   // giriş yanıtıyla gelen veri; ilk veriYenile bunu kullanır
 async function api(islem, ek, secenek) {
   if (!AYARLAR.SUNUCU_ADRESI) throw new Error('Sunucu adresi girilmemiş. index.html dosyasının en üstündeki AYARLAR bölümüne SUNUCU_ADRESI yazın.');
-  const govde = Object.assign({ islem: islem, oturum: oturum ? oturum.oturum : '' }, ek || {});
+  const govde = Object.assign({ islem: islem, oturum: oturum ? oturum.oturum : '' }, ek || {}), an = Date.now();
+  if (GIRIS_ISLEMLERI.has(islem)) govde.veriyle = 1;   // girişten sonra gerekecek veriler aynı yanıtta gelsin
   const sure = (secenek && secenek.sure) || 45000; let yanit;
   for (;;) {
     let yeniden = false; const kontrol = new AbortController(), t = setTimeout(() => kontrol.abort(), sure);
@@ -1679,6 +1682,7 @@ async function api(islem, ek, secenek) {
   try { j = await yanit.json(); } catch (e) { throw new Error('Sunucudan beklenmeyen yanıt geldi. Apps Script dağıtımının "Herkes" erişimine açık olduğundan emin olun.'); }
   if (j.oturumBitti) { if (govde.oturum === (oturum ? oturum.oturum : '')) oturumBitti(); /* eski oturumun geç gelen yanıtı yenisini kapatmaz */ const err = new Error(j.hata); err.oturum = true; throw err; }
   if (!j.ok) { const err = new Error(j.hata || 'İşlem yapılamadı.'); err.yanit = j; err.kilitli = !!j.kilitli; throw err; }
+  if (j.veri && j.oturum) girisVerisi = { r: j.veri, oturum: j.oturum, an };
   return j;
 }
 
@@ -1711,6 +1715,7 @@ function betikYukle(yol) {
 function excelHazirla() { return typeof XLSX !== 'undefined' ? Promise.resolve() : betikYukle('kutuphane/xlsx.full.min.js'); }
 
 /* ======================= BEKLEYEN KAYITLAR =======================
+   Düzenleme, not ve yer değişikliği önce telefona yazılır, ekranda hemen görünür ve arkada gönderilir (hemen: sıraya girdiği an).
    İnternet yokken yapılan değişiklikler telefonda bekler, bağlantı gelince gönderilir. Başkasının değişikliğinin üstüne sorulmadan yazılmaz;
    sunucunun kabul etmediği kayıt silinmez, "Bekleyen kayıtlar" penceresinde kullanıcının kararını bekler. */
 const KAYIT_NOLARI = new WeakMap();
@@ -1729,13 +1734,13 @@ function kuyrukYaz(q) {
   yerelYaz('veri', null); if (yerelYaz('kuyruk', q)) return true;   // yer açmak için yeniden indirilebilen veri silinir
   yerelYaz('esatis', null); return yerelYaz('kuyruk', q);
 }
-function kuyrugaEkle(g, tasima) {
+function kuyrugaEkle(g, tasima, hemen) {
   const q = kuyruk(), yerel = String(g.id || '').startsWith('YEREL') ? g.id : '', ist = Object.assign({}, g, yerel ? { id: '' } : {});
   ['_parsel', '_grup', '_hamEnlem', '_hamBoylam', '_esDolu'].forEach(k => delete ist[k]);
   // Aynı istifin henüz gönderilmemiş değişikliği varsa ikisi birleşir
   const e = q.find(x => x.no !== gidenNo && x.ek && x.ek.istif && (yerel ? x.yerel === yerel : ist.id && x.ek.istif.id === ist.id));
-  if (e) { e.ek.istif = Object.assign({}, ist, { degistirme: e.ek.istif.degistirme }); e.tasima = !!(e.tasima && tasima); delete e.sorun; delete e.tur; e.zaman = Date.now(); }
-  else q.push({ no: yeniNo(), islem: 'istifKaydet', ek: { istif: ist, istemciNo: kayitNo(g) }, yerel, tasima: !!tasima, zaman: Date.now() });
+  if (e) { e.ek.istif = Object.assign({}, ist, { degistirme: e.ek.istif.degistirme }); e.tasima = !!(e.tasima && tasima); delete e.sorun; delete e.tur; e.zaman = Date.now(); e.hemen = hemen ? Date.now() : 0; }
+  else q.push({ no: yeniNo(), islem: 'istifKaydet', ek: { istif: ist, istemciNo: kayitNo(g) }, yerel, tasima: !!tasima, zaman: Date.now(), hemen: hemen ? Date.now() : 0 });
   const ok = kuyrukYaz(q); durumSeridi(); return ok;
 }
 function bekleyeneAl(g, yazi, tasima) {
@@ -1763,31 +1768,70 @@ async function istifGonder(ek) {   // yer değişikliğinde istifin öbür bilgi
     return api('istifKaydet', Object.assign({}, ek, { istif: Object.assign({}, y.guncel, { enlem: ek.istif.enlem, boylam: ek.istif.boylam, parsel: ek.istif.parsel }) }));
   }
 }
-async function kuyruguGonder() {
-  if (kuyrukGidiyor || !oturum || !navigator.onLine) return;
-  const l = kuyruk().filter(x => !x.sorun); if (!l.length) { durumSeridi(); return; }
-  kuyrukGidiyor = true; let giden = 0, sorunlu = 0;
+/* Az önce sunucuya yazılan istifler: kayıttan önce istenmiş eski liste sonradan gelirse yeni bilginin üstüne yazmaz */
+const sonKayitlar = new Map();
+function sonKayitYaz(s) { sonKayitlar.set(s.id, { s, an: Date.now() }); }
+function sonKayitlariKoru(istekAni) {
+  sonKayitlar.forEach((k, id) => {
+    if (istekAni >= k.an) { sonKayitlar.delete(id); return; } if (silinenler.has(id)) return;
+    const i = veri.istifler.findIndex(x => x.id === id), y = Object.assign({}, k.s); if (i >= 0) veri.istifler[i] = y; else veri.istifler.push(y); veri.imza = '';
+  });
+}
+// Sunucunun yazdığı kayıt: sıradan çıkar, aynı istifin sonraki değişikliği yeni kaydın üstüne yazılacak şekilde düzeltilir
+function kuyrukYazildi(no, yerel, s) {
+  const q = kuyruk().filter(x => x.no !== no);
+  if (!s) { kuyrukYaz(q); return; }
+  const kalan = q.filter(x => (yerel && x.yerel === yerel) || x.ek.istif.id === s.id);
+  kalan.forEach(x => { x.yerel = ''; x.ek.istif.id = s.id; x.ek.istif.degistirme = s.degistirme; });
+  kuyrukYaz(q); sonKayitYaz(s);
+  const i = veri.istifler.findIndex(x => x.id === (yerel || s.id)); if (i < 0) return;
+  if (kalan.length) Object.assign(veri.istifler[i], { id: s.id, degistirme: s.degistirme }); else veri.istifler[i] = s;
+  if (yerel && secili === yerel) secili = s.id;
+}
+// soru: kullanıcı az önce kaydetti; düzenleme kilitliyse şifre penceresi açılır
+async function kuyruguGonder(soru) {
+  if (soru) kuyruguGonder.soru = true;
+  if (kuyrukGidiyor || !oturum) return;
+  if (!kuyruk().some(x => !x.sorun)) { durumSeridi(); return; }
+  if (!navigator.onLine) { kuyrukBekliyor(); return; }
+  kuyrukGidiyor = true; let giden = 0, anlik = 0, sorunlu = 0, yeniSorun = 0, kes = null; const denenen = new Set();
   try {
-    for (const x of l) {
-      gidenNo = x.no;
-      try { await istifGonder(Object.assign({}, x.ek, { zorla: !!x.zorla, tasima: x.tasima, kuyruktan: true })); kuyrukDegistir(x.no); giden++; }
+    for (;;) {   // sıra her kayıtta yeniden okunur: gönderirken yapılan değişiklik de gider
+      const x = kuyruk().find(z => !z.sorun && !denenen.has(z.no)); if (!x) break;
+      denenen.add(x.no); gidenNo = x.no;
+      try { const r = await istifGonder(Object.assign({}, x.ek, { zorla: !!x.zorla, tasima: x.tasima, kuyruktan: true })); kuyrukYazildi(x.no, x.yerel, r && r.istif); if (x.hemen) anlik++; else giden++; }
       catch (e) {
-        if (e.baglanti || e.oturum || e.kilitli) break;
+        if (e.baglanti || e.oturum || e.kilitli || !e.yanit) { kes = e; break; }
         const y = e.yanit || {};
         if (y.ayniNumara && x.ek.istif && zatenKayitli(veri.istifler, x.ek.istif)) { kuyrukDegistir(x.no); giden++; continue; }
-        kuyrukDegistir(x.no, k => { k.sorun = noktasiz(hata(e)); k.tur = y.ayniNumara ? 'ayni' : y.degismis ? 'degismis' : y.silinmis ? 'silinmis' : ''; }); sorunlu++;
+        if (y.silinmis && silinenler.has(x.ek.istif.id)) { kuyrukDegistir(x.no); continue; }   // kullanıcı istifi bu arada sildi
+        kuyrukDegistir(x.no, k => { k.sorun = noktasiz(hata(e)); k.tur = y.ayniNumara ? 'ayni' : y.degismis ? 'degismis' : y.silinmis ? 'silinmis' : ''; }); sorunlu++; if (x.hemen) yeniSorun++;
       }
     }
-  } finally { kuyrukGidiyor = false; gidenNo = null; durumSeridi(); }
+  } finally { kuyrukGidiyor = false; gidenNo = null; }
+  const sor_ = kuyruguGonder.soru; kuyruguGonder.soru = false; if (!oturum) return;
+  if (anlik) { konumlariOturt(); esatisUygula(); devirUygula(); yerelYaz('veri', veri); kuyrukUygula(); haritaVerisiniUygula(); }
+  if (kes && !kes.oturum) kuyrukBekliyor(kes.kilitli); else durumSeridi();
+  if (kes && kes.kilitli && sor_) kilitAc();
   if (giden) { toast('Bekleyen ' + giden + ' kayıt gönderildi.'); veriYenile(false); }
-  if (sorunlu) toast(sorunlu + ' kayıt için kararınız gerekiyor. Üstteki "Göster" düğmesine dokunun.', true);
+  if (!sorunlu) return;
+  // Az önce kaydedilen değişiklik için karar penceresi kendiliğinden açılır (istif kartı şeridi örtebilir); başka pencere açıksa kapatılmaz
+  if (yeniSorun && !soruBitir && ($('pencere').classList.contains('hidden') || yanPencere())) { bekleyenAc(); toast(sorunlu + ' kayıt için kararınız gerekiyor.', true); }
+  else toast(sorunlu + ' kayıt için kararınız gerekiyor. Üstteki "Göster" düğmesine dokunun.', true);
+}
+// Az önce yapılan değişiklik gönderilemedi: telefonda bekler, şeritte görünür ve kullanıcıya bir kez söylenir
+function kuyrukBekliyor(kilitli) {
+  const q = kuyruk(), l = q.filter(x => x.hemen); l.forEach(x => { x.hemen = 0; }); if (l.length) kuyrukYaz(q); durumSeridi();
+  if (l.length) toast(kilitli ? 'İstif düzenleme kilitli. Değişiklik telefonda bekliyor, kilit açılınca gönderilecek.' : 'Sunucuya ulaşılamadı. Değişiklik telefonda bekliyor, bağlantı gelince gönderilecek.', true);
 }
 let sunucuYok = false;
 function durumSeridi(kapali) {
   if (typeof kapali === 'boolean') sunucuYok = kapali;
   const k = $('cevrimdisi'); if (!k) return;
   const q = kuyruk(), s = q.filter(x => x.sorun).length, yok = sunucuYok || !navigator.onLine;
-  k.classList.toggle('hidden', !yok && !q.length);
+  const taze = q.length > 0 && q.every(x => !x.sorun && x.hemen && Date.now() - x.hemen < 10000);   // yeni kaydedildi, gönderiliyor: şerit çıkmaz
+  clearTimeout(durumSeridi.saat); if (taze) durumSeridi.saat = setTimeout(durumSeridi, 10500);
+  k.classList.toggle('hidden', !yok && (!q.length || taze));
   $('serit-yazi').textContent = yok ? (navigator.onLine ? 'Sunucuya ulaşılamadı' : 'İnternet yok') + ' · ' + (q.length ? q.length + ' kayıt bekliyor' : 'kayıtlı veriler') : s ? '⚠ ' + s + ' kayıt gönderilemedi' : q.length + ' kayıt gönderilmeyi bekliyor';
   const b = $('serit-btn'); b.textContent = yok ? 'Tekrar Dene' : 'Göster'; b.onclick = yok ? tekrarDene : bekleyenAc;
 }
@@ -1837,9 +1881,7 @@ async function basla() {
   if (k && k.bitis > Date.now()) {
     oturum = k;
     // Bu cihazda kayıtlı istifler varsa harita hemen açılır; oturum, yetkiler ve yeni bilgiler arka planda veriGetir ile denetlenir
-    if (Array.isArray((yerelOku('veri', null) || {}).istifler)) { await girisSonrasi(false); if (oturum) return; }
-    else try { const r = await api('oturumKontrol'); oturum.yetkiler = r.yetkiler; yerelYaz('oturum', oturum); return girisSonrasi(false); }
-    catch (e) { if (e.baglanti) return girisSonrasi(false); oturum = null; yerelYaz('oturum', null); }
+    await girisSonrasi(false); if (oturum) return;
   }
   // 3) Portal üzerinden İstif Bölücü'den gelen köprü (portalda ana yönetici girişi açıksa portal girişi taşır)
   const kopru = kopruOku('Bolucu');
@@ -1986,7 +2028,7 @@ async function cikis() {
   // Önce bu telefondaki giriş silinir ve giriş ekranı açılır; internet yavaş olsa da beklenmez
   // Açık pencereler ve yol tarifi oturum silinmeden kapatılır (çıkışta "Cannot read properties of null" uyarısı çıkmasın)
   [navDurdur, canliDur, () => bosYerAc(false), () => tamEkran(false), pencereKapat, kartKapat, () => toplamAcKapa(false)].forEach(f => { try { f(); } catch (e) { /* harita açılmamış olabilir */ } });
-  const eski = oturum; oturum = null; hgUnut(); yerelYaz('oturum', null); yerelYaz('veri', null); YK.d.liste = {}; yukSakla(); yerelYaz('sayimOrtak', null); OS.d = null; TK.gecmis = TK.bakilan = null; kopruSil(); clearInterval(yenilemeZamani);
+  const eski = oturum; oturum = null; hgUnut(); hazirUnut(); yerelYaz('oturum', null); yerelYaz('veri', null); YK.d.liste = {}; yukSakla(); yerelYaz('sayimOrtak', null); OS.d = null; TK.gecmis = TK.bakilan = null; kopruSil(); clearInterval(yenilemeZamani);
   if (eski) fetch(AYARLAR.SUNUCU_ADRESI, { method: 'POST', body: JSON.stringify({ islem: 'cikis', oturum: eski.oturum }), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, keepalive: true }).catch(() => { });
   ['a-pass', 'u-pass', 'u-kod'].forEach(x => { if ($(x)) $(x).value = ''; });
   cikisHatasiSus = Date.now() + 4000;   // çıkış sırasında yarıda kalan işlerin hatası ekrana yazılmaz
@@ -2013,7 +2055,7 @@ let ayIstekNo = 0;
 async function anaYoneticiMesaji(m) {
   const no = ++ayIstekNo;
   if (!m.belirtec) {   // portalda ana yönetici girişi yok: bu cihazda ana yönetici oturumu varsa kapanır
-    if (oturum && oturum.ay) { oturum = null; hgUnut(); yerelYaz('oturum', null); yerelYaz('veri', null); YK.d.liste = {}; yukSakla(); yerelYaz('sayimOrtak', null); OS.d = null; TK.gecmis = TK.bakilan = null; kopruSil(); clearInterval(yenilemeZamani); [navDurdur, canliDur, pencereKapat, kartKapat].forEach(f => { try { f(); } catch (e) { /* yoksay */ } }); ekran('screen-auth'); panelGoster('p-home'); }
+    if (oturum && oturum.ay) { oturum = null; hgUnut(); hazirUnut(); yerelYaz('oturum', null); yerelYaz('veri', null); YK.d.liste = {}; yukSakla(); yerelYaz('sayimOrtak', null); OS.d = null; TK.gecmis = TK.bakilan = null; kopruSil(); clearInterval(yenilemeZamani); [navDurdur, canliDur, pencereKapat, kartKapat].forEach(f => { try { f(); } catch (e) { /* yoksay */ } }); ekran('screen-auth'); panelGoster('p-home'); }
     return;
   }
   const gorunum = m.gorunum === 'kullanici' ? 'kullanici' : 'yonetici', rol = gorunum === 'kullanici' ? 'kullanici' : 'yonetici';
@@ -2075,19 +2117,19 @@ async function kilitKapat() { try { oturumKaydet(await api('duzenlemeKapat')); }
 async function veriYenile(gosterge) {
   if (!oturum) return;
   if (gosterge) yukleniyor(true, 'İstifler yükleniyor…');
-  const istekAni = Date.now();
+  const g = girisVerisi; girisVerisi = null; const hazir = g && g.oturum === oturum.oturum && Date.now() - g.an < 60000, istekAni = hazir ? g.an : Date.now();
   try {
-    const r = await api('veriGetir', veri.imza ? { imza: veri.imza } : {}); if (!oturum) return;   // yanıt beklenirken çıkış yapılmış
+    const r = hazir ? g.r : await api('veriGetir', Object.assign(veri.imza ? { imza: veri.imza } : {}, { esatis: (ES.veri && ES.veri.imza) || '' })); if (!oturum) return;   // yanıt beklenirken çıkış yapılmış
     if (r.yetkiler) { oturum.yetkiler = r.yetkiler; if (r.ad && r.ad !== oturum.ad) { oturum.ad = r.ad; kimYaz(); } yerelYaz('oturum', oturum); }
-    durumSeridi(false); veriYenile._ms = Date.now(); favAl(r.favoriler, istekAni); yukAl(r.yuklenecek, istekAni); osAl({ acik: r.sayim });
-    if (r.degismedi) { veri.zaman = r.sunucuZamani; kilitDurumu(); panelTazele(); esatisKartYenile(); sorulacakBak(); otoArsiv(); return; }   // sunucudaki veri elimizdekiyle aynı: liste yeniden indirilmez
-    veri = { istifler: silinenleriAyikla(r.istifler, istekAni), yolAgi: r.yolAgi, parseller: r.parseller, girisKapisi: r.girisKapisi, planKoseleri: r.planKoseleri, listeler: r.listeler, disHarita: r.disHarita, googleAnahtar: r.googleAnahtar || '', zaman: r.sunucuZamani, orbisOzet: r.orbisOzet || null, uyarilar: r.uyarilar || [], imza: r.imza || '' }; konumlariOturt(); esatisUygula(); devirUygula();
+    durumSeridi(false); veriYenile._ms = Date.now(); favAl(r.favoriler, istekAni); yukAl(r.yuklenecek, istekAni); osAl({ acik: r.sayim }); hazirAl(); kuyruguGonder();
+    if (r.degismedi) { veri.zaman = r.sunucuZamani; kilitDurumu(); panelTazele(); if (r.esatis) esatisAl(r.esatis); else esatisKartYenile(); sorulacakBak(); otoArsiv(); return; }   // sunucudaki veri elimizdekiyle aynı: liste yeniden indirilmez
+    veri = { istifler: silinenleriAyikla(r.istifler, istekAni), yolAgi: r.yolAgi, parseller: r.parseller, girisKapisi: r.girisKapisi, planKoseleri: r.planKoseleri, listeler: r.listeler, disHarita: r.disHarita, googleAnahtar: r.googleAnahtar || '', zaman: r.sunucuZamani, orbisOzet: r.orbisOzet || null, uyarilar: r.uyarilar || [], imza: r.imza || '' }; sonKayitlariKoru(istekAni); if (r.esatis && !r.esatis.degismedi) ES.veri = r.esatis; konumlariOturt(); esatisUygula(); devirUygula();
     yerelYaz('veri', veri);
     kuyrukUygula();
     haritaVerisiniUygula();
     if (personel() && veri.uyarilar.length && veriYenile._uyari !== veri.uyarilar[0]) { veriYenile._uyari = veri.uyarilar[0]; toast(veri.uyarilar[0], true); }
     kilitDurumu();
-    esatisKartYenile(); sorulacakBak(); otoArsiv();
+    if (r.esatis) esatisAl(r.esatis); else esatisKartYenile(); sorulacakBak(); otoArsiv();
   } catch (e) {
     if (e.baglanti) durumSeridi(true);
     else if (!e.oturum) toast(hata(e), true);
@@ -2968,6 +3010,7 @@ const boyDosyalari = (s, l) => { const yarim = s.durum === 'yarim', x = { yil: s
 // Sunucudaki hazır listeyi alır (10 dakikada bir) ve bütün istiflere uygular. Alınamazsa boylar eski yolla okunur.
 let boyListeZaman = 0, boyListeIstek = null;
 function boyListeAl() {
+  boyListeUygula(HAZIR.boy);
   if (boyListeIstek || Date.now() - boyListeZaman < 600000) return boyListeIstek;
   return boyListeIstek = api('boyListe', {}, { sure: 130000 }).then(r => { boyListeUygula(r.dosyalar || []); }).catch(() => { /* eski yolla okunur */ }).finally(() => { boyListeZaman = Date.now(); boyListeIstek = null; });
 }
@@ -3001,7 +3044,7 @@ async function boylariOku(k) {
     try { const b = await boyBul(s); BOYLAR.d[s.id] = { i: boyImza(s), b, t: Date.now() }; } catch (e) { sorun = e; break; }
     if (!surer()) break;
     BOYLAR.biten++; const e = $('boy-durum'); if (Date.now() - son > 1500) { son = Date.now(); ciz(); } else if (e) e.textContent = boyDurumu(); } };
-  try { if (l.length) await excelHazirla(); await Promise.all([isci(), isci(), isci(), isci()]); } catch (e) { sorun = e; }
+  try { await Promise.all([isci(), isci(), isci(), isci()]); } catch (e) { sorun = e; }
   const var_ = new Set(veri.istifler.map(s => s.id)); Object.keys(BOYLAR.d).forEach(x => { if (!var_.has(x)) delete BOYLAR.d[x]; }); yerelYaz('boylar', BOYLAR.d);
   if (BOYLAR.calisan !== k) return;   // başka şirkete geçildi
   const acik = surer(); BOYLAR.calisan = ''; BOYLAR.hata = !!sorun; if (sorun && sorun.oturum) return;
@@ -3604,7 +3647,7 @@ async function hizliGonder(g, zorla) {
     const r = await api('istifKaydet', { istif: g, zorla: !!zorla, istemciNo: kayitNo(g) });
     if (silinenler.delete(gecici.id)) { istifSilGonder(r.istif); return; }   // yanıt beklenirken silindi
     const i = veri.istifler.findIndex(x => x.id === gecici.id); if (i >= 0) veri.istifler[i] = r.istif; else veri.istifler.push(r.istif);
-    if (secili === gecici.id) secili = r.istif.id;
+    if (secili === gecici.id) secili = r.istif.id; sonKayitYaz(r.istif);
     yerelYaz('veri', veri); haritaVerisiniUygula();
   } catch (e) {
     const y = e.yanit || {};
@@ -3648,9 +3691,11 @@ function tasimaGeriAl(id) {
 async function hizliTasi(s, k, geri) {
   if (String(s.id).startsWith('YEREL')) { s.enlem = k[0]; s.boylam = k[1]; s.parsel = parselBul({ enlem: k[0], boylam: k[1] }); haritaVerisiniUygula(); bekleyeneAl(s, 'Yeni yer telefonda bekliyor, bağlantı gelince gönderilecek.'); return; }   // istif henüz sunucuda yok
   const eski = [s.enlem, s.boylam], once = konumluMu(s) ? hamYer(s) : null, g = Object.assign({}, s, { enlem: k[0], boylam: k[1] });
-  delete g._parsel; delete g._grup;
+  ['_parsel', '_grup', '_hamEnlem', '_hamBoylam'].forEach(a => delete g[a]); delete s._hamEnlem; delete s._hamBoylam;
   s.enlem = k[0]; s.boylam = k[1]; haritaVerisiniUygula(); toast('İstif ' + noSade(s.numara) + (geri ? ' eski yerine döndü.' : ' taşındı.'));
   const bitti = yazi => { eskiYerYaz(s.id, geri || !once ? null : { eski: once, yeni: k }); if (!geri && once) toast(yazi || 'İstif ' + noSade(s.numara) + ' taşındı.', false, () => tasimaGeriAl(s.id)); };
+  if (kuyrugaEkle(g, true, navigator.onLine)) { bitti(navigator.onLine ? '' : 'Yeni yer telefonda bekliyor, bağlantı gelince gönderilecek.'); return kuyruguGonder(true); }
+  // Telefonun hafızası dolu: sıraya yazılamadı, sunucunun yanıtı beklenir
   try { const r = await istifGonder({ istif: g, tasima: true }); const i = veri.istifler.findIndex(x => x.id === s.id); if (i >= 0) veri.istifler[i] = r.istif; yerelYaz('veri', veri); haritaVerisiniUygula(); bitti(); }
   catch (e) {
     if (e.baglanti) { if (bekleyeneAl(g, 'Sunucuya ulaşılamadı. Yeni yer telefonda bekliyor, bağlantı gelince gönderilecek.', true)) bitti('Yeni yer telefonda bekliyor, bağlantı gelince gönderilecek.'); return; }
@@ -3757,20 +3802,32 @@ function duzenlemeGeri(eski) {
 function istifEskisi(id) { const s = id && veri.istifler.find(x => x.id === id); if (!s) return null; const e = { id }; ISTIF_ALANLARI.forEach(k => { e[k] = s[k]; }); if (konumluMu(s)) [e.enlem, e.boylam] = hamYer(s); return e; }
 // Kaydedince form kapanır. İstif notlarından gelindiyse listeye dönülür; kullanıcı bu arada başka pencereye geçtiyse o pencereye dokunulmaz
 function kayitPenceresi(pencere, dugme) { if (pencere === 'notlar' || pencere === 'sayim') { if (dugme && dugme.isConnected) pencere === 'sayim' ? sayimAc() : notlarAc(); } else if (pencere) pencereKapat(); }
+/* Sunucudaki istifin değişikliği beklemeden kaydedilir. Beklenen iki durum: istif henüz sunucuda yok ya da yazılan yeni numara haritada zaten var
+   (sunucu "yine de kaydedilsin mi" diye sorar). Dönen: istifin listedeki yeri, beklenecekse -1 */
+function arkadaKaydedilir(g) {
+  const i = g.id && !String(g.id).startsWith('YEREL') ? veri.istifler.findIndex(x => x.id === g.id) : -1; if (i < 0) return -1;
+  const ad = x => String(x.numara).trim().toLocaleUpperCase('tr-TR'); return ad(veri.istifler[i]) !== ad(g) && veri.istifler.some(x => x.id !== g.id && ad(x) === ad(g)) ? -1 : i;
+}
+function kayitBitti(id, mesaj, pencere, dugme, eskisi) {
+  kayitPenceresi(pencere, dugme);
+  toast(mesaj, false, pencere === 'sayim' ? null : duzenlemeGeri(eskisi));
+  if (pencere === 'sayim' || $('sayim-liste')) { haritaVerisiniUygula(); sayimCiz(); return; }
+  if (pencere === 'notlar' || $('nt-liste')) { haritaVerisiniUygula(); notlarCiz(); return; }
+  secili = id; haritaVerisiniUygula(); istifSec(id);
+}
 async function istifKaydet(g, mesaj, pencere, zorla, geri) {
   const eskisi = geri ? null : istifEskisi(g.id);
-  const b = $('if-kaydet'); dugmeMesgul(b, true, 'Kaydediliyor…');
+  const b = $('if-kaydet'), sira = zorla ? -1 : arkadaKaydedilir(g);
+  if (sira >= 0 && kuyrugaEkle(g, false, navigator.onLine)) {
+    veri.istifler[sira] = g; konumlariOturt(); kayitBitti(g.id, navigator.onLine ? mesaj : 'Değişiklik telefonda bekliyor, bağlantı gelince gönderilecek.', pencere, b, eskisi); return kuyruguGonder(true);
+  }
+  dugmeMesgul(b, true, 'Kaydediliyor…');
   try {
     if (String(g.id || '').startsWith('YEREL')) { const x = new Error(''); x.baglanti = true; throw x; }   // istif henüz sunucuda yok: bekleyen kayıtla birleşir
     const r = await api('istifKaydet', { istif: g, zorla: !!zorla, istemciNo: kayitNo(g) });
     const i = veri.istifler.findIndex(x => x.id === r.istif.id);
     if (i >= 0) veri.istifler[i] = r.istif; else veri.istifler.push(r.istif);
-    yerelYaz('veri', veri);
-    kayitPenceresi(pencere, b);
-    toast(mesaj, false, pencere === 'sayim' ? null : duzenlemeGeri(eskisi));
-    if (pencere === 'sayim' || $('sayim-liste')) { haritaVerisiniUygula(); sayimCiz(); return; }
-    if (pencere === 'notlar' || $('nt-liste')) { haritaVerisiniUygula(); notlarCiz(); return; }
-    secili = r.istif.id; haritaVerisiniUygula(); istifSec(r.istif.id);
+    sonKayitYaz(r.istif); yerelYaz('veri', veri); kayitBitti(r.istif.id, mesaj, pencere, b, eskisi);
   } catch (e) {
     const y = e.yanit || {};
     if (y.ayniNumara || y.degismis) { if (await sor(noktasiz(hata(e)) + (y.degismis ? '\n\nSizin değişikliğiniz yine de kaydedilsin mi?' : ''))) return istifKaydet(g, mesaj, pencere, true, geri); }
@@ -3818,7 +3875,8 @@ async function istifSilGonder(s) {
   silinenler.set(id, 0); istifKaldir(id); toast('İstif ' + no + ' siliniyor…');
   try {
     await api('istifSil', { id: id });
-    silinenler.set(id, Date.now()); yerelYaz('veri', veri); toast('İstif ' + no + ' silindi.', false, () => silmeGeriAl(s));
+    if (kuyruk().some(x => x.no !== gidenNo && x.ek.istif.id === id)) { kuyrukYaz(kuyruk().filter(x => x.no === gidenNo || x.ek.istif.id !== id)); durumSeridi(); }   // silinen istifin bekleyen değişikliği gönderilmez
+    sonKayitlar.delete(id); silinenler.set(id, Date.now()); yerelYaz('veri', veri); toast('İstif ' + no + ' silindi.', false, () => silmeGeriAl(s));
   } catch (e) {
     silinenler.delete(id); if (!oturum) return;
     if (!veri.istifler.some(x => x.id === id)) veri.istifler.push(s);
@@ -4937,6 +4995,12 @@ function esatisKarti() {
     '<span class="v">' + (d ? (yeni ? fmt0(yeni) + ' yeni ihale' : 'Yeni ihale yok') : (ES.hata ? '✕ alınamadı' : '<svg class="smg" aria-hidden="true"><use href="#i-saat"/></svg>')) + '</span><span class="a">' + (d ? (kont ? '⚠ ' + fmt0(kont) + ' parti kontrol edilecek' : fmt0(n) + ' ihale alındı') : 'yükleniyor') + '</span></button>';
 }
 function esAraYaz(el) { ES.ara = el.value; if (ES.ara.trim()) ES.yalnizTutmayan = false; kutudaAra(el, () => { const p = el.selectionStart, o = document.activeElement === el; hkAltGoster(); const b = $('es-ara'); if (b && o) { b.focus(); try { b.setSelectionRange(p, p); } catch (e) { /* desteklenmiyor */ } } }); }
+// veriGetir yanıtıyla gelen ihaleler (ayrı istek gerekmez)
+function esatisAl(y) {
+  if (y.degismedi && !ES.veri) { esatisKartYenile(); return; }
+  if (!y.degismedi) ES.veri = y; ES.hata = ''; if (!yerelOku('esGorulen', null)) esGorulduYaz(ES.veri.ihaleler);
+  panelTazele(true); esatisIsle();
+}
 async function esatisYenile() {
   if (ES.yukleniyor) return; ES.yukleniyor = true; ES.hata = '';
   try { const y = await api('esatisOzet', ES.veri && ES.veri.imza ? { imza: ES.veri.imza } : {}); if (!y.degismedi) ES.veri = y; if (!yerelOku('esGorulen', null)) esGorulduYaz(ES.veri.ihaleler); }
@@ -6599,20 +6663,85 @@ function ebatYokYazisi(s, r) {
   const g = l.filter(x => x.tarih === son.tarih);
   return '<div class="bilgi-not">' + (son.nakil ? 'İstif nakledildiği için dosyası ' : 'Bu istifin dosyası ') + esc(son.tarih) + ' tarihinde GİDEN EBATLAR klasörüne taşındı: ' + esc([...new Set(g.map(x => x.ad))].join(', ')) + '</div>';
 }
+/* ---- Hazır ebatlar: sunucunun önceden okuduğu bütün ebat dosyaları bu cihazda durur, "Ebatlar" penceresi beklemeden açılır.
+   Liste açılıştan sonra arkada alınır, yarım saatte bir yalnız değişenler istenir. Pencere açılınca klasöre yine bakılır: dosya bu arada
+   değiştiyse ya da yenisi geldiyse pencere kendiliğinden düzelir. Listede olmayan dosya eskisi gibi sunucudan açılır. ---- */
+const HAZIR = { g: 0, l: [], boy: [], m: new Map(), an: 0, kim: '', istek: null }, HAZIR_YER = 'dh-hazir-ebat';
+const hazirKim = () => oturum ? oturum.rol + '|' + oturum.ad : '';
+function hazirKur(g, l) {   // l: [dosya kimliği, dosya zamanı, ad, klasör, satırlar ya da 0]
+  HAZIR.g = g; HAZIR.l = l; HAZIR.kim = hazirKim(); HAZIR.m = new Map(l.map(d => [d[0] + '|' + d[1], d]));
+  HAZIR.boy = l.filter(d => d[4]).map(d => { const r = hazirSatirlar(d[4]); return { ad: d[2], klasor: d[3], boy: enCokBoy(r), adet: r.reduce((a, x) => a + x.adet, 0), m3: r.reduce((a, x) => a + x.m3, 0) }; });
+  boyListeUygula(HAZIR.boy);
+}
+function hazirSatirlar(a) { const l = []; for (let i = 0; i < a.length; i += 4) l.push({ cap: a[i], boy: a[i + 1], adet: a[i + 2], m3: a[i + 3] / 1000 }); return l; }
+function hazirUnut() { Object.assign(HAZIR, { g: 0, l: [], boy: [], m: new Map(), an: 0, kim: '' }); ebat.bellek.clear(); try { caches.delete(HAZIR_YER).catch(() => { }); } catch (e) { /* desteklenmiyor */ } }
+function hazirAl() {
+  if (HAZIR.istek || !oturum || !boyGoster() || (HAZIR.kim === hazirKim() && Date.now() - HAZIR.an < 1800000)) return;
+  HAZIR.istek = hazirIste().catch(() => { /* alınamazsa dosyalar eskisi gibi tek tek açılır */ }).finally(() => { HAZIR.istek = null; HAZIR.an = Date.now(); });
+}
+async function hazirIste() {
+  const kim = hazirKim();
+  if (HAZIR.kim !== kim) {
+    HAZIR.g = 0; HAZIR.l = []; HAZIR.boy = []; HAZIR.m = new Map(); HAZIR.kim = kim;
+    try { const c = await (await caches.open(HAZIR_YER)).match('liste'), y = c && await c.json(); if (y && y.kim === kim && hazirKim() === kim) hazirKur(y.g, y.l); } catch (e) { /* cihazda kayıtlı liste yok */ }
+  }
+  const r = await api('ebatHazir', { bende: HAZIR.g }, { sure: 130000 }); if (hazirKim() !== kim) return;
+  const l = r.dosyalar.map(d => { const e = d[4] === 1 && HAZIR.m.get(d[0] + '|' + d[1]); return [d[0], d[1], d[2], r.klasorler[d[3]] || '', d[4] === 1 ? (e && e[4]) || 0 : d[4]]; });
+  hazirKur(r.g, l);
+  try { await (await caches.open(HAZIR_YER)).put('liste', new Response(JSON.stringify({ kim, g: r.g, l }))); } catch (e) { /* saklanamazsa sonraki açılışta yeniden alınır */ }
+}
+// Adında bu numara geçen dosyalar, en yenisi üstte (sunucudaki aramayla aynı kural)
+function hazirDosyalar(s) {
+  if (!boyGoster() || HAZIR.kim !== hazirKim()) return [];
+  const re = new RegExp('(^|[^0-9])' + noSade(s.numara).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^0-9]|$)');
+  return HAZIR.l.filter(d => re.test(d[2])).sort((a, b) => b[1] - a[1]).map(d => ({ id: d[0], zaman: d[1], ad: d[2], klasor: d[3], tarih: new Date(d[1]).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) }));
+}
+function hazirVar(d) { const h = HAZIR.kim === hazirKim() && HAZIR.m.get(d.id + '|' + d.zaman); return ebat.bellek.has(d.id + '|' + d.zaman) || !!(h && h[4]); }
+const EBAT_BAKILIYOR = 'Dosyanın son hâli olup olmadığına bakılıyor…';
+function ebatDurumYaz(t) { ebat.durum = t; const e = $('ebat-durum'); if (e) e.textContent = t; }
+// Hazır veriden açılan pencerenin arkasından klasörün şimdiki hâline bakar
+async function ebatDenetle() {
+  const no = ebat.no, s = ebat.istif, acik = () => ebat.no === no && !!$('ebat-durum'); let r;
+  try { r = await api('ebatDosyalari', { numara: s.numara }, { sure: 130000 }); }
+  catch (e) { if (acik()) ebatDurumYaz('Dosyanın son hâli olup olmadığına bakılamadı, önceden okunan bilgi gösteriliyor.'); return; }
+  if (!acik()) return;
+  const ayni = (a, b) => a.id === b.id && a.zaman === b.zaman, once = ebat.dosyalar, l = r.dosyalar, secmede = !!$('ebat-sec'), d = ebat.dosya;
+  ebat.dosyalar = l; ebat.durum = '✓ Dosyanın son hâli.';
+  if (l.length === once.length && l.every(x => once.some(y => ayni(x, y)))) { ebatDurumYaz(ebat.durum); if (secmede) ebatSecAc(s); return; }
+  HAZIR.an = 0;   // liste eskimiş: sonraki yenilemede yeniden alınır
+  if (!l.length) { ebatYokAc(s, r); return; }
+  if (secmede) { ebatSecAc(s); return; }
+  if (l.some(x => ayni(x, d))) { ebatCiz(); toast('Bu istif için ' + fmt0(l.length) + ' ebat dosyası var. "Başka dosya seç" ile bakabilirsiniz.'); return; }
+  const i = l.findIndex(x => x.id === d.id); if (i < 0 && l.length > 1) { ebatSecAc(s); return; }
+  await ebatDosyaAc(Math.max(0, i)); if (ebat.no === no) toast('Ebat dosyası değişmiş, yeni hâli açıldı.');
+}
+function ebatYokAc(s, r) { pencereAc(baslik('<svg class="smg" aria-hidden="true"><use href="#i-cetvel"/></svg> İstif ' + esc(noSade(s.numara)) + ' — Ebatlar') + ebatYokYazisi(s, r) + '<div class="btns"><button class="btn s" onclick="pencereKapat()">Kapat</button></div>'); }
 async function ebatAc(id) {
   const s = veri.istifler.find(x => x.id === id); if (!s) return;
-  ebat.istif = s; ebat.boy = null;
+  ebat.istif = s; ebat.boy = null; ebat.no = (ebat.no || 0) + 1; ebat.durum = '';
+  const hz = hazirDosyalar(s);
+  if (hz.length && (hz.length > 1 || hazirVar(hz[0]))) {
+    ebat.dosyalar = hz; ebat.durum = EBAT_BAKILIYOR;
+    if (hz.length === 1) await ebatDosyaAc(0); else ebatSecAc(s);
+    ebatDenetle(); return;
+  }
   yukleniyor(true, 'İstif ' + noSade(s.numara) + ' ebat dosyası aranıyor…');
   let r; try { r = await api('ebatDosyalari', { numara: s.numara }, { sure: 60000 }); } catch (e) { yukleniyor(false); if (!e.oturum) toast(hata(e), true); return; }
   yukleniyor(false); ebat.dosyalar = r.dosyalar;
   if (r.dosyalar.length === 1) return ebatDosyaAc(0);
-  if (!r.dosyalar.length) return pencereAc(baslik('<svg class="smg" aria-hidden="true"><use href="#i-cetvel"/></svg> İstif ' + esc(noSade(s.numara)) + ' — Ebatlar') + ebatYokYazisi(s, r) + '<div class="btns"><button class="btn s" onclick="pencereKapat()">Kapat</button></div>');
-  pencereAc(baslik('<svg class="smg" aria-hidden="true"><use href="#i-cetvel"/></svg> İstif ' + esc(noSade(s.numara)) + ' — hangi dosya?') + '<div class="note" style="margin:0 0 8px">Adında bu numara geçen ' + r.dosyalar.length + ' dosya bulundu.</div><div style="display:grid;gap:8px">' +
-    r.dosyalar.map((d, i) => '<button class="btn s" style="justify-content:flex-start;text-align:left;min-height:58px" onclick="ebatDosyaAc(' + i + ')"><svg class="smg" aria-hidden="true"><use href="#i-tablo"/></svg> <span><b>' + esc(d.ad) + '</b><br><small style="font-weight:500;color:var(--muted)">' + esc(d.klasor) + ' · ' + esc(d.tarih) + '</small></span></button>').join('') + '</div>');
+  if (!r.dosyalar.length) return ebatYokAc(s, r);
+  ebatSecAc(s);
+}
+function ebatSecAc(s) {
+  const l = ebat.dosyalar;
+  pencereAc(baslik('<svg class="smg" aria-hidden="true"><use href="#i-cetvel"/></svg> İstif ' + esc(noSade(s.numara)) + ' — hangi dosya?') + '<div class="note" style="margin:0 0 8px">Adında bu numara geçen ' + l.length + ' dosya bulundu. <span id="ebat-durum" role="status">' + esc(ebat.durum === EBAT_BAKILIYOR ? ebat.durum : '') + '</span></div><div id="ebat-sec" style="display:grid;gap:8px">' +
+    l.map((d, i) => '<button class="btn s" style="justify-content:flex-start;text-align:left;min-height:58px" onclick="ebatDosyaAc(' + i + ')"><svg class="smg" aria-hidden="true"><use href="#i-tablo"/></svg> <span><b>' + esc(d.ad) + '</b><br><small style="font-weight:500;color:var(--muted)">' + esc(d.klasor) + ' · ' + esc(d.tarih) + '</small></span></button>').join('') + '</div>');
 }
 async function ebatVerisi(d, sure) {
   const imza = d.id + '|' + d.zaman;
   if (!ebat.bellek.has(imza)) {
+    if (hazirVar(d)) { ebat.bellek.set(imza, hazirSatirlar(HAZIR.m.get(imza)[4])); return ebat.bellek.get(imza); }
+    await excelHazirla();
     const r = await api('ebatDosyasi', { id: d.id }, { sure });
     const ham = atob(r.veri), u = new Uint8Array(ham.length); for (let k = 0; k < ham.length; k++) u[k] = ham.charCodeAt(k);
     const wb = XLSX.read(u, { type: 'array', cellFormula: true }); ebat.bellek.set(imza, ebatOku(wb.Sheets[wb.SheetNames[0]]));
@@ -6636,10 +6765,10 @@ function ebatFarki(s, d, l) {
 function ebatFarkKutusu(s, fark) { return fark ? '<div class="uyari"><b>⚠ Ebat toplamı tutmuyor.</b><div>' + esc(fark) + '</div>' + (s.durum === 'yarim' ? '<div>Bölünen kısmın ETB\'si henüz yüklenmediyse bu fark normaldir.</div>' : '') + '</div>' : ''; }
 async function ebatDosyaAc(i) {
   const d = ebat.dosyalar[i]; if (!d) return;
-  try { await excelHazirla(); } catch (e) { toast(hata(e), true); return; }
+  const no = ebat.no;
   try {
-    if (!ebat.bellek.has(d.id + '|' + d.zaman)) yukleniyor(true, d.ad + ' açılıyor…');
-    const l = await ebatVerisi(d, 90000);
+    if (!hazirVar(d)) yukleniyor(true, d.ad + ' açılıyor…');
+    const l = await ebatVerisi(d, 90000); if (ebat.no !== no) return;   // bu arada başka istif açıldı
     ebat.dosya = d; ebat.satirlar = l; ebat.boy = null; ebatCiz();
   } catch (e) { if (!e.oturum) toast('Ebat dosyası açılamadı: ' + hata(e), true); } finally { yukleniyor(false); }
 }
@@ -6654,7 +6783,7 @@ function ebatOku(sh) {
   for (let r = R.s.r; r <= Math.min(35, R.e.r); r++) { let n = 0; for (let c = R.s.c; c <= R.e.c; c++) if (adetMi(al(r, c))) n++; if (n > en) { en = n; hr = r; } }
   if (hr < 0) throw new Error('Excel içinde ADET başlık satırı bulunamadı.');
   const sut = []; for (let c = R.s.c; c <= R.e.c; c++) if (adetMi(al(hr, c))) { const u = al(hr - 1, c), b = boyOku(u && u.v); if (b) sut.push({ c, boy: b }); }
-  if (!sut.length) throw new Error('ADET başlıklarının üstünde boy bilgisi bulunamadı.');
+  if (!sut.length) return ebatSatirOku(R, al);
   const cap = v => v != null && v >= 5 && v <= 200;
   let dc = -1, ens = 0; for (let c = R.s.c; c <= Math.min(R.e.c, R.s.c + 5); c++) { let k = 0; for (let r = hr + 1; r <= Math.min(hr + 20, R.e.r); r++) if (cap(hucreSayi(al(r, c)))) k++; if (k > ens) { ens = k; dc = c; } }
   if (dc < 0) throw new Error('Çap sütunu belirlenemedi.');
@@ -6667,6 +6796,16 @@ function ebatOku(sh) {
       out.push({ cap: d, boy: k.boy, adet: q, m3: Math.max(0, dm3) / 1000 });
     });
   }
+  if (!out.length) throw new Error('Başlıklar bulundu ama adet bilgisi okunamadı.');
+  return out;
+}
+// Her satırı bir tomruk olan dosya: başlıkta Çap, Boy, Adet, Hacim (m³) yan yana durur (sunucudaki ebatSatirlari_ ile aynı kural)
+function ebatSatirOku(R, al) {
+  const bul = (hr, k) => { for (let c = R.s.c; c <= R.e.c; c++) { const h = al(hr, c); if (h && String(h.v || '').toLocaleUpperCase('tr-TR').trim().indexOf(k) === 0) return c; } return -1; };
+  const son = Math.min(35, R.e.r), alan = ['ÇAP', 'BOY', 'ADET', 'HAC']; let hr = R.s.r; while (hr <= son && alan.some(k => bul(hr, k) < 0)) hr++;
+  if (hr > son) throw new Error('ADET başlıklarının üstünde boy bilgisi bulunamadı.');
+  const [cc, cb, ca, ch] = alan.map(k => bul(hr, k)), out = [];
+  for (let r = hr + 1; r <= R.e.r; r++) { const cap = hucreSayi(al(r, cc)), boy = hucreSayi(al(r, cb)), adet = Math.floor(hucreSayi(al(r, ca)) || 0); if (cap > 0 && boy > 0 && adet > 0) out.push({ cap, boy, adet, m3: Math.max(0, hucreSayi(al(r, ch)) || 0) }); }
   if (!out.length) throw new Error('Başlıklar bulundu ama adet bilgisi okunamadı.');
   return out;
 }
@@ -6683,7 +6822,7 @@ function ebatCiz() {
     '<div class="tbl ebat"><table><thead><tr><th>Çap (cm)</th>' + gB.map(b => '<th>' + boyYaz(b) + '</th>').join('') + (gB.length > 1 ? '<th>Toplam</th>' : '') + '</tr></thead><tbody>' +
     caplar.map(c => { const l = sec.filter(x => x.cap === c); return '<tr><td><b>' + c + '</b></td>' + gB.map(b => '<td>' + huc(l.filter(x => x.boy === b)) + '</td>').join('') + (gB.length > 1 ? '<td>' + huc(l) + '</td>' : '') + '</tr>'; }).join('') +
     '</tbody><tfoot><tr><td>TOPLAM</td>' + gB.map(b => '<td>' + huc(sec.filter(x => x.boy === b)) + '</td>').join('') + (gB.length > 1 ? '<td>' + huc(sec) + '</td>' : '') + '</tr></tfoot></table></div>' +
-    '<div class="note">Her kutuda üstte adet, altta m³ yazar. Dosya: ' + esc(ebat.dosya.ad) + ' · ' + esc(ebat.dosya.klasor) + '</div>' +
+    '<div class="note">Her kutuda üstte adet, altta m³ yazar. Dosya: ' + esc(ebat.dosya.ad) + ' · ' + esc(ebat.dosya.klasor) + '<br><span id="ebat-durum" role="status">' + esc(ebat.durum || '') + '</span></div>' +
     '<div class="btns">' + (ebat.dosyalar.length > 1 ? '<button class="btn s" onclick="ebatAc(ebat.istif.id)">Başka dosya seç</button>' : '') + (yetki('bol') && ozellik('bol') ? '<button class="btn tur" onclick="bol(ebat.istif.id,pencereKapat)"><svg class="smg" aria-hidden="true"><use href="#i-makas"/></svg> İstif Bölücü\'de böl</button>' : '') + '<button class="btn s" onclick="pencereKapat()">Kapat</button></div>', true);
 }
 
@@ -6713,7 +6852,7 @@ async function bolDenetle(i) {
   let fark = null;
   if (personel() && yetki('ebat')) {
     yukleniyor(true, 'Ebat toplamı denetleniyor…');
-    try { await excelHazirla(); fark = ebatFarki(s, d, await ebatVerisi(d, 9000)); }
+    try { fark = ebatFarki(s, d, await ebatVerisi(d, 9000)); }
     catch (e) { if (e.oturum) return; toast('Ebat toplamı denetlenemedi, İstif Bölücü açılıyor.'); } finally { yukleniyor(false); }
   }
   const ikiz = ikizKutusu(s); if (!ikiz && !fark) return bolucuyuAc(r, d, s.numara);
@@ -8943,7 +9082,7 @@ function sifreGoz(kok) {
 const sifreGizle = () => document.querySelectorAll('.sifre-kap').forEach(k => { const g = k.querySelector('input'); if (g.type === 'text') k.querySelector('.sifre-goz').click(); });
 
 /* ---- Sunucu 10 saniyede yanıt vermezse. Okuma isteği yeniden denenebilir; kayıt isteği iki kez yazılmasın diye yalnız beklenir. ---- */
-const OKUMA_ISLEMLERI = new Set(['boyListe', 'durum', 'oturumKontrol', 'veriGetir', 'yonetimBilgisi', 'telegramYoneticiKontrol', 'kayitlar', 'copKutusu', 'ebatDosyalari', 'bolDosyalari', 'hizliGecis', 'esatisOzet', 'istifGecmisi', 'yanlisYilListe', 'hkRaporAl', 'sayimListe', 'sayimDurum', 'sayimGecmis', 'tgGecmis', 'tgOzetOnizle', 'tgBotSina', 'plakaListe']);
+const OKUMA_ISLEMLERI = new Set(['ebatHazir', 'boyListe', 'durum', 'oturumKontrol', 'veriGetir', 'yonetimBilgisi', 'telegramYoneticiKontrol', 'kayitlar', 'copKutusu', 'ebatDosyalari', 'bolDosyalari', 'hizliGecis', 'esatisOzet', 'istifGecmisi', 'yanlisYilListe', 'hkRaporAl', 'sayimListe', 'sayimDurum', 'sayimGecmis', 'tgGecmis', 'tgOzetOnizle', 'tgBotSina', 'plakaListe']);
 function gecikmeAc(tekrar) {
   const bekliyor = $('loading').style.display === 'flex' || document.querySelector('button[data-mesgul]') || !$('screen-auth').classList.contains('hidden'); if (!bekliyor) return;   // arka plandaki yenilemede uyarı çıkmaz
   const g = $('gecikme'); g.innerHTML = '<span role="status">' + (tekrar ? 'Bağlantı gecikti. Sunucu henüz yanıt vermedi.' : 'Bağlantı gecikti. İşlem sunucuda sürüyor, lütfen bekleyin.') + '</span>';
