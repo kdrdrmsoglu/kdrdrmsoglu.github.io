@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v74 · 30.12.2026',
+  SURUM: 'v75 · 31.12.2026',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -907,6 +907,10 @@ td .kopya,.kopya{cursor:copy;border-bottom:1px dotted currentColor}
 .filtre-bulunan{display:flex;align-items:center;gap:8px;font-size:.9rem;color:var(--ink);position:sticky;top:-14px;z-index:2;margin:-14px 0 0;padding:10px 0 8px;background:var(--yuzey);border-bottom:1px solid var(--cizgi)}.filtre-bulunan span{flex:1}.filtre-bulunan .btn{flex:none;min-height:44px}.filtre-kapa{flex:none;width:44px;height:44px;border-radius:10px;background:var(--tbas);color:var(--baslik);border:1px solid var(--cizgi);font-size:1.1rem}
 .liste-filtre summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:800;font-size:.88rem;color:var(--baslik)}.liste-filtre summary::before{content:'▸'}.liste-filtre details[open] summary::before{content:'▾'}.liste-filtre details .katman{margin-top:8px}
 /* Filtre katmanları: numaralı, seçilen katman yeşil kenarlı; durum satışın içinde alt katmandır */
+.kat-ic{overflow:auto}.kat-ic>.kat-ust.kat-ust{position:sticky;top:-10px;z-index:1;margin:-10px 0 4px;padding:8px 0 6px;background:var(--zemin,var(--yuzey))}
+.kisayollar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:0 34px;align-items:start}
+.liste-tbl tbody tr{scroll-margin:110px 0 60px}.liste-tbl tbody tr:focus{outline:3px solid #0072B2;outline-offset:-3px}
+.kisayol{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center;margin:0 0 14px;color:var(--ink);font-size:.92rem}.kisayol kbd{display:inline-block;min-width:30px;padding:4px 9px;border:1px solid var(--cizgi);border-bottom-width:3px;border-radius:8px;background:var(--yuzey);color:var(--baslik);font-family:inherit;font-weight:800;font-size:.84rem;text-align:center;white-space:nowrap}
 .liste-filtre,.filtre-govde{counter-reset:katman}
 .katman{border:1px solid var(--cizgi);border-left:5px solid var(--cizgi);border-radius:12px;padding:10px 12px;margin:0 0 8px;background:var(--yuzey);color:var(--ink)}.liste-filtre .katman{margin:0}
 .katman-ad{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:.92rem}.katman-ad small{color:var(--baslik);font-weight:700;font-size:.78rem}
@@ -1222,6 +1226,7 @@ html.koyu{--zemin:#13231B;--yuzey:#1B3026;--tbas:#24402F;--satir1:#1A2E24;--sati
   <symbol id="i-goz-yok" viewBox="0 0 24 24"><path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 3l16 18"/></symbol>
   <symbol id="i-suzgec" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></symbol>
   <symbol id="i-izgara" viewBox="0 0 24 24"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/></symbol>
+  <symbol id="i-klavye" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></symbol>
   <symbol id="i-duzen" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></symbol>
   <symbol id="i-yazici" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H4V8h16v9h-3M7 14h10v7H7z"/></symbol>
   <symbol id="i-yuru" viewBox="0 0 24 24"><circle cx="13" cy="4.5" r="1.8"/><path d="M12 8l-3 2v3M12 8l1 6-3 7M13 14l3 3v4M12.5 9.5L16 12"/></symbol>
@@ -2783,7 +2788,7 @@ function toplamCiz(gor) {
     c.setAttribute('aria-pressed', on);
     c.setAttribute('aria-label', ad + ': ' + say[k] + ' istif, ' + fmt3(hac[k]) + ' metreküp. ' + (on ? 'Bütün istifleri göstermek için dokunun.' : 'Yalnızca bunları göstermek için dokunun.'));
     c.innerHTML = sekilSvg(k) + '<span>' + (on ? '✓ ' : '') + esc(ad) + '<b>' + fmt0(say[k]) + ' istif</b><small>' + fmt3(hac[k]) + ' m³</small></span>';
-    c.onclick = () => { yalnizKapat(); { const i = filtre.durum.indexOf(k); if (i >= 0) filtre.durum.splice(i, 1); else filtre.durum = [k]; } haritaVerisiniUygula(); };
+    c.onclick = e => { yalnizKapat(); { const i = filtre.durum.indexOf(k); if (i >= 0) filtre.durum.splice(i, 1); else if (e.ctrlKey || e.metaKey) filtre.durum.push(k); else filtre.durum = [k]; } haritaVerisiniUygula(); };
     kutu.appendChild(c);
   });
   if ((veri.parseller || []).length && rolu() && rolu() !== 'misafir') {
@@ -3772,20 +3777,20 @@ function sesNotBitti(kutu, durum) {
 /* ======================= FİLTRE ======================= */
 /* Haritanın ve istif listesinin filtresi aynı satırlardan kurulur:
    yıl, barkod, satış, durum ("satışı gerçekleşmedi" ya da "yeni istif" seçilince çıkmaz), sonra ağaç türü, nevi, sınıf, boy ve kalınlık, parsel ve alan şirket. */
-const FILTRE_TEK = { barkod: 1, satis: 1, durum: 1 };   // bu satırlarda tek seçim yapılır, ötekilerde birden çok
+const FILTRE_TEK = { barkod: 1, satis: 1, durum: 1 };   // bu satırlarda düz tıklama tek seçim yapar (Ctrl ile birden çok), ötekilerde birden çok
 const filtreDegerleri = a => [...new Set(veri.istifler.map(FILTRE_OKU[a]).filter(Boolean).concat(filtre[a]))].sort((x, y) => a === 'yil' ? y - x : trKiyas(x, y));
 // Bir katman: numara, ad, bu katmana kadarki seçimlerden kalan istif sayısı ve seçenekler. Durum, satışın alt katmanıdır.
 const KATMAN_SIRASI = ['yil', 'barkod', 'satis', 'durum', 'agac', 'nevi', 'sinif', 'olcu', 'parsel', 'alan', 'kaynak'];
 /* Bilgisayardaki yan filtre kaydırmadan bir ekrana sığar: seçeneği çok olan satırlar kapalı durur, dokununca açılır (aynı anda biri).
    Ekran yüksekse ağaç türü, ürün cinsi ve sınıf hep açıktır. */
 let filtreKat = '';
-const yanKapali = alan => ['olcu', 'parsel'].concat(innerHeight < 900 ? ['agac', 'nevi', 'sinif'] : []).indexOf(alan) >= 0;
+const yanKapali = alan => ['olcu', 'parsel', 'alan'].concat(innerHeight < 900 ? ['agac', 'nevi', 'sinif'] : []).indexOf(alan) >= 0;
 function katmanAcKapa(alan) { filtreKat = filtreKat === alan ? '' : alan; if ($('liste-govde')) listeFiltreCiz(); else filtrePaneli(); const b = document.querySelector('[data-kat=' + alan + ']'); if (b) b.focus(); }
 // Yan bölümü (menü ya da filtre) pencerenin yüksekliğine göre sıkıştırır
 function yanSigdir(e) {
   if (!e || !e.classList || !filtreYanda()) return; e.classList.remove('sik', 'sik2'); e.classList.add('ferah');
   const tasar = () => e.scrollHeight > e.clientHeight + 1; if (tasar()) e.classList.remove('ferah'); ['sik', 'sik2'].forEach(s => { if (tasar()) e.classList.add(s); });
-  const ic = e.querySelector('.kat-ic'), b = ic && ic.parentNode.querySelector('.kat-bas'); if (b) ic.style.bottom = (ic.parentNode.clientHeight - b.offsetTop + 4) + 'px';   // seçenekler kapalı satırların üstüne açılır: ekran uzamaz, satırlar görünür kalır
+  const ic = e.querySelector('.kat-ic'), b = ic && ic.parentNode.querySelector('.kat-bas'); if (b) { ic.style.bottom = (ic.parentNode.clientHeight - b.offsetTop + 4) + 'px'; ic.style.maxHeight = Math.max(160, b.getBoundingClientRect().top - 74) + 'px'; }   // seçenekler kapalı satırların üstüne açılır: ekran uzamaz, satırlar görünür kalır
 }
 let yanBoy = 0;
 addEventListener('resize', () => { clearTimeout(yanBoy); yanBoy = setTimeout(() => { if (yanPencere()) { filtrePaneli(); yanSigdir($('pencere-ic')); } else if ($('liste-govde') && !$('liste-hizli').classList.contains('hidden') && filtreYanda()) listeFiltreCiz(); }, 150); });
@@ -3799,22 +3804,24 @@ function katman(alan, ad, ic) {
   const kalan = on ? veri.istifler.filter(s => ust.every(a => filtre[a].indexOf(FILTRE_OKU[a](s)) >= 0 || (a === 'durum' && filtre.durum.indexOf(ORBIS_YOK) >= 0 && orbisYok(s)))).length : 0;
   return '<div class="katman katman-' + alan + (on ? ' secili' : '') + '"><div class="katman-ad"><b>' + ad + '</b>' + (on ? '<small>' + fmt0(kalan) + ' istif kaldı</small>' : '') + '</div><div class="katman-ic">' + ic + '</div></div>';
 }
+const filtreSirasi = {};   // satırlarda görünen seçenekler, ekrandaki sırayla (Shift ile aralık seçimi için)
 function filtreSatiri(alan, baslikMetni, degerler, etiket, ek) {
   const l = veri.istifler.filter(s => filtreUyar(s, alan)), n = {}; l.forEach(s => { const d = FILTRE_OKU[alan](s); n[d] = (n[d] || 0) + 1; if (alan === 'durum' && orbisYok(s)) n[ORBIS_YOK] = (n[ORBIS_YOK] || 0) + 1; });
-  const dugme = (d, on, yazi, sayi) => '<button type="button" class="secim' + (on ? ' on' : '') + '" aria-pressed="' + on + '" onclick="filtreDegis(\'' + alan + '\',' + esc(JSON.stringify(d)) + ')">' + (on ? '✓ ' : '') + yazi + ' <small>(' + fmt0(sayi) + ')</small></button>';
+  const dugme = (d, on, yazi, sayi) => '<button type="button" class="secim' + (on ? ' on' : '') + '" aria-pressed="' + on + '" onclick="filtreDegis(\'' + alan + '\',' + esc(JSON.stringify(d)) + ',event)"' + (d !== null && filtreYanda() ? ' title="' + (FILTRE_TEK[alan] ? 'Birden çok seçmek için Ctrl tuşunu basılı tutup tıklayın' : 'Aradakileri de seçmek için Shift tuşunu basılı tutup tıklayın') + '"' : '') + '>' + (on ? '✓ ' : '') + yazi + ' <small>(' + fmt0(sayi) + ')</small></button>';
+  const gorunen = filtreSirasi[alan] = degerler.filter(d => n[d] || filtre[alan].indexOf(d) >= 0 || ['agac', 'nevi', 'sinif', 'olcu', 'parsel', 'alan'].indexOf(alan) < 0);
   return katman(alan, baslikMetni, '<div class="secim-grup">' + dugme(null, !filtre[alan].length, 'Tümü', l.length) +
-    degerler.filter(d => n[d] || filtre[alan].indexOf(d) >= 0 || ['agac', 'nevi', 'sinif', 'olcu', 'parsel'].indexOf(alan) < 0).map(d => dugme(d, filtre[alan].indexOf(d) >= 0, etiket ? etiket(d) : esc(d), n[d] || 0)).join('') + '</div>' + (ek || ''));
+    gorunen.map(d => dugme(d, filtre[alan].indexOf(d) >= 0, etiket ? etiket(d) : esc(d), n[d] || 0)).join('') + '</div>' + (ek || ''));
 }
 const DURUM_KISA = { aktif: 'Tam', yarim: 'Kısmen nakledilen', devir: 'Devir', sevk: 'Nakledilen' }, satisKisa = d => d === SATIS_VAR ? 'Gerçekleşti' : d === SATIS_YOK ? 'Gerçekleşmedi' : d;   // yan filtrede yer kaplamasın
 function filtreAnaSatirlar() {
   const yan = filtreYanda();
   const satis = [SATIS_YENI, SATIS_VAR, SATIS_YOK].concat(filtreDegerleri('satis').filter(d => [SATIS_YENI, SATIS_VAR, SATIS_YOK, SATIS_BILINMIYOR].indexOf(d) < 0)).sort((a, b) => satisSira(a) - satisSira(b));
   const durum = Object.keys(AYARLAR.DURUM_GORUNUMU).filter(d => d !== 'sevk' || filtre.durum.indexOf(d) >= 0 || veri.istifler.some(s => s.durum === d)).concat(ORBIS_YOK);
-  const sec = filtre.satis[0], devir = sec === SATIS_YOK ? gorunenler().filter(s => s.durum === 'devir').length : 0;
-  const alt = (!sec || sec === SATIS_VAR ? filtreSatiri('durum', 'Durum', durum, d => d === ORBIS_YOK ? '<b aria-hidden="true">?</b> ' + d : '<span style="width:20px;height:20px;display:inline-block">' + sekilSvg(d) + '</span>' + esc(yan && DURUM_KISA[d] || AYARLAR.DURUM_GORUNUMU[d].cogul)) : '') +
+  const sec = filtre.satis, devir = sec.indexOf(SATIS_YOK) >= 0 ? gorunenler().filter(s => s.durum === 'devir').length : 0;
+  const alt = (!sec.length || sec.indexOf(SATIS_VAR) >= 0 ? filtreSatiri('durum', 'Durum', durum, d => d === ORBIS_YOK ? '<b aria-hidden="true">?</b> ' + d : '<span style="width:20px;height:20px;display:inline-block">' + sekilSvg(d) + '</span>' + esc(yan && DURUM_KISA[d] || AYARLAR.DURUM_GORUNUMU[d].cogul)) : '') +
     (devir ? '<div class="note filtre-devir">Bunların ' + fmt0(devir) + ' tanesi devir istifidir.</div>' : '');
   return filtreSatiri('yil', 'Yıl', filtreDegerleri('yil')) + filtreSatiri('barkod', 'Barkod', ['Barkodlu', 'Barkodsuz']) +
-    filtreSatiri('satis', 'Satış', satis, d => (filtre.satis[0] === d ? '' : satisSimge(d) + ' ') + esc(yan ? satisKisa(d) : d), yan ? '' : alt) + (yan ? alt : '');
+    filtreSatiri('satis', 'Satış', satis, d => (sec.indexOf(d) >= 0 ? '' : satisSimge(d) + ' ') + esc(yan ? satisKisa(d) : d), yan ? '' : alt) + (yan ? alt : '');
 }
 function filtreCinsSatirlari() {
   return filtreSatiri('agac', 'Ağaç türü', filtreDegerleri('agac')) + filtreSatiri('nevi', 'Ürün cinsi', filtreDegerleri('nevi')) + filtreSinifi('sinif', 'Sınıf') + filtreSinifi('olcu', 'Boy ve kalınlık');
@@ -3823,6 +3830,7 @@ function filtreCinsSatirlari() {
 const filtreSinifi = (alan, ad) => filtre[alan].length || veri.istifler.some(s => FILTRE_OKU[alan](s) && filtreUyar(s, alan)) ? filtreSatiri(alan, ad, filtreDegerleri(alan)) : '';
 function filtreAlanSecimi() {
   const l = filtreDegerleri('alan'); if (l.length < 2) return '';
+  if (filtreYanda()) return filtreSatiri('alan', 'Alan şirket', l);   // bilgisayarda düğmeler: birden çok şirket seçilebilir
   const n = {}; veri.istifler.filter(s => filtreUyar(s, 'alan')).forEach(s => { const d = alanSirket(s) || 'Alıcısı yok'; n[d] = (n[d] || 0) + 1; });
   return katman('alan', 'Alan şirket', '<div class="f"><select aria-label="Alan şirket" onchange="filtreDegis(\'alan\',this.value||null)"><option value="">Tümü</option>' +
     l.filter(d => n[d] || filtre.alan.indexOf(d) >= 0).map(d => '<option value="' + esc(d) + '"' + (filtre.alan[0] === d ? ' selected' : '') + '>' + esc(d) + ' (' + fmt0(n[d] || 0) + ')</option>').join('') + '</select></div>');
@@ -3844,12 +3852,19 @@ function filtreAc(kendi) { filtreKat = '';   // kendi: yan bölüm kendiliğinde
   pencereAc(yanBaslik('<svg class="smg" aria-hidden="true"><use href="#i-' + (filtreYanda() ? 'suzgec' : 'ara') + '"/></svg> Filtreler', 'filtre') + '<div id="filtre-ic">' + filtreIc() + '</div>' +
     '<div class="btns"><button class="btn s" onclick="filtreTemizle()">Filtreleri temizle</button><button class="btn p harita-goster" onclick="pencereKapat()">Haritada göster</button></div>', 'filtre'); yanSigdir($('pencere-ic'));
 }
-function filtreDegis(alan, d) {
-  const f = filtre[alan], i = f.indexOf(d);
-  if (d === null) filtre[alan] = []; else if (i >= 0) f.splice(i, 1); else if (FILTRE_TEK[alan] || alan === 'alan') filtre[alan] = [d]; else f.push(d);
+// Ctrl (Mac'te Cmd): seçilene ekler ya da çıkarır. Shift: son tıklanandan buraya kadar hepsini seçer.
+let filtreSon = {};
+function filtreDegis(alan, d, e) {
+  const f = filtre[alan], i = f.indexOf(d), ctrl = !!e && (e.ctrlKey || e.metaKey), tek = !ctrl && (FILTRE_TEK[alan] || (alan === 'alan' && !e)), sira = filtreSirasi[alan] || [], a = sira.indexOf(filtreSon[alan]), b = sira.indexOf(d);
+  if (d === null) filtre[alan] = []; else if (e && e.shiftKey && a >= 0 && b >= 0) filtre[alan] = [...new Set(f.concat(sira.slice(Math.min(a, b), Math.max(a, b) + 1)))];
+  else if (tek) filtre[alan] = i >= 0 && f.length === 1 ? [] : [d]; else if (i >= 0) f.splice(i, 1); else f.push(d);
+  filtreSon = { [alan]: d };
+  const kat = document.querySelector('.kat-ic'), katYer = kat ? kat.scrollTop : 0, odak = document.activeElement, is = odak && odak.classList && odak.classList.contains('secim') ? odak.getAttribute('onclick') : '';
   if (alan === 'satis') filtre.durum = [];   // durum satışa bağlıdır
   if (yalniz && $('filtre-ic')) yalnizKapat();   // haritada arama sonucu duruyorsa filtre onun yerine geçer
   haritaVerisiniUygula(); filtreEkrani();
+  if (katYer) { const y = document.querySelector('.kat-ic'); if (y) y.scrollTop = katYer; }
+  if (is) { const y = [...document.querySelectorAll('.yan-filtre .secim')].find(x => x.getAttribute('onclick') === is); if (y) y.focus({ preventScroll: true }); }   // satırlar yeniden çizilince klavye yeri kaybolmasın
 }
 // Açık istif listesini yeniler; haritanın filtre paneli haritayla birlikte yenilenir (filtrePaneli)
 function filtreEkrani() { if ($('liste-govde')) { listeFiltreCiz(); listeYenile(); } }
@@ -8473,6 +8488,7 @@ function menuOgeleri() {
     Y && { k: 'yonetim', g: 'uygulama', i: 'ayar', ad: 'Yönetim', alt: 'Kullanıcı, Telegram, ayar', ne: 'Kullanıcılar, Telegram, harita ve sistem ayarları, geri yükleme, devir, çöp kutusu ve kayıtlar buradadır.', is: () => yonetimAc(yerelOku('admSekme', 'kullanici')) },
     { k: 'esitle', g: 'uygulama', i: 'yenile', ad: 'Eşitle', alt: 'Son: ' + (veri.zaman ? tarihGoster(veri.zaman) : 'henüz yok'), ne: 'İstifleri sunucudan yeniden okur.', is: () => veriYenile(true) },
     { k: 'gorunum', g: 'harita', p: 1, i: 'duzen', ad: 'Görünüm ve Düzen', bul: 'arama yeri mikrofon istifi bul', alt: 'Tema ve hızlı işlemler', ne: 'Aramanın yerini, hızlı işlemleri, temayı ve İstifi bul ekranının kendiliğinden açılmasını bu cihaz için seçtirir.', is: gorunumAc },
+    filtreYanda() && { k: 'kisayol', g: 'uygulama', p: 1, i: 'klavye', ad: 'Klavye kısayolları', bul: 'tuş ctrl kısa yol', alt: 'Tuşlarla hızlı kullanım', ne: 'Uygulamada kullanabileceğiniz klavye tuşlarını gösterir.', is: kisayolAc },
     { k: 'tema', g: 'yonetim', ic: 1, i: koyu ? 'gunes' : 'ay', ad: koyu ? 'Açık tema' : 'Koyu tema', alt: koyu ? 'Güneş altında okunaklı' : 'Akşam ve ofiste göz yormaz', ne: 'Açık ve koyu tema arasında geçiş yapar.', is: temaDegis },
     { k: 'cikis', g: 'uygulama', kirmizi: true, i: 'kapi', ad: 'Çıkış', alt: (oturum && oturum.ad) || '', ne: 'Bu cihazdaki oturumu kapatır.', is: cikis }
   ].filter(Boolean);
@@ -8788,6 +8804,90 @@ document.addEventListener('keydown', e => {
   else if (!$('kart').classList.contains('hidden')) kartKapat();
   else if (ekleme) { ekleme = null; harita.getContainer().style.cursor = ''; toast('Vazgeçildi.'); }
 });
+/* Kısayollar. Tek harfli olanlar yalnız yazı kutusunda değilken ve haritada çalışır; açık bir formu kapatmaz, kayıt değiştirmez. */
+const KISAYOLLAR = [
+  ['Filtrede seçim', [['Ctrl + tık', 'Aynı satırda birden çok seçenek seçer ya da seçileni çıkarır'], ['Shift + tık', 'Son tıklanandan buraya kadar hepsini seçer']]],
+  ['Her yerde', [['Ctrl + F', 'Arama kutusuna gider'], ['Ctrl + S', 'Açık formu kaydeder'], ['Ctrl + Z', 'Ekranda "Geri al" düğmesi varken son işlemi geri alır'], ['Ctrl + P', 'Açık listeyi yazdırır'], ['Alt + ←', 'Önceki pencereye döner'], ['Esc', 'Açık pencereyi kapatır'], ['↑ ↓ ← →', 'Listede, menüde ve filtrede gezer'], ['Enter', 'Seçili satırı ya da düğmeyi açar']]],
+  ['Haritada', [['0 – 9', 'Numarayı yazmaya başlayın, arama kendiliğinden açılır'], ['L', 'İstif listesi'], ['F', 'Filtreler (listede de çalışır)'], ['M', 'Menü'], ['H', 'Hızlı gönder'], ['A', 'İstif ekle'], ['T', 'Bütün depo'], ['+ −', 'Yakınlaştırır, uzaklaştırır'], ['F1 ya da ?', 'Bu pencere']]]
+];
+function kisayolAc() {
+  pencereAc(baslik(simge('klavye') + ' Klavye kısayolları') + '<div class="kisayollar">' + KISAYOLLAR.map(([ad, l]) => '<div><div class="alt-baslik">' + ad.toLocaleUpperCase('tr-TR') + '</div><div class="kisayol">' + l.filter(x => x[0] !== 'H' || hgVar()).map(([t, a]) => '<span><kbd>' + esc(t) + '</kbd></span><span>' + esc(a) + '</span>').join('') + '</div></div>').join('') + '</div>', true, 'kisayol', kisayolAc);
+}
+const gorunur = e => !!(e && e.offsetParent);
+const yaziKutusu = e => !!(e && e.matches && e.matches('input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=file]),textarea,select,[contenteditable=true]'));
+// En üstteki açık pencere; solda sabit duran menü ve filtre pencere sayılmaz
+const ustPencere = () => !$('alt').classList.contains('hidden') ? $('alt-ic') : !$('pencere').classList.contains('hidden') && !yanPencere() ? $('pencere-ic') : null;
+// Ok tuşları: basılan yöndeki en yakın öğe
+function okKomsu(l, e, yon) {
+  const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, yatay = yon === 'ArrowLeft' || yon === 'ArrowRight', s = yon === 'ArrowRight' || yon === 'ArrowDown' ? 1 : -1; let iyi = null, en = Infinity;
+  l.forEach(o => { if (o === e) return; const q = o.getBoundingClientRect(), dx = q.left + q.width / 2 - x, dy = q.top + q.height / 2 - y, ileri = (yatay ? dx : dy) * s, yan = Math.abs(yatay ? dy : dx); if (ileri < 5 || (yatay && yan > r.height / 2)) return; const p = ileri + yan * (yatay ? 1 : .4); if (p < en) { en = p; iyi = o; } });
+  return iyi;
+}
+function satirSec(r) { if (!r) return; r.tabIndex = -1; r.focus({ preventScroll: true }); r.scrollIntoView({ block: 'nearest' }); }
+function okTusu(e) {
+  const g = e.target, asagi = e.key === 'ArrowDown', dikey = asagi || e.key === 'ArrowUp', govde = $('liste-govde');
+  if (govde && dikey) {
+    const r = g.closest('#liste-govde tr');
+    if (r) { const k = asagi ? r.nextElementSibling : r.previousElementSibling; if (k) satirSec(k); else if (!asagi) $('liste-genel').focus(); return true; }
+    if (asagi && $('alt').classList.contains('hidden') && (g === document.body || g.matches('#liste-genel,.sut-ara'))) { ['liste-genel', 'sutun'].forEach(hemen); satirSec(govde.firstElementChild); return !!govde.firstElementChild; }
+  }
+  const alan = [['#ara', '#ara-sonuc .ara-satir > button:first-child', '#ara-sonuc'], ['#menu-ara', '#pencere-ic .menu-satir', '.menu-pencere'], ['', '.yan-filtre button,.yan-filtre select', '.yan-filtre']].find(a => (a[0] && g.matches(a[0])) || g.closest(a[2]));
+  if (!alan || (yaziKutusu(g) && !(alan[0] && g.matches(alan[0]) && asagi))) return false;
+  const kutu = alan[0] && g.matches(alan[0]); if (kutu) hemen(g.id);
+  const acik = g.closest('.kat-ic'), l = [...(acik ? acik.querySelectorAll('button') : document.querySelectorAll(alan[1]))].filter(gorunur), h = kutu ? (g.id === 'menu-ara' ? l.find(x => !x.classList.contains('hizli')) : l[0]) : okKomsu(l, g, e.key) || (dikey ? null : l[l.indexOf(g) + (e.key === 'ArrowRight' ? 1 : -1)]);   // satır alta taşmışsa sıradaki seçenek
+  if (h) h.focus(); else if (e.key === 'ArrowUp' && alan[0]) { const k = document.querySelector(alan[0]); if (gorunur(k)) k.focus(); }
+  return true;
+}
+function aramayaGit() {
+  const p = ustPencere(), k = p ? [...p.querySelectorAll('input[type=search]')].find(gorunur) : gorunur($('ara')) ? $('ara') : null;
+  if (!k || k === document.activeElement) return false; k.focus(); k.select(); return true;   // kutudayken yeniden basılırsa tarayıcının kendi araması açılır
+}
+function kisayolKaydet(g) {
+  const k = (g.closest && g.closest('.sheet,.card')) || ustPencere() || $('pencere-ic');
+  const b = [...k.querySelectorAll('.btn.p')].find(x => gorunur(x) && !x.disabled && /(^|\s)Kaydet$/.test(x.textContent.trim()));
+  if (b) b.click(); else toast('Kaydedilecek açık bir form yok.');
+}
+function kisayolGeriAl() {
+  const t = $('toast'), p = ustPencere() || $('pencere-ic'), b = t.style.display !== 'none' && t.classList.contains('geri') ? t.querySelector('button') : [...p.querySelectorAll('.fav-geri button,#sayim-son button')].find(x => gorunur(x) && !x.disabled && x.textContent.includes('Geri al'));
+  if (b) b.click(); else toast('Geri alınacak bir işlem görünmüyor.');
+}
+function kisayolYazdir() {
+  if ($('liste-govde') && $('alt').classList.contains('hidden')) { listeYazdir(); return true; }
+  const p = ustPencere(), t = p && [...p.querySelectorAll('.tbl>table')].find(x => x.dataset.donat && gorunur(x)); if (t) tabloYazdir(t); return !!t;
+}
+function kisayolTusu(e) {
+  if (e.defaultPrevented || e.isComposing || !oturum || rolu() === 'misafir' || soruBitir || bul.id || $('loading').style.display === 'flex' || !$('screen-auth').classList.contains('hidden')) return false;
+  const g = e.target && e.target.closest ? e.target : document.body, t = e.key.length === 1 ? e.key.toLowerCase() : e.key, yazi = yaziKutusu(g), haritada = !$('screen-map').classList.contains('hidden');
+  if (e.altKey) { if (t !== 'ArrowLeft' || e.ctrlKey || !ustPencere()) return false; if (!$('alt').classList.contains('hidden')) altKapat(); else pencereGeri(); return true; }
+  if (e.ctrlKey || e.metaKey) {
+    if ((t === 'Enter' || t === ' ') && g.matches('.secim,.tot-chip')) { if (!e.repeat) g.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true })); return true; }
+    if (e.shiftKey) return false; if (e.repeat) return 'fspz'.includes(t) && !(yazi && t === 'z');
+    if (t === 'f') return aramayaGit(); if (t === 's') { kisayolKaydet(g); return true; } if (t === 'p') return kisayolYazdir();
+    if (t === 'z' && !yazi) { kisayolGeriAl(); return true; }
+    return false;
+  }
+  if (t === 'F1') { if (!ustPencere() && haritada) kisayolAc(); return haritada; }
+  if (/^Arrow/.test(t) && !e.shiftKey) return okTusu(e);
+  if (t === 'Enter' && g.matches('#liste-govde tr')) { g.click(); return true; }
+  if (yazi || e.repeat && !/^[+-]$/.test(t)) return false;
+  if ($('liste-govde') && $('alt').classList.contains('hidden')) {
+    if (t === 'f' && !e.shiftKey) { listeAcilir('liste-hizli'); return true; }
+    if (/^\d$/.test(t)) { $('liste-genel').focus(); return false; }   // yazılan rakam kutuya düşer
+  }
+  if (!haritada || ustPencere()) return false;
+  if (/^\d$/.test(t)) { if (gorunur($('ara'))) $('ara').focus(); return false; }
+  if (t === '?') { kisayolAc(); return true; }
+  if (t === '+' || t === '-') { if (g.closest('#map')) return false; harita[t === '+' ? 'zoomIn' : 'zoomOut'](); return true; }   // harita seçiliyken kendi tuşları çalışır
+  if (e.shiftKey) return false;
+  if (t === 'l') { pencereKapat(); listeAc(); return true; }
+  if (t === 'f') { filtreAc(); const b = document.querySelector('.yan-filtre .secim'); if (b) b.focus(); return true; }
+  if (t === 'm') { menuAc(); $('menu-ara').focus(); return true; }
+  if (t === 't') { tumHarita(); return true; }
+  if (t === 'h' && hgVar()) { menuIs('hizligonder'); return true; }
+  if (t === 'a') { const b = [$('btn-ekle'), $('btn-kilit')].find(gorunur); if (b) b.click(); return !!b; }
+  return false;
+}
+document.addEventListener('keydown', e => { if (kisayolTusu(e)) e.preventDefault(); });
 // Yazı seçerken fare pencerenin dışında bırakılırsa tarayıcı bunu dışarıya tıklama sayar; pencere yalnız dışarıda basılıp bırakılınca kapanır
 let basilanYer = null;
 document.addEventListener('pointerdown', e => { basilanYer = e.target; }, true);

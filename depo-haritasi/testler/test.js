@@ -764,6 +764,18 @@ test('Filtre: kısmen nakledilen satışta değil durumdadır, satış değişin
   } finally { c('veri=_v;haritaVerisiniUygula=_h;filtre=bosFiltre()'); }
 });
 
+test('Filtre: Ctrl ile barkod, satış ve durumda birden çok seçenek seçiliyor, Shift aralığı seçiyor', () => {
+  c("_v=veri;_h=haritaVerisiniUygula;haritaVerisiniUygula=()=>{};filtre=bosFiltre();filtreSon={}");
+  try {
+    c("filtreDegis('barkod','Barkodlu',{})"); c("filtreDegis('barkod','Barkodsuz',{ctrlKey:true})"); assert.deepEqual(js('filtre.barkod'), ['Barkodlu', 'Barkodsuz']);
+    c("filtreDegis('barkod','Barkodlu',{ctrlKey:true})"); assert.deepEqual(js('filtre.barkod'), ['Barkodsuz']);
+    c("filtreDegis('barkod','Barkodlu',{metaKey:true});filtreDegis('barkod','Barkodlu',{})"); assert.deepEqual(js('filtre.barkod'), ['Barkodlu']);
+    c("filtreDegis('barkod','Barkodlu',{})"); assert.deepEqual(js('filtre.barkod'), []);
+    c("filtreDegis('satis',SATIS_YOK,{});filtreDegis('satis',SATIS_VAR,{ctrlKey:true})"); assert.equal(c('filtre.satis.length'), 2); assert.ok(c("filtreAnaSatirlar().includes('filtre-durum')"));
+    c("filtreDegis('parsel','A3',{});filtreSirasi.parsel=['A1','A2','A3','A4'];filtreDegis('parsel','A1',{shiftKey:true})"); assert.deepEqual(js('filtre.parsel').sort(), ['A1', 'A2', 'A3']);
+    c("filtreDegis('alan','X');filtreDegis('alan','Y')"); assert.deepEqual(js('filtre.alan'), ['Y']);
+  } finally { c('veri=_v;haritaVerisiniUygula=_h;filtre=bosFiltre();filtreSon={}'); }
+});
 test('Filtre: ürün cinsi nevi, sınıf, boy ve kalınlığa ayrılıyor', () => {
   const g = u => c('(x=>[x.nevi,x.sinif,x.olcu].join("|"))(urunParcala({urunCinsi:' + JSON.stringify(u) + '}))');
   assert.equal(g('Tomruk (3.Sn.Nb.Kl.)'), 'Tomruk|3. sınıf|Normal boy, kalın'); assert.equal(g('Tomruk (3.Sn.Kb.İn.)'), 'Tomruk|3. sınıf|Kısa boy, ince');
