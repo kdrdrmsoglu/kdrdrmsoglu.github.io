@@ -810,11 +810,12 @@ test('Filtre: kısmen nakledilen satışta değil durumdadır, satış değişin
   } finally { c('veri=_v;haritaVerisiniUygula=_h;filtre=bosFiltre()'); }
 });
 
-test('Satış no: tam numarayla bulunuyor, istif numarasıyla karışmıyor', () => {
-  const eski = js('veri.istifler'); c("oturum={rol:'yonetici',ad:'A',oturum:'x',yetkiler:{}};veri.istifler=[['a','972','4512'],['b','4512','9'],['c','5','4512'],['d','6','']].map(([id,numara,satisNo])=>({id,numara,yil:2026,durum:'aktif',enlem:41,boylam:34,orbis:{satisNo,satisTarihi:'28.12.2026',alan:'X'}}))");
-  const bul = q => js('(r=>[r.no.map(s=>s.id),r.gruplar.map(g=>g.l.map(s=>s.id))])(araBul(' + JSON.stringify(q) + '))');
-  assert.deepEqual(bul('4512'), [['b'], [['c', 'a']]]); assert.deepEqual(bul('Satış no 4512'), [[], [['c', 'a']]]); assert.deepEqual(bul('451'), [[], []]); assert.deepEqual(bul('satış no 972'), [[], []]); assert.deepEqual(bul('972'), [['a'], []]);
-  c('veri.istifler=' + JSON.stringify(eski));
+test('Satış no üstteki aramada çıkmıyor, filtrede satışın istifleri kalıyor', () => {
+  const eski = js('veri.istifler'); c("oturum={rol:'yonetici',ad:'A',oturum:'x',yetkiler:{}};filtre=bosFiltre();veri.istifler=[['a','972','4512'],['b','4512','9'],['c','5','4512'],['d','6','']].map(([id,numara,satisNo])=>({id,numara,yil:2026,durum:'aktif',enlem:41,boylam:34,orbis:{satisNo,satisTarihi:'28.12.2026',alan:'X'}}))");
+  const bul = q => js('(r=>[r.no.map(s=>s.id),r.gruplar.length])(araBul(' + JSON.stringify(q) + '))'), gor = () => c('veri.istifler.filter(s=>filtreUyar(s)).map(s=>s.id).join("")');
+  assert.deepEqual(bul('4512'), [['b'], 0]); assert.deepEqual(bul('9'), [[], 0]);
+  c("filtreDegis('satisno','4512')"); assert.equal(gor(), 'ac'); c("filtreDegis('satisno','9')"); assert.equal(gor(), 'abc'); c("filtreDegis('satisno',null)"); assert.equal(gor(), 'abcd');
+  assert.ok(c('filtreCipleri()') === ''); c('filtre=bosFiltre();veri.istifler=' + JSON.stringify(eski));
 });
 test('Devir filtresi: olan ve olmayan, aynı yılın ikisi birlikte seçilmiyor', () => {
   const eski = js('veri.istifler'), y = c('BUGUN_YIL'), a = y - 1 + '', b = y - 2 + '';

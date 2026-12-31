@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v81 · 01.01.2027',
+  SURUM: 'v82 · 01.01.2027',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -925,6 +925,12 @@ td .kopya,.kopya{cursor:copy;border-bottom:1px dotted currentColor}
 .katman.secili{border-left-color:#2D6A4F}.katman.secili>.katman-ad::before{background:#2D6A4F;border-color:#2D6A4F;color:#fff}
 .katman-ic{min-width:0}.katman .katman-ic .secim-grup{margin:0}.katman .f{margin:0}
 .katman .katman{margin:10px 0 0;border-style:dashed;border-left-style:solid}.katman .katman>.katman-ad::before{counter-increment:none;content:'↳'}.filtre-devir{margin:8px 0 0}
+/* Satış no satırı: alt alta, kaydırılan liste */
+#sn-ara.hidden,.secim.hidden{display:none!important}
+#sn-ara{width:100%;min-height:44px;margin:0 0 8px;padding:0 12px;border:1px solid var(--cizgi);border-radius:10px;background:var(--yuzey);color:var(--ink);font:inherit;font-size:16px;font-weight:700}
+.sn-bas{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;margin:0 0 8px;padding:0 16px;border:1px solid var(--cizgi);border-radius:999px;background:var(--yuzey);color:var(--ink);font-weight:700}.sn-bas.on{background:#2D6A4F;border-color:#2D6A4F;color:#fff}.sn-bas i{font-style:normal}
+.filtre-satisno .secim-grup{flex-direction:column;flex-wrap:nowrap;align-items:stretch;max-height:300px;overflow:auto;-webkit-overflow-scrolling:touch}.filtre-satisno .secim-grup .secim{flex:none;justify-content:flex-start}
+.katman-satisno .sn-no.sn-no{width:auto!important;height:auto!important}
 /* Bilgisayarda filtre soldan açılır: harita (ya da liste) daralır, üstü örtülmez ve kullanılmaya devam eder */
 @media(min-width:1000px){
   body:has(#pencere:not(.hidden)>:is(.filtre-pencere,.menu-pencere)) :is(#screen-map,#kart){left:440px}
@@ -1353,7 +1359,7 @@ html.koyu{--zemin:#13231B;--yuzey:#1B3026;--tbas:#24402F;--satir1:#1A2E24;--sati
     <div class="totals yok-misafir" id="totals" role="region" aria-label="Genel toplam"></div>
     <div id="map" aria-label="Depo haritası"></div>
     <div class="ara-kutu" id="ara-kutu">
-      <input id="ara" type="search" inputmode="search" placeholder="İstif ya da satış numarası ara…" autocomplete="off" oninput="araGirdi()" onfocus="araOdak()" onblur="araBirak()" onkeydown="if(event.key==='Enter')araIlk()">
+      <input id="ara" type="search" inputmode="search" placeholder="İstif numarası ara… (örnek: 972)" autocomplete="off" oninput="araGirdi()" onfocus="araOdak()" onblur="araBirak()" onkeydown="if(event.key==='Enter')araIlk()">
       <button type="button" class="ara-sil" onclick="araSil()" aria-label="Aramayı sil" title="Aramayı sil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <button type="button" class="ara-ses" id="ara-ses" onclick="sesliAraAc()" aria-label="Sesli arama" title="Sesli arama"><svg class="smg" aria-hidden="true"><use href="#i-mikrofon"/></svg></button>
       <button type="button" class="ara-yalniz hidden" id="ara-yalniz" onclick="araYalniz()" aria-label="Haritada sadece yazdığım istifi göster"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Sadece bu</button>
@@ -1604,7 +1610,7 @@ let durumBilgisi = null;
 let harita = null, planKatmani = null, yapiKatmani = null, kume = null, parselKatmani = null, yolKatmani = null, kapiKatmani = null;
 const isaretler = new Map();  // istif id -> marker
 let secili = null;            // seçili istif id
-const bosFiltre = () => ({ yil: [], barkod: [], satis: [], durum: [], devir: [], agac: [], nevi: [], sinif: [], olcu: [], parsel: [], alan: [], kaynak: [], arama: '' });
+const bosFiltre = () => ({ yil: [], barkod: [], satis: [], durum: [], devir: [], satisno: [], agac: [], nevi: [], sinif: [], olcu: [], parsel: [], alan: [], kaynak: [], arama: '' });
 let filtre = bosFiltre();
 let parselAcik = false;
 let ekleme = null;            // istif ekleme / yerleştirme modu
@@ -2264,7 +2270,7 @@ function devirUyar(s) { const f = filtre.devir, art = f.filter(d => d[4] === '+'
 const devirSecenekleri = () => [...new Set([BUGUN_YIL - 1, BUGUN_YIL - 2].map(String).concat(veri.istifler.map(devirYili).filter(Boolean), filtre.devir.map(d => d.slice(0, 4))))].sort((a, b) => b - a).flatMap(y => [y + '+', y + '-']);
 const secimeUyar = (a, s) => a === 'devir' ? devirUyar(s) : filtre[a].indexOf(FILTRE_OKU[a](s)) >= 0 || (a === 'durum' && filtre.durum.indexOf(ORBIS_YOK) >= 0 && orbisYok(s));
 const FILTRE_OKU = {
-  yil: s => String(s.yil || ''), barkod: s => barkodluMu(s) ? 'Barkodlu' : 'Barkodsuz', satis: satisGrubu, durum: s => s.durum, devir: devirYili,
+  yil: s => String(s.yil || ''), barkod: s => barkodluMu(s) ? 'Barkodlu' : 'Barkodsuz', satis: satisGrubu, durum: s => s.durum, devir: devirYili, satisno: satisNo,
   agac: s => esDolu(s).agacTuru || 'Belirtilmemiş', nevi: s => urunParcala(s).nevi, sinif: s => urunParcala(s).sinif, olcu: s => urunParcala(s).olcu, parsel: s => s._parsel || 'Parseli belirsiz',
   alan: s => alanSirket(s) || 'Alıcısı yok', kaynak: s => kaynakAdi(s)
 };
@@ -2366,6 +2372,7 @@ function filtreAdi() {
   if (filtre.barkod.length) p.push(kisa(filtre.barkod));
   if (filtre.satis.length) p.push(kisa(filtre.satis));
   if (filtre.devir.length) p.push(kisa(filtre.devir, devirAdi));
+  if (filtre.satisno.length) p.push('Satış no: ' + kisa(filtre.satisno));
   if (filtre.yil.length) p.push('Yıl: ' + kisa(filtre.yil));
   if (filtre.parsel.length) p.push('Parsel: ' + kisa(filtre.parsel));
   if (filtre.agac.length) p.push('Ağaç türü: ' + kisa(filtre.agac));
@@ -2943,15 +2950,7 @@ function sozCoz(yazi) {
   if (no.length > 1) { const i = no.findIndex(x => /^20\d\d$/.test(x)); if (i >= 0) yil = Number(no.splice(i, 1)[0]); }
   return { yil, no: no.join(''), kelimeler, parcalar, acik, barkod };
 }
-/* Satış numarasıyla arama: numaranın tamamı yazılır. "satış no 4512" yazılırsa ya da söylenirse yalnız satış numarasına bakılır. */
-const SATIS_SOZ = /^satis( no| nosu| numarasi| numara)? (?=\S*\d)/;
-function araSatisNo(q) {
-  const n = aliciSade(q).replace(SATIS_SOZ, ''), g = new Map(); if (!/\d/.test(n)) return [];
-  veri.istifler.forEach(s => { const no = satisNo(s); if (!no || aliciSade(no) !== n) return; if (!g.has(no)) g.set(no, { ad: 'Satış no ' + no, satis: true, l: [] }); g.get(no).l.push(s); });
-  return [...g.values()].map(x => { x.l.sort((a, b) => trKiyas(noSade(a.numara), noSade(b.numara))); x.ad += [...new Set(x.l.flatMap(s => [s.orbis.satisTarihi, metin(alanSirket(s)).replace(/\s+/g, ' ').trim()]))].filter(Boolean).map(y => ' · ' + y).join(''); return x; });
-}
 function araSozNo(q) {
-  if (SATIS_SOZ.test(aliciSade(q))) return [];
   const c = sozCoz(q); if (!c.no || (c.kelimeler.length && !c.acik)) return [];
   return araEslesen((c.yil ? c.yil + ' ' : '') + c.no).filter(s => !c.barkod || barkodluMu(s) === (c.barkod === 'Barkodlu'));
 }
@@ -2967,10 +2966,10 @@ function araCins(q) {
   });
   return [...g.values()].map(x => { x.l.sort((a, b) => trKiyas(noSade(a.numara), noSade(b.numara))); return x; }).sort((a, b) => trKiyas(a.ad, b.ad));
 }
-// Sıra: yazılan istif numarası, satış numarası, alıcı ve cins, en son sözle söylenen numara. İstif numarası bir satış numarasıyla aynıysa ikisi de çıkar.
+// Sıra: yazılan numara, alıcı ve cins, en son sözle söylenen numara. Satış numarası istif numarasıyla karışmasın diye burada aranmaz; Filtreler'de kendi satırı vardır.
 function araBul(q) {
-  const no = araEslesen(q), satis = araSatisNo(q); if (no.length) return { no, gruplar: satis };
-  const gruplar = satis.concat(araAlici(q), araCins(q)); return gruplar.length ? { no: [], gruplar } : { no: araSozNo(q), gruplar };
+  const no = araEslesen(q); if (no.length) return { no, gruplar: [] };
+  const gruplar = araAlici(q).concat(araCins(q)); return gruplar.length ? { no: [], gruplar } : { no: araSozNo(q), gruplar };
 }
 /* ---- Şirket süzgeci ----
    Şirket adı aranınca o şirketin istifleri satışa, tam ya da yarım oluşuna ve en çok m³'ü hangi boydaysa ona göre ayrılır. Her satırda bir seçim yapılır, satırlar birlikte
@@ -3096,17 +3095,17 @@ function araYaz() {
   const q = $('ara').value.trim(); const kutu = $('ara-sonuc');
   $('screen-map').classList.toggle('yaziyor', !!q); toplamAcKapa(false); clearTimeout(araZaman);
   if (!q) { const vardi = !!yalniz; yalnizKapat(vardi); kutu.classList.add('hidden'); if (filtre.arama) { filtre.arama = ''; haritaVerisiniUygula(); } return; }
-  const { no: noBul, gruplar } = araBul(q), bul = [...new Set(noBul.concat(gruplar.flatMap(x => x.l)))], cinsSay = gruplar.filter(x => x.cins).length, satisSay = gruplar.filter(x => x.satis).length, aliciSay = gruplar.length - cinsSay - satisSay;
+  const { no: noBul, gruplar } = araBul(q), bul = noBul.length ? noBul : [...new Set(gruplar.flatMap(x => x.l))], cinsSay = gruplar.filter(x => x.cins).length;
   kutu.innerHTML = '';
   const ust = document.createElement('div'); ust.style.cssText = 'padding:8px 12px;font-size:.76rem;font-weight:700;color:var(--muted);border-bottom:1px solid #eef2ef';
-  ust.textContent = 'Arama sonucu: ' + (satisSay ? fmt0(satisSay) + ' satış · ' : '') + (aliciSay ? fmt0(aliciSay) + ' alıcı · ' : '') + (cinsSay ? fmt0(cinsSay) + ' cins · ' : '') + bul.length + ' istif' + (rolu() === 'misafir' || !bul.length ? '' : ' · ' + fmt3(bul.reduce((a, s) => a + depodakiHacim(s), 0)) + ' m³ · ' + fmt0(bul.reduce((a, s) => a + depodakiAdet(s), 0)) + ' adet');
+  ust.textContent = 'Arama sonucu: ' + (gruplar.length > cinsSay ? fmt0(gruplar.length - cinsSay) + ' alıcı · ' : '') + (cinsSay ? fmt0(cinsSay) + ' cins · ' : '') + bul.length + ' istif' + (rolu() === 'misafir' || !bul.length ? '' : ' · ' + fmt3(bul.reduce((a, s) => a + depodakiHacim(s), 0)) + ' m³ · ' + fmt0(bul.reduce((a, s) => a + depodakiAdet(s), 0)) + ' adet');
   kutu.appendChild(ust);
-  if (!bul.length) { const d = document.createElement('div'); d.style.padding = '12px'; d.innerHTML = bosSonuc(rolu() === 'misafir' ? 'Bu numarayla ya da cinsle istif bulunamadı.' : 'Bu istif ya da satış numarasıyla, alıcı adıyla ya da cinsle istif bulunamadı.', "$('ara').value='';araYaz()"); kutu.appendChild(d); }
+  if (!bul.length) { const d = document.createElement('div'); d.style.padding = '12px'; d.innerHTML = bosSonuc(rolu() === 'misafir' ? 'Bu numarayla ya da cinsle istif bulunamadı.' : 'Bu numarayla, alıcı adıyla ya da cinsle istif bulunamadı.', "$('ara').value='';araYaz()"); kutu.appendChild(d); }
   araYaz._g = gruplar; if (boyGoster() && gruplar.some(x => x.k)) boyListeAl();   // şirket seçilince hazır olsun
-  noBul.map(s => [s, -1]).concat(gruplar.flatMap((x, i) => x.l.map((s, j) => [s, j ? -1 : i]))).slice(0, gruplar.length ? 200 : 30).forEach(([s, i]) => {
+  (gruplar.length ? gruplar.flatMap((x, i) => x.l.map((s, j) => [s, j ? -1 : i])) : bul.map(s => [s, -1])).slice(0, gruplar.length ? 200 : 30).forEach(([s, i]) => {
     if (i >= 0) {
       const x = gruplar[i], d = document.createElement('div'); d.className = 'ara-alici';
-      d.innerHTML = esc(x.ad) + '<small>' + fmt0(x.l.length) + ' istif · ' + fmt3(x.l.reduce((a, y) => a + depodakiHacim(y), 0)) + ' m³</small>' + (x.k && aliciSay === 1 ? suzSatirlari(x.k, false) : '') + '<div class="btns"><button type="button" class="btn p" onclick="' + (x.k ? 'suzAc(araYaz._g[' + i + '].k)' : 'yalnizGoster(araYaz._g[' + i + '].l)') + '">Haritada göster</button>' + (personel() ? '<button type="button" class="btn s" onclick="favDegis(araYaz._g[' + i + '].l.map(y=>y.id),true);araYildiz()">Tümünü favoriye ekle</button>' : '') + '</div>';
+      d.innerHTML = esc(x.ad) + '<small>' + fmt0(x.l.length) + ' istif · ' + fmt3(x.l.reduce((a, y) => a + depodakiHacim(y), 0)) + ' m³</small>' + (x.k && gruplar.length === cinsSay + 1 ? suzSatirlari(x.k, false) : '') + '<div class="btns"><button type="button" class="btn p" onclick="' + (x.k ? 'suzAc(araYaz._g[' + i + '].k)' : 'yalnizGoster(araYaz._g[' + i + '].l)') + '">Haritada göster</button>' + (personel() ? '<button type="button" class="btn s" onclick="favDegis(araYaz._g[' + i + '].l.map(y=>y.id),true);araYildiz()">Tümünü favoriye ekle</button>' : '') + '</div>';
       kutu.appendChild(d);
     }
     const b = document.createElement('button'); b.type = 'button';
@@ -3120,7 +3119,7 @@ function araYaz() {
   araYildiz(); kutu.classList.remove('hidden');
   // Bir istif gösterilirken başka bir numara yazılırsa (tek sonuç varsa) kendiliğinden o istife gidilir
   const yerli = noBul.filter(konumluMu);
-  if ((yalniz ? yalniz[0] !== (yerli[0] || {}).id : sesKlavyeAcik) && yerli.length === 1 && !satisSay) araZaman = setTimeout(() => { if ($('ara').value.trim() === q) araGit(yerli); }, 900);
+  if ((yalniz ? yalniz[0] !== (yerli[0] || {}).id : sesKlavyeAcik) && yerli.length === 1) araZaman = setTimeout(() => { if ($('ara').value.trim() === q) araGit(yerli); }, 900);
 }
 function araYildiz() { document.querySelectorAll('#ara-sonuc .yildiz').forEach(y => { const v = favMi(y.dataset.id); y.setAttribute('aria-pressed', v); y.title = v ? 'Favoriden çıkar' : 'Favoriye ekle'; y.setAttribute('aria-label', y.title); }); }
 // Klavyedeki mikrofonla söylenince bulunan istif kutunun altında da yazar
@@ -4053,12 +4052,12 @@ function sesNotBitti(kutu, durum) {
 const FILTRE_TEK = { barkod: 1, satis: 1, durum: 1 };   // bu satırlarda düz tıklama tek seçim yapar (Ctrl ile birden çok), ötekilerde birden çok
 const filtreDegerleri = a => [...new Set(veri.istifler.map(FILTRE_OKU[a]).filter(Boolean).concat(filtre[a]))].sort((x, y) => a === 'yil' ? y - x : trKiyas(x, y));
 // Bir katman: numara, ad, bu katmana kadarki seçimlerden kalan istif sayısı ve seçenekler. Durum, satışın alt katmanıdır.
-const KATMAN_SIRASI = ['yil', 'barkod', 'satis', 'durum', 'devir', 'agac', 'nevi', 'sinif', 'olcu', 'parsel', 'alan', 'kaynak'];
+const KATMAN_SIRASI = ['yil', 'barkod', 'satis', 'durum', 'devir', 'satisno', 'agac', 'nevi', 'sinif', 'olcu', 'parsel', 'alan', 'kaynak'];
 /* Bilgisayardaki yan filtre kaydırmadan bir ekrana sığar: seçeneği çok olan satırlar kapalı durur, dokununca açılır (aynı anda biri).
    Ekran yüksekse ağaç türü, ürün cinsi ve sınıf hep açıktır. */
 let filtreKat = '';
-const yanKapali = alan => ['olcu', 'parsel', 'alan'].concat(innerHeight < 900 ? ['agac', 'nevi', 'sinif'] : []).indexOf(alan) >= 0;
-function katmanAcKapa(alan) { filtreKat = filtreKat === alan ? '' : alan; if ($('liste-govde')) listeFiltreCiz(); else filtrePaneli(); const b = document.querySelector('[data-kat=' + alan + ']'); if (b) b.focus(); }
+const yanKapali = alan => ['satisno', 'olcu', 'parsel', 'alan'].concat(innerHeight < 900 ? ['agac', 'nevi', 'sinif'] : []).indexOf(alan) >= 0;
+function katmanAcKapa(alan) { satisNoAra = ''; filtreKat = filtreKat === alan ? '' : alan; if ($('liste-govde')) listeFiltreCiz(); else filtrePaneli(); const b = document.querySelector('[data-kat=' + alan + ']'); if (b) b.focus(); }
 // Yan bölümü (menü ya da filtre) pencerenin yüksekliğine göre sıkıştırır
 function yanSigdir(e) {
   if (!e || !e.classList || !filtreYanda()) return; e.classList.remove('sik', 'sik2'); e.classList.add('ferah');
@@ -4068,6 +4067,10 @@ function yanSigdir(e) {
 let yanBoy = 0;
 addEventListener('resize', () => { clearTimeout(yanBoy); yanBoy = setTimeout(() => { if (yanPencere()) { filtrePaneli(); yanSigdir($('pencere-ic')); } else if ($('liste-govde') && !$('liste-hizli').classList.contains('hidden') && filtreYanda()) listeFiltreCiz(); }, 150); });
 function katman(alan, ad, ic) {
+  if (alan === 'satisno' && !filtreYanda()) {   // telefonda da kapalı durur: satış çok olunca ekranı uzatmasın
+    const acik = filtreKat === alan, sec = filtre.satisno;
+    return '<div class="filtre-satisno"><div class="alt-baslik katman-bas">' + ad + '</div><button type="button" class="sn-bas' + (sec.length ? ' on' : '') + '" data-kat="satisno" aria-expanded="' + acik + '" onclick="katmanAcKapa(\'satisno\')">' + (!sec.length ? 'Tümü' : sec.length < 3 ? esc(sec.join(', ')) : fmt0(sec.length) + ' seçili') + '<i aria-hidden="true">' + (acik ? '▴' : '▾') + '</i></button>' + (acik ? ic : '') + '</div>';
+  }
   if (!filtreYanda()) return '<div class="filtre-' + alan + '"><div class="alt-baslik katman-bas">' + ad + '</div>' + ic + '</div>';
   if (yanKapali(alan)) {
     const acik = filtreKat === alan, sec = filtre[alan];
@@ -4078,13 +4081,33 @@ function katman(alan, ad, ic) {
   return '<div class="katman katman-' + alan + (on ? ' secili' : '') + '"><div class="katman-ad"><b>' + ad + '</b>' + (on ? '<small>' + fmt0(kalan) + ' istif kaldı</small>' : '') + '</div><div class="katman-ic">' + ic + '</div></div>';
 }
 const filtreSirasi = {};   // satırlarda görünen seçenekler, ekrandaki sırayla (Shift ile aralık seçimi için)
-function filtreSatiri(alan, baslikMetni, degerler, etiket, ek) {
+function filtreSatiri(alan, baslikMetni, degerler, etiket, ek, ust) {
   const l = veri.istifler.filter(s => filtreUyar(s, alan)), n = {}; l.forEach(s => { if (alan === 'devir') { degerler.forEach(d => { if (devirDegeri(s, d)) n[d] = (n[d] || 0) + 1; }); return; } const d = FILTRE_OKU[alan](s); n[d] = (n[d] || 0) + 1; if (alan === 'durum' && orbisYok(s)) n[ORBIS_YOK] = (n[ORBIS_YOK] || 0) + 1; });
   const dugme = (d, on, yazi, sayi) => '<button type="button" class="secim' + (on ? ' on' : '') + '" aria-pressed="' + on + '" onclick="filtreDegis(\'' + alan + '\',' + esc(JSON.stringify(d)) + ',event)"' + (d !== null && filtreYanda() ? ' title="' + (FILTRE_TEK[alan] ? 'Birden çok seçmek için Ctrl tuşunu basılı tutup tıklayın' : 'Aradakileri de seçmek için Shift tuşunu basılı tutup tıklayın') + '"' : '') + '>' + (on ? '✓ ' : '') + yazi + ' <small>(' + fmt0(sayi) + ')</small></button>';
-  const gorunen = filtreSirasi[alan] = degerler.filter(d => n[d] || filtre[alan].indexOf(d) >= 0 || ['agac', 'nevi', 'sinif', 'olcu', 'parsel', 'alan'].indexOf(alan) < 0);
-  return katman(alan, baslikMetni, '<div class="secim-grup">' + dugme(null, !filtre[alan].length, 'Tümü', l.length) +
+  const gorunen = filtreSirasi[alan] = degerler.filter(d => n[d] || filtre[alan].indexOf(d) >= 0 || ['satisno', 'agac', 'nevi', 'sinif', 'olcu', 'parsel', 'alan'].indexOf(alan) < 0);
+  return katman(alan, baslikMetni, (ust || '') + '<div class="secim-grup">' + dugme(null, !filtre[alan].length, 'Tümü', l.length) +
     gorunen.map(d => dugme(d, filtre[alan].indexOf(d) >= 0, etiket ? etiket(d) : esc(d), n[d] || 0)).join('') + '</div>' + (ek || ''));
 }
+/* Satış no satırı: numara elle yazılır ya da liste kaydırılıp seçilir, en yeni satış üsttedir. Yazdıkça liste daralır; Enter, yazılan numarayı (ya da tek kalanı) seçer. */
+let satisNoAra = '';
+const satisNoUyar = d => !satisNoAra || aliciSade(d).indexOf(aliciSade(satisNoAra)) >= 0;
+function filtreSatisNo() {
+  const gun = new Map(filtre.satisno.map(d => [d, ''])); veri.istifler.forEach(s => { const no = satisNo(s); if (no) gun.set(no, gun.get(no) || s.orbis.satisTarihi || ''); });
+  if (!gun.size) return '';
+  const sira = d => gun.get(d).split('.').reverse().join('');
+  return filtreSatiri('satisno', 'Satış no', [...gun.keys()].sort((a, b) => trKiyas(sira(b), sira(a)) || trKiyas(b, a)), d => '<span class="sn-no" data-sn="' + esc(d) + '">' + esc(d) + (gun.get(d) ? ' · ' + esc(gun.get(d)) : '') + '</span>', '<div class="note sn-yok hidden">Bu numarayla satış yok.</div>',
+    '<input id="sn-ara" type="search" inputmode="numeric" autocomplete="off" placeholder="Satış numarasını yazın" aria-label="Satış numarasını yazın" value="' + esc(satisNoAra) + '" oninput="satisNoAra=this.value;satisNoSuz()" onkeydown="if(event.key===\'Enter\'){event.preventDefault();satisNoSec()}">');
+}
+function satisNoSuz() {
+  const l = [...document.querySelectorAll('.sn-no')]; let n = 0; l.forEach(e => { const v = satisNoUyar(e.dataset.sn); e.closest('.secim').classList.toggle('hidden', !v); if (v) n++; });
+  document.querySelectorAll('.sn-yok').forEach(e => e.classList.toggle('hidden', !!n));
+}
+function satisNoSec() {
+  const l = [...document.querySelectorAll('.sn-no')].map(e => e.dataset.sn), u = l.filter(satisNoUyar), d = l.find(x => aliciSade(x) === aliciSade(satisNoAra)) || (u.length === 1 ? u[0] : ''); if (!satisNoAra.trim() || !d) return;
+  satisNoAra = ''; if (filtre.satisno.indexOf(d) < 0) filtreDegis('satisno', d); else filtreEkrani(), filtrePaneli();
+}
+// Satırlar yeniden çizilince (arkadan veri gelince de) yazılan numara ve yazma yeri kaybolmaz
+function satisNoKoru(ciz) { const e = document.activeElement, y = e && e.id === 'sn-ara' ? e.selectionStart : -1; ciz(); if (!$('sn-ara')) return; satisNoSuz(); if (y >= 0) { $('sn-ara').focus({ preventScroll: true }); $('sn-ara').setSelectionRange(y, y); } }
 const DURUM_KISA = { aktif: 'Tam', yarim: 'Kısmen nakledilen', devir: 'Devir', sevk: 'Nakledilen' }, satisKisa = d => d === SATIS_VAR ? 'Gerçekleşti' : d === SATIS_YOK ? 'Gerçekleşmedi' : d;   // yan filtrede yer kaplamasın
 function filtreAnaSatirlar() {
   const yan = filtreYanda();
@@ -4094,7 +4117,7 @@ function filtreAnaSatirlar() {
   const alt = (!sec.length || sec.indexOf(SATIS_VAR) >= 0 ? filtreSatiri('durum', 'Durum', durum, d => d === ORBIS_YOK ? '<b aria-hidden="true">?</b> ' + d : '<span style="width:20px;height:20px;display:inline-block">' + sekilSvg(d) + '</span>' + esc(yan && DURUM_KISA[d] || AYARLAR.DURUM_GORUNUMU[d].cogul)) : '') +
     (devir ? '<div class="note filtre-devir">Bunların ' + fmt0(devir) + ' tanesi devir istifidir.</div>' : '');
   return filtreSatiri('yil', 'Yıl', filtreDegerleri('yil')) + filtreSatiri('barkod', 'Barkod', ['Barkodlu', 'Barkodsuz']) +
-    filtreSatiri('satis', 'Satış', satis, d => (sec.indexOf(d) >= 0 ? '' : satisSimge(d) + ' ') + esc(yan ? satisKisa(d) : d), yan ? '' : alt) + (yan ? alt : '') + filtreSatiri('devir', 'Devir', devirSecenekleri(), d => esc(devirAdi(d)));
+    filtreSatiri('satis', 'Satış', satis, d => (sec.indexOf(d) >= 0 ? '' : satisSimge(d) + ' ') + esc(yan ? satisKisa(d) : d), yan ? '' : alt) + (yan ? alt : '') + filtreSatiri('devir', 'Devir', devirSecenekleri(), d => esc(devirAdi(d))) + filtreSatisNo();
 }
 function filtreCinsSatirlari() {
   return filtreSatiri('agac', 'Ağaç türü', filtreDegerleri('agac')) + filtreSatiri('nevi', 'Ürün cinsi', filtreDegerleri('nevi')) + filtreSinifi('sinif', 'Sınıf') + filtreSinifi('olcu', 'Boy ve kalınlık');
@@ -4120,7 +4143,7 @@ function filtreIc() {
       '<div class="note" style="margin:4px 0 0">ORBİS\'e göre depoda olan ama haritada pini olmayan istifler. Son ORBİS yüklemesi: ' + esc(veri.orbisOzet.sonKontrol) + '.</div>' : '') +
     (personel() && filtreDegerleri('kaynak').length > 1 ? '<div class="filtre-kaynak">' + filtreSatiri('kaynak', 'Kaynak', ['Sizin haritanız', 'Dış harita']) + '</div>' : '') + '</div><div class="filtre-sutun">' + cins + '</div></div>');
 }
-function filtreAc(kendi) { filtreKat = '';   // kendi: yan bölüm kendiliğinden geri geliyor, haritada seçilen istifler bozulmaz
+function filtreAc(kendi) { filtreKat = satisNoAra = '';   // kendi: yan bölüm kendiliğinden geri geliyor, haritada seçilen istifler bozulmaz
   if (kendi !== true) yalnizKapat();
   pencereAc(yanBaslik('<svg class="smg" aria-hidden="true"><use href="#i-' + (filtreYanda() ? 'suzgec' : 'ara') + '"/></svg> Filtreler', 'filtre') + '<div id="filtre-ic">' + filtreIc() + '</div>' +
     '<div class="btns"><button class="btn s" onclick="filtreTemizle()">Filtreleri temizle</button><button class="btn p harita-goster" onclick="pencereKapat()">Haritada göster</button></div>', 'filtre'); yanSigdir($('pencere-ic'));
@@ -4142,7 +4165,7 @@ function filtreDegis(alan, d, e) {
 }
 // Açık istif listesini yeniler; haritanın filtre paneli haritayla birlikte yenilenir (filtrePaneli)
 function filtreEkrani() { if ($('liste-govde')) { listeFiltreCiz(); listeYenile(); } }
-function filtrePaneli() { yanTazele(); const e = $('filtre-ic'); if (e) { e.innerHTML = filtreIc(); yanSigdir($('pencere-ic')); } }
+function filtrePaneli() { yanTazele(); const e = $('filtre-ic'); if (e) { satisNoKoru(() => { e.innerHTML = filtreIc(); }); yanSigdir($('pencere-ic')); } }
 function filtreleriBosalt() { filtre = bosFiltre(); $('ara').value = ''; haritaVerisiniUygula(); }
 function filtreTemizle() { filtreleriBosalt(); filtreEkrani(); }
 
@@ -4190,9 +4213,9 @@ function listeHizliFiltre() {
     '<details class="katman-diger"' + (listeDigerAcik || diger ? ' open' : '') + ' ontoggle="listeDigerAcik=this.open"><summary>Parsel, alan şirket' + (diger ? ' (' + diger + ' seçili)' : '') + '</summary>' +
     filtreSatiri('parsel', 'Parsel', filtreDegerleri('parsel')) + filtreAlanSecimi() + '</details></div>';
 }
-function listeFiltreCiz() { const f = $('liste-hizli'), y = f.scrollTop; f.innerHTML = listeHizliFiltre(); yanSigdir(f); f.scrollTop = y; }
+function listeFiltreCiz() { const f = $('liste-hizli'), y = f.scrollTop; satisNoKoru(() => { f.innerHTML = listeHizliFiltre(); }); yanSigdir(f); f.scrollTop = y; }
 const listeSutunlari = () => { const g = yerelOku('listeSutun', []) || []; return LISTE_SUTUNLARI.filter((c, i) => !i || g.indexOf(c.ad) < 0); };
-function listeAc() { filtreKat = '';
+function listeAc() { filtreKat = satisNoAra = '';
   const r = orbisRaporu(), sutunlar = listeSutunlari();
   const th = c => '<th class="sut-' + c.k + '"><button type="button" class="srt" data-k="' + c.k + '" onclick="listeSirala(\'' + c.k + '\')" title="' + esc(c.ad) + ' sütununa göre sırala">' + c.ad + ' <span class="ok-yon" aria-hidden="true"></span></button>' +
     '<input type="search" class="sut-ara" data-k="' + c.k + '" value="' + esc(listeArama.sutun[c.k] || '') + '" placeholder="Ara" aria-label="' + esc(c.ad) + ' sütununda ara" oninput="listeAramaYaz(this)"></th>';
@@ -9082,7 +9105,7 @@ function pdfYaz(l) {
 
 /* ---- Boş arama sonucu ve aktif filtre etiketleri ---- */
 function bosSonuc(yazi, is) { return '<div class="bos-sonuc"><b>Sonuç bulunamadı</b>' + esc(yazi) + (is ? '<br><button type="button" class="btn p" onclick="' + esc(is) + '">Aramaları temizle</button>' : '') + '</div>'; }
-const FILTRE_ADLARI = { yil: 'Yıl', barkod: 'Barkod', satis: 'Satış', durum: 'Durum', devir: 'Devir', agac: 'Ağaç türü', nevi: 'Ürün cinsi', sinif: 'Sınıf', olcu: 'Boy ve kalınlık', parsel: 'Parsel', alan: 'Alan şirket', kaynak: 'Kaynak' };
+const FILTRE_ADLARI = { yil: 'Yıl', barkod: 'Barkod', satis: 'Satış', durum: 'Durum', devir: 'Devir', satisno: 'Satış no', agac: 'Ağaç türü', nevi: 'Ürün cinsi', sinif: 'Sınıf', olcu: 'Boy ve kalınlık', parsel: 'Parsel', alan: 'Alan şirket', kaynak: 'Kaynak' };
 function filtreCipleri(liste) {
   const c = (yazi, is) => '<button type="button" class="cip" onclick="' + esc(is) + '" aria-label="' + esc(yazi) + ' filtresini kaldır">' + esc(yazi) + ' <i aria-hidden="true">×</i></button>';
   let h = Object.keys(FILTRE_ADLARI).map(a => (filtre[a] || []).map((d, i) => c(FILTRE_ADLARI[a] + ': ' + (a === 'durum' ? (AYARLAR.DURUM_GORUNUMU[d] || {}).ad || d : a === 'devir' ? devirAdi(d) : d), "cipKaldir('" + a + "'," + i + ')')).join('')).join('');
