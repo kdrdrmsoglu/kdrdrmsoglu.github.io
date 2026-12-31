@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v82 · 01.01.2027',
+  SURUM: 'v83 · 01.01.2027',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -4060,9 +4060,10 @@ const yanKapali = alan => ['satisno', 'olcu', 'parsel', 'alan'].concat(innerHeig
 function katmanAcKapa(alan) { satisNoAra = ''; filtreKat = filtreKat === alan ? '' : alan; if ($('liste-govde')) listeFiltreCiz(); else filtrePaneli(); const b = document.querySelector('[data-kat=' + alan + ']'); if (b) b.focus(); }
 // Yan bölümü (menü ya da filtre) pencerenin yüksekliğine göre sıkıştırır
 function yanSigdir(e) {
-  if (!e || !e.classList || !filtreYanda()) return; e.classList.remove('sik', 'sik2'); e.classList.add('ferah');
+  if (!e || !e.classList || !filtreYanda()) return; const ic = e.querySelector('.kat-ic'), b = ic && ic.parentNode.querySelector('.kat-bas'); if (ic) ic.style.display = 'none';   // uzun açık liste kaydırma çubuğu çıkarıp ölçüyü bozmasın
+  e.classList.remove('sik', 'sik2'); e.classList.add('ferah');
   const tasar = () => e.scrollHeight > e.clientHeight + 1; if (tasar()) e.classList.remove('ferah'); ['sik', 'sik2'].forEach(s => { if (tasar()) e.classList.add(s); });
-  const ic = e.querySelector('.kat-ic'), b = ic && ic.parentNode.querySelector('.kat-bas'); if (b) { ic.style.bottom = (ic.parentNode.clientHeight - b.offsetTop + 4) + 'px'; ic.style.maxHeight = Math.max(160, b.getBoundingClientRect().top - 74) + 'px'; }   // seçenekler kapalı satırların üstüne açılır: ekran uzamaz, satırlar görünür kalır
+  if (b) { ic.style.bottom = (ic.parentNode.clientHeight - b.offsetTop + 4) + 'px'; ic.style.maxHeight = Math.max(160, b.getBoundingClientRect().top - 74) + 'px'; ic.style.display = ''; }   // seçenekler kapalı satırların üstüne açılır: ekran uzamaz, satırlar görünür kalır
 }
 let yanBoy = 0;
 addEventListener('resize', () => { clearTimeout(yanBoy); yanBoy = setTimeout(() => { if (yanPencere()) { filtrePaneli(); yanSigdir($('pencere-ic')); } else if ($('liste-govde') && !$('liste-hizli').classList.contains('hidden') && filtreYanda()) listeFiltreCiz(); }, 150); });
