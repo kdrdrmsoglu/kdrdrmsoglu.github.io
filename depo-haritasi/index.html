@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v86 · 02.01.2027',
+  SURUM: 'v87 · 02.01.2027',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -4336,12 +4336,24 @@ const listeYazSutunlari = l => listeSutunlari().filter(c => !KALAN_SUTUNU[c.k] |
 /* Telefonda her istif iki satırdır; dokununca bütün bilgileri altında açılır, "Ayrıntılar ve işlemler" ayrıntı penceresini getirir */
 const listeTelefon = () => innerWidth <= 700, listeAcik = new Set();
 const KISA_SIRA = new Set(['numara', 'yil', 'barkod', 'durum', 'agacTuru', 'urunCinsi', 'hacim', 'depoHacim', 'alan']);   // iki satırda zaten görünenler
-// "ÖRNEK ORMAN ÜRÜNLERİ SANAYİ VE TİCARET LTD. ŞTİ." → "ÖRNEK ORMAN ÜRÜNLERİ"; yalnız sondaki ekler kalkar, tam ad dokununca görünür
-const SIRKET_EKI = /(?:[\s.,&-]+(?:VE|SANAYİİ?|SANAYI|SAN|TİCARETİ?|TICARET|TİC|TIC|LİMİTED|LIMITED|LTD|ANONİM|ANONIM|ŞİRKETİ|SIRKETI|ŞTİ|STI|A\s*\.?\s*Ş|AŞ))+[\s.,]*$/;
-const sirketKisa = ezberle(ad => { const b = ad.trim().toLocaleUpperCase('tr-TR'), m = b.length === ad.trim().length && b.match(SIRKET_EKI); return m && m.index > 2 ? ad.trim().slice(0, m.index) : ad.trim(); });
+// "ÖRNEK ORMAN ÜRÜNLERİ İNŞAAT SAN. VE TİC. LTD. ŞTİ." → "ÖRNEK ORMAN": ilk iş sözcüğüne kadar yazılır, şahıs adı kısalmaz; tam ad dokununca görünür.
+// İki ayrı şirketin kısa adı aynı çıkarsa ikisi de tam yazılır
+const SIRKET_ISI = /^(ORMAN|KERESTE|KERESTECİLİK|AĞAÇ|AHŞAP|PALET|MOBİLYA|TARIM|GIDA|MADENCİLİK|İNŞAAT|NAKLİYAT|NAKLİYE|TOMRUK|YAKACAK)$/, SIRKET_DUR = /\.|^(SAN|SANAYİ|SANAYİİ|TİC|TİCARET|LTD|LİMİTED|ANONİM|AŞ|ŞTİ|ŞİRKETİ|İNŞ|NAK|ORM|ÜRÜNLERİ|TOMRUKVE)$/;
+const sirketKisa = ezberle(ad => {
+  const l = [], w = ad.trim().split(/\s+/);
+  for (const x of w) { const b = x.toLocaleUpperCase('tr-TR'); if (l.length && SIRKET_DUR.test(b)) break; l.push(x); if (l.length > 1 && SIRKET_ISI.test(b)) break; }
+  if (l.length > 2 && l.join(' ').length > 22 && SIRKET_ISI.test(l[l.length - 1].toLocaleUpperCase('tr-TR'))) l.pop();   // uzunsa iş sözcüğü de yazılmaz
+  while (l.length > 1 && /^(VE|&|-)$/i.test(l[l.length - 1])) l.pop();
+  return l.join(' ');
+});
+function sirketListede(ad) {
+  const f = sirketListede; if (!ad) return '';
+  if (f._v !== veri.istifler) { f._v = veri.istifler; f._m = new Map(); veri.istifler.forEach(s => { const a = alanSirket(s); if (!a) return; const q = sirketKisa(a), m = f._m.get(q) || new Set(); m.add(aliciSade(a)); f._m.set(q, m); }); }
+  const q = sirketKisa(ad), m = f._m.get(q); return m && m.size > 1 ? ad : q;
+}
 function listeKisa(s, ac) {
   const x = esDolu(s), c = LISTE_SUTUNLARI.find(z => z.k === listeSira.alan), m = s.durum === 'sevk' ? 'Nakledildi' : Number(x.hacim) ? (kalanVar([s]) ? 'Kalan ' : '') + fmt3(depodakiHacim(s)) + ' m³' : 'Hacim yok';
-  const alt = [[x.agacTuru, x.urunCinsi ? urunParcala(s).nevi : ''].filter(Boolean).join(' '), sirketKisa(alanSirket(s)) || satisYazisi(s), c && !KISA_SIRA.has(c.k) && c.d(s) && !(c.k === 'satis' && !alanSirket(s)) ? c.ad + ': ' + c.d(s) : ''].filter(Boolean).join(' · ');
+  const alt = [[x.agacTuru, x.urunCinsi ? urunParcala(s).nevi.replace('Kağıtlık Odun', 'Kağıtlık') : ''].filter(Boolean).join(' '), sirketListede(alanSirket(s)) || satisYazisi(s), c && !KISA_SIRA.has(c.k) && c.d(s) && !(c.k === 'satis' && !alanSirket(s)) ? c.ad + ': ' + c.d(s) : ''].filter(Boolean).join(' · ');
   return '<td class="oz"><button type="button" aria-expanded="' + !!ac + '">' + sekilSvg(s.durum) + '<span><span class="s1"><span><b>' + esc(noSade(s.numara)) + '</b>' + (konumluMu(s) ? '' : ' <svg class="smg" role="img" aria-label="Haritada yeri yok"><use href="#i-pin-soru"/></svg>') + ' · ' + esc(s.yil || '') + ' · ' + (barkodluMu(s) ? 'Barkodlu' : 'Barkodsuz') + '</span><span class="m">' + esc(m) + '</span></span><span class="s2">' + esc(alt) + '</span></span><span class="ok" aria-hidden="true">' + (ac ? '▴' : '▾') + '</span></button></td>';
 }
 const listeAcikHucreler = s => listeYenile._hucreler(s) + '<td class="ayr"><button type="button" class="btn p">Ayrıntılar ve işlemler</button></td>';

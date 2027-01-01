@@ -872,10 +872,13 @@ test('Excel\'den toplu yükleme: istif yıl, numara ve barkodla birlikte eşleş
   assert.deepEqual(g(['12', y, ''], ['30', '', 'Barkodsuz'], ['40', y, '']), { var: 0, belirsiz: ['12', '30', '40'] }); assert.equal(g(['50', '', '']).var, 1);
 });
 
-test('Kısa listede şirket adının yalnız sondaki ekleri kalkıyor', () => {
+test('Kısa listede şirket adı ilk iş sözcüğüne kadar; şahıs adı ve karışabilecek adlar tam', () => {
   const y = a => c('sirketKisa(' + JSON.stringify(a) + ')');
-  assert.equal(y('ÖRNEK ORMAN ÜRÜNLERİ SANAYİ VE TİCARET LTD. ŞTİ.'), 'ÖRNEK ORMAN ÜRÜNLERİ'); assert.equal(y('Örnek Kereste San. ve Tic. A.Ş.'), 'Örnek Kereste'); assert.equal(y('ÖRNEK ANONİM ŞİRKETİ'), 'ÖRNEK');
-  assert.equal(y('ÖRNEK TİCARET KERESTE LTD.ŞTİ.'), 'ÖRNEK TİCARET KERESTE'); ['ALİ AŞIK', 'AHMET SAVE', ''].forEach(a => assert.equal(y(a), a));
+  assert.equal(y('ÖRNEK ORMAN ÜRÜNLERİ SANAYİ VE TİCARET LTD. ŞTİ.'), 'ÖRNEK ORMAN'); assert.equal(y('Örnek Kereste San. ve Tic. A.Ş.'), 'Örnek Kereste'); assert.equal(y('ÖRNEK OR. ÜR.İ İNŞ. PAZ'), 'ÖRNEK');
+  assert.equal(y('DENEME GRUP MADENCİLİK İNŞAAT'), 'DENEME GRUP MADENCİLİK'); assert.equal(y('DENEME UZUN GRUP MADENCİLİK İNŞAAT'), 'DENEME UZUN GRUP'); ['ALİ AŞIK', 'AHMET SAVE', 'AYŞE NUR ÖRNEK', ''].forEach(a => assert.equal(y(a), a));
+  const eski = c('JSON.stringify(veri.istifler)'), s = (id, alan) => ({ id, numara: id, yil: 2026, barkod: 'Barkodsuz', durum: 'aktif', orbis: { alan } });
+  c('veri.istifler=' + JSON.stringify([s('1', 'ÖRNEK ORMAN ÜRÜNLERİ LTD.'), s('2', 'ÖRNEK ORMAN NAKLİYAT A.Ş.'), s('3', 'DENEME KERESTE LTD.')]));
+  assert.equal(c("sirketListede('ÖRNEK ORMAN ÜRÜNLERİ LTD.')"), 'ÖRNEK ORMAN ÜRÜNLERİ LTD.'); assert.equal(c("sirketListede('DENEME KERESTE LTD.')"), 'DENEME KERESTE'); c('veri.istifler=' + eski);
 });
 test('Birkaç numara birlikte aranıyor; yıllı arama ve tek numara eskisi gibi', () => {
   const eski = c('JSON.stringify(veri.istifler)'), p = (id, numara, yil) => ({ id, numara, yil, barkod: 'Barkodsuz', durum: 'aktif', enlem: 41.95, boylam: 34.76 });
