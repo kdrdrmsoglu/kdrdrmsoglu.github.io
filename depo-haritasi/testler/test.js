@@ -858,6 +858,13 @@ test('Filtre: ürün cinsi nevi, sınıf, boy ve kalınlığa ayrılıyor', () =
   assert.equal(g('Tomruk (3.Sn.Kb.Paç.)'), 'Tomruk|3. sınıf|Kısa boy, Paç'); assert.equal(g('Kağıtlık Odun'), 'Kağıtlık Odun||'); assert.equal(g('Kağıtlık odun'), 'Kağıtlık Odun||'); assert.equal(g(''), 'Belirtilmemiş||');
 });
 
+test('Telefonda istif listesi: kapalı satır iki satır, kalan yalnız kısmen nakledilende, sıralanan bilgi görünür', () => {
+  const y = (e) => c('listeKisa(' + JSON.stringify(Object.assign({ id: 'K1', numara: '1130', yil: 2026, barkod: 'Barkodsuz', agacTuru: 'Göknar', urunCinsi: 'Tomruk (3.Sn.Nb.Kl.)', adet: 24, hacim: 12.5, durum: 'aktif', orbis: { alan: 'ÖRNEK A.Ş.', partiNo: '7' } }, e)) + ',false)');
+  assert.match(y({}), /1130.*2026 · Barkodsuz.*12,500 m³.*Göknar Tomruk · ÖRNEK A.Ş./); assert.ok(!/Kalan|Parti/.test(y({})));
+  assert.match(y({ durum: 'yarim', kalanHacim: 4.2, kalanAdet: 9 }), /Kalan 4,200 m³/); assert.match(y({ numara: '<b>x' }), /&lt;b&gt;x/i);
+  c("listeSira={alan:'parti',yon:1}"); assert.match(y({}), /Parti numarası: 7/); c("listeSira={alan:'numara',yon:1}");
+});
+
 (async () => {
   for (const [ad, f] of isler) { try { await f(); gecen++; console.log('✓ ' + ad); } catch (e) { kalan.push(ad); console.log('✕ ' + ad + '\n    ' + e.message); } }
   console.log('\n' + gecen + ' geçti, ' + kalan.length + ' kaldı'); process.exit(kalan.length ? 1 : 0);

@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v83 · 01.01.2027',
+  SURUM: 'v84 · 02.01.2027',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -1108,6 +1108,15 @@ td .kopya,.kopya{cursor:copy;border-bottom:1px dotted currentColor}
   .liste-tbl td,.liste-tbl td.s{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border:0;padding:4px 0;text-align:right;white-space:normal;overflow-wrap:anywhere}
   .liste-tbl td::before{content:attr(data-b);flex:none;max-width:42%;text-align:left;font-weight:700;color:var(--muted)}
   .liste-tbl td:empty,.liste-tbl td.bos::before{display:none}.liste-tbl td.sut-numara{font-size:1.02rem}
+  /* Kapalıyken iki satır; dokununca bütün bilgiler altında açılır (listeSatirAc) */
+  .liste-tbl tbody tr:has(>.oz){padding:0 12px;margin-bottom:6px}.liste-tbl tbody tr.acik{padding-bottom:10px;border-color:var(--forest-3)}
+  .liste-tbl td.oz{display:block;padding:0}.liste-tbl td.oz::before,.liste-tbl td.ayr::before{content:none}
+  .liste-tbl .oz button{display:flex;align-items:center;gap:8px;width:100%;min-height:56px;padding:8px 0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+  .liste-tbl .oz button>svg{flex:none;width:24px;height:24px}.liste-tbl .oz button>span{flex:1;min-width:0}
+  .liste-tbl .oz .s1{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.8rem}.liste-tbl .oz .s1 b{font-size:1.05rem}.liste-tbl .oz .s1 .m{flex:none;font-weight:700}
+  .liste-tbl .oz .s2{display:block;margin-top:2px;font-size:.8rem;line-height:1.3;color:var(--muted)}
+  .liste-tbl .oz .ok{flex:none;color:var(--muted)}.liste-tbl tr.acik .oz{border-bottom:1px solid var(--cizgi);margin-bottom:4px}
+  .liste-tbl td.ayr{display:block;padding-top:8px}.liste-tbl td.ayr .btn{width:100%}
   .kartli tbody tr,.tbl .kartli tbody tr:nth-child(even){background:var(--yuzey);border-color:var(--cizgi)}
   .tbl:has(>.kartli){background:none}
 }
@@ -4235,7 +4244,7 @@ function listeAc() { filtreKat = satisNoAra = '';
     '<div class="tbl liste-tbl"><table><thead><tr>' + sutunlar.map(th).join('') + '</tr></thead><tbody id="liste-govde"></tbody><tfoot id="liste-alt"></tfoot></table></div><div id="liste-bos" class="hidden">' + bosSonuc('Bu aramaya ve filtreye uyan istif yok.', 'listeHepsiniTemizle()') + '</div>' +
     '<div class="note" id="liste-not"></div>' +
     (r.kapatilan ? '<div class="note">Kapatılan ORBİS farkı: ' + r.kapatilan + ' istif. <button type="button" class="btn s" style="display:inline-flex;min-height:44px" onclick="farkGoster()">Yeniden göster</button></div>' : '') +
-    (personel() ? '<div class="note"><svg class="smg" aria-hidden="true"><use href="#i-pin-soru"/></svg> işaretli istifler henüz haritaya yerleştirilmemiştir. ' + (filtreYanda() ? 'Sayılara ve şirket adına dokununca kopyalanır, satırın başka yerine dokununca ayrıntılar açılır.' : 'Numaraya dokununca kopyalanır, satıra dokununca ayrıntılar açılır.') + '</div>' : '');
+    (personel() ? '<div class="note"><svg class="smg" aria-hidden="true"><use href="#i-pin-soru"/></svg> işaretli istifler henüz haritaya yerleştirilmemiştir. ' + (filtreYanda() ? 'Sayılara ve şirket adına dokununca kopyalanır, satırın başka yerine dokununca ayrıntılar açılır.' : listeTelefon() ? 'İstife dokununca bilgileri altında açılır.' : 'Numaraya dokununca kopyalanır, satıra dokununca ayrıntılar açılır.') + '</div>' : '');
   pencereAc(h, 'liste', 'liste', listeAc);
   if (listeFiltreAcik && filtreYanda()) listeAcilir('liste-hizli');
   listeYenile();
@@ -4260,9 +4269,25 @@ function listeAramaTemizle() { listeArama.genel = ''; listeArama.sutun = {}; doc
 const KALAN_SUTUNU = { depoHacim: 1, depoAdet: 1 };
 const listeKalanli = l => !l.length || kalanVar(l) || !!(listeArama.sutun.depoHacim || '').trim() || !!(listeArama.sutun.depoAdet || '').trim();
 const listeYazSutunlari = l => listeSutunlari().filter(c => !KALAN_SUTUNU[c.k] || kalanVar(l));
+/* Telefonda her istif iki satırdır; dokununca bütün bilgileri altında açılır, "Ayrıntılar ve işlemler" ayrıntı penceresini getirir */
+const listeTelefon = () => innerWidth <= 700, listeAcik = new Set();
+const KISA_SIRA = new Set(['numara', 'yil', 'barkod', 'durum', 'agacTuru', 'urunCinsi', 'hacim', 'depoHacim', 'alan']);   // iki satırda zaten görünenler
+function listeKisa(s, ac) {
+  const x = esDolu(s), c = LISTE_SUTUNLARI.find(z => z.k === listeSira.alan), m = s.durum === 'sevk' ? 'Nakledildi' : Number(x.hacim) ? (kalanVar([s]) ? 'Kalan ' : '') + fmt3(depodakiHacim(s)) + ' m³' : 'Hacim yok';
+  const alt = [[x.agacTuru, x.urunCinsi ? urunParcala(s).nevi : ''].filter(Boolean).join(' '), alanSirket(s) || satisYazisi(s), c && !KISA_SIRA.has(c.k) && c.d(s) && !(c.k === 'satis' && !alanSirket(s)) ? c.ad + ': ' + c.d(s) : ''].filter(Boolean).join(' · ');
+  return '<td class="oz"><button type="button" aria-expanded="' + !!ac + '">' + sekilSvg(s.durum) + '<span><span class="s1"><span><b>' + esc(noSade(s.numara)) + '</b>' + (konumluMu(s) ? '' : ' <svg class="smg" role="img" aria-label="Haritada yeri yok"><use href="#i-pin-soru"/></svg>') + ' · ' + esc(s.yil || '') + ' · ' + (barkodluMu(s) ? 'Barkodlu' : 'Barkodsuz') + '</span><span class="m">' + esc(m) + '</span></span><span class="s2">' + esc(alt) + '</span></span><span class="ok" aria-hidden="true">' + (ac ? '▴' : '▾') + '</span></button></td>';
+}
+const listeAcikHucreler = s => listeYenile._hucreler(s) + '<td class="ayr"><button type="button" class="btn p">Ayrıntılar ve işlemler</button></td>';
+function listeSatirAc(e, tr, id) {
+  if (!e.target.closest('.oz') && e.target !== tr) { istifDetay(id); return; }
+  const s = veri.istifler.find(x => x.id === id); if (!s) return;
+  const ac = !listeAcik.has(id); if (ac) listeAcik.add(id); else listeAcik.delete(id);
+  tr.classList.toggle('acik', ac); tr.innerHTML = listeKisa(s, ac) + (ac ? listeAcikHucreler(s) : ''); tr.querySelector('.oz button').focus({ preventScroll: true });
+}
+addEventListener('resize', () => { if ($('liste-govde') && listeYenile._tel !== listeTelefon()) listeYenile(); });   // telefon yan çevrilince doğru görünüm
 function listeYenile(devam) {
   if (!$('liste-govde')) return;
-  const telefon = innerWidth <= 700, adim = telefon ? 60 : 1500; listeYenile._n = devam ? (listeYenile._n || adim) + adim : adim;   // telefonda kartlar parça parça gelir
+  const telefon = listeYenile._tel = listeTelefon(), adim = telefon ? 150 : 1500; listeYenile._n = devam ? (listeYenile._n || adim) + adim : adim;   // telefonda kartlar parça parça gelir
   const l = listeSatirlari(), sutunlar = listeSutunlari(), sinirli = l.slice(0, listeYenile._n);
   const top = l.reduce((a, s) => a + depodakiHacim(s), 0), adet = l.reduce((a, s) => a + depodakiAdet(s), 0), hac = l.reduce((a, s) => a + (Number(esDolu(s).hacim) || 0), 0);
   const kln = kalanVar(l) ? 'DEPODA KALAN ' : '';
@@ -4280,7 +4305,8 @@ function listeYenile(devam) {
   const kopyaDegeri = (c, s) => !yan ? '' : c.sayi || ['yil', 'parti', 'ihale', 'alan'].indexOf(c.k) >= 0 ? metin(c.d(s)).replace(/ \(E-SATIŞ\)$/, '') : '';
   const kopyaOz = (v, sinif) => ' class="' + sinif + (metin(v) ? ' kopya" title="Kopyalamak için dokunun" data-kopya="' + esc(v) : '') + '"';
   // İlk ekran hemen çizilir, kalan satırlar ekranı dondurmadan arkadan eklenir
-  const satir = s => '<tr' + (kalanVar([s]) ? '' : ' class="tam"') + ' onclick="istifDetay(\'' + s.id + '\')">' + sutunlar.map((c, i) => '<td data-b="' + c.ad + '"' + kopyaOz(i ? kopyaDegeri(c, s) : '', 'sut-' + c.k + (c.sayi ? ' s' : '')) + '>' + hucre(c, s, i) + '</td>').join('') + '</tr>', govde = $('liste-govde'), PARCA = 120, sira = listeYenile._sira = (listeYenile._sira || 0) + 1;
+  const hucreler = listeYenile._hucreler = s => sutunlar.map((c, i) => '<td data-b="' + c.ad + '"' + kopyaOz(i ? kopyaDegeri(c, s) : '', 'sut-' + c.k + (c.sayi ? ' s' : '')) + '>' + hucre(c, s, i) + '</td>').join('');
+  const satir = s => { const ac = telefon && listeAcik.has(s.id); return '<tr class="' + (kalanVar([s]) ? '' : 'tam') + (ac ? ' acik' : '') + '" onclick="' + (telefon ? 'listeSatirAc(event,this,' : 'istifDetay(') + '\'' + s.id + '\')">' + (telefon ? listeKisa(s, ac) + (ac ? listeAcikHucreler(s) : '') : hucreler(s)) + '</tr>'; }, govde = $('liste-govde'), PARCA = 120, sira = listeYenile._sira = (listeYenile._sira || 0) + 1;
   govde.innerHTML = sinirli.slice(0, PARCA).map(satir).join('');
   const ekle = i => { if (i >= sinirli.length) return; requestAnimationFrame(() => setTimeout(() => { if (sira !== listeYenile._sira || !govde.isConnected) return; govde.insertAdjacentHTML('beforeend', sinirli.slice(i, i + PARCA).map(satir).join('')); ekle(i + PARCA); }, 0)); };
   ekle(PARCA);
