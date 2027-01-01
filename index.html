@@ -11,12 +11,17 @@
   -------------------
   • Ana ekranda uygulama düğmeleri vardır. Bir düğmeye basınca uygulama
     PORTALIN İÇİNDE açılır; portal kapanmaz.
-  • Üstteki çubukta solda uygulamanın adı, sağda SEKMELER düğmesi vardır:
-      SEKMELER   : O an açık olan bütün uygulamaları listeler. Birine dokunursanız
-                   o uygulamaya geçersiniz; yanındaki "Kapat" ile kapatırsınız.
-                   Listenin altındaki "Ana ekran" ile uygulama listesine dönersiniz;
-                   açık uygulamalar KAPANMAZ, arkada kaldıkları yerde bekler.
-                   (Telefonun kendi geri tuşu da ana ekrana döndürür.)
+  • Üstteki çubukta solda "Ana ekran" düğmesi ve uygulamanın adı, sağda SEKMELER
+    düğmesi vardır. Düğmedeki sayı, açık uygulama sayısıdır:
+      ANA EKRAN  : Uygulama listesine döner; açık uygulamalar KAPANMAZ, arkada
+                   kaldıkları yerde bekler. (Telefonun geri tuşu da böyle çalışır.)
+      SEKMELER   : Açık uygulamaları son kullandığınızdan başlayarak listeler.
+                   Birine dokununca ona geçersiniz; yanındaki X ile kapatırsınız.
+                   Aynı yerden başka uygulama açılır, ekrandaki uygulama yenilenir,
+                   tam ekran yapılır ya da ayrı pencerede açılır.
+      Bilgisayarda açık uygulamaların simgeleri düğmenin yanında durur.
+  • Listede "Kaydedilmedi" yazan uygulamada yarım kalmış yazı ya da iş vardır.
+    "2 yeni" yazan uygulamada, siz başka ekrandayken 2 yeni kayıt eklenmiştir.
   • Ana ekranda, açık olan bir uygulamanın düğmesinde "AÇIK" yazar. O düğmeye
     tekrar basınca uygulama yeniden yüklenmez; kaldığınız yerden devam edersiniz.
   • Böylece birden fazla uygulamayı aynı anda kullanabilirsiniz.
@@ -229,15 +234,15 @@
   .ay-rozet{display:inline-flex;align-items:center;gap:3px;margin:0 0 0 6px;padding:1px 7px;border-radius:999px;font-family:var(--font-sans);font-size:11px;font-weight:800;
     background:var(--accent-gold);color:#1c1503;vertical-align:middle}
   .ay-rozet .lucide{width:12px;height:12px;stroke-width:2.6}
-  #ayCikisPencere{width:min(440px,calc(100vw - 32px));margin:auto;padding:0;border:1px solid var(--border-strong);border-radius:20px;color:var(--text-primary);background:var(--forest-deep);box-shadow:0 20px 44px -16px rgba(0,0,0,.6)}
-  #ayCikisPencere::backdrop{background:rgba(0,0,0,.55)}
+  #ayCikisPencere,#sorPencere{width:min(440px,calc(100vw - 32px));margin:auto;padding:0;border:1px solid var(--border-strong);border-radius:20px;color:var(--text-primary);background:var(--forest-deep);box-shadow:0 20px 44px -16px rgba(0,0,0,.6)}
+  #ayCikisPencere::backdrop,#sorPencere::backdrop{background:rgba(0,0,0,.55)}
   .ayp-ic{padding:18px 18px 16px}
   .ayp-ic h2{font-family:var(--font-display);font-weight:800;font-size:18px;line-height:1.3;margin-bottom:8px}
   .ayp-ic p{font-size:14px;color:rgba(255,255,255,.86)}
   .ayp-dug{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:14px}
   .ayp-dug button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:12px;font-weight:700;font-size:15px;cursor:pointer;color:#fff;background:var(--surface-card);border:1px solid var(--border-strong)}
   .ayp-dug .ayp-evet{background:#fff;color:#9B1C1C;border-color:#F3B4B4}
-  @media (max-width:639px){#ayCikisPencere{width:100vw;max-width:none;margin:auto 0 0;border-width:1px 0 0;border-radius:22px 22px 0 0}}
+  @media (max-width:639px){#ayCikisPencere,#sorPencere{width:100vw;max-width:none;margin:auto 0 0;border-width:1px 0 0;border-radius:22px 22px 0 0}}
   #ayGirisPencere{width:min(440px,calc(100vw - 32px));margin:auto;padding:0;border:1px solid var(--border-strong);border-radius:20px;color:var(--text-primary);background:var(--forest-deep);box-shadow:0 20px 44px -16px rgba(0,0,0,.6)}
   #ayGirisPencere::backdrop{background:rgba(0,0,0,.55)}
   @media (max-width:639px){#ayGirisPencere{width:100vw;max-width:none;margin:auto 0 0;border-width:1px 0 0;border-radius:22px 22px 0 0}}
@@ -253,6 +258,8 @@
   /* ---------- Kısa bildirim ---------- */
   #toast{position:fixed;z-index:80;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);
     padding:12px 16px;border-radius:12px;font-size:14px;font-weight:600;color:var(--text-primary);background:var(--forest-mid);border:1px solid var(--border-strong);box-shadow:0 12px 28px rgba(0,0,0,.4)}
+
+  #toast button{min-height:44px;margin:-6px -8px -6px 12px;padding:0 14px;border-radius:10px;border:1px solid var(--border-strong);background:var(--surface-card);color:inherit;font-weight:700;cursor:pointer}
 
   /* ---------- Orman manzarası ---------- */
   .forest-scene{position:absolute;left:0;right:0;bottom:0;overflow:hidden;pointer-events:none;height:max(200px,16.7vw)}
@@ -272,34 +279,101 @@
     padding:calc(6px + env(safe-area-inset-top,0px)) 10px 6px;background:#0f2a1f;border-bottom:1px solid rgba(255,255,255,.14);
     box-shadow:0 4px 14px rgba(0,0,0,.35);color:#fff}
   #appBar.show{display:flex}
-  .ab-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 13px;border-radius:12px;font-weight:700;font-size:14px;
-    background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#fff;cursor:pointer;white-space:nowrap}
+  .ab-btn{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:44px;padding:0 13px;border-radius:12px;font-weight:700;font-size:14px;
+    background:var(--surface-header);border:1px solid var(--border-strong);color:#fff;cursor:pointer;white-space:nowrap}
   .ab-btn:hover{background:rgba(255,255,255,.18)}
   .ab-btn .lucide{width:18px;height:18px}
-  #abTitle{flex:1;min-width:0;text-align:left;padding-left:4px;font-weight:800;font-size:15px;letter-spacing:.3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .ab-count{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#fff;color:#0f2a1f;font-size:12px;font-weight:800}
+  #abTitle{flex:1;min-width:0;text-align:left;padding-left:2px;font-family:var(--font-display);font-weight:800;font-size:15px;line-height:1.2;letter-spacing:.2px;overflow-wrap:break-word}
+  /* Çubuktaki sade düğmeler: çerçevesizdir, üzerine gelince belirginleşir */
+  .sk-dug{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none;min-width:44px;height:44px;padding:0 10px;border:0;border-radius:10px;
+    background:none;color:#fff;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background-color .15s}
+  .sk-dug:hover{background:var(--border-subtle)}
+  .sk-dug .lucide{width:20px;height:20px}
+  .sk-dug:focus-visible,.tp-go:focus-visible{outline-offset:-3px}
+  #abEv{margin-left:-4px}
+  #abSekme{display:flex;align-items:center;gap:2px;flex:none;border-radius:12px;background:var(--surface-header)}
+  /* Sekme sayacı: arkasında ikinci kart görünen küçük kare */
+  .sk-say{position:relative;display:block;flex:none;width:25px;height:25px}
+  .sk-say::before{content:"";position:absolute;top:0;right:0;width:20px;height:20px;border:1.75px solid var(--icon-green);border-radius:6px}
+  #abCount{position:absolute;left:0;bottom:0;width:21px;height:21px;border-radius:6px;background:#E6F4EC;color:var(--forest-deep);box-shadow:0 0 0 2px #21392F;
+    font-size:13px;font-weight:700;line-height:21px;text-align:center;font-variant-numeric:tabular-nums}
+  .sk-yeni,.sk-yarim{position:absolute;display:flex;align-items:center;justify-content:center;height:16px;min-width:16px;border-radius:999px;font-size:11px;font-weight:700;line-height:1;
+    box-shadow:0 0 0 2px #21392F;pointer-events:none}
+  .sk-yeni{top:2px;right:1px;padding:0 4px;background:#BFDBFE;color:#0F2A4A}
+  .sk-yarim{top:2px;left:1px;background:#FBBF24;color:#1C1503}
+  .sk-yarim .lucide{width:10px !important;height:10px !important;stroke-width:3}
+  #abTabs{position:relative}
+  #abRay{display:none}
+  .sk-ray{position:relative;color:var(--text-secondary);padding:0}
+  .sk-ray.on{color:#fff}
+  .sk-ray.on .lucide{stroke-width:2.25}
+  .sk-ray.on::after{content:"";position:absolute;left:13px;bottom:4px;width:18px;height:3px;border-radius:3px;background:#95D5B2}
+  .sk-cizgi{flex:none;width:1px;height:24px;background:var(--border-strong)}
+  @media (max-width:899px){#abTabs{padding:0}.sk-genis{display:none}}
+  @media (max-width:479px){#appBar{gap:6px;padding-left:8px;padding-right:8px}#abTitle{font-size:14px}}
+  @media (min-width:900px){#appBar{gap:10px}#abRay{display:flex;align-items:center;gap:2px}#abTabs .lucide{width:16px;height:16px}#abIsaret{display:none}}
+  /* İnternet kesilince çubuğun altında çıkan şerit */
+  #agBant{flex-basis:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin:0 -10px -6px;padding:7px 12px;font-size:13px;font-weight:600;line-height:1.35;
+    background:#FFF1D6;color:#7A4A00;border-top:2px solid #C98A1A}
+  #agBant[hidden]{display:none}
+  /* Tam ekran: çubuk gizlenir, sağ kenarda yalnız küçük bir tutamak kalır */
+  body.tam #appBar>*:not(#agBant){display:none}
+  body.tam #appBar:not(.ag){display:none}
+  body.tam #appBar{padding-bottom:6px;padding-top:env(safe-area-inset-top,0px)}
+  #tamCik{position:fixed;z-index:60;right:0;top:50%;transform:translateY(-50%);display:none;align-items:center;justify-content:flex-end;width:44px;height:56px;padding:0;border:0;background:none;cursor:pointer}
+  #tamCik span{display:flex;align-items:center;justify-content:center;width:30px;height:52px;border-radius:12px 0 0 12px;color:#fff;background:rgba(15,42,31,.82);border:1px solid var(--border-strong);border-right:0}
+  #tamCik:hover span{background:var(--forest-mid)}
+  #tamCik .lucide{width:18px;height:18px}
+  body.tam #tamCik{display:flex}
   #appFrames{position:fixed;left:0;right:0;bottom:0;top:var(--abh,52px);z-index:50;display:none;background:#f3f6f4}
   #appFrames.show{display:block}
   #appFrames iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:#f3f6f4}
   #appFrames iframe.on{display:block}
-  #tabsPanel{position:fixed;z-index:70;top:calc(var(--abh,52px) + 6px);right:8px;width:min(360px,calc(100vw - 16px));display:none;
-    background:#123a28;border:1px solid rgba(255,255,255,.2);border-radius:16px;box-shadow:0 18px 40px rgba(0,0,0,.45);padding:8px;color:#fff}
-  #tabsPanel.show{display:block}
-  #tabsShade{position:fixed;inset:0;z-index:65;display:none;background:rgba(0,0,0,.25)}
+  #tabsPanel{position:fixed;z-index:70;top:calc(var(--abh,52px) + 6px);right:10px;width:390px;max-height:calc(100dvh - var(--abh,52px) - 18px);display:none;overflow-y:auto;overscroll-behavior:contain;
+    background:#173B2C;border:1px solid var(--border-strong);border-radius:18px;box-shadow:0 18px 40px rgba(0,0,0,.4);padding:10px;color:#fff}
+  #tabsPanel.show{display:block;animation:panelIn .15s ease-out}
+  #tabsPanel:focus{outline:none}
+  #tabsShade{position:fixed;inset:0;z-index:65;display:none;background:rgba(0,0,0,.35)}
   #tabsShade.show{display:block}
   .tp-h{font-size:12px;font-weight:800;letter-spacing:.6px;color:#cfe8da;padding:6px 8px 8px}
-  .tp-row{display:flex;align-items:center;gap:6px;border-radius:12px;padding:4px}
-  .tp-row.cur{background:rgba(255,255,255,.1);outline:2px solid #e6f4ec}
-  .tp-go{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:46px;padding:0 10px;border-radius:10px;text-align:left;color:#fff;cursor:pointer;background:none;border:0}
-  .tp-go:hover{background:rgba(255,255,255,.08)}
-  .tp-go .nm{display:block;font-weight:800;font-size:14px;line-height:1.3;overflow-wrap:break-word}
-  .tp-go .st{display:block;font-size:12px;color:#cfe8da;font-weight:600}
-  .tp-x{display:inline-flex;align-items:center;gap:4px;min-width:44px;justify-content:center;min-height:44px;padding:0 10px;border-radius:10px;font-size:12px;font-weight:700;color:#fff;
-    background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);cursor:pointer}
-  .tp-x:hover{background:rgba(255,255,255,.16)}
-  .tp-empty{padding:10px;font-size:13px;color:#cfe8da}
-  .tp-home{width:100%;margin-top:6px;display:flex;align-items:center;gap:8px;justify-content:center;min-height:44px;border-radius:12px;font-weight:700;font-size:14px;
-    color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);cursor:pointer}
+  .tp-bas{display:flex;align-items:center;gap:4px;min-height:44px;padding-bottom:6px}
+  .tp-bas h2{flex:1;padding-left:8px;font-family:var(--font-display);font-weight:800;font-size:17px;line-height:1.3}
+  .tp-geri{display:none}
+  .tp-row{display:flex;align-items:center;border-radius:14px}
+  .tp-row + .tp-row{margin-top:4px}
+  .tp-row.cur{background:var(--surface-header);box-shadow:inset 0 0 0 1.5px #95D5B2}
+  .tp-go{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 10px;border-radius:14px;text-align:left;color:#fff;cursor:pointer;background:none;border:0}
+  .tp-go:hover{background:var(--surface-header)}
+  .tp-ik{display:flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;border-radius:11px;background:var(--surface-card);color:var(--icon-green)}
+  .tp-ik .lucide{width:20px;height:20px}
+  .tp-go .nm{display:block;font-family:var(--font-display);font-weight:800;font-size:14px;line-height:1.3;overflow-wrap:break-word}
+  .tp-go .st{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:2px;font-size:12px;line-height:1.35;color:#cfe8da;font-weight:600}
+  .st-yarim,.st-yeni{display:inline-flex;align-items:center;gap:4px;font-weight:700}
+  .st-yarim{color:#FCD34D}.st-yeni{color:#BFDBFE}
+  .tp-go .st .lucide{width:13px;height:13px;stroke-width:2.25}
+  .tp-x{color:var(--text-secondary);margin-right:6px}
+  .tp-x:hover{color:#fff}
+  .tp-sor{display:flex;align-items:center;flex-wrap:wrap;gap:8px;flex:1;min-height:60px;padding:8px 10px;font-size:13px;font-weight:600;line-height:1.4}
+  .tp-sor>span{flex:1 1 150px}
+  .tp-evet,.tp-hayir{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--border-strong);font-size:13px;font-weight:700;cursor:pointer;color:#fff;background:none}
+  .tp-evet{background:#fff;color:#9B1C1C;border-color:#F3B4B4}
+  .tp-hayir:hover{background:var(--border-subtle)}
+  .tp-alt{margin:16px 8px 6px;font-size:13px;font-weight:600;color:var(--text-secondary)}
+  .tp-diger{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+  .tp-ac{display:flex;align-items:center;gap:10px;min-height:48px;padding:4px 8px;border:0;border-radius:12px;background:none;color:#fff;font-size:13px;font-weight:600;line-height:1.25;text-align:left;cursor:pointer;overflow-wrap:anywhere}
+  .tp-ac .lucide{width:20px;height:20px;color:var(--icon-green)}
+  .tp-ac:hover,.tp-is button:hover{background:var(--surface-header)}
+  .tp-is{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin-top:12px;padding-top:8px;border-top:1px solid var(--border-subtle)}
+  .tp-is button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;min-height:58px;padding:8px 2px;border:0;border-radius:12px;background:none;color:#fff;font-size:12px;font-weight:600;line-height:1.25;cursor:pointer}
+  .tp-is .lucide{width:20px;height:20px}
+  @media (max-width:639px){
+    /* Telefonda liste tam ekran açılır; aşağı çekince kapanır */
+    #tabsPanel{inset:0;width:auto;max-height:none;border:0;border-radius:0;padding:calc(10px + env(safe-area-inset-top,0px)) 12px calc(16px + env(safe-area-inset-bottom,0px))}
+    #tabsPanel::before{content:"";display:block;width:40px;height:4px;margin:0 auto 6px;border-radius:4px;background:rgba(255,255,255,.35)}
+    #tabsPanel.birak{transition:transform .18s ease-out}
+    .tp-geri{display:inline-flex}
+  }
+  @media (prefers-reduced-motion:reduce){#tabsPanel.show{animation:none}#tabsPanel.birak{transition:none}}
   .open-tag{display:inline-flex;align-items:center;gap:4px;margin:0 0 0 6px;padding:1px 7px;border-radius:999px;font-family:var(--font-sans);font-size:12px;font-weight:700;letter-spacing:.2px;
     background:#e6f4ec;color:#0f2a1f;vertical-align:middle}
 
@@ -331,17 +405,27 @@
 </style>
 </head>
 <body>
-<!-- ===== Üst çubuk (uygulama açıkken görünür): uygulama adı · Sekmeler ===== -->
+<!-- ===== Üst çubuk (uygulama açıkken görünür): Ana ekran · uygulama adı · Sekmeler ===== -->
 <div id="appBar" role="toolbar" aria-label="Uygulama gezinme çubuğu">
+  <button type="button" class="sk-dug" id="abEv" aria-label="Ana ekran" title="Ana ekran"><i data-lucide="house"></i><span class="sk-genis">Ana ekran</span></button>
   <div id="abTitle"></div>
   <button type="button" class="ab-btn ab-yon" id="abAy" aria-haspopup="true" aria-expanded="false" hidden><i data-lucide="shield-check"></i><span id="abAyYazi">Yönetici</span></button>
-  <button type="button" class="ab-btn" id="abTabs" aria-haspopup="true" aria-expanded="false"><i data-lucide="layers"></i><span>Sekmeler</span><span class="ab-count" id="abCount">0</span></button>
+  <div id="abSekme"><div id="abRay"></div><button type="button" class="sk-dug" id="abTabs" aria-haspopup="dialog" aria-expanded="false"><span class="sk-say"><span id="abCount">0</span></span><span class="sk-genis">Sekmeler</span><i data-lucide="chevron-down" class="sk-genis"></i><span id="abIsaret"></span></button></div>
   <div id="ayBant" role="status" hidden><i data-lucide="eye"></i><span><b>Kullanıcı görünümündesin.</b> Kullanıcının yapabildiği her şeyi yapabilirsin; kayıtlar "Kadir (ana yönetici)" adıyla tutulur.</span><button type="button" id="ayBantDon">Yöneticiye dön</button></div>
+  <div id="agBant" role="status" hidden><i data-lucide="wifi-off"></i><span id="agYazi"></span></div>
 </div>
 <div id="ayMenu" role="dialog" aria-label="Ana yönetici görünümü"></div>
 <div id="appFrames" aria-live="polite"></div>
 <div id="tabsShade"></div>
-<div id="tabsPanel" role="dialog" aria-label="Açık uygulamalar"></div>
+<div id="tabsPanel" role="dialog" aria-label="Açık uygulamalar" tabindex="-1"></div>
+<button type="button" id="tamCik" aria-label="Tam ekrandan çık" title="Tam ekrandan çık"><span><i data-lucide="minimize"></i></span></button>
+<dialog id="sorPencere" aria-labelledby="sorBaslik">
+  <div class="ayp-ic">
+    <h2 id="sorBaslik"></h2>
+    <p id="sorYazi"></p>
+    <div class="ayp-dug"><button type="button" class="ayp-evet" id="sorEvet"></button><button type="button" id="sorHayir">Vazgeç</button></div>
+  </div>
+</dialog>
 <div id="toast" role="status" hidden></div>
 <dialog id="ayGirisPencere" aria-labelledby="ayGirisBaslik">
   <form class="ayp-ic" id="ayGirisForm" novalidate>
@@ -485,6 +569,7 @@
    ay: true  → (İsteğe bağlı) Uygulama ana yönetici girişini tanıyorsa yazılır: portalda ana yönetici
                girişi açıkken uygulama şifre sormadan yönetici açılır. Uygulamanın sunucusuna
                AnaYonetici.gs dosyası ve "anaYoneticiGiris" işlevi eklenmiş olmalıdır.
+   izle: {…} → (İsteğe bağlı) "Kaydedilmedi" işareti ve "yeni kayıt" sayısı. Ayrıntısı aşağıda, IZLE listesindedir.
    ============================================================================ */
 // Ana ekranda düğmeler ikişerli dizilir; İSTİF BÖLÜCÜ ile DEPO HARİTASI yan yana durur.
 const APPS = [
@@ -502,6 +587,20 @@ const APPS = [
    GIRIS_ADRESI   : ANA YÖNETİCİ GİRİŞİ Apps Script uygulamasının "/exec" ile biten adresi.
                     'ADRES_BEKLENIYOR' iken "Ana yönetici girişi" düğmesi görünmez.
    CIKIS_SUNUCUSU : Çıkışı bütün uygulamalara duyuran sunucu (DEPO HARİTASI sunucusu). */
+/* "KAYDEDİLMEDİ" İŞARETİ VE "YENİ KAYIT" SAYISI
+   Yalnız bu listede yazan uygulamalar izlenir. Uygulamaların kendisinde değişiklik gerekmez.
+   yarim  : Uygulamada yarım iş varsa onu anlatan yazıyı, yoksa '' veren ifade. Yazılmasa da yazı kutuları izlenir.
+   depo   : Uygulama listesini cihazda saklıyorsa o kaydın adı; sunucuya ayrıca sorulmaz.
+   liste  : Kayıt listesini okuyan sunucu işlevi (yalnız okur). anahtar: yanıttan kayıt kimliklerini çıkarır.
+   dakika : Uygulama arkadayken liste kaç dakikada bir okunur.
+   sor    : Uygulama listesini kendiliğinden yenilemiyorsa true; dönünce "Yenile" düğmeli bildirim çıkar. */
+const IZLE = {
+  harita: { depo: 'depoHarita.veri', anahtar: v => (v.istifler || []).map(x => [x.yil || '', x.numara || '', x.barkod || ''].join('|')) },
+  istif:  { yarim: "typeof taslakVar === 'function' && taslakVar() ? JSON.stringify(trucks) : ''", liste: 'bolmeListe', dakika: 10, anahtar: l => l.filter(x => !x.iptal).map(x => x.id) },
+  stok:   { liste: 'loadData', dakika: 10, sor: true, anahtar: r => { if (r.role === 'guest') throw new Error('misafir'); return ((JSON.parse(r.data || '{}') || {}).records || []).map(x => String(x.etbNo).trim() + '|' + String(x.istifNo).trim()); } },
+  suc:    { liste: 'listReportsLite', dakika: 10, sor: true, anahtar: l => l.map(x => x.id) },
+  kadro:  {},
+};
 const ANA_YONETICI = {
   GIRIS_ADRESI: 'https://script.google.com/macros/s/AKfycbyxj5xy4Aio7FEzTfXjaG_NhzTBWdDbLxTkgL1pgZ6DuzgMdknEmtj0MWmtp_jRMYuh/exec',
   CIKIS_SUNUCUSU: 'https://script.google.com/macros/s/AKfycbyViuMbmeCWIf2IgH9EUd8Yh_lq584D8gqilFh3qGJs0x4UdyegVd9CPkx_YuKgoJK4/exec'
@@ -531,6 +630,15 @@ const ANA_YONETICI = {
     'clock': '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
     'check': '<path d="M20 6 9 17l-5-5"/>',
     'layout-grid': '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
+    'house': '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+    'chevron-down': '<path d="m6 9 6 6 6-6"/>',
+    'arrow-left': '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+    'refresh-cw': '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+    'maximize': '<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>',
+    'minimize': '<path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/>',
+    'wifi-off': '<path d="M12 20h.01"/><path d="M8.5 16.43a5 5 0 0 1 7 0"/><path d="M5 12.86a10 10 0 0 1 5.17-2.69"/><path d="M19 12.86a10 10 0 0 0-2.01-1.52"/><path d="M2 8.82a15 15 0 0 1 4.18-2.64"/><path d="M22 8.82a15 15 0 0 0-11.29-3.76"/><path d="m2 2 20 20"/>',
+    'pencil': '<path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/><path d="m15 5 4 4"/>',
+    'bell': '<path d="M10.27 21a2 2 0 0 0 3.46 0"/><path d="M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33"/>',
     'x': '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
     'external-link': '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
   };
@@ -556,11 +664,16 @@ const ANA_YONETICI = {
   }
 
   let toastSayaci = 0;
-  function toast(yazi) {
+  function toast(yazi, dugme, is) {
     const t = $('#toast');
     t.textContent = yazi; t.hidden = false;
+    if (dugme) {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = dugme;
+      b.onclick = () => { t.hidden = true; is(); };
+      t.appendChild(b);
+    }
     clearTimeout(toastSayaci);
-    toastSayaci = setTimeout(() => { t.hidden = true; }, 4000);
+    toastSayaci = setTimeout(() => { t.hidden = true; }, dugme ? 9000 : 4000);
   }
 
   /* ---- DEPO HARİTASI ⇄ İSTİF BÖLÜCÜ şifresiz geçiş köprüsü ----
@@ -617,7 +730,7 @@ const ANA_YONETICI = {
      Her uygulama kendi çerçevesinde (iframe) açılır. Başka uygulamaya geçince ya da ana ekrana
      basınca çerçeve silinmez, yalnızca gizlenir; böylece uygulama kaldığı yerde bekler. */
   const bar = $('#appBar'), frames = $('#appFrames'), panel = $('#tabsPanel'), shade = $('#tabsShade');
-  const open = [];          // açık uygulamalar (açılış sırasıyla): { app, frame }; frame null ise henüz yüklenmedi
+  const open = [];          // açık uygulamalar (açılış sırasıyla): { app, frame, son: son kullanım sırası, yarim, yeni }; frame null ise henüz yüklenmedi
   let current = null;       // şu an ekranda olan uygulamanın id'si (null = ana ekran)
 
   /* ---- Açık uygulamaları hatırlama ----
@@ -630,7 +743,7 @@ const ANA_YONETICI = {
   let hatirlamaHazir = false;   // eski kayıt okunmadan üzerine yazılmasın
   function acikKaydet() {
     if (!hatirlamaHazir) return;
-    const k = JSON.stringify({ at: Date.now(), acik: open.map(o => o.app.id), ekranda: current });
+    const k = JSON.stringify({ at: Date.now(), acik: open.map(o => o.app.id), sira: sonKullanim().map(o => o.app.id), ekranda: current });
     try { sessionStorage.setItem(ACIK_KAYDI, k); } catch (e) { /* yoksay */ }
     if (kurulu) { try { localStorage.setItem(ACIK_KAYDI, k); } catch (e) { /* yoksay */ } }
   }
@@ -645,25 +758,29 @@ const ANA_YONETICI = {
     if (!k || !Array.isArray(k.acik)) return;
     APPS.filter(a => k.acik.includes(a.id) && /^https:\/\//.test(a.url || ''))
       .sort((a, b) => k.acik.indexOf(a.id) - k.acik.indexOf(b.id))
-      .forEach(a => open.push({ app: a, frame: null }));
+      .forEach(a => open.push({ app: a, frame: null, son: Array.isArray(k.sira) && k.sira.includes(a.id) ? -1 - k.sira.indexOf(a.id) : -99 }));
     // Geri tuşu ana ekrana dönsün diye geçmişte uygulama adımı yoksa eklenir
     if (open.some(o => o.app.id === k.ekranda)) show(k.ekranda, !(history.state && history.state.app));
     else refreshChrome();
   }
 
-  function setBarHeight() { document.documentElement.style.setProperty('--abh', (bar.offsetHeight || 52) + 'px'); }
+  function setBarHeight() { document.documentElement.style.setProperty('--abh', (document.body.classList.contains('tam') ? bar.offsetHeight : bar.offsetHeight || 52) + 'px'); }
   window.addEventListener('resize', setBarHeight);
 
   function refreshChrome() {
     const inApp = current !== null;
-    bar.classList.toggle('show', inApp || open.length > 0);
+    const ag = agCiz();
+    bar.classList.toggle('show', inApp || open.length > 0 || ag);
+    bar.classList.toggle('ag', ag);
+    if (!inApp) tamEkran(false, true);
     frames.classList.toggle('show', inApp);
     document.body.classList.toggle('in-app', inApp);
     document.body.classList.toggle('bar-on', bar.classList.contains('show'));
     const cur = open.find(o => o.app.id === current);
     $('#abTitle').textContent = cur ? cur.app.ad : 'Ana ekran';
-    $('#abCount').textContent = open.length;
-    $('#abTabs').setAttribute('aria-label', 'Sekmeler: ' + open.length + ' açık uygulama');
+    $('#abEv').hidden = !inApp;
+    $('#abSekme').hidden = !open.length;
+    sekmeCiz();
     open.forEach(o => o.frame && o.frame.classList.toggle('on', o.app.id === current));
     document.querySelectorAll('[data-open-tag]').forEach(t => { t.hidden = !open.some(o => o.app.id === t.getAttribute('data-open-tag')); });
     document.title = cur ? cur.app.ad + ' — ÇAMSAKIZI' : 'ÇAMSAKIZI';
@@ -680,14 +797,18 @@ const ANA_YONETICI = {
     // İndirme, paylaşma, pano, kamera, konum gibi izinler uygulamaya aktarılır
     f.setAttribute('allow', 'clipboard-read; clipboard-write; web-share; fullscreen; camera; microphone; geolocation');
     f.setAttribute('allowfullscreen', '');
+    if (IZLE[o.app.id]) f.addEventListener('load', () => cerceveIzle(o, f));
     frames.appendChild(f);
     o.frame = f;
   }
 
   function show(id, push) {
     const o = open.find(x => x.app.id === id);
-    if (o && !o.frame) cerceveAc(o);
+    const ilk = o && !o.frame;
+    if (ilk) cerceveAc(o);
+    ekrandanAyril(id);
     current = id;
+    if (o) { o.son = ++sayacSon; if (!ilk) ekranaGeldi(o); }
     if (id === 'istif') istifeGirisGonder();
     closeTabs();
     refreshChrome();
@@ -700,68 +821,281 @@ const ANA_YONETICI = {
       toast(a.ad + ' henüz kurulmadı.');
       return;
     }
-    if (!open.some(x => x.app.id === a.id)) open.push({ app: a, frame: null });
+    if (!open.some(x => x.app.id === a.id)) { open.push({ app: a, frame: null, son: 0 }); sikArtir(a.id); }
     show(a.id, current === null);
   }
 
-  function goHome() { current = null; closeTabs(); refreshChrome(); }
+  function goHome() { ekrandanAyril(null); current = null; closeTabs(); refreshChrome(); }
 
-  function closeApp(id, sorma) {
+  function closeApp(id, sessiz) {
     const i = open.findIndex(o => o.app.id === id);
     if (i < 0) return;
     const o = open[i];
-    if (!sorma && !confirm(o.app.ad + ' kapatılsın mı?\nKaydedilmemiş işler kaybolabilir.')) return;
     if (o.frame) o.frame.remove();
     delete ayPencereler[id];
     open.splice(i, 1);
+    sorulan = null;
     if (current === id) current = null;
     if (!open.length) closeTabs();   // son uygulama kapandı: boş liste yerine doğrudan ana ekran
-    refreshChrome();
-    if (panel.classList.contains('show')) renderTabs();
+    if (!sessiz) refreshChrome();
   }
 
-  function renderTabs() {
-    panel.innerHTML = '';
-    const h = document.createElement('div'); h.className = 'tp-h';
-    h.textContent = 'AÇIK UYGULAMALAR (' + open.length + ')';
-    panel.appendChild(h);
-    if (!open.length) {
-      const e = document.createElement('div'); e.className = 'tp-empty';
-      e.textContent = 'Şu an açık uygulama yok. Ana ekrandan bir uygulama seçin.';
-      panel.appendChild(e);
-    }
-    open.forEach(o => {
-      const row = document.createElement('div'); row.className = 'tp-row' + (o.app.id === current ? ' cur' : '');
-      const go = document.createElement('button'); go.type = 'button'; go.className = 'tp-go';
-      go.innerHTML = '<i data-lucide="' + esc(o.app.ikon || 'layout-grid') + '"></i><span style="min-width:0"><span class="nm"></span><span class="st"></span></span>';
-      go.querySelector('.nm').textContent = o.app.ad;
-      go.querySelector('.st').textContent = o.app.id === current ? '✓ Şu an ekranda' : 'Geçmek için dokunun';
-      go.onclick = () => show(o.app.id, current === null);
-      const win = document.createElement('button'); win.type = 'button'; win.className = 'tp-x';
-      win.title = 'Ayrı pencerede aç'; win.setAttribute('aria-label', o.app.ad + ' uygulamasını ayrı pencerede aç');
-      win.innerHTML = '<i data-lucide="external-link"></i>';
-      win.onclick = () => { try { window.open(buildTargetUrl(o.app), '_blank', 'noopener'); } catch (e) { /* yoksay */ } };
-      const x = document.createElement('button'); x.type = 'button'; x.className = 'tp-x';
-      x.setAttribute('aria-label', o.app.ad + ' uygulamasını kapat');
-      x.innerHTML = '<i data-lucide="x"></i><span>Kapat</span>';
-      x.onclick = () => closeApp(o.app.id);
-      row.append(go, win, x);
-      panel.appendChild(row);
+  /* ---- Uygulamanın kendi soru penceresi (tarayıcının onay kutusu kullanılmaz) ---- */
+  const sorP = $('#sorPencere');
+  let sorBitir = null;
+  function sor(baslik, yazi, evet) {
+    if (sorBitir) sorBitir(false);
+    $('#sorBaslik').textContent = baslik; $('#sorYazi').textContent = yazi; $('#sorEvet').textContent = evet;
+    return new Promise(ok => {
+      sorBitir = v => { sorBitir = null; if (sorP.open) sorP.close(); ok(v); };
+      sorP.showModal(); $('#sorHayir').focus();
     });
-    const home = document.createElement('button'); home.type = 'button'; home.className = 'tp-home';
-    home.innerHTML = '<i data-lucide="layout-grid"></i><span>Ana ekran (uygulama listesi)</span>';
-    home.onclick = goHome;
-    panel.appendChild(home);
+  }
+  $('#sorEvet').addEventListener('click', () => sorBitir && sorBitir(true));
+  $('#sorHayir').addEventListener('click', () => sorBitir && sorBitir(false));
+  sorP.addEventListener('close', () => sorBitir && sorBitir(false));
+
+  /* ---- Sıralamalar: son kullanılan önde, ekrandaki sonda; açılmamışlarda sık kullanılan önde ---- */
+  let sayacSon = 0;
+  const sonKullanim = () => open.slice().sort((a, b) => (a.app.id === current) - (b.app.id === current) || b.son - a.son);
+  const SIK = 'portal.sik';
+  function sikOku() { try { return JSON.parse(localStorage.getItem(SIK) || '{}') || {}; } catch (e) { return {}; } }
+  function sikArtir(id) { const k = sikOku(); k[id] = (Number(k[id]) || 0) + 1; try { localStorage.setItem(SIK, JSON.stringify(k)); } catch (e) { /* yoksay */ } }
+
+  /* ---- Çubuktaki sayaç, bilgisayardaki simgeler ve işaretler ---- */
+  const simge = ad => '<i data-lucide="' + esc(ad) + '"></i>';
+  const isaretler = (yarim, yeni) => (yarim ? '<span class="sk-yarim">' + simge('pencil') + '</span>' : '') + (yeni ? '<span class="sk-yeni">' + (yeni > 99 ? '99+' : yeni) + '</span>' : '');
+  const durumYazisi = o => (o.yarim ? ', kaydedilmemiş iş var' : '') + (o.yeni ? ', ' + o.yeni + ' yeni kayıt' : '');
+  let cizilen = '';
+  function sekmeCiz() {
+    const oz = JSON.stringify([current, open.map(o => [o.app.id, !!o.yarim, o.yeni || 0])]);
+    if (oz === cizilen) return;   // değişen bir şey yoksa yeniden çizilmez
+    cizilen = oz;
+    $('#abCount').textContent = open.length;
+    const baska = open.filter(o => o.app.id !== current), yeni = baska.reduce((t, o) => t + (o.yeni || 0), 0), yarim = baska.some(o => o.yarim);
+    $('#abIsaret').innerHTML = isaretler(yarim, yeni);
+    $('#abTabs').setAttribute('aria-label', 'Sekmeler: ' + open.length + ' açık uygulama' + durumYazisi({ yarim, yeni }));
+    const ray = $('#abRay'), odak = ray.contains(document.activeElement) ? document.activeElement.dataset.id : '';
+    ray.innerHTML = open.slice(-6).map(o => '<button type="button" class="sk-dug sk-ray' + (o.app.id === current ? ' on' : '') + '" data-id="' + esc(o.app.id) + '" title="' + esc(o.app.ad + durumYazisi(o)) + '" aria-label="' + esc(o.app.ad + durumYazisi(o)) + '"' +
+      (o.app.id === current ? ' aria-current="true"' : '') + '>' + simge(o.app.ikon || 'layout-grid') + isaretler(o.yarim, o.app.id === current ? 0 : o.yeni) + '</button>').join('') + '<span class="sk-cizgi"></span>';
+    if (odak) { const d = ray.querySelector('[data-id="' + odak + '"]'); if (d) d.focus(); }
     icons();
   }
-  function openTabs() { renderTabs(); panel.classList.add('show'); shade.classList.add('show'); $('#abTabs').setAttribute('aria-expanded', 'true'); }
-  function closeTabs() { panel.classList.remove('show'); shade.classList.remove('show'); $('#abTabs').setAttribute('aria-expanded', 'false'); }
+  $('#abRay').addEventListener('click', e => { const d = e.target.closest('[data-id]'); if (d && d.dataset.id !== current) show(d.dataset.id, current === null); else if (d) closeTabs(); });
+  $('#abEv').addEventListener('click', goHome);
+
+  /* ---- Sekmeler listesi ---- */
+  let sorulan = null;   // onayı beklenen işlem: uygulama kimliği, 'hepsi' ya da 'yenile'
+  const soruKutusu = (yazi, evet, is) => '<div class="tp-sor" role="alert"><span>' + esc(yazi) + '</span><button type="button" class="tp-evet" data-is="' + is + '">' + evet + '</button><button type="button" class="tp-hayir" data-is="vazgec">Vazgeç</button></div>';
+  function renderTabs() {
+    const l = sonKullanim(), sik = sikOku(), ust = panel.scrollTop;
+    const diger = APPS.filter(a => /^https:\/\//.test(a.url || '') && !open.some(o => o.app.id === a.id)).sort((a, b) => (sik[b.id] || 0) - (sik[a.id] || 0));
+    const yarimlar = open.filter(o => o.yarim).length;
+    panel.innerHTML = '<div class="tp-bas"><button type="button" class="sk-dug tp-geri" data-is="kapat">' + simge('arrow-left') + 'Geri</button><h2>Açık uygulamalar</h2><button type="button" class="sk-dug" data-is="kapat" aria-label="Listeyi kapat">' + simge('x') + '</button></div>' +
+      l.map((o, i) => {
+        const id = esc(o.app.id), cur = o.app.id === current;
+        if (sorulan === o.app.id) return '<div class="tp-row cur">' + soruKutusu(o.app.ad + (o.yarim ? ' kapatılsın mı? Kaydedilmemiş işiniz kaybolur.' : ' kapatılsın mı? Kaydedilmemiş iş varsa kaybolabilir.'), 'Kapat', 'kapatEvet') + '</div>';
+        const st = (cur ? '<span>✓ Şu an ekranda</span>' : i === 0 && l.length > 1 ? '<span>Son kullandığınız</span>' : '') +
+          (o.yarim ? '<span class="st-yarim">' + simge('pencil') + 'Kaydedilmedi</span>' : '') + (o.yeni && !cur ? '<span class="st-yeni">' + simge('bell') + o.yeni + ' yeni</span>' : '');
+        return '<div class="tp-row' + (cur ? ' cur' : '') + '"><button type="button" class="tp-go" data-is="git" data-id="' + id + '"><span class="tp-ik">' + simge(o.app.ikon || 'layout-grid') + '</span><span style="min-width:0"><span class="nm">' + esc(o.app.ad) + '</span>' + (st ? '<span class="st">' + st + '</span>' : '') +
+          '</span></button><button type="button" class="sk-dug tp-x" data-is="kapatSor" data-id="' + id + '" aria-label="' + esc(o.app.ad) + ' uygulamasını kapat">' + simge('x') + '</button></div>';
+      }).join('') +
+      (diger.length ? '<h3 class="tp-alt">Başka uygulama aç</h3><div class="tp-diger">' + diger.map(a => '<button type="button" class="tp-ac" data-is="ac" data-id="' + esc(a.id) + '">' + simge(a.ikon || 'layout-grid') + '<span>' + esc(a.ad) + '</span></button>').join('') + '</div>' : '') +
+      '<div class="tp-is">' + (current !== null ? '<button type="button" data-is="tam">' + simge('maximize') + 'Tam ekran</button><button type="button" data-is="yenile">' + simge('refresh-cw') + 'Yenile</button><button type="button" data-is="ayri">' + simge('external-link') + 'Ayrı pencere</button>' : '') +
+      '<button type="button" data-is="hepsiSor">' + simge('x') + 'Hepsini kapat</button></div>' +
+      (sorulan === 'hepsi' ? soruKutusu('Açık ' + open.length + ' uygulama kapatılsın mı? ' + (yarimlar ? yarimlar + ' uygulamada kaydedilmemiş iş var.' : 'Kaydedilmemiş iş varsa kaybolabilir.'), 'Hepsini kapat', 'hepsiEvet') : '') +
+      (sorulan === 'yenile' ? soruKutusu('Yenilensin mi? Kaydedilmemiş işiniz kaybolur.', 'Yenile', 'yenileEvet') : '');
+    icons();
+    panel.scrollTop = ust;
+    if (sorulan) { const h = panel.querySelector('.tp-hayir'); if (h) { h.focus(); h.scrollIntoView({ block: 'nearest' }); } }
+  }
+  function yenile() {
+    const o = open.find(x => x.app.id === current); if (!o) return;
+    if (o.frame) o.frame.remove();
+    delete ayPencereler[o.app.id];
+    o.yarim = false; o.yeni = 0; o.iz = null;
+    cerceveAc(o); closeTabs(); refreshChrome();
+  }
+  const LISTE_ISLERI = {
+    kapat: () => closeTabs(true),
+    git: id => id === current ? closeTabs() : show(id, current === null),
+    ac: id => openApp(uygulama(id)),
+    kapatSor: id => { sorulan = id; renderTabs(); },
+    kapatEvet: () => closeApp(sorulan),
+    hepsiSor: () => { sorulan = 'hepsi'; renderTabs(); },
+    hepsiEvet: () => { open.slice().forEach(o => closeApp(o.app.id, true)); refreshChrome(); },
+    vazgec: () => { sorulan = null; renderTabs(); panel.focus(); },
+    tam: () => { closeTabs(); tamEkran(true); },
+    yenile: () => { const o = open.find(x => x.app.id === current); if (o && o.yarim) { sorulan = 'yenile'; renderTabs(); } else yenile(); },
+    yenileEvet: yenile,
+    ayri: () => { const o = open.find(x => x.app.id === current); closeTabs(); if (o) { try { window.open(buildTargetUrl(o.app), '_blank', 'noopener'); } catch (e) { /* yoksay */ } } },
+  };
+  panel.addEventListener('click', e => { const d = e.target.closest('[data-is]'); if (d) LISTE_ISLERI[d.dataset.is](d.dataset.id); });
+  function openTabs() {
+    sorulan = null;
+    const o = open.find(x => x.app.id === current); if (o) yarimBak(o);
+    renderTabs(); panel.scrollTop = 0; panel.style.transform = '';
+    panel.classList.add('show'); shade.classList.add('show'); $('#abTabs').setAttribute('aria-expanded', 'true');
+    panel.focus({ preventScroll: true });
+  }
+  function closeTabs(odak) {
+    sorulan = null;
+    panel.classList.remove('show', 'birak'); panel.style.transform = ''; shade.classList.remove('show'); $('#abTabs').setAttribute('aria-expanded', 'false');
+    if (odak === true) $('#abTabs').focus({ preventScroll: true });
+  }
+  /* Telefonda listeyi aşağı çekince kapatma: yalnız liste en üstteyken başlar, normal kaydırmayı bozmaz */
+  let cek = null;
+  const telefon = matchMedia('(max-width:639px)');
+  panel.addEventListener('touchstart', e => { cek = telefon.matches && e.touches.length === 1 && panel.scrollTop <= 0 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, d: 0, an: Date.now(), on: false } : null; }, { passive: true });
+  panel.addEventListener('touchmove', e => {
+    if (!cek) return;
+    const dy = e.touches[0].clientY - cek.y, dx = Math.abs(e.touches[0].clientX - cek.x);
+    if (!cek.on) { if (dy < -6 || dx > 12 || e.touches.length > 1) { cek = null; return; } if (dy < 6) return; cek.on = true; panel.classList.remove('birak'); }
+    e.preventDefault();
+    cek.d = Math.max(0, dy); panel.style.transform = 'translateY(' + cek.d + 'px)';
+  }, { passive: false });
+  const cekBitti = iptal => {
+    const c = cek; cek = null; if (!c || !c.on) return;
+    if (iptal !== true && (c.d > 110 || (c.d > 40 && c.d / (Date.now() - c.an) > .5))) { closeTabs(); return; }
+    panel.classList.add('birak'); panel.style.transform = '';
+  };
+  panel.addEventListener('touchend', cekBitti);
+  panel.addEventListener('touchcancel', () => cekBitti(true));
+
+  /* ---- Tam ekran: çubuk gizlenir; tarayıcı izin verirse onun çubukları da gizlenir ---- */
+  function tamEkran(ac, sessiz) {
+    if (document.body.classList.contains('tam') === ac) return;
+    document.body.classList.toggle('tam', ac);
+    if (ac) { const p = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); if (p) p.catch(() => { /* iPhone: yalnız çubuk gizlenir */ }); }
+    else if (document.fullscreenElement === document.documentElement) document.exitFullscreen().catch(() => { /* yoksay */ });
+    if (!sessiz) setBarHeight();
+  }
+  $('#tamCik').addEventListener('click', () => tamEkran(false));
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) tamEkran(false); });
+
+  /* ---- İnternet kesildi şeridi. DEPO HARİTASI kendi şeridini gösterdiği için orada çıkmaz ---- */
+  const AGSIZ_CALISIR = ['kubaj', 'kusur'];
+  function agCiz() {
+    const goster = !navigator.onLine && current !== 'harita';
+    $('#agBant').hidden = !goster;
+    if (goster) $('#agYazi').textContent = AGSIZ_CALISIR.includes(current) ? 'İnternet yok. Bu uygulama çalışmaya devam eder.' : 'İnternet bağlantısı yok. Bağlantı gelince bu uyarı kapanır.';
+    return goster;
+  }
+  window.addEventListener('offline', refreshChrome);
+  window.addEventListener('online', () => { refreshChrome(); toast('İnternet bağlantısı geldi.'); });
+
+  /* ================== "KAYDEDİLMEDİ" İŞARETİ VE "YENİ KAYIT" SAYISI ==================
+     Yalnız bu sitedeki uygulamalar izlenebilir (İSTİF EBAT DÖNÜŞTÜRÜCÜ Google'da açıldığı için izlenemez).
+     Uygulamanın ekranına ve kayıtlarına dokunulmaz: yazı kutuları okunur, sunucuya giden isteklerin adı görülür. */
+  const YAZAN = /^(save|add|set|update|split(?!List|Get)|sevkiyatDone|hizliGonder|reportDone|sendReport|sendShipment)|kaydet|ekle|duzelt|duzenle(?!me)|degis|guncelle|aktar|hkRaporYaz/i;
+  const ARAMA = /(^|[^a-zçğıöşü])(ara|arama|aray[ıi]n|filtre\w*|s[uü]z\w*|search|şifre\w*|sifre\w*|parola|kod|kodu|e-?posta|gmail)(?![a-zçğıöşü])/i;
+  function izlenir(el) {
+    if (!el || !el.tagName || el.readOnly) return false;
+    if (el.tagName !== 'TEXTAREA' && !(el.tagName === 'INPUT' && /^(text|number|tel)$/.test(el.type))) return false;
+    if (ARAMA.test([el.id.replace(/([a-z])([A-Z])/g, '$1 $2'), el.name, el.placeholder, el.getAttribute('aria-label')].join(' ').toLocaleLowerCase('tr'))) return false;
+    const f = el.closest('form'); return !(f && f.querySelector('input[type=password]'));
+  }
+  function cerceveIzle(o, f) {
+    let w, d; try { w = f.contentWindow; d = w.document; if (!d.documentElement) return; } catch (e) { return; }   // başka sitedeki sayfa okunamaz
+    if (d.documentElement.hasAttribute('data-portal-izle')) return;
+    d.documentElement.setAttribute('data-portal-izle', '');
+    o.iz = Object.assign(o.iz || { belirtec: '' }, { w, alan: new Map(), kayitli: '', sure: 0 });
+    const iz = o.iz, bak = () => { clearTimeout(iz.sure); iz.sure = setTimeout(() => yarimBak(o), 350); };
+    d.addEventListener('focusin', e => { if (izlenir(e.target) && !iz.alan.has(e.target)) iz.alan.set(e.target, e.target.value); }, true);
+    d.addEventListener('input', e => { if (e.isTrusted && izlenir(e.target) && !iz.alan.has(e.target)) iz.alan.set(e.target, e.target.defaultValue); bak(); }, true);
+    d.addEventListener('click', bak, true);
+    d.addEventListener('keyup', e => { if (e.key === 'Enter' || e.key === 'Escape') bak(); }, true);
+    if (!w.fetch || w.fetch.portal) return;
+    const asil = w.fetch;
+    const sarili = function (adres, sec) {
+      const p = asil.apply(w, arguments);
+      try { istekGoruldu(o, sec, p); } catch (e) { /* uygulamanın isteği etkilenmez */ }
+      return p;
+    };
+    sarili.portal = true; w.fetch = sarili;
+  }
+  function istekGoruldu(o, sec, p) {
+    const g = sec && typeof sec.body === 'string' ? sec.body : ''; if (g.charAt(0) !== '{') return;
+    const bas = g.slice(0, 4000), fn = (bas.match(/^\{"kopru":"cagri","fn":"(\w+)"/) || bas.match(/"islem":"(\w+)"/) || [])[1]; if (!fn) return;
+    const b = bas.match(/^\{"kopru":"cagri","fn":"\w+","args":\["([\w.=-]{24,})"/);
+    if (fn === 'logout') o.iz.belirtec = ''; else if (b && !/^(userLink|userVerify|userResend|userCheck|userApproval|verifyLogin|resendLogin|anaYonetici|harita)/.test(fn)) o.iz.belirtec = b[1];
+    if (!YAZAN.test(fn)) return;
+    const iz = o.iz, once = [...iz.alan.keys()].map(el => [el, el.value]), is = yarimIs(o);
+    p.then(r => r.clone().json()).then(j => {
+      if (!j || !j.ok) return;
+      // Kaydedilen değerler artık "yarım" sayılmaz; istek sürerken yazılanlar sayılmaya devam eder
+      once.forEach(([el, v]) => { if (iz.alan.has(el)) iz.alan.set(el, v); });
+      iz.kayitli = is; yarimBak(o);
+    }).catch(() => { /* kaydedilemedi: işaret kalır */ });
+  }
+  function yarimIs(o) {
+    const c = IZLE[o.app.id]; if (!c.yarim || !o.iz) return '';
+    try { return String(o.iz.w.eval(c.yarim) || ''); } catch (e) { return ''; }
+  }
+  function yarimBak(o) {
+    if (!o.iz || o.app.id !== current) return;   // arkadaki uygulamanın son durumu geçerlidir
+    let y = false;
+    o.iz.alan.forEach((ilk, el) => { if (!el.isConnected) o.iz.alan.delete(el); else if (!y && el.value !== ilk && el.getClientRects().length) y = true; });
+    if (!y) { const is = yarimIs(o); y = !!is && is !== o.iz.kayitli; }
+    if (y === !!o.yarim) return;
+    o.yarim = y; sekmeCiz();
+    if (panel.classList.contains('show') && !sorulan) renderTabs();
+  }
+
+  /* Yeni kayıt: uygulamadan ayrılınca eldeki liste başlangıç sayılır, sonra eklenenler sayılır.
+     Uygulama ekrandayken, portal görünmüyorken, internet yokken ve 2 saatten sonra sunucuya sorulmaz. */
+  const YENI_SURE = 2 * 3600000;
+  function yeniYaz(o, anahtarlar) {
+    if (o.app.id === current) return;
+    const l = new Set(anahtarlar);
+    if (!o.bilinen) { o.bilinen = l; return; }
+    let n = 0; l.forEach(k => { if (!o.bilinen.has(k)) n++; });
+    if (n === (o.yeni || 0)) return;
+    o.yeni = n; sekmeCiz();
+    if (panel.classList.contains('show') && !sorulan) renderTabs();
+  }
+  function depodanOku(o, yazi) { try { const v = JSON.parse(yazi || 'null'); if (v) yeniYaz(o, IZLE[o.app.id].anahtar(v)); } catch (e) { /* yoksay */ } }
+  function ekrandanAyril(yeniId) {
+    const o = open.find(x => x.app.id === current); if (!o || current === yeniId) return;
+    yarimBak(o); o.son = ++sayacSon; o.ayrildi = Date.now(); o.bilinen = null; o.yeni = 0; o.okundu = 0; o.hata = 0;
+    const c = IZLE[o.app.id];
+    if (c && c.depo) setTimeout(() => { if (o.app.id !== current) { try { depodanOku(o, localStorage.getItem(c.depo)); } catch (e) { /* yoksay */ } } }, 1000);
+  }
+  function ekranaGeldi(o) {
+    const n = o.yeni, c = IZLE[o.app.id]; o.yeni = 0; o.bilinen = null;
+    if (n && c && c.sor) toast(n + ' yeni kayıt var.', 'Yenile', () => { if (current !== o.app.id) return; if (o.yarim) { openTabs(); sorulan = 'yenile'; renderTabs(); } else yenile(); });
+  }
+  async function yeniBak() {
+    if (document.visibilityState !== 'visible' || !navigator.onLine) return;
+    for (const o of open) {
+      const c = IZLE[o.app.id], an = Date.now();
+      if (!c || !c.liste || !o.frame || !o.iz || !o.iz.belirtec || !o.ayrildi || o.app.id === current || o.soruluyor || o.hata > 1) continue;
+      if (an - o.ayrildi < 30000 || an - o.ayrildi > YENI_SURE || an - (o.okundu || 0) < c.dakika * 60000) continue;
+      const ayrildi = o.ayrildi; o.okundu = an; o.soruluyor = true;
+      try {
+        const r = await fetch(o.app.eskiUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ kopru: 'cagri', fn: c.liste, args: [o.iz.belirtec] }) });
+        const j = await r.json(); if (!j.ok) throw new Error(j.hata);
+        if (o.ayrildi === ayrildi && open.includes(o)) { yeniYaz(o, c.anahtar(j.sonuc)); o.hata = 0; }
+      } catch (e) { o.hata = (o.hata || 0) + 1; } finally { o.soruluyor = false; }
+    }
+  }
+  setInterval(yeniBak, 30000);
+  window.addEventListener('storage', ev => { const o = open.find(x => x.app.id !== current && (IZLE[x.app.id] || {}).depo === ev.key); if (o && ev.newValue) depodanOku(o, ev.newValue); });
 
   $('#abTabs').addEventListener('click', () => panel.classList.contains('show') ? closeTabs() : openTabs());
   shade.addEventListener('click', closeTabs);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeTabs(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && panel.classList.contains('show')) { if (sorulan) { sorulan = null; renderTabs(); } else closeTabs(true); } });
   // Telefonun geri tuşu: uygulama açıkken ana ekrana döner (uygulama kapanmaz)
-  window.addEventListener('popstate', () => { if (current !== null) goHome(); });
+  window.addEventListener('popstate', () => {
+    if (current === null) return;
+    // Liste ya da tam ekran açıksa geri tuşu önce onu kapatır, uygulama ekranda kalır
+    if (panel.classList.contains('show') || document.body.classList.contains('tam')) {
+      closeTabs(); tamEkran(false);
+      try { history.pushState({ app: current }, ''); } catch (e) { /* yoksay */ }
+      return;
+    }
+    goHome();
+  });
 
   /* ---- Yasal uyarı penceresi: kapatma düğmesi, dışına dokunma, ESC ve telefonun geri tuşuyla kapanır ---- */
   const yasal = $('#yasal');
@@ -796,7 +1130,7 @@ const ANA_YONETICI = {
     const w = f.contentWindow; if (ev.source === w) return true;
     try { return ev.source.parent === w || ev.source.parent.parent === w; } catch (e) { return false; }
   }
-  window.addEventListener('message', ev => {
+  window.addEventListener('message', async ev => {
     const m = ev.data;
     if (!m || typeof m !== 'object' || typeof m.tip !== 'string') return;
     // Ana yönetici: uygulama hazır olunca belgeyi ister (yalnız portalın kendi çerçevelerinden)
@@ -810,7 +1144,7 @@ const ANA_YONETICI = {
     // Ana yönetici girişi açıkken uygulamadan çıkıldı: yalnız o uygulama kapanır, ana ekrana dönülür
     if (m.tip === 'ay-uygulama-cikis') {
       const o = open.find(x => x.app.ay && x.frame && cercevedenMi(ev, x.app.id) && uygulamaKaynagi(x.app, ev.origin));
-      if (o && ayOku()) { closeApp(o.app.id, true); toast(o.app.ad + ' kapatıldı. Ana yönetici girişin açık.'); }
+      if (o && ayOku()) { closeApp(o.app.id); toast(o.app.ad + ' kapatıldı. Ana yönetici girişin açık.'); }
       return;
     }
 
@@ -821,8 +1155,9 @@ const ANA_YONETICI = {
       if (m.tip === 'depo-bol' && ia && typeof m.url === 'string' && m.url.indexOf(ia.url + '?') === 0) {
         const f = cerceve('istif');
         if (f) {
-          if (!confirm('İstif Bölücü zaten açık. Yeni istif açılınca orada kaydedilmemiş iş kaybolabilir.\nDevam edilsin mi?')) return;
-          f.src = m.url;
+          if (!await sor('İstif Bölücü zaten açık', 'Yeni istif açılınca orada kaydedilmemiş iş kaybolabilir. Devam edilsin mi?', 'Devam et')) return;
+          const acik = cerceve('istif');
+          if (acik) acik.src = m.url; else { openApp(ia); cerceve('istif').src = m.url; }
           show('istif', current === null);
         } else {
           openApp(ia);
