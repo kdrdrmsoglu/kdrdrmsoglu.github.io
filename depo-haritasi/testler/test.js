@@ -860,7 +860,7 @@ test('Filtre: ürün cinsi nevi, sınıf, boy ve kalınlığa ayrılıyor', () =
 
 test('Telefonda istif listesi: kapalı satır iki satır, kalan yalnız kısmen nakledilende, sıralanan bilgi görünür', () => {
   const y = (e) => c('listeKisa(' + JSON.stringify(Object.assign({ id: 'K1', numara: '1130', yil: 2026, barkod: 'Barkodsuz', agacTuru: 'Göknar', urunCinsi: 'Tomruk (3.Sn.Nb.Kl.)', adet: 24, hacim: 12.5, durum: 'aktif', orbis: { alan: 'ÖRNEK A.Ş.', partiNo: '7' } }, e)) + ',false)');
-  assert.match(y({}), /1130.*2026 · Barkodsuz.*12,500 m³.*Göknar Tomruk · ÖRNEK A.Ş./); assert.ok(!/Kalan|Parti/.test(y({})));
+  assert.match(y({}), /1130.*2026 · Barkodsuz.*12,500 m³.*Göknar Tomruk · ÖRNEK<\//); assert.ok(!/Kalan|Parti/.test(y({})));
   assert.match(y({ durum: 'yarim', kalanHacim: 4.2, kalanAdet: 9 }), /Kalan 4,200 m³/); assert.match(y({ numara: '<b>x' }), /&lt;b&gt;x/i);
   c("listeSira={alan:'parti',yon:1}"); assert.match(y({}), /Parti numarası: 7/); c("listeSira={alan:'numara',yon:1}");
 });
@@ -870,6 +870,20 @@ test('Excel\'den toplu yükleme: istif yıl, numara ve barkodla birlikte eşleş
   assert.deepEqual(g(['12', y - 1, 'Barkodsuz'], ['12', y, 'Barkodsuz'], ['.12.', y, 'Barkodlu']), { var: 3, belirsiz: [] });
   assert.deepEqual(g(['30', y, 'Barkodsuz'], ['99', '', ''], ['50', y, 'Barkodlu']), { var: 0, belirsiz: [] });   // başka yılın, başka barkodun istifi: yenidir
   assert.deepEqual(g(['12', y, ''], ['30', '', 'Barkodsuz'], ['40', y, '']), { var: 0, belirsiz: ['12', '30', '40'] }); assert.equal(g(['50', '', '']).var, 1);
+});
+
+test('Kısa listede şirket adının yalnız sondaki ekleri kalkıyor', () => {
+  const y = a => c('sirketKisa(' + JSON.stringify(a) + ')');
+  assert.equal(y('ÖRNEK ORMAN ÜRÜNLERİ SANAYİ VE TİCARET LTD. ŞTİ.'), 'ÖRNEK ORMAN ÜRÜNLERİ'); assert.equal(y('Örnek Kereste San. ve Tic. A.Ş.'), 'Örnek Kereste'); assert.equal(y('ÖRNEK ANONİM ŞİRKETİ'), 'ÖRNEK');
+  assert.equal(y('ÖRNEK TİCARET KERESTE LTD.ŞTİ.'), 'ÖRNEK TİCARET KERESTE'); ['ALİ AŞIK', 'AHMET SAVE', ''].forEach(a => assert.equal(y(a), a));
+});
+test('Birkaç numara birlikte aranıyor; yıllı arama ve tek numara eskisi gibi', () => {
+  const eski = c('JSON.stringify(veri.istifler)'), p = (id, numara, yil) => ({ id, numara, yil, barkod: 'Barkodsuz', durum: 'aktif', enlem: 41.95, boylam: 34.76 });
+  c('veri.istifler=' + JSON.stringify([p('A', '1131', 2026), p('B', '1140', 2026), p('C', '1140', 2027), p('D', '2026', 2026)]));
+  const b = q => js('(x=>({no:x.no.map(s=>s.id),coklu:!!x.coklu,yok:x.yok||[]}))(araBul(' + JSON.stringify(q) + '))');
+  assert.deepEqual(b('1131, 1140 1150'), { no: ['A', 'C', 'B'], coklu: true, yok: ['1150'] }); assert.deepEqual(b('1131 ve 2026 1140').no, ['A', 'B']);
+  assert.deepEqual(b('2026 1140'), { no: ['B'], coklu: false, yok: [] }); assert.deepEqual(b('1131'), { no: ['A'], coklu: false, yok: [] }); assert.equal(b('77, 78').no.length, 0);
+  c('veri.istifler=' + eski);
 });
 
 (async () => {

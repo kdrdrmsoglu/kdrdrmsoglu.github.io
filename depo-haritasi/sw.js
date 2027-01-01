@@ -2,9 +2,9 @@
    DEPO HARİTASI — ÇEVRİMDIŞI ÖNBELLEK (Service Worker)
    ----------------------------------------------------------------------------
    Bu dosya, sahada internet zayıfken haritanın yine açılabilmesi içindir.
-   - Sayfanın kendisi (index.html): önce internetten alınır; alınamazsa ya da
-     internet yavaşsa (1,5 saniye) son kaydedilen kopya gösterilir, yenisi
-     arkada indirilip bir sonraki açılışa hazırlanır.
+   - Sayfanın kendisi (index.html): kayıtlı kopya hemen açılır, yenisi arkada
+     indirilir. Yenisi farklıysa sayfaya haber verilir, üstte "Yeni sürüm
+     hazır" yazısı çıkar. Kayıtlı kopya yoksa internetten açılır.
    - Harita resmi, amblem ve kütüphaneler: önce önbellekten gelir (hızlı açılış).
    - Sunucuya giden istekler (Google Apps Script) hiçbir zaman önbelleğe alınmaz.
 
@@ -15,7 +15,7 @@
                      Sürümler 24.12.2026'da v1'den yeniden başladı; 'v' harfi eski
                      adlarla (depo-haritasi-1 ... 94) karışmasın diyedir, silmeyin.
    ============================================================================ */
-const ONBELLEK_SURUMU = 'depo-haritasi-v85';
+const ONBELLEK_SURUMU = 'depo-haritasi-v86';
 
 const HAZIR_DOSYALAR = [
   './',
@@ -34,6 +34,8 @@ const HAZIR_DOSYALAR = [
   './logo.webp'
 ];
 
+const SAYFA = new URL('./index.html', self.location).href;
+
 // Önbelleğe alınabilecek dış adresler (kütüphaneler ve yazı tipi)
 const IZINLI_DIS_ADRESLER = [
   'https://unpkg.com/',
@@ -43,7 +45,7 @@ const IZINLI_DIS_ADRESLER = [
 ];
 
 self.addEventListener('install', ev => {
-  ev.waitUntil(caches.open(ONBELLEK_SURUMU).then(c => c.addAll(HAZIR_DOSYALAR)).catch(() => { }));
+  ev.waitUntil(caches.open(ONBELLEK_SURUMU).then(c => c.addAll(HAZIR_DOSYALAR.map(d => new Request(d, { cache: 'reload' })))).catch(() => { }));
   self.skipWaiting();
 });
 
@@ -65,12 +67,16 @@ self.addEventListener('fetch', ev => {
   if (ayniSite && url.pathname.indexOf('/eklenti/') >= 0) return;   // Chrome eklentisi dosyaları her zaman internetten (güncel sürüm)
   const sayfaMi = istek.mode === 'navigate' || (ayniSite && /\/(index\.html)?$/.test(url.pathname));
 
-  if (sayfaMi) {                                             // Önce internet, olmazsa kayıtlı kopya
-    const kopya = () => caches.match('./index.html').then(c => c || caches.match('./'));
-    const ag = fetch(istek).then(c => c && c.ok ? c.clone().arrayBuffer().then(() => c) : c);   // sayfanın tamamı inince hazır sayılır
-    ev.waitUntil(ag.then(c => { if (c && c.ok) { const k = c.clone(); return caches.open(ONBELLEK_SURUMU).then(o => o.put('./index.html', k)); } }).catch(() => { }));
-    const bekle = new Promise(ok => setTimeout(ok, 1500)).then(kopya).then(c => c || ag);
-    ev.respondWith(Promise.race([ag, bekle]).catch(() => kopya()));
+  if (sayfaMi) {                                             // Önce kayıtlı kopya, yenisi arkada
+    const kopya = caches.open(ONBELLEK_SURUMU).then(o => o.match('./index.html')).then(c => c || caches.match('./index.html'));
+    const ag = kopya.then(k => fetch(new Request(SAYFA, { cache: 'no-cache' })).then(async c => {
+      if (!c.ok) return c;
+      const yeni = await c.clone().text(), ayni = k && (await k.clone().text()) === yeni;
+      if (/<\/html>\s*$/.test(yeni) && !ayni) { await (await caches.open(ONBELLEK_SURUMU)).put('./index.html', c.clone()); if (k) (await self.clients.matchAll({ includeUncontrolled: true })).forEach(x => x.postMessage('sayfa-yenilendi')); }
+      return c;
+    }));
+    ev.waitUntil(ag.catch(() => { }));
+    ev.respondWith(kopya.then(k => k ? k.clone() : ag));
     return;
   }
 
