@@ -292,6 +292,30 @@ test('İstifi bul: yalnız gidilen istifte, 30 metrede bir kez açılıyor', () 
   c("yalniz=['F'];yalniz.fav=new Map([['F',1]])"); assert.deepEqual(git(20), ['F']); c("bul.gezilen.add('F')"); assert.deepEqual(git(20), []);
   c("bulEngel=__e;bulAc=__a;bulUyar=__u;yalniz=null;nav.hedefId=null;canli.okuma=null;bul.okuma=null;bul.gezilen.clear();bul.kapali.clear();FAV.d={liste:[],bekleyen:{}};veri.istifler=" + JSON.stringify(eski));
 });
+test('Yakındaki istifler: en yakın üç istif, nakledilen ve yeri olmayan çıkmaz, sıra konum oynayınca değişmez', () => {
+  const i = (id, m, x) => Object.assign({ id, numara: id, yil: 2026, durum: 'aktif', enlem: 41.95 + m / 111195, boylam: 34.76 }, x);
+  const sec = (l, duran) => js('yakinSec(' + JSON.stringify(l) + ',[41.95,34.76],' + JSON.stringify(duran || []) + ').map(x=>x.s.id)');
+  const l = [i('D', 40), i('B', 12), i('S', 1, { durum: 'sevk' }), i('Y', 0, { enlem: '', boylam: '' }), i('A', 10), i('C', 30)];
+  assert.deepEqual(sec(l), ['A', 'B', 'C']); assert.deepEqual(sec([i('C', 30), i('D', 28), i('A', 1), i('B', 2)], ['A', 'B', 'C']), ['A', 'B', 'C']);
+  assert.deepEqual(sec([i('C', 30), i('D', 26), i('A', 1), i('B', 2)], ['A', 'B', 'C']), ['A', 'B', 'D']);
+});
+test('Yakındaki istifler: barkod ve yıl yalnız aynı numaradan iki tane varsa yazar, misafire alıcı sözü yazılmaz', () => {
+  const eski = js('veri.istifler'), P = (id, no, bk, yil) => ({ id, numara: no, barkod: bk, yil, durum: 'aktif', hacim: 12.5, enlem: 41.95, boylam: 34.76 });
+  const h = (rol, i) => c("oturum={rol:'" + rol + "',yetkiler:{}};yakinHtml({s:veri.istifler[" + i + "],m:18.4})");
+  c('veri.istifler=' + JSON.stringify([P('a', '7', 'Barkodlu', 2026), P('b', '7', 'Barkodsuz', 2026), P('c', '8', 'Barkodsuz', 2026), P('d', '8', 'Barkodsuz', 2027)]));
+  assert.ok(/>barkodlu</.test(h('kullanici', 0)) && /12,500 m³/.test(h('kullanici', 0)) && />18 m</.test(h('kullanici', 0)) && /Alıcısı yok/.test(h('kullanici', 0)));
+  assert.ok(!/barkodsuz/.test(h('kullanici', 2)) && /2026/.test(h('kullanici', 2))); c('var _p=personel;personel=()=>false'); assert.ok(!/Alıcı/.test(h('misafir', 0))); c('personel=_p');
+  c('veri.istifler=' + JSON.stringify(eski));
+});
+test('Sesli yol gösterme: ilk söz numarayla, sonra yaklaştıkça ya da yön değişince; varışta bir kez', () => {
+  const s = (e, y) => c('bulSoz(' + JSON.stringify(e) + ',' + JSON.stringify(Object.assign({ no: '1131', m: 41, a: 90, hal: 'uzak', net: true, ms: 100000 }, y)) + ')');
+  const son = { m: 41, a: 90, hal: 'uzak', ms: 90000 };
+  assert.equal(s({}, {}), '1131, 40 metre, sağınızda.'); assert.equal(s({}, { a: null }), '1131, 40 metre.');
+  assert.equal(s(son, { m: 36 }), ''); assert.equal(s(son, { m: 30 }), '30 metre, sağınızda.'); assert.equal(s(son, { m: 30, ms: 92000 }), '');
+  assert.equal(s(son, { a: 65 }), ''); assert.equal(s(son, { a: 5 }), '40 metre, önünüzde.'); assert.equal(s(Object.assign({}, son, { a: 350 }), { a: 10 }), '');
+  assert.equal(s(son, { net: false }), 'Konum net değil, birkaç saniye bekleyin.'); assert.equal(s({ hal: 'zayif', ms: 1 }, { net: false }), ''); assert.equal(s({ hal: 'zayif', ms: 99000 }, {}), '1131, 40 metre, sağınızda.');
+  assert.equal(s(son, { hal: 'vardi', m: 4, ms: 90500 }), 'Buradasınız. İstif 1131. Numarayı kontrol edin.'); assert.equal(s({ hal: 'vardi', m: 4, a: 0, ms: 1 }, { hal: 'vardi', m: 5 }), '');
+});
 test('Pusula gerçek kuzeye göre okunuyor', () => {
   assert.equal(c('pusulaAcisi({webkitCompassHeading:90})'), 96.5); assert.equal(c('pusulaAcisi({webkitCompassHeading:-1})'), null); assert.equal(c('pusulaAcisi({alpha:10,absolute:false})'), null); assert.equal(c('pusulaAcisi({alpha:0,absolute:true})'), 6.5);
 });
@@ -880,6 +904,25 @@ test('Kısa listede şirket adı ilk iş sözcüğüne kadar; şahıs adı ve ka
   c('veri.istifler=' + JSON.stringify([s('1', 'ÖRNEK ORMAN ÜRÜNLERİ LTD.'), s('2', 'ÖRNEK ORMAN NAKLİYAT A.Ş.'), s('3', 'DENEME KERESTE LTD.')]));
   assert.equal(c("sirketListede('ÖRNEK ORMAN ÜRÜNLERİ LTD.')"), 'ÖRNEK ORMAN ÜRÜNLERİ LTD.'); assert.equal(c("sirketListede('DENEME KERESTE LTD.')"), 'DENEME KERESTE'); c('veri.istifler=' + eski);
 });
+test('Aramada istek: iş ve süzme anlaşılıyor, numara, alıcı ve cins araması bozulmuyor', () => {
+  const eski = c('JSON.stringify(veri.istifler)'), o = (durum, alan, t, no) => ({ durum, alan, satisTarihi: t || '', satisNo: no || '' });
+  const s = (id, numara, yil, barkod, agacTuru, urunCinsi, orbis, ek) => Object.assign({ id, numara, yil, barkod, agacTuru, urunCinsi, orbis, durum: 'aktif', enlem: 41, boylam: 34, _parsel: 'A3' }, ek);
+  const Y = c('BUGUN_YIL') - 1, VAR = 'İhalesi yapıldı, satışı gerçekleşti', YOK = 'İhalesi yapıldı, satışı gerçekleşmedi';
+  c('oturum={rol:"yonetici",oturum:"x",yetkiler:{}};yalniz=null;secili=null;veri.istifler=' + JSON.stringify([
+    s('1', '1131', Y, 'Barkodsuz', 'Göknar', 'Kağıtlık Odun', o('Yeni istif')), s('2', '1131', Y, 'Barkodlu', 'Göknar', 'Tomruk (3.Sn.Nb.Kl.)', o(VAR, 'ÖRNEK ORMAN LTD.', '28.12.' + Y, '4501')),
+    s('3', '42', Y - 1, 'Barkodsuz', 'Kayın', 'Tomruk (2.Sn.Ub.İn.)', o(YOK), { _parsel: 'B12' }), s('4', '77', Y, 'Barkodsuz', 'Sarıçam', 'Yakacak Odun', o(VAR, 'YENİ DENEME A.Ş.', '28.12.' + Y), { durum: 'yarim', enlem: '', boylam: '' })]));
+  const k = q => js('(k=>k&&{is:k.is&&k.is.ad,l:k.l.map(s=>s.id).sort().join(""),f:k.f,y:k.yazi,b:k.bilinmeyen,e:k.engel,li:k.liste})(komutCoz(' + JSON.stringify(q) + '))'), f = q => { const x = k(q); return x && x.f && x.l; }, i = q => { const x = k(q); return x && x.is ? x.is + ':' + x.l : null; };
+  assert.equal(i('42 gönder'), 'Hızlı gönder:3'); assert.equal(i('kırk iki numaralı istifi gönder'), 'Hızlı gönder:3'); assert.equal(i("1131'i gönder"), 'Hızlı gönder:12'); assert.equal(i('1131 barkodlu ebatları'), 'Ebatlar:2'); assert.equal(i('42 için not yaz'), 'Not:3'); assert.equal(i('1.131 ebat'), 'Ebatlar:12');
+  assert.equal(i('42 yol tarifi'), 'Depo içi yol tarifi:3'); assert.ok(k('77 yol tarifi').e); assert.equal(i('42 böl'), 'Böl:3'); assert.equal(k('42 sil'), null); assert.equal(k('42 yerini gönder'), null); assert.equal(k('9999 gönder'), null); assert.equal(k('ebat'), null);
+  c('yalniz=["3"]'); assert.equal(i('ebat'), 'Ebatlar:3'); c('yalniz=null');
+  assert.equal(f(Y + ' barkodsuz satılmamış göknar'), '1'); assert.equal(k(Y + ' barkodsuz satılmamış göknar').y, Y + ' · Barkodsuz · Satılmamış · Göknar'); assert.equal(f('satılmamış'), '13'); assert.equal(f('satılmış olmayan barkodsuz'), '13'); assert.equal(f('satılmış göknarlar'), '2'); assert.equal(f('satışı gerçekleşmeyen istifler'), '3');
+  assert.equal(f('barkodlu olmayan göknar'), '1'); assert.equal(f('göknar ve kayın barkodsuz'), '13'); assert.equal(f('barkodsuz kağıtlık odun'), '1'); assert.equal(f('barkodsuz çam'), '4'); assert.equal(f('üçüncü sınıf barkodlu'), '2'); assert.equal(f('uzun boy ince'), '3'); assert.equal(f('a3 parseli'), '124'); assert.equal(f('b 12'), '3'); assert.equal(f('yarım istifler'), '4');
+  assert.deepEqual(k(Y + ' devri olmayan').f, { devir: [Y + '-'] }); assert.deepEqual(k(Y + ' devri').f, { devir: [Y + '+'] }); assert.equal(f('örnek orman ' + Y), '2'); assert.equal(f(Y + ' yılı'), '124'); assert.equal(k('satılmış göknar listele').li, true); assert.equal(f('iki bin yirmi ' + 'altı yılı').length, Y === 2026 ? 3 : Y === 2027 ? 1 : 0);
+  assert.deepEqual(k(Y + ' göknar mavi').b, ['mavi']);
+  ['1131', String(Y), Y + ' 1131', '1131, 42', 'göknar', 'göknar kağıtlık', 'örnek orman', 'yeni deneme', 'göknar olmayan', '1131 göknar', 'merhaba', '4501 satış'].forEach(q => assert.equal(k(q), null, q));
+  c('oturum={rol:"misafir",oturum:"x",yetkiler:{}}'); assert.equal(k('42 gönder').e, 'Bu işlem için yetkiniz yok.'); assert.equal(k('örnek barkodlu'), null);   // misafire alıcı adı aranmaz
+  c('oturum={rol:"kullanici",oturum:"x",yetkiler:{}};veri.istifler=' + eski);
+});
 test('Birkaç numara birlikte aranıyor; yıllı arama ve tek numara eskisi gibi', () => {
   const eski = c('JSON.stringify(veri.istifler)'), p = (id, numara, yil) => ({ id, numara, yil, barkod: 'Barkodsuz', durum: 'aktif', enlem: 41.95, boylam: 34.76 });
   c('veri.istifler=' + JSON.stringify([p('A', '1131', 2026), p('B', '1140', 2026), p('C', '1140', 2027), p('D', '2026', 2026)]));
@@ -887,6 +930,28 @@ test('Birkaç numara birlikte aranıyor; yıllı arama ve tek numara eskisi gibi
   assert.deepEqual(b('1131, 1140 1150'), { no: ['A', 'C', 'B'], coklu: true, yok: ['1150'] }); assert.deepEqual(b('1131 ve 2026 1140').no, ['A', 'B']);
   assert.deepEqual(b('2026 1140'), { no: ['B'], coklu: false, yok: [] }); assert.deepEqual(b('1131'), { no: ['A'], coklu: false, yok: [] }); assert.equal(b('77, 78').no.length, 0);
   c('veri.istifler=' + eski);
+});
+test('İstif fotoğrafları yalnız depo kullanıcısına ve yöneticiye görünür; gönderilmeyen fotoğraf listede ve bekleyenlerde kalır', () => {
+  const o = c('JSON.stringify(oturum)'), eski = c('JSON.stringify(veri.istifler)');
+  c("veri.istifler=[{id:'F1',numara:'12',yil:2027,not:''},{id:'F2',numara:'13',yil:2027,not:''}]; FT.l={F1:[['abc','02.01.2027 10:00','Ali']]}; oturum={rol:'kullanici',ad:'Veli',oturum:'x',yetkiler:{}};var _pf=personel;personel=()=>/^(kullanici|yonetici)$/.test(rolu())");
+  assert.equal(c("fotolari('F1').length"), 1); assert.match(c('notKutusu(veri.istifler[0])'), /data-foto="abc"/); assert.match(c('notKutusu(veri.istifler[1])'), /hidden/); assert.deepEqual(js('notluIstifler().map(s=>s.id)'), ['F1']);
+  c("fotoKuyrukYaz([{no:'def',istif:'F2',numara:'13',yil:2027,zaman:1}])"); assert.equal(c("fotolari('F2')[0].bekliyor"), true); assert.match(c('fotoBekleyenKutusu(fotoKuyrugu()[0])'), /İstif 13/);
+  c("fotoListeAl({F2:[['def','','Veli']]},Date.now()+1)"); assert.equal(c("fotolari('F2').length"), 1); assert.equal(c("fotolari('F1').length"), 0);
+  ['misafir', 'firma'].forEach(r => { c("oturum.rol='" + r + "'"); assert.equal(c("fotolari('F2').length"), 0); assert.equal(c('notKutusu(veri.istifler[1])'), ''); assert.equal(c('fotoKuyrugu().length'), 0); });
+  c("oturum.rol='kullanici'; fotoKuyrukYaz([]); fotoUnut()"); assert.equal(c("fotolari('F2').length"), 0);
+  c('personel=_pf'); c('oturum=' + o); c('veri.istifler=' + eski);
+});
+test('Geçmiş: süre aralıkları, nakil haritası toplamları, geçmiş günün istifleri ve eski yerler', () => {
+  const eski = c('JSON.stringify([veri.istifler,veri.parseller||[]])'), P = (ad, e) => ({ ad, noktalar: [[e, 34], [e, 34.001], [e + .001, 34.001], [e + .001, 34]] });
+  assert.deepEqual(js("gecAralik('hafta','2027-01-02')"), ['2026-12-28', '2027-01-03']); assert.deepEqual(js("gecAralik('ay','2026-12-05')"), ['2026-12-01', '2026-12-31']); assert.deepEqual(js("gecAralik('hafta','2026-12-28')"), ['2026-12-28', '2027-01-03']);
+  c('veri.parseller=' + JSON.stringify([P('A1', 41), P('B1', 41.01)]));
+  c("veri.istifler=[{id:'K',numara:'5',yil:2026,enlem:41.0105,boylam:34.0005,durum:'aktif',adet:10,hacim:10,kalanAdet:10,kalanHacim:10,olusturma:'2026-12-17 21:36:50'}]");
+  c("gec.d={liste:[{id:'G',numara:'7',yil:2026,enlem:41.0005,boylam:34.0005,adet:20,hacim:20,giris:'2026-12-17 21:36',cikis:'nakil',cikisGun:'2026-12-28',barkod:'Barkodsuz'},{id:'X',numara:'9',yil:2026,enlem:41.0005,boylam:34.0005,adet:1,hacim:1,giris:'2026-12-17 21:36',cikis:'nakil',cikisGun:''}],hareket:{K:[['2026-12-17 21:36',41.0005,34.0005],['2026-12-26 10:00',41.0105,34.0005]]},nakil:new Map([['G',[{g:'2026-12-25',adet:8,m3:8},{g:'2026-12-28',adet:12,m3:12}]],['?77',[{g:'2026-12-28',adet:3,m3:3}]]])};gec.d.idler=new Map(gec.d.liste.map(s=>[s.id,s]))");
+  assert.deepEqual(js("(T=>[T.m3,T.etb,T.yokM3,T.liste.map(x=>[x.ad,x.m3])])(gecIsiHesap('ay','2026-12-10'))"), [23, 3, 3, [['A1', 20]]]); assert.deepEqual(js("gecIsiHesap('gun','2026-12-25').liste.map(x=>x.m3)"), [8]);
+  assert.deepEqual(js("gecGunListesi('2026-12-25').map(x=>[x.s.numara,x.parsel,x.adet,x.yarim])"), [['5', 'A1', 10, false], ['7', 'A1', 12, true]]);
+  assert.deepEqual(js("gecGunListesi('2026-12-24').map(x=>[x.s.numara,x.adet])"), [['5', 10], ['7', 20]]); assert.deepEqual(js("gecGunListesi('2026-12-28').map(x=>[x.s.numara,x.parsel])"), [['5', 'B1']]);
+  assert.equal(c("gecParsel(41.00103,34.0005)"), 'A1'); assert.equal(c("gecParsel(41.005,34.0005)"), 'Parsel dışı');
+  c('gec.d=null;[veri.istifler,veri.parseller]=' + eski);
 });
 
 (async () => {
