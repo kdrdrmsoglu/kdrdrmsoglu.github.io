@@ -160,20 +160,65 @@
     };
   }
   var yazi = document.getElementById('ykYazi'), hataK = document.getElementById('ykHata'), tekrar = document.getElementById('ykTekrar'), halka = document.getElementById('halka');
+  /* ---- Ekranın bu cihazdaki kopyası (kişiye özel hiçbir bilgi içermez) ---- */
+  var DEPO = 'istif-bolucu-sayfa', YER = '/istif-bolucu/sayfa';
+  function saklananiOku() {
+    if (!window.caches) return Promise.resolve(null);
+    var oku = caches.open(DEPO).then(function (d) { return d.match(YER); }).then(function (c) {
+      return c && c.text().then(function (html) { var s = c.headers.get('x-surum'); return s && /<\/html>\s*$/.test(html) ? { html: html, surum: s, an: Number(c.headers.get('x-an')) || 0 } : null; });
+    }).catch(function () { return null; });
+    return Promise.race([oku, new Promise(function (t) { setTimeout(t, 1500, null); })]);   // depo yanıt vermezse sunucudan açılır
+  }
+  /* Yalnız tam ekran saklanır; kısa hata ekranı saklanmaz */
+  function sakla(depo, html, surum) {
+    if (!window.caches || !surum || html.length < 50000 || !/<\/html>\s*$/.test(html)) return Promise.resolve();
+    return caches.open(depo).then(function (d) {
+      return d.put('/istif-bolucu/sayfa', new Response(html, { headers: { 'Content-Type': 'text/html;charset=utf-8', 'x-surum': surum, 'x-an': String(Date.now()) } }));
+    }).catch(function () { /* yer yoksa sonraki açılışta yeniden alınır */ });
+  }
+  /* Saklı ekranın içinde çalışır: açılış bittikten sonra sunucudaki sürümle karşılaştırır, değiştiyse yenisini saklar */
+  function denetle(S, depo, surum) {
+    setTimeout(function () {
+      fetch(S, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ kopru: 'sayfa', surum: surum }) })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (!j || !j.ok) return;
+          return caches.open(depo).then(function (d) {
+            var koy = function (html, s) { return d.put('/istif-bolucu/sayfa', new Response(html, { headers: { 'Content-Type': 'text/html;charset=utf-8', 'x-surum': s, 'x-an': String(Date.now()) } })); };
+            if (typeof j.html === 'string' && j.surum && j.html.length > 50000 && /<\/html>\s*$/.test(j.html)) return koy(j.html, j.surum);
+            if (j.ayni) return d.match('/istif-bolucu/sayfa').then(function (c) { if (c && Date.now() - Number(c.headers.get('x-an')) > 86400000) return c.text().then(function (h) { return koy(h, surum); }); });
+          });
+        }).catch(function () { /* internet yok: saklı ekran kullanılmaya devam eder */ });
+    }, 2500);
+  }
   function ac() {
     hataK.style.display = 'none'; tekrar.hidden = true; halka.style.display = ''; yazi.textContent = 'Açılıyor…';
-    var sure = setTimeout(function () { yazi.textContent = 'Bağlantı yavaş, açılıyor…'; }, 8000);
-    fetch(SUNUCU, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ kopru: 'sayfa' }) })
-      .then(function (r) { return r.json(); })
-      .then(function (j) {
-        clearTimeout(sure);
-        if (!j || !j.ok || typeof j.html !== 'string') throw new Error((j && j.hata) || 'Uygulama ekranı alınamadı.');
-        var ek = '<script>(' + kopru.toString() + ')(' + JSON.stringify(SUNUCU) + ',' + JSON.stringify(ON_EK) + ');<\/script>';
-        var kaynak = j.html.split('if (window.top === window || !(').join('if (!window.__ayKopru && window.top === window || !(');
-        var html = /<head[^>]*>/i.test(kaynak) ? kaynak.replace(/<head[^>]*>/i, function (m) { return m + ek; }) : ek + kaynak;
-        document.open(); document.write(html); document.close();
-      })
+    var sure = setTimeout(function () { yazi.textContent = 'Bağlantı yavaş, açılıyor…'; }, 8000), acildi = false, sakli = null;
+    function goster(html, surum, denetlenecek) {
+      if (acildi) return;
+      acildi = true; clearTimeout(sure);
+      var ek = '<script>(' + kopru.toString() + ')(' + JSON.stringify(SUNUCU) + ',' + JSON.stringify(ON_EK) + ');' +
+        (denetlenecek ? '(' + denetle.toString() + ')(' + [SUNUCU, DEPO, surum].map(function (x) { return JSON.stringify(x); }).join(',') + ');' : '') + '<\/script>';
+      var kaynak = html.split('if (window.top === window || !(').join('if (!window.__ayKopru && window.top === window || !(');
+      html = /<head[^>]*>/i.test(kaynak) ? kaynak.replace(/<head[^>]*>/i, function (m) { return m + ek; }) : ek + kaynak;
+      document.open(); document.write(html); document.close();
+    }
+    /* Ekran bu cihazda saklıysa beklemeden açılır; yenisi arkada alınır ve bir sonraki açılışta görünür.
+       7 gündür denetlenmemiş ekran önce sunucudan istenir; 5 saniyede gelmezse saklı olan açılır. */
+    saklananiOku().then(function (k) {
+      sakli = k;
+      if (k && Date.now() - k.an < 7 * 86400000) { goster(k.html, k.surum, true); return; }
+      if (k) setTimeout(function () { goster(k.html, k.surum, true); }, 5000);
+      return fetch(SUNUCU, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ kopru: 'sayfa' }) })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (!j || !j.ok || typeof j.html !== 'string') throw new Error((j && j.hata) || 'Uygulama ekranı alınamadı.');
+          return sakla(DEPO, j.html, j.surum).then(function () { goster(j.html, j.surum, false); });
+        });
+    })
       .catch(function (e) {
+        if (acildi) return;
+        if (sakli) { goster(sakli.html, sakli.surum, true); return; }
         clearTimeout(sure);
         halka.style.display = 'none'; yazi.textContent = 'Uygulama açılamadı.';
         hataK.textContent = '⚠ ' + ((e && e.message && !/fetch|JSON|Unexpected/i.test(e.message)) ? e.message : 'Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edin.');
