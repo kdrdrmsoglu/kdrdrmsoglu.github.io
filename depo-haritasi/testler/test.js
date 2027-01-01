@@ -864,6 +864,13 @@ test('Telefonda istif listesi: kapalı satır iki satır, kalan yalnız kısmen 
   assert.match(y({ durum: 'yarim', kalanHacim: 4.2, kalanAdet: 9 }), /Kalan 4,200 m³/); assert.match(y({ numara: '<b>x' }), /&lt;b&gt;x/i);
   c("listeSira={alan:'parti',yon:1}"); assert.match(y({}), /Parti numarası: 7/); c("listeSira={alan:'numara',yon:1}");
 });
+test('Excel\'den toplu yükleme: istif yıl, numara ve barkodla birlikte eşleşiyor', () => {
+  const y = new Date().getFullYear(), m = [{ numara: '12', yil: y - 1 }, { numara: '12', yil: y }, { numara: '.12.', yil: y }, { numara: '30', yil: y - 1 }, { numara: '.40.', yil: y }, { numara: '50', yil: y }];
+  const g = (...l) => js('topluEsle(' + JSON.stringify(l.map(x => ({ numara: x[0], yil: x[1], barkod: x[2] }))) + ',' + JSON.stringify(m) + ')');
+  assert.deepEqual(g(['12', y - 1, 'Barkodsuz'], ['12', y, 'Barkodsuz'], ['.12.', y, 'Barkodlu']), { var: 3, belirsiz: [] });
+  assert.deepEqual(g(['30', y, 'Barkodsuz'], ['99', '', ''], ['50', y, 'Barkodlu']), { var: 0, belirsiz: [] });   // başka yılın, başka barkodun istifi: yenidir
+  assert.deepEqual(g(['12', y, ''], ['30', '', 'Barkodsuz'], ['40', y, '']), { var: 0, belirsiz: ['12', '30', '40'] }); assert.equal(g(['50', '', '']).var, 1);
+});
 
 (async () => {
   for (const [ad, f] of isler) { try { await f(); gecen++; console.log('✓ ' + ad); } catch (e) { kalan.push(ad); console.log('✕ ' + ad + '\n    ' + e.message); } }

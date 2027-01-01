@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v84 · 02.01.2027',
+  SURUM: 'v85 · 02.01.2027',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -6677,6 +6677,18 @@ const SUTUN_ESLEME = [
   ['yil', /^y[ıi]l/i], ['hacim', /hacim|m3|m³|metrek[uü]p/i], ['adet', /^adet|say[ıi]/i], ['durum', /durum/i], ['parsel', /parsel|b[oö]lme|blok/i],
   ['barkod', /^barkod/i], ['enlem', /enlem|^lat/i], ['boylam', /boylam|^lng|^lon/i], ['not', /^not|a[cç][ıi]klama/i]
 ];
+// Excel satırı haritadaki hangi istif? Yıl, numara ve barkod birlikte tutmalıdır (sunucudaki topluEslestirici_ ile aynı kural)
+function topluEsle(satirlar, istifler) {
+  const sade = v => { const n = noSade(v); return /^\d+$/.test(n) ? String(Number(n)) : n; }, l = new Map(), belirsiz = [], buYil = new Date().getFullYear(); let varOlan = 0;
+  istifler.forEach(s => { const k = sade(s.numara); if (!l.has(k)) l.set(k, []); l.get(k).push({ yil: Number(s.yil) || 0, br: barkodluMu(s) }); });
+  satirlar.forEach(o => {
+    const yil = Number(o.yil) || 0; let u = (l.get(sade(o.numara)) || []).filter(x => !o.barkod || x.br === (o.barkod === 'Barkodlu'));
+    if (yil) { const ayni = u.filter(x => x.yil === yil); u = ayni.length ? ayni : u.filter(x => !x.yil); }
+    if (!u.length) return;
+    if (u.length > 1 || (!yil && u[0].yil && u[0].yil !== buYil) || (!o.barkod && u[0].br)) belirsiz.push(noSade(o.numara)); else varOlan++;
+  });
+  return { var: varOlan, belirsiz };
+}
 async function excelSecildi(ev) {
   const dosyalar = [...(ev.target.files || [])]; ev.target.value = '';
   if (!dosyalar.length) return;
@@ -6703,8 +6715,9 @@ async function excelSecildi(ev) {
         Object.keys(harita2).forEach(k => { if (k !== 'numara') o[k] = row[harita2[k]]; });
         ['hacim', 'adet', 'yil', 'enlem', 'boylam'].forEach(k => { if (o[k] !== undefined && o[k] !== '') { const v = typeof o[k] === 'number' ? o[k] : Number(String(o[k]).replace(/\s/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')); o[k] = isFinite(v) ? v : ''; } });
         const dk = Object.keys(AYARLAR.DURUM_GORUNUMU).find(k => AYARLAR.DURUM_GORUNUMU[k].ad === String(o.durum || '').trim()); if (dk) o.durum = dk;   // haritadan aktarılan listedeki durum adı
-        // Barkod sütunu "Barkodlu" yazan istif, haritadaki barkodlu kaydıyla eşleşsin (sunucu barkodluyu .no. biçiminde saklar)
-        if (/^barkodlu$/i.test(String(o.barkod || '').trim())) o.numara = '.' + noSade(no) + '.'; delete o.barkod;
+        // Barkod her satırda gider: Barkodlu, Barkodsuz ya da boş (Excel'de yazmıyor). Sunucu barkodluyu .no. biçiminde saklar
+        const bk = String(o.barkod || '').trim(); o.barkod = /^barkodlu$/i.test(bk) || /^\..*\.$/.test(no) ? 'Barkodlu' : /^barkodsuz$/i.test(bk) ? 'Barkodsuz' : '';
+        if (o.barkod === 'Barkodlu') o.numara = '.' + noSade(no) + '.';
         tum.push(o); n++;
       }
       rapor.push(f.name + ': ' + n + ' istif');
@@ -6712,22 +6725,22 @@ async function excelSecildi(ev) {
   } catch (e) { yukleniyor(false); toast('Excel okunamadı: ' + hata(e), true); return; }
   yukleniyor(false);
   if (!tum.length) { toast('Dosyalarda istif bulunamadı.\n' + rapor.join('\n'), true); return; }
-  const mevcut = new Set(veri.istifler.map(s => normNo(s.numara)));
-  const varOlan = tum.filter(o => mevcut.has(normNo(o.numara))).length;
+  const es = topluEsle(tum, veri.istifler), varOlan = es.var, belirsiz = es.belirsiz;
   pencereAc(baslik('<svg class="smg" aria-hidden="true"><use href="#i-yukle"/></svg> Excel\'den toplu yükleme') +
-    '<div class="ozet-kutu"><div><div class="l">BULUNAN İSTİF</div><div class="v">' + tum.length + '</div></div><div><div class="l">YENİ</div><div class="v">' + (tum.length - varOlan) + '</div></div><div><div class="l">HARİTADA ZATEN OLAN</div><div class="v">' + varOlan + '</div></div>' +
+    '<div class="ozet-kutu"><div><div class="l">BULUNAN İSTİF</div><div class="v">' + tum.length + '</div></div><div><div class="l">YENİ</div><div class="v">' + (tum.length - varOlan - belirsiz.length) + '</div></div><div><div class="l">HARİTADA ZATEN OLAN</div><div class="v">' + varOlan + '</div></div>' +
     '<div><div class="l">TOPLAM HACİM</div><div class="v">' + fmt3(tum.reduce((a, o) => a + (Number(o.hacim) || 0), 0)) + ' m³</div></div></div>' +
     '<div class="status" style="margin:0 0 10px">' + esc(rapor.join('\n')) + '</div>' +
+    (belirsiz.length ? '<div class="uyari">⚠ ' + belirsiz.length + ' satır yüklenmeyecek, çünkü haritada bu numarada istif var ama Excel\'de yıl ya da barkod yazmadığı için hangisi olduğu anlaşılmıyor: <b>' + esc(belirsiz.slice(0, 20).join(', ')) + (belirsiz.length > 20 ? '…' : '') + '</b>. Excel\'e "Yıl" ve "Barkod" sütunlarını ekleyip yeniden yükleyin.</div>' : '') +
     (varOlan ? '<div class="f"><label for="ty-mevcut">Haritada zaten olan istifler</label><select id="ty-mevcut"><option value="guncelle">Excel\'deki bilgilerle güncellensin</option><option value="atla">Dokunulmasın (atlansın)</option></select></div>' : '') +
     '<div class="note" style="margin:0 0 8px">Enlem ve boylam sütunu olmayan istifler "Yerleştir" listesine düşer; yerlerini haritada siz işaretlersiniz.</div><div class="uyari">⚠ Bu yükleme tek dokunuşla geri alınamaz. Gerekirse önce Yönetim ekranından yedek alın.</div>' +
-    '<div class="btns"><button class="btn s" onclick="pencereKapat()">Vazgeç</button><button class="btn p" id="ty-btn" onclick="topluGonder()">' + tum.length + ' istifi yükle</button></div>');
+    '<div class="btns"><button class="btn s" onclick="pencereKapat()">Vazgeç</button><button class="btn p" id="ty-btn" onclick="topluGonder()"' + (tum.length > belirsiz.length ? '' : ' disabled') + '>' + (tum.length - belirsiz.length) + ' istifi yükle</button></div>');
   excelSecildi._bekleyen = tum;
 }
 async function topluGonder() {
   const tum = excelSecildi._bekleyen || []; const b = $('ty-btn'); dugmeMesgul(b, true, 'Yükleniyor…');
   try {
     const r = await api('topluIceAktar', { satirlar: tum, mevcutlar: $('ty-mevcut') ? $('ty-mevcut').value : 'guncelle' }, { sure: 120000 });
-    pencereKapat(); toast(r.eklenen + ' istif eklendi, ' + r.guncellenen + ' güncellendi' + (r.atlanan ? ', ' + r.atlanan + ' atlandı' : '') + '.');
+    pencereKapat(); toast(r.eklenen + ' istif eklendi, ' + r.guncellenen + ' güncellendi' + (r.atlanan ? ', ' + r.atlanan + ' atlandı' : '') + ((r.belirsiz || []).length ? ', ' + r.belirsiz.length + ' satır yüklenmedi (yılı ya da barkodu belli değil)' : '') + '.');
     await veriYenile(true);
   } catch (e) { if (!e.oturum) toast(hata(e), true); } finally { dugmeMesgul(b, false); }
 }
