@@ -84,7 +84,7 @@ const ORNEK = ad => `<!doctype html><html><head><title>${ad}</title></head><body
     await s.click('#abTabs'); await s.sek('tam'); await s.ileri(300); await s.goBack(); await s.ileri(300); assert(await s.isVisible('#appBar')); assert.equal(await s.locator('#appFrames iframe.on').count(), 1);
   });
   await dene('İnternet kesilince şerit çıkar, gelince kalkar; haritada çift şerit olmaz', async () => {
-    await s.context().setOffline(true); await s.waitForSelector('#agBant', { state: 'visible' }); await s.cek('pc-internet');
+    await s.context().setOffline(true); await s.waitForSelector('#agBant', { state: 'visible' }); assert.equal(Math.round((await s.locator('#agBant').boundingBox()).width), 1366); await s.cek('pc-internet');
     await s.click('#abRay [data-id=harita]'); assert(!await s.isVisible('#agBant')); await s.context().setOffline(false); await s.click('#abRay [data-id=stok]'); await s.waitForSelector('#agBant', { state: 'hidden' });
   });
   await dene('Sık kullanılan uygulama başta', async () => {

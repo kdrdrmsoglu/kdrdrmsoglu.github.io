@@ -287,7 +287,7 @@
   /* Çubuktaki sade düğmeler: çerçevesizdir, üzerine gelince belirginleşir */
   .sk-dug{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none;min-width:44px;height:44px;padding:0 10px;border:0;border-radius:10px;
     background:none;color:#fff;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background-color .15s}
-  .sk-dug:hover{background:var(--border-subtle)}
+  @media (hover:hover){.sk-dug:hover{background:var(--border-subtle)}}
   .sk-dug .lucide{width:20px;height:20px}
   .sk-dug:focus-visible,.tp-go:focus-visible{outline-offset:-3px}
   #abEv{margin-left:-4px}
@@ -310,10 +310,10 @@
   .sk-ray.on::after{content:"";position:absolute;left:13px;bottom:4px;width:18px;height:3px;border-radius:3px;background:#95D5B2}
   .sk-cizgi{flex:none;width:1px;height:24px;background:var(--border-strong)}
   @media (max-width:899px){#abTabs{padding:0}.sk-genis{display:none}}
-  @media (max-width:479px){#appBar{gap:6px;padding-left:8px;padding-right:8px}#abTitle{font-size:14px}}
+  @media (max-width:479px){#appBar{gap:6px}#abTitle{font-size:14px}}
   @media (min-width:900px){#appBar{gap:10px}#abRay{display:flex;align-items:center;gap:2px}#abTabs .lucide{width:16px;height:16px}#abIsaret{display:none}}
   /* İnternet kesilince çubuğun altında çıkan şerit */
-  #agBant{flex-basis:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin:0 -10px -6px;padding:7px 12px;font-size:13px;font-weight:600;line-height:1.35;
+  #agBant{flex:0 0 calc(100% + 20px);display:flex;align-items:center;justify-content:center;gap:8px;margin:0 -10px -6px;padding:7px 12px;font-size:13px;font-weight:600;line-height:1.35;
     background:#FFF1D6;color:#7A4A00;border-top:2px solid #C98A1A}
   #agBant[hidden]{display:none}
   /* Tam ekran: çubuk gizlenir, sağ kenarda yalnız küçük bir tutamak kalır */
