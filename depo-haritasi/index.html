@@ -89,7 +89,7 @@ const AYARLAR = {
   PARSELE_OTURTMA_METRE: 0,
 
   // Menünün altında yazan sürüm (telefonda yeni sürümün açılıp açılmadığını buradan görebilirsiniz)
-  SURUM: 'v88 · 02.01.2027',
+  SURUM: 'v89 · 02.01.2027',
 
 
   // Haritada yalnızca şefin planı ve istif işaretleri görünür. Bina resimleri ve giriş kapısı resmi çizilmez.
@@ -1873,7 +1873,7 @@ function kuyrukYazildi(no, yerel, s) {
 async function kuyruguGonder(soru) {
   if (soru) kuyruguGonder.soru = true;
   fotoGonder();
-  if (kuyrukGidiyor || !oturum) return;
+  if (kuyrukGidiyor || !oturum || (oturum.ay && rolu() === 'misafir')) return;   // misafir görünümünde bekleyen kayıt gönderilmez, yöneticiye dönünce gider
   if (!kuyruk().some(x => !x.sorun)) { durumSeridi(); return; }
   if (!navigator.onLine) { kuyrukBekliyor(); return; }
   kuyrukGidiyor = true; let giden = 0, anlik = 0, sorunlu = 0, yeniSorun = 0, kes = null; const denenen = new Set();
@@ -2141,15 +2141,23 @@ async function anaYoneticiMesaji(m) {
     if (oturum && oturum.ay) { oturum = null; hgUnut(); hazirUnut(); yerelYaz('oturum', null); yerelYaz('veri', null); YK.d.liste = {}; yukSakla(); yerelYaz('sayimOrtak', null); OS.d = null; TK.gecmis = TK.bakilan = null; kopruSil(); clearInterval(yenilemeZamani); [navDurdur, canliDur, pencereKapat, kartKapat].forEach(f => { try { f(); } catch (e) { /* yoksay */ } }); ekran('screen-auth'); panelGoster('p-home'); }
     return;
   }
-  const gorunum = m.gorunum === 'kullanici' ? 'kullanici' : 'yonetici', rol = gorunum === 'kullanici' ? 'kullanici' : 'yonetici';
+  const gorunum = m.gorunum === 'kullanici' || m.gorunum === 'misafir' ? m.gorunum : 'yonetici', rol = gorunum;
   if (oturum && oturum.ay && oturum.rol === rol && oturum.bitis > Date.now()) return;   // zaten açık
   try {
     yukleniyor(true, 'Ana yönetici girişi açılıyor…');
-    const r = await api('anaYoneticiGiris', { belirtec: m.belirtec, gorunum });
+    // "Misafir olarak gör": uygulamanın kendi misafir girişi kullanılır; portalda çıkış yapılınca o da kapansın diye işaretlenir
+    const r = gorunum === 'misafir' ? Object.assign(await api('misafirGiris'), { ay: true }) : await api('anaYoneticiGiris', { belirtec: m.belirtec, gorunum });
     if (no !== ayIstekNo) return;
+    if (gorunum === 'misafir') {   // yönetici ekranından kalan pencere ve veriler misafir görünümünde durmasın
+      [navDurdur, canliDur, pencereKapat, kartKapat].forEach(f => { try { f(); } catch (e) { /* yoksay */ } });
+      hgUnut(); hazirUnut(); yerelYaz('veri', null); veri.imza = '';
+    }
     kopruSil('Bolucu');
     oturumKaydet(r); await girisSonrasi(true);
-  } catch (e) { toast('Ana yönetici girişi açılamadı: ' + hata(e), true); }
+  } catch (e) {
+    if (gorunum === 'misafir' && window.top !== window) window.top.postMessage({ tip: 'ay-misafir-yok', hata: hata(e) }, location.origin);   // portal önceki görünüme döner
+    else toast('Ana yönetici girişi açılamadı: ' + hata(e), true);
+  }
   finally { yukleniyor(false); }
 }
 

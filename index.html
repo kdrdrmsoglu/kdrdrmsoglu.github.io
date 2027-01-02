@@ -381,7 +381,7 @@
   #appBar{flex-wrap:wrap}
   .ab-btn.ab-yon{background:#D4AF37;color:#1c1503;border-color:#D4AF37}
   .ab-btn.ab-kul{background:#FFF1D6;color:#7A4A00;border-color:#C98A1A}
-  #ayBant{flex-basis:100%;display:flex;align-items:center;gap:8px;margin:0 -10px -6px;padding:8px 10px;font-size:13px;line-height:1.35;background:#FFF1D6;color:#7A4A00;border-top:2px solid #C98A1A}
+  #ayBant{flex:none;width:calc(100% + 20px);display:flex;align-items:center;gap:8px;margin:0 -10px -6px;padding:8px 10px;font-size:13px;line-height:1.35;background:#FFF1D6;color:#7A4A00;border-top:2px solid #C98A1A}
   #ayBant[hidden]{display:none}
   #ayBant .lucide{flex:none}
   #ayBant span{flex:1;min-width:0}
@@ -411,7 +411,7 @@
   <div id="abTitle"></div>
   <button type="button" class="ab-btn ab-yon" id="abAy" aria-haspopup="true" aria-expanded="false" hidden><i data-lucide="shield-check"></i><span id="abAyYazi">Yönetici</span></button>
   <div id="abSekme"><div id="abRay"></div><button type="button" class="sk-dug" id="abTabs" aria-haspopup="dialog" aria-expanded="false"><span class="sk-say"><span id="abCount">0</span></span><span class="sk-genis">Sekmeler</span><i data-lucide="chevron-down" class="sk-genis"></i><span id="abIsaret"></span></button></div>
-  <div id="ayBant" role="status" hidden><i data-lucide="eye"></i><span><b>Kullanıcı görünümündesin.</b> Kullanıcının yapabildiği her şeyi yapabilirsin; kayıtlar "Kadir (ana yönetici)" adıyla tutulur.</span><button type="button" id="ayBantDon">Yöneticiye dön</button></div>
+  <div id="ayBant" role="status" hidden><i data-lucide="eye"></i><span id="ayBantKul"><b>Kullanıcı görünümündesin.</b> Kullanıcının yapabildiği her şeyi yapabilirsin; kayıtlar "Kadir (ana yönetici)" adıyla tutulur.</span><span id="ayBantMis" hidden><b>Misafir görünümündesin.</b> Şifresiz giren birinin gördüğü ekran budur.</span><button type="button" id="ayBantDon">Yöneticiye dön</button></div>
   <div id="agBant" role="status" hidden><i data-lucide="wifi-off"></i><span id="agYazi"></span></div>
 </div>
 <div id="ayMenu" role="dialog" aria-label="Ana yönetici görünümü"></div>
@@ -625,6 +625,7 @@ const ANA_YONETICI = {
     'layers': '<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
     'chevron-right': '<path d="m9 18 6-6-6-6"/>',
     'shield-check': '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+    'user-round': '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
     'eye': '<path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/>',
     'log-out': '<path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>',
     'clock': '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
@@ -1148,6 +1149,16 @@ const ANA_YONETICI = {
       return;
     }
 
+    // Misafir görünümü açılamadı (ör. o uygulamada misafir girişi kapalı): önceki görünüme dönülür
+    if (m.tip === 'ay-misafir-yok') {
+      const o = open.find(x => x.app.ay && x.frame && cercevedenMi(ev, x.app.id) && uygulamaKaynagi(x.app, ev.origin));
+      if (o && ayOku() && ayGorunum(o.app.id) === 'misafir') {
+        ayGorunumYaz(o.app.id, ayOncekiGorunum[o.app.id]); ayGonder(o.app.id); refreshChrome();
+        toast('Misafir görünümü açılamadı. ' + String(m.hata || '').slice(0, 160));
+      }
+      return;
+    }
+
     // DEPO HARİTASI › "Böl": İstif Bölücü o istifin dosyasıyla açılır
     if (ev.origin === location.origin && cercevedenMi(ev, 'harita')) {
       const ia = uygulama('istif');
@@ -1219,9 +1230,9 @@ const ANA_YONETICI = {
   }
   function ayYaz(k) { try { k ? localStorage.setItem(AY_KAYIT, JSON.stringify(k)) : localStorage.removeItem(AY_KAYIT); } catch (e) { /* yoksay */ } }
   function ayGorunumleri() { try { return JSON.parse(sessionStorage.getItem(AY_GORUNUM) || '{}') || {}; } catch (e) { return {}; } }
-  function ayGorunum(id) { return ayGorunumleri()[id] === 'kullanici' ? 'kullanici' : 'yonetici'; }
+  function ayGorunum(id) { const g = ayGorunumleri()[id]; return g === 'kullanici' || g === 'misafir' ? g : 'yonetici'; }
   function ayGorunumYaz(id, g) {
-    const o = ayGorunumleri(); if (g === 'kullanici') o[id] = g; else delete o[id];
+    const o = ayGorunumleri(); if (g === 'kullanici' || g === 'misafir') o[id] = g; else delete o[id];
     try { sessionStorage.setItem(AY_GORUNUM, JSON.stringify(o)); } catch (e) { /* yoksay */ }
   }
   function ayYukCoz(b) {
@@ -1259,17 +1270,18 @@ const ANA_YONETICI = {
   }
   // Üst çubuk: uygulama ana yöneticiyi tanıyorsa "Yönetici" / "Kullanıcı görünümü" düğmesi ve şerit
   function ayCubukCiz(cur) {
-    const k = ayOku(), var_ = !!(k && cur && cur.app.ay), kul = var_ && ayGorunum(cur.app.id) === 'kullanici';
+    const k = ayOku(), var_ = !!(k && cur && cur.app.ay), g = var_ ? ayGorunum(cur.app.id) : 'yonetici', mis = g === 'misafir', kul = g !== 'yonetici';
     const b = $('#abAy');
     b.hidden = !var_;
     b.classList.toggle('ab-yon', !kul); b.classList.toggle('ab-kul', kul);
-    $('#abAyYazi').textContent = kul ? 'Kullanıcı görünümü' : 'Yönetici';
-    const ad = kul ? 'eye' : 'shield-check', ik = b.firstElementChild;
+    $('#abAyYazi').textContent = mis ? 'Misafir görünümü' : kul ? 'Kullanıcı görünümü' : 'Yönetici';
+    const ad = mis ? 'user-round' : kul ? 'eye' : 'shield-check', ik = b.firstElementChild;
     if (ik && ik.getAttribute('data-ay-ik') !== ad) {
       const yeni = document.createElement('i'); yeni.setAttribute('data-lucide', ad); ik.replaceWith(yeni); icons();
       if (b.firstElementChild) b.firstElementChild.setAttribute('data-ay-ik', ad);
     }
     $('#ayBant').hidden = !kul;
+    $('#ayBantKul').hidden = mis; $('#ayBantMis').hidden = !mis;
     if (!var_) ayMenuKapat();
   }
   const ayMenu = $('#ayMenu');
@@ -1281,6 +1293,7 @@ const ANA_YONETICI = {
       '<div class="tp-h">GÖRÜNÜM · ' + esc(cur.app.ad) + '</div>' +
       '<button type="button" class="aym-sec' + (g === 'yonetici' ? ' on' : '') + '" data-ay-g="yonetici"><i data-lucide="shield-check"></i><span><b>Yönetici olarak</b><small>Bütün bölümler açık</small></span>' + (g === 'yonetici' ? '<span class="aym-tik"><i data-lucide="check"></i>Şu an</span>' : '') + '</button>' +
       '<button type="button" class="aym-sec' + (g === 'kullanici' ? ' on' : '') + '" data-ay-g="kullanici"><i data-lucide="eye"></i><span><b>Kullanıcı olarak gör</b><small>Kullanıcının ekranı, tam kullanım; şifre gerekmez</small></span>' + (g === 'kullanici' ? '<span class="aym-tik"><i data-lucide="check"></i>Şu an</span>' : '') + '</button>' +
+      '<button type="button" class="aym-sec' + (g === 'misafir' ? ' on' : '') + '" data-ay-g="misafir"><i data-lucide="user-round"></i><span><b>Misafir olarak gör</b><small>Şifresiz giren birinin gördüğü ekran</small></span>' + (g === 'misafir' ? '<span class="aym-tik"><i data-lucide="check"></i>Şu an</span>' : '') + '</button>' +
       '<div class="aym-ayir"></div><div class="aym-bilgi"><i data-lucide="clock"></i><span>Ana yönetici oturumu: ' + esc(ayKalan(k)) + '</span></div>' +
       '<button type="button" class="aym-cik" id="ayMenuCik"><i data-lucide="log-out"></i>Tüm uygulamalardan çık</button>';
     ayMenu.querySelectorAll('[data-ay-g]').forEach(x => { x.onclick = () => ayGorunumDegis(cur.app.id, x.getAttribute('data-ay-g')); });
@@ -1289,13 +1302,15 @@ const ANA_YONETICI = {
   }
   function ayMenuAc() { closeTabs(); ayMenuCiz(); ayMenu.classList.add('show'); shade.classList.add('show'); $('#abAy').setAttribute('aria-expanded', 'true'); }
   function ayMenuKapat() { if (!ayMenu.classList.contains('show')) return; ayMenu.classList.remove('show'); if (!panel.classList.contains('show')) shade.classList.remove('show'); $('#abAy').setAttribute('aria-expanded', 'false'); }
+  const ayOncekiGorunum = {};   // misafir girişi açılamazsa dönülecek görünüm
   function ayGorunumDegis(id, g) {
     ayMenuKapat();
     if (ayGorunum(id) === g) return;
+    ayOncekiGorunum[id] = ayGorunum(id);
     ayGorunumYaz(id, g);
     ayGonder(id);
     refreshChrome();
-    toast(g === 'kullanici' ? 'Kullanıcı görünümü açılıyor…' : 'Yönetici görünümüne dönülüyor…');
+    toast(g === 'misafir' ? 'Misafir görünümü açılıyor…' : g === 'kullanici' ? 'Kullanıcı görünümü açılıyor…' : 'Yönetici görünümüne dönülüyor…');
   }
   $('#abAy').addEventListener('click', () => ayMenu.classList.contains('show') ? ayMenuKapat() : ayMenuAc());
   $('#abTabs').addEventListener('click', ayMenuKapat);

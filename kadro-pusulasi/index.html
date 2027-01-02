@@ -58,6 +58,18 @@
     window.addEventListener('message', function (ev) {   // oturum zaten açıksa uygulama yeniden giriş istemez: bekleme ekranı kapanır
       if (ev.origin === location.origin && ev.data && ev.data.tip === 'ay-oturum') setTimeout(function () { if (!ayIstek) perdeKapat(); }, 300);
     });
+    /* Portalda "Misafir olarak gör" seçildiyse uygulama kendi misafir girişiyle açılır. Uygulama yalnız yönetici ve kullanıcı
+       görünümünü tanır; aynı görünümü ikinci kez istemediği için önce biri, istek çıkmazsa öbürü söylenir. */
+    var misafir = false, ayCagri = 0;
+    window.addEventListener('message', function (ev) {
+      var m = ev.data;
+      if (ev.origin !== location.origin || !m || m.tip !== 'ay-oturum' || m.kopruden) return;
+      misafir = !!m.belirtec && m.gorunum === 'misafir';
+      if (!misafir) return;
+      ev.stopImmediatePropagation();
+      var once = ayCagri, soyle = function (g) { window.dispatchEvent(new MessageEvent('message', { data: { tip: 'ay-oturum', belirtec: m.belirtec, gorunum: g, kopruden: true }, origin: ev.origin, source: ev.source })); };
+      soyle('kullanici'); if (ayCagri === once) soyle('yonetici');
+    });
     if (window.top === window) {
       var aySoyledi = false;
       var ayIlet = function () { window.postMessage({ tip: 'ay-oturum', belirtec: ayBelge(), gorunum: 'yonetici' }, location.origin); };
@@ -84,7 +96,7 @@
       perdeAc(); clearTimeout(yenileSure);
       yenileSure = setTimeout(function () { yenileSure = 0; window.top.postMessage({ tip: 'ay-merhaba' }, location.origin); }, bekleyen[anahtar] ? 8000 : 50);
     };
-    function cagir(fn, args, ok, hata, uo, deneme) {
+    function cagir(fn, args, ok, hata, uo, deneme, misafirIstegi) {
       var anahtar = fn !== 'anaYoneticiGiris' && typeof args[0] === 'string' ? args[0] : '';
       if (fn === 'logout') {
         elleCikti = true;
@@ -99,18 +111,23 @@
       }
       if (fn === 'anaYoneticiGiris' && !deneme) {
         var ok0 = ok, hata0 = hata, bitti = function () { ayIstek--; setTimeout(function () { if (!ayIstek) perdeKapat(); }, 200); };
-        ayIstek++; perdeAc();
+        ayCagri++; ayIstek++; perdeAc();
         ok = function (s, u) { elleCikti = false; bitti(); if (ok0) ok0(s, u); };
         hata = function (e, u) { bitti(); if (hata0) hata0(e, u); };
+        if (misafir) {
+          misafirIstegi = true;
+          // Misafir girişi açılamadı: portal önceki görünüme döner ve nedeni yazar; uygulamadaki bekleyen istek sessizce biter
+          hata = function (e, u) { bitti(); window.top.postMessage({ tip: 'ay-misafir-yok', hata: String((e && e.message) || '') }, location.origin); setTimeout(function () { if (ok0) ok0(null, u); }, 1500); };
+        }
       }
-      fetch(S, { method: 'POST', keepalive: fn === 'logout', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ kopru: 'cagri', fn: fn, args: args }) })
+      fetch(S, { method: 'POST', keepalive: fn === 'logout', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(misafirIstegi ? { kopru: 'cagri', fn: 'guestLogin', args: [] } : { kopru: 'cagri', fn: fn, args: args }) })
         .then(function (r) { return r.json(); })
         .then(function (j) {
           if (j && j.ok) { if (ok) ok(j.sonuc, uo); }
           else if (hata) hata(new Error((j && j.hata) || 'İşlem yapılamadı.'), uo);
         }, function () {
           // Ana yönetici girişinde kısa süreli bağlantı kesintisi: iki kez daha denenir
-          if (fn === 'anaYoneticiGiris' && (deneme || 0) < 2) { perdeAc(); setTimeout(function () { cagir(fn, args, ok, hata, uo, (deneme || 0) + 1); }, 1500); return; }
+          if (fn === 'anaYoneticiGiris' && (deneme || 0) < 2) { perdeAc(); setTimeout(function () { cagir(fn, args, ok, hata, uo, (deneme || 0) + 1, misafirIstegi); }, 1500); return; }
           if (hata) hata(new Error('Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edip yeniden deneyin.'), uo);
         });
     }
